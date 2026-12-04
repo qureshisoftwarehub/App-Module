@@ -6,7 +6,7 @@ Har nayi chat/thread pehle ye file parhe. Har kaam ke baad update karein.
 Ek app (PWA), ek login. Account sirf admin banata hai. Client ko sirf wo module chalta hai jis ka license hai. Fee/expiry/ON-OFF sirf Super Admin dekhta hai.
 
 ## Supabase
-- Project: "Application Module" (ref `xilgfekxxvflfqhlmiye`, Mumbai), org "Qureshi Software Hub".
+- Project: "QSH Platform (NAYA)" (ref `xilgfekxxvflfqhlmiye`, Mumbai), org "Qureshi Software Hub".
 - URL/key app mein hardcode nahi: `config.json` se aate hain, phone par aakhri copy save hoti hai.
 - Purana "Mobile Shop" Supabase project client ka LIVE hai: is platform se us ka koi jor nahi.
 
@@ -30,6 +30,7 @@ jw Jewellers · ms Mobile Shop & Installment ("Mobile Shop Module") · kh My Acc
 
 ## Accounts
 - Edge function `hub-admin`: create_user, reset_password, set_active, list_staff. Super admin sab; malik sirf apna staff.
+- Supabase Auth: naye sign up BAND (sirf admin account banata hai). "Confirm email" ON theek hai, kyunke admin wale accounts pehle se confirmed bante hain.
 - Login username se: andar email `<username>@users.qureshibrothers.digital` banta hai (koi email nahi jaati).
 
 ## Files

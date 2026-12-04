@@ -123,7 +123,7 @@ async function enter() {
 
 // ---------- Client home ----------
 function modCard(m, extra = '') {
-  const st = { active: `${fmtD(m.expires_on)} tak`, expired: 'License khatam', off: 'Band hai', none: 'License nahi' }[m.status];
+  const st = { active: 'Chalu hai', expired: 'License khatam', off: 'Band hai', none: 'License nahi' }[m.status];
   return `<button class="mod ${m.status === 'active' ? '' : 'dim'}" data-mod="${esc(m.code)}"><span class="mi">${esc(MOD_ICON[m.code] || m.code.toUpperCase())}</span><span><b>${esc(m.name)}</b><small class="st-${esc(m.status)}">${esc(st)}</small>${extra}</span></button>`;
 }
 function renderHome() {

@@ -6,7 +6,7 @@ Har nayi chat/thread pehle ye file parhe. Har kaam ke baad update karein.
 Ek app (PWA), ek login. Account sirf admin banata hai. Client ko sirf wo module chalta hai jis ka license hai. Fee/expiry/ON-OFF sirf Super Admin dekhta hai.
 
 ## Supabase
-- Project: "QSH Platform (NAYA)" (ref `xilgfekxxvflfqhlmiye`, Mumbai), org "Qureshi Software Hub".
+- Project: "Application Module" (ref `xilgfekxxvflfqhlmiye`, Mumbai), org "Qureshi Software Hub".
 - URL/key app mein hardcode nahi: `config.json` se aate hain, phone par aakhri copy save hoti hai.
 - Purana "Mobile Shop" Supabase project client ka LIVE hai: is platform se us ka koi jor nahi.
 

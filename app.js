@@ -1,6 +1,6 @@
 /* Qureshi Software Hub: Core app (login, client home, license lock, super admin) */
 {
-const VERSION = 'Version 1.1';
+const VERSION = 'Version 1.2';
 const EMAIL_DOMAIN = 'users.qureshibrothers.digital';
 const CFG_KEY = 'qsh_cfg_v1';
 const MOD_ICON = { jw:'JW', ms:'MS', kh:'MA', sc:'SC', ws:'WS', pt:'PT', ss:'SS', dc:'DC', qn:'QN' };
@@ -51,7 +51,7 @@ let sb, cfg, ctx = null, A = null;
 
 async function boot() {
   $$('.ver').forEach(e => e.textContent = VERSION);
-  $('#login-chips').innerHTML = DEFAULT_MODULES.map(([c, n]) => `<span class="chip"><i>${MOD_ICON[c]}</i>${esc(n)}</span>`).join('');
+  $('#login-chips').innerHTML = DEFAULT_MODULES.map(([c, n]) => `<button type="button" class="chip" data-chip="${c}"><i>${MOD_ICON[c]}</i>${esc(n)}</button>`).join('');
   cfg = await loadConfig();
   if (!cfg?.core?.url || !cfg?.core?.key || !window.supabase) { show('v-lock'); $('#lock-title').textContent = 'Internet check karein'; $('#lock-msg').textContent = 'App ki setting load nahi hui. Internet on kar ke dobara kholein.'; return; }
   sb = supabase.createClient(cfg.core.url, cfg.core.key, { auth: { persistSession: true, autoRefreshToken: true } });
@@ -84,6 +84,15 @@ document.addEventListener('click', e => {
   const i = $('#' + b.dataset.eye); i.type = i.type === 'password' ? 'text' : 'password'; b.textContent = i.type === 'password' ? 'Dikhao' : 'Chhupao';
 });
 addEyes();
+// Login page ke module button: demo account se seedha wo module
+let pendingModule = null;
+$('#login-chips').addEventListener('click', async e => {
+  const c = e.target.closest('[data-chip]'); if (!c) return;
+  pendingModule = c.dataset.chip; show('v-loading');
+  const { error } = await sb.auth.signInWithPassword({ email: `demo@${EMAIL_DOMAIN}`, password: '12345' });
+  if (error) { pendingModule = null; show('v-login'); toast('Demo nahi khula: ' + error.message); return; }
+  await enter();
+});
 // Demo: username khud "demo", password likhte waqt nazar aaye
 $('#demo-btn').addEventListener('click', () => {
   $('#li-user').value = 'demo'; const p = $('#li-pass'); p.value = ''; p.type = 'text';
@@ -127,8 +136,9 @@ function renderHome() {
   const demo = !!ctx.business.demo;
   $('#h-demo').hidden = !demo; $('#h-pw').hidden = demo;
   $('#h-staff').hidden = ctx.role !== 'owner' || demo;
-  if (ctx.role === 'owner') loadStaff();
+  if (ctx.role === 'owner' && !demo) loadStaff();
   show('v-home');
+  if (pendingModule) { const b = $(`#v-home [data-mod="${pendingModule}"]`); pendingModule = null; if (b) { b.scrollIntoView({ block: 'center' }); b.classList.add('sel'); b.click(); } }
 }
 $('#v-home').addEventListener('click', e => {
   const b = e.target.closest('[data-mod]'); if (!b) return;

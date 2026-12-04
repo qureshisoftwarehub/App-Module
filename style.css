@@ -77,3 +77,6 @@ dialog h3{margin:0 0 10px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .demo{flex-direction:row;align-items:center;justify-content:space-between;gap:12px;border-color:var(--gold)}
 .demo p{margin:4px 0 0}
+.chip{color:var(--ink);font:600 15px Inter,sans-serif;cursor:pointer}
+.chip:hover{border-color:var(--gold)}
+.chip:active{transform:translateY(1px)}

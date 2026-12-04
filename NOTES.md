@@ -5,6 +5,10 @@ Har nayi chat/thread pehle ye file parhe. Har kaam ke baad update karein.
 ## Kya hai
 Ek app (PWA), ek login. Account sirf admin banata hai. Client ko sirf wo module chalta hai jis ka license hai. Fee/expiry/ON-OFF sirf Super Admin dekhta hai.
 
+## Link
+- Platform: https://apps.qureshibrothers.digital (GitHub Pages, branch claude/project-thread-01ovea, `CNAME` file mat mitana). DNS Hostinger: CNAME apps -> qureshisoftwarehub.github.io. "app" (A 72.60.42.43, VPS) alag hai, mat chherna.
+- Irum ki website softwarehub.qureshibrothers.digital (VPS par, code Qureshi Brothers GitHub mein) ke "Login" button yahan aate hain.
+
 ## Supabase
 - Project: "QSH Platform (NAYA)" (ref `xilgfekxxvflfqhlmiye`, Mumbai), org "Qureshi Software Hub".
 - URL/key app mein hardcode nahi: `config.json` se aate hain, phone par aakhri copy save hoti hai.

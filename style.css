@@ -75,3 +75,5 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 dialog h3{margin:0 0 10px}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:14px}.kv span{color:var(--mute)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.demo{flex-direction:row;align-items:center;justify-content:space-between;gap:12px;border-color:var(--gold)}
+.demo p{margin:4px 0 0}

@@ -103,5 +103,20 @@ Deno.serve(async (req) => {
     return json({ ok: true, members: data });
   }
 
+  if (action === "change_username") {
+    // Super admin apna ya kisi ka bhi username badal sakta hai
+    if (!isSuper) return json({ error: "Ijazat nahi" }, 403);
+    const userId = String(body.user_id || me);
+    const username = String(body.username || "").trim().toLowerCase();
+    if (!USERNAME_RE.test(username)) return json({ error: "Username 3-30 harf: chhote angrezi harf, number, . _ -" }, 400);
+    const email = `${username}@${EMAIL_DOMAIN}`;
+    const { data: taken } = await admin.from("hub_members").select("user_id").eq("username", username).maybeSingle();
+    if (taken && taken.user_id !== userId) return json({ error: "Ye username pehle se hai" }, 409);
+    const { error } = await admin.auth.admin.updateUserById(userId, { email, email_confirm: true });
+    if (error) return json({ error: /already/i.test(error.message) ? "Ye username pehle se hai" : error.message }, 400);
+    await admin.from("hub_members").update({ username }).eq("user_id", userId);
+    return json({ ok: true, username });
+  }
+
   return json({ error: "Action nahi pehchana" }, 400);
 });

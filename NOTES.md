@@ -38,3 +38,4 @@ index.html, style.css, app.js, config.json, sw.js, manifest.json, supabase.min.j
 
 ## Aakhri update
 4 Dec 2026: Core v1.0 (login, client home, license lock, super admin, fee, staff).
+4 Dec 2026: v1.1 demo account (demo / 12345, login page par), har password par Dikhao button, admin ka username badalna.

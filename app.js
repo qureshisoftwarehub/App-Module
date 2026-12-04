@@ -1,6 +1,6 @@
 /* Qureshi Software Hub: Core app (login, client home, license lock, super admin) */
 {
-const VERSION = 'Version 1.0';
+const VERSION = 'Version 1.1';
 const EMAIL_DOMAIN = 'users.qureshibrothers.digital';
 const CFG_KEY = 'qsh_cfg_v1';
 const MOD_ICON = { jw:'JW', ms:'MS', kh:'MA', sc:'SC', ws:'WS', pt:'PT', ss:'SS', dc:'DC', qn:'QN' };
@@ -29,7 +29,7 @@ function ask(title, html, okText = 'Theek') {
   return new Promise(res => {
     const d = $('#dlg'); $('#dlg-t').textContent = title; $('#dlg-b').innerHTML = html; $('#dlg-ok').textContent = okText;
     d.onclose = () => res(d.returnValue === 'ok' ? Object.fromEntries($$('#dlg-b [id]').map(e => [e.id, e.type === 'checkbox' ? e.checked : e.value])) : null);
-    d.returnValue = ''; d.showModal();
+    d.returnValue = ''; addEyes($('#dlg-b')); d.showModal();
   });
 }
 
@@ -71,7 +71,25 @@ $('#login-form').addEventListener('submit', async e => {
   $('#li-pass').value = '';
   await enter();
 });
-$$('[data-eye]').forEach(b => b.addEventListener('click', () => { const i = $('#' + b.dataset.eye); i.type = i.type === 'password' ? 'text' : 'password'; b.textContent = i.type === 'password' ? 'Dikhao' : 'Chhupao'; }));
+// Har password field ke saath "Dikhao" (aankh) button
+function addEyes(root = document) {
+  $$('input[type=password]', root).forEach(i => {
+    if (i.parentElement.classList.contains('pw')) return;
+    const w = document.createElement('div'); w.className = 'pw'; i.before(w); w.append(i);
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'eye'; b.dataset.eye = i.id; b.textContent = 'Dikhao'; w.append(b);
+  });
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-eye]'); if (!b) return;
+  const i = $('#' + b.dataset.eye); i.type = i.type === 'password' ? 'text' : 'password'; b.textContent = i.type === 'password' ? 'Dikhao' : 'Chhupao';
+});
+addEyes();
+// Demo: username khud "demo", password likhte waqt nazar aaye
+$('#demo-btn').addEventListener('click', () => {
+  $('#li-user').value = 'demo'; const p = $('#li-pass'); p.value = ''; p.type = 'text';
+  const eb = $('[data-eye=li-pass]'); if (eb) eb.textContent = 'Chhupao';
+  p.placeholder = '12345 likhein'; p.focus();
+});
 document.addEventListener('click', async e => { if (e.target.closest('[data-logout]')) { await sb.auth.signOut(); ctx = A = null; show('v-login'); } });
 
 function lock(title, msg, back) {
@@ -106,14 +124,16 @@ function renderHome() {
   $('#h-mods').innerHTML = mine.map(m => modCard(m)).join('');
   $('#h-more-wrap').hidden = !rest.length;
   $('#h-more').innerHTML = rest.map(m => modCard(m)).join('');
-  $('#h-staff').hidden = ctx.role !== 'owner';
+  const demo = !!ctx.business.demo;
+  $('#h-demo').hidden = !demo; $('#h-pw').hidden = demo;
+  $('#h-staff').hidden = ctx.role !== 'owner' || demo;
   if (ctx.role === 'owner') loadStaff();
   show('v-home');
 }
 $('#v-home').addEventListener('click', e => {
   const b = e.target.closest('[data-mod]'); if (!b) return;
   const m = ctx.modules.find(x => x.code === b.dataset.mod);
-  if (m.status === 'active') { if (m.app_url) location.href = m.app_url; else toast('Ye module jald lag raha hai.'); }
+  if (m.status === 'active') { if (m.app_url) location.href = m.app_url; else toast('Is module ke features jald yahan lag rahe hain.'); }
   else if (m.status === 'none') toast('Ye module lene ke liye Qureshi Software Hub se rabta karein.');
   else lock(m.status === 'off' ? 'Module band hai' : 'License khatam', m.status === 'off' ? 'Ye module abhi band hai. Qureshi Software Hub se rabta karein.' : 'Apni fee jama karwa kar license renew karwayein.', true);
 });
@@ -140,7 +160,7 @@ $('#st-form').addEventListener('submit', async e => {
 });
 async function memberActions(e, reload) {
   const p = e.target.closest('[data-pw]'), a = e.target.closest('[data-act]');
-  if (p) { const r = await ask('Naya password', '<label for="np">Naya password (6+ harf)</label><input id="np" minlength="6" required>', 'Badlo'); if (!r) return;
+  if (p) { const r = await ask('Naya password', '<label for="np">Naya password (6+ harf)</label><input id="np" type="password" minlength="6" required>', 'Badlo'); if (!r) return;
     try { await fn({ action: 'reset_password', user_id: p.dataset.pw, password: r.np }); toast('Password badal gaya'); } catch (x) { toast(x.message); } }
   if (a) { try { await fn({ action: 'set_active', user_id: a.dataset.act, active: !a.classList.contains('on') }); reload(); } catch (x) { toast(x.message); } }
 }
@@ -153,6 +173,13 @@ async function changePw(e, inputSel) {
 }
 $('#pw-form').addEventListener('submit', e => changePw(e, '#pw-new'));
 $('#apw-form').addEventListener('submit', e => changePw(e, '#apw-new'));
+async function renderMe() { const { data } = await sb.auth.getUser(); $('#me-user').textContent = (data.user?.email || '').split('@')[0]; }
+$('#aun-form').addEventListener('submit', async e => {
+  e.preventDefault(); const b = e.submitter; busy(b, true);
+  try { const r = await fn({ action: 'change_username', username: $('#aun-new').value });
+    await sb.auth.refreshSession(); e.target.reset(); toast('Username badal gaya: ' + r.username + '. Agli dafa isi se login karein.'); renderMe(); }
+  catch (x) { toast(x.message); } busy(b, false);
+});
 
 // ---------- Super Admin ----------
 function licState(l) {
@@ -186,7 +213,7 @@ function tab(t) {
   curTab = t;
   $$('#a-tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === t || (t === 'client' && b.dataset.tab === 'clients')));
   $$('[data-pane]').forEach(p => p.hidden = p.dataset.pane !== t);
-  ({ dash: renderDash, clients: renderClients, client: renderClient, modules: renderModules, me: () => {} })[t]();
+  ({ dash: renderDash, clients: renderClients, client: renderClient, modules: renderModules, me: renderMe })[t]();
 }
 $('#a-tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) tab(b.dataset.tab); });
 async function refresh() { await loadAdmin(); tab(curTab); }

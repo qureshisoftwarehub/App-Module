@@ -28,6 +28,17 @@ jw Jewellers · ms Mobile Shop & Installment ("Mobile Shop Module") · kh My Acc
 4. Module ka page bana kar `hub_modules.app_url` bharein. Storage folder: `<code>/<business_id>/...`
 5. Feature switch: `hub_licenses.features` (jaise `{"sms": true}`), app `hub_my_context()` se parhti hai.
 
+## Modules jo ban chuke
+### ms: Mobile Shop & Installment ("Mobile Shop Module")
+- Page: `ms/index.html` (purani qureshisoftwarehub/mobile-shops app.html se port, logic wahi). `hub_modules.app_url = 'ms/'`.
+- Tables: ms_shops, ms_customers, ms_dealers, ms_products, ms_models, ms_plans, ms_payments, ms_sales, ms_dealer_tx, ms_costs, ms_investors, ms_investor_tx, view ms_investor_summary. SQL: supabase/003_ms_module.sql.
+- RLS: `ms_ok(business_id)` (apna business + ms license chalu). Malik-only: dealers, investors, dukan settings, delete. Cost (khareed qeemat) staff parh nahi sakta.
+- Offline: data phone par (localStorage), internet par ms_* tables se sync.
+- Demo account: sample data sirf phone par, online kuch save nahi.
+- Feature switch: `hide_accessories` (accessories chhupao).
+- Abhi nahi: investor login, dukan ki website, customer photos online (abhi sirf phone mein).
+- Purana live client (mobile-shops repo + "Mobile Shop" Supabase) ko haath nahi lagaya. Data migration baad mein, Irum ki ijazat se.
+
 ## Accounts
 - Edge function `hub-admin`: create_user, reset_password, set_active, list_staff. Super admin sab; malik sirf apna staff.
 - Supabase Auth: naye sign up BAND (sirf admin account banata hai). "Confirm email" ON theek hai, kyunke admin wale accounts pehle se confirmed bante hain.
@@ -37,5 +48,6 @@ jw Jewellers · ms Mobile Shop & Installment ("Mobile Shop Module") · kh My Acc
 index.html, style.css, app.js, config.json, sw.js, manifest.json, supabase.min.js (supabase-js 2.45.4), supabase/001_hub_core.sql, supabase/functions/hub-admin/index.ts
 
 ## Aakhri update
+4 Dec 2026: Mobile Shop Module v1 (ms/).
 4 Dec 2026: Core v1.0 (login, client home, license lock, super admin, fee, staff).
 4 Dec 2026: v1.1 demo account (demo / 12345, login page par), har password par Dikhao button, admin ka username badalna.

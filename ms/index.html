@@ -1,0 +1,1316 @@
+<!DOCTYPE html>
+<html lang="ur">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mobile Shop &amp; Installment · Qureshi Software Hub</title>
+<meta name="theme-color" content="#4f46e5">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#f1f5f9;color:#0f172a;font-size:16px}
+header{background:#4f46e5;color:#fff;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:5}
+header b{font-size:18px}
+header small{opacity:.85}
+nav.bottom{position:fixed;left:0;right:0;bottom:0;z-index:10;background:#fff;border-top:1px solid #e2e8f0;display:flex;justify-content:space-around;align-items:flex-end;padding:6px 4px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -2px 8px #0001}
+nav.bottom button{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;color:#64748b;padding:4px 0;cursor:pointer}
+nav.bottom button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav.bottom button.on{color:#4f46e5;font-weight:600}
+nav.bottom .plus{flex:0 0 auto;width:58px;height:58px;border-radius:50%;background:#4f46e5;color:#fff;margin:-26px 6px 0;box-shadow:0 4px 12px #4f46e566;justify-content:center;padding:0}
+nav.bottom .plus svg{width:30px;height:30px;stroke-width:2.4}
+.tiles{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:8px 0 12px}
+.tile{border:0;border-radius:14px;background:#eef2ff;color:#312e81;padding:16px 6px;font-size:14px;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer}
+.tile span{font-size:28px}
+main{padding:12px 12px 96px;max-width:760px;margin:auto}
+.sugg{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.sg{border:1px solid #cbd5e1;background:#fff;border-radius:10px;padding:10px 12px;text-align:left;font:inherit;color:inherit;cursor:pointer;display:flex;flex-direction:column}
+.sg span{font-size:13px;color:#64748b}.sg:active{background:#eef2ff}.sg.new{border-style:dashed;border-color:#4f46e5;background:#f5f7ff}
+.chip{display:flex;align-items:center;gap:8px;background:#eef2ff;border-radius:10px;padding:10px 12px;margin-top:6px;flex-wrap:wrap}
+.chip button{margin-left:auto;border:0;background:#fff;border-radius:50%;width:30px;height:30px;font-size:15px;cursor:pointer}
+.steps{background:#eef2ff;border-radius:10px;padding:8px 10px;font-size:13px;color:#312e81;line-height:2}
+.steps span{display:inline-block;width:20px;height:20px;line-height:20px;text-align:center;border-radius:50%;background:#4f46e5;color:#fff;font-size:12px}
+.empty{border:2px dashed #cbd5e1;border-radius:12px;padding:18px;text-align:center;color:#64748b;margin-top:12px}
+.cartrow{border:1px solid #e2e8f0;border-radius:12px;padding:10px;margin-bottom:8px}
+.cn{display:flex;align-items:center;gap:6px}.cn .x{margin-left:auto;border:0;background:#fee2e2;color:#b91c1c;border-radius:50%;width:28px;height:28px;cursor:pointer}
+.cq{display:flex;align-items:center;gap:8px;margin-top:8px}.cq button{width:36px;height:36px;border-radius:50%;border:0;background:#eef2ff;color:#4f46e5;font-size:20px;cursor:pointer}
+.cq b{min-width:22px;text-align:center}.cq input{flex:1}
+.totbar{display:flex;justify-content:space-between;align-items:center;background:#4f46e5;color:#fff;border-radius:12px;padding:12px 14px;margin-top:12px}.totbar b{font-size:22px}
+.btn.big{padding:14px;font-size:17px;margin-top:10px}
+.phgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 10px}.phgrid.small{grid-template-columns:repeat(5,1fr);gap:6px}
+.phslot{position:relative;border:2px dashed #c7d2fe;border-radius:10px;aspect-ratio:1;display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden;cursor:pointer;background:#f5f7ff}
+.phslot span{font-size:11px;color:#4f46e5;padding:3px;line-height:1.2}.phslot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none}
+.phslot.has{border-style:solid}.phslot.has img{display:block}.phslot.has span{position:absolute;bottom:0;left:0;right:0;background:#000a;color:#fff;font-size:10px}
+.phgrid.small .phslot label{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;cursor:pointer}.phgrid.small .phslot.has label{inset:auto 0 0 0;height:auto}
+.phview{position:fixed;inset:0;background:#000e;z-index:50;display:flex;align-items:center;justify-content:center}.phview img{max-width:96%;max-height:92%}
+.risk{background:#eef2ff;border-radius:10px;padding:10px;margin-top:8px;font-size:14px}.risk.bad{background:#fee2e2;color:#991b1b;font-weight:600}
+.msum{margin:8px 0}.mtab td,.mtab th{font-size:13px}.mtab tr.okc td:last-child{color:#166534}.mtab tr.latec td{color:#dc2626;font-weight:600}.mtab tr.duec td{color:#b45309;font-weight:600}
+textarea{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;font-family:inherit}
+.card{background:#fff;border-radius:12px;padding:14px;margin-bottom:12px;box-shadow:0 1px 2px #0001}
+h2{font-size:17px;margin:0 0 10px}
+h3{font-size:15px;margin:12px 0 6px;color:#334155}
+label{display:block;font-size:13px;color:#475569;margin:8px 0 3px}
+input,select,textarea{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font-size:16px;background:#fff}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.btn{display:inline-block;border:0;border-radius:8px;padding:11px 14px;font-size:15px;background:#4f46e5;color:#fff;margin:4px 4px 0 0;cursor:pointer}
+.btn.sec{background:#e2e8f0;color:#0f172a}.btn.red{background:#dc2626}.btn.wa{background:#16a34a}.btn.sm{padding:6px 10px;font-size:13px}
+.full{width:100%}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stat{background:#f8fafc;border-radius:10px;padding:10px}
+.stat span{display:block;font-size:12px;color:#64748b}.stat b{font-size:18px}
+.statbtn{background:#4f46e5;border:0;text-align:left;font:inherit;color:inherit;cursor:pointer;box-shadow:0 1px 2px #0001}.statbtn:active{background:#4338ca}.statbtn span{color:#e0e7ff!important}.statbtn b{color:#fff!important;font-size:22px}.statbtn i{display:block;font-style:normal;font-size:12px;color:#e0e7ff;margin-top:2px}.stats .statbtn{padding:14px 12px}.statbtn.light{background:#eef2ff;border:1px solid #c7d2fe}.statbtn.light:active{background:#d6e5f8}.statbtn.light span{color:#312e81!important;font-weight:600}.statbtn.light b{color:#4f46e5!important;font-size:19px}.statbtn.light i{color:#4f46e5}.statbtn small.sub{display:block;font-size:12px;color:#312e81;margin-top:2px;line-height:1.4}
+.item{border-top:1px solid #e2e8f0;padding:10px 0;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.item:first-child{border-top:0}
+.muted{color:#64748b;font-size:13px}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:20px;background:#e2e8f0}
+.tag.late{background:#fee2e2;color:#b91c1c}.tag.due{background:#fef3c7;color:#92400e}.tag.ok{background:#dcfce7;color:#166534}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 4px;border-bottom:1px solid #e2e8f0;text-align:left}
+.modal{position:fixed;inset:0;background:#0007;display:none;align-items:flex-end;justify-content:center;z-index:20}
+.modal.show{display:flex}
+.sheet{background:#fff;width:100%;max-width:760px;max-height:92vh;overflow:auto;border-radius:16px 16px 0 0;padding:16px}
+#receipt{font-family:monospace;font-size:14px;border:1px dashed #94a3b8;padding:12px;border-radius:8px;white-space:pre-wrap}
+.login{max-width:380px;margin:60px auto}
+.scanrow{display:flex;gap:6px;align-items:center}.scanrow input,.scanrow select{flex:1}.scanrow .btn{margin:0;flex:0 0 auto}
+#scanbox video,#scanbox>div{width:100%;border-radius:10px;background:#000}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:10px 16px;border-radius:20px;display:none;z-index:30}
+@media print{body *{visibility:hidden}#receipt,#receipt *{visibility:visible}#receipt{position:absolute;left:0;top:0;border:0;width:80mm}}
+
+
+header{background:linear-gradient(120deg,#4f46e5,#7c3aed)!important;box-shadow:0 2px 10px #4f46e544}
+body{background:#f4f5fb}
+.card{border-radius:16px;box-shadow:0 2px 10px #1e1b4b0d}
+.hello{display:flex;justify-content:space-between;align-items:center;background:linear-gradient(135deg,#312e81,#6d28d9);color:#fff;border-radius:18px;padding:16px 18px;margin-bottom:12px;box-shadow:0 6px 18px #4f46e540}
+.hello small{opacity:.8;font-size:13px}.hello b{display:block;font-size:22px;margin:2px 0}.hello span{opacity:.8;font-size:13px}
+.hdate{background:#ffffff22;border-radius:14px;padding:8px 12px;text-align:center;line-height:1.1}.hdate b{font-size:24px;display:block}.hdate span{font-size:13px;display:block}.hdate small{font-size:11px;opacity:.8}
+.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.quick button{border:0;background:#fff;border-radius:14px;padding:10px 4px;font-size:11.5px;color:#334155;display:flex;flex-direction:column;align-items:center;gap:6px;box-shadow:0 2px 8px #1e1b4b0d;cursor:pointer;line-height:1.2}
+.quick button span{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px}
+.stats .statbtn:nth-child(1){background:linear-gradient(135deg,#059669,#10b981)}.stats .statbtn:nth-child(2){background:linear-gradient(135deg,#ea580c,#f59e0b)}
+.stats .statbtn:nth-child(3){background:linear-gradient(135deg,#4f46e5,#6366f1)}.stats .statbtn:nth-child(4){background:linear-gradient(135deg,#dc2626,#f43f5e)}
+.stats .statbtn.light{background:#f5f7ff!important}
+.acts{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+.act{display:flex;align-items:center;gap:12px;border:1px solid #e5e7eb;background:#fff;border-radius:14px;padding:10px 12px;text-align:left;cursor:pointer;font:inherit;color:inherit}
+.act span{width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px;flex:0 0 auto}
+.act b{display:block;font-size:15px}.act small{color:#64748b;font-size:12.5px}.act i{margin-left:auto;font-style:normal;font-size:22px;color:#94a3b8}
+.citem{gap:10px;border-left:4px solid transparent;padding-left:8px;cursor:pointer}
+.citem .av{width:40px;height:40px;border-radius:50%;background:#eef2ff;color:#4f46e5;font-weight:700;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.s-late{border-left-color:#dc2626}.s-due{border-left-color:#f59e0b}.s-ok{border-left-color:#10b981}.s-done{border-left-color:#94a3b8}
+.pill{display:inline-block;font-size:11px;padding:2px 8px;border-radius:20px;font-weight:600}
+.p-late{background:#fee2e2;color:#b91c1c}.p-due{background:#fef3c7;color:#92400e}.p-ok{background:#d1fae5;color:#065f46}.p-done{background:#e2e8f0;color:#475569}.p-none{background:#f1f5f9;color:#64748b}
+.brand{text-align:center;margin-bottom:10px}.brand .lg{width:64px;height:64px;border-radius:18px;margin:0 auto 8px;background:linear-gradient(135deg,#4f46e5,#7c3aed);display:flex;align-items:center;justify-content:center;font-size:32px;box-shadow:0 6px 16px #4f46e555}
+.brand b{font-size:22px;display:block}.brand small{color:#64748b}
+.pwwrap{position:relative;display:block}.pwwrap input{padding-right:46px!important;width:100%}.eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;font-size:20px;cursor:pointer;padding:4px 6px;margin-top:2px}
+.mlist{display:flex;flex-direction:column;gap:6px;margin:10px 0}.mitem{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid #e5e7eb;border-radius:10px;background:#fff;font-size:15px;text-align:left;cursor:pointer;width:100%;color:inherit}.mitem span{font-size:20px;width:28px;text-align:center}.mitem.on{background:#eff6ff;border-color:#93c5fd}
+</style>
+<script src="../supabase.min.js"></script>
+</head>
+<body>
+<div id="app"></div>
+<div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
+<script>
+// ---------- Data ----------
+const KEY='mobileShopDB_v1';
+let db=load();if(db&&!db.models)db.models={};
+if(db&&!db.dealers){db.dealers=[];db.dealerTx=[]}
+if(db&&!db.staff){db.staff=db.settings.staffPin?[{id:uid(),name:'Staff',phone:'',pin:db.settings.staffPin,active:true}]:[];delete db.settings.staffPin;save()}
+let role=null, staffId=null, tab='home';try{const r=localStorage.getItem('mobileShopRole');staffId=localStorage.getItem('mobileShopStaff');if(r==='owner')role=r;else if(r==='staff'&&db&&db.staff.some(x=>x.id===staffId&&x.active))role=r}catch(e){}
+function setRole(r,sid){role=r;staffId=sid||null;try{r?localStorage.setItem('mobileShopRole',r):localStorage.removeItem('mobileShopRole');sid?localStorage.setItem('mobileShopStaff',sid):localStorage.removeItem('mobileShopStaff')}catch(e){}}
+function whoName(){if(window.__clReady&&CL.member)return CL.member.name||(role==='owner'?'Malik':'Staff');if(role==='owner')return'Malik';const st=db.staff.find(x=>x.id===staffId);return st?st.name:'Staff'}
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||null}catch(e){return null}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){alert('Save nahi hua: '+e.message)}try{if(window.__clReady&&shopId())cloudQueue()}catch(e){}}
+function uid(){if(window.crypto&&crypto.randomUUID)return crypto.randomUUID();const b=crypto.getRandomValues(new Uint8Array(16));b[6]=b[6]&15|64;b[8]=b[8]&63|128;const h=[...b].map(x=>x.toString(16).padStart(2,'0')).join('');return h.slice(0,8)+'-'+h.slice(8,12)+'-'+h.slice(12,16)+'-'+h.slice(16,20)+'-'+h.slice(20)}
+function ymd(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function pd(s){const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)}
+function today(){return ymd(new Date())}
+function rs(n){return 'Rs '+Math.round(+n||0).toLocaleString('en-PK')}
+function fmtD(s){if(!s)return'';const[y,m,d]=s.split('-');return d+'-'+m+'-'+y}
+function addMonths(s,k){const d=pd(s);const day=d.getDate();d.setMonth(d.getMonth()+k);if(d.getDate()!==day)d.setDate(0);return ymd(d)}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function $(id){return document.getElementById(id)}
+function val(id){return ($(id)?.value||'').trim()}
+function num(id){return parseFloat(val(id))||0}
+function toast(t){const e=$('toast');e.textContent=tr(t);e.style.display='block';setTimeout(()=>e.style.display='none',2200)}
+const isOwner=()=>role==='owner';
+function cust(id){return db.customers.find(c=>c.id===id)}
+
+// ---------- Plan helpers ----------
+function makeSchedule(amount,months,start){
+  const per=Math.ceil(amount/months/10)*10; const s=[]; let left=amount;
+  for(let i=0;i<months;i++){const a=i===months-1?left:Math.min(per,left);s.push({no:i+1,due:addMonths(start,i),amount:a,paid:0});left-=a}
+  return s.filter(x=>x.amount>0);
+}
+function applyPayment(p,amt){let left=amt;for(const s of p.schedule){if(left<=0)break;const need=s.amount-s.paid;if(need>0){const t=Math.min(need,left);s.paid+=t;left-=t}}return left}
+function remaining(p){return p.schedule.reduce((a,s)=>a+(s.amount-s.paid),0)}
+function paidTotal(p){return p.advance+p.payments.reduce((a,x)=>a+x.amount,0)+(p.openingPaid||0)}
+function status(p){
+  const t=today();const rem=remaining(p);
+  if(rem<=0)return{c:'ok',t:'Mukammal'};
+  const late=p.schedule.filter(s=>s.paid<s.amount&&s.due<t);
+  if(late.length)return{c:'late',t:late.length+' qist late',lateAmt:late.reduce((a,s)=>a+s.amount-s.paid,0),days:Math.floor((new Date(t)-new Date(late[0].due))/864e5)};
+  const nx=p.schedule.find(s=>s.paid<s.amount);
+  if(nx&&nx.due===t)return{c:'due',t:'Aaj due'};
+  return{c:'',t:'Agli: '+fmtD(nx?.due)};
+}
+function nextDue(p){return p.schedule.find(s=>s.paid<s.amount)}
+
+
+// ---------- Language (Roman Urdu / English) ----------
+const LANG_KEY='mobileShopLang';let lang='en';
+const DICT=[["Abhi ka data is backup se badal jaye ga. Theek\\?", "Current data will be replaced by this backup. OK?"], ["Camera nahi khula. Camera ki permission dein, ya number haath se / scanner machine se likhein.", "Camera did not open. Allow camera permission, or type the number / use a scanner machine."], ["Data abhi isi phone mein hai. Backup file WhatsApp/Drive par save kar lein.", "Data is stored on this phone only. Save the backup file to WhatsApp/Drive."], ["Ek hi model ke kai mobile: Add ke baad sirf agla IMEI scan karte jayein.", "Many phones of the same model: after Add, just keep scanning the next IMEI."], ["Jo qist pehle se chal rahi hai, us ka baqi hisaab yahan daalein.", "Enter the remaining balance of an instalment that is already running."], ["Naya barcode — model ka naam likhein, agli dafa khud aa jaye ga", "New barcode — type the model name, it will fill itself next time"], ["Stock se mobile nahi chuna. Phir bhi save karein\\?", "No mobile selected from stock. Save anyway?"], ["Kul qeemat aur ada ki gayi raqam theek likhein", "Enter correct total price and paid amount"], ["Poora account delete\\? Wapas nahi aaye ga", "Delete the whole account? It cannot be undone"], ["Advance kul qeemat se kam hona chahiye", "Advance must be less than the total price"], ["Barcode ko camera ke saamne seedha rakhein", "Hold the barcode straight in front of the camera"], ["Naam, Malik PIN aur Staff PIN zaroori hain", "Name, Owner PIN and Staff PIN are required"], ["Customer ka naam aur phone zaroori hai", "Customer name and phone are required"], ["Malik aur Staff ka PIN alag rakhein", "Owner and Staff PIN must be different"], ["Mobile wapas stock mein daalein\\?", "Put the mobile back in stock?"], ["Pehle is ke accounts delete karein", "Delete this customer's accounts first"], ["Ye IMEI stock mein nahi mila:", "This IMEI was not found in stock:"], ["Ye IMEI pehle se stock mein hai", "This IMEI is already in stock"], ["Naam, phone ya IMEI se dhoondein", "Search by name, phone or IMEI"], ["Dabbe ka barcode \\(EAN\\) — scan karein", "Box barcode (EAN) — scan it"], ["Model \\(RAM/storage/colour ke saath\\)", "Model (with RAM/storage/colour)"], ["Bazaar mein paisa \\(baqi qistain\\)", "To Collect (remaining instalments)"], ["Customer phone \\(WhatsApp ke liye\\)", "Customer phone (for WhatsApp)"], ["Default late jurmana \\(0 = nahi\\)", "Default late fine (0 = none)"], ["Cheez \\(mobile model / IMEI\\)", "Item (mobile model / IMEI)"], ["Qist munafa \\(naye accounts\\)", "Instalment profit (new accounts)"], ["Purane customer ka record daalein", "Add an old customer's record"], ["Model aur IMEI zaroori hain", "Model and IMEI are required"], ["Raqam baqi se zyada hai", "Amount is more than the balance"], ["IMEI 15 number ka hota hai, ye (\\d+) ka hai. Phir bhi save karein\\?", "IMEI has 15 digits, this one has $1. Save anyway?"], ["Stock mein sirf (\\d+) hain", "Only $1 in stock"], ["Ye wasooli delete karein\\?", "Delete this payment?"], ["Customer delete karein\\?", "Delete this customer?"], ["Purana record save ho gaya", "Old record saved"], ["Advance ke baad baqi:", "Remaining after advance:"], ["Qist wali kul qeemat:", "Total instalment price:"], ["Stock ki qeemat \\(khareed\\)", "Stock value (buying price)"], ["Kul qeemat \\(qist wali\\)", "Total price (instalment)"], ["Late jurmana \\(optional\\)", "Late fine (optional)"], ["Malik PIN \\(sirf aap\\)", "Owner PIN (only you)"], ["Har qist takreeban", "Each instalment approx."], ["Ab tak kitna ada kiya", "Paid so far"], ["Agli qist ki tareekh", "Next instalment date"], ["Pehli qist ki tareekh", "First instalment date"], ["Yaad dihani", "Reminder"], ["Client ko dikhane ke liye 10 customers ka farzi record. Abhi ka data mit jaye ga.", "Dummy record of 10 customers to show the client. Current data will be erased."], ["Demo data daalein", "Load demo data"], ["Sab data saaf karein", "Clear all data"], ["Saara data \\(customers, stock, qistain, sales\\) mit jaye ga. Pakka\\?", "All data (customers, stock, instalments, sales) will be erased. Sure?"], ["Abhi ka data mit kar demo data aa jaye ga. Theek\\?", "Current data will be erased and demo data loaded. OK?"], ["Demo data aa gaya", "Demo data loaded"], ["Data saaf ho gaya", "Data cleared"], ["purana record", "old record"], ["Poori history ›", "Full history ›"], ["Dekhein ›", "View ›"], ["=Aaj", "Today"], ["=Grahak", "Customers"], ["=Aur", "More"], ["Kya karna hai\\?", "What do you want to do?"], ["Qist Wasool", "Receive Instalment"], ["Cash Sale", "Cash Sale"], ["haath se add karein", "add manually"], ["Stock mein nahi hai to naam aur qeemat khud likhein", "Not in stock? Type the name and price yourself"], ["Kuch nahi mila", "Nothing found"], ["Cheez dhoondein", "Find item"], ["Tadaad / qeemat theek karein", "Fix quantity / price"], ["Mukammal dabayein", "Press Complete"], ["Kya bechna hai\\? Naam, model ya IMEI likhein", "What are you selling? Type name, model or IMEI"], ["Jaise: charger, cover, Spark 20 ...", "e.g. charger, cover, Spark 20 ..."], ["Bill abhi khali hai. Upar likh kar cheez chunein.", "Bill is empty. Type above and pick an item."], ["=haath se", "manual"], ["1 mobile", "1 mobile"], ["=Qeemat", "Price"], ["=Total", "Total"], ["Har cheez ki qeemat likhein", "Enter a price for every item"], ["Pehle se bill mein hai", "Already in the bill"], ["Stock:", "Stock:"], ["Purana customer\\? Naam ya phone likhein. Naya ho to neeche form bharein.", "Existing customer? Type name or phone. New? Fill the form below."], ["Customer pehle se app mein hai\\? Naam ya phone likhein. Naya ho to neeche form bharein.", "Customer already in app? Type name or phone. New? Fill the form below."], ["Naam ya phone ...", "Name or phone ..."], ["Model ya IMEI likhein, ya 📷 scan karein", "Type model or IMEI, or 📷 scan"], ["Jaise: Spark 20 ya IMEI ...", "e.g. Spark 20 or IMEI ..."], ["1. Customer", "1. Customer"], ["2. Mobile", "2. Mobile"], ["3. Qist ka hisaab", "3. Instalment details"], ["📅 Agle 7 din", "📅 Next 7 days"], ["📦 Stock kam", "📦 Low stock"], ["💰 Is mahine ki wasooli", "💰 This month's collection"], ["🏦 Bazaar mein paisa", "🏦 To Collect (Instalments)"], ["Agle 7 din ki qistain", "Instalments in next 7 days"], ["Stock kam", "Low stock"], ["Is mahine ki wasooli", "This month's collection"], ["Bazaar mein paisa", "To Collect (Instalments)"], ["Accessories \\(3 ya kam\\)", "Accessories (3 or less)"], ["Mobiles stock mein:", "Mobiles in stock:"], ["Sab theek hai", "All good"], ["Koi mobile nahi", "No mobiles"], ["Kul baqi:", "Total remaining:"], ["cheezein", "items"], ["cheez", "item"], ["Naya staff add karein", "Add new staff"], ["PIN \\(login ke liye\\)", "PIN (for login)"], ["Add karein", "Add"], ["Staff list", "Staff list"], ["Chalu karein", "Activate"], ["Login band", "Disable"], ["=Chalu", "Active"], ["=Band", "Inactive"], ["Koi staff nahi", "No staff"], ["Naam aur PIN zaroori hain", "Name and PIN are required"], ["Ye PIN pehle se kisi ka hai, doosra rakhein", "This PIN is already used, choose another"], ["Ye PIN kisi staff ka hai, doosra rakhein", "This PIN belongs to a staff member, choose another"], ["Staff add ho gaya", "Staff added"], ["ka login band karein\\? Purana record mehfooz rahe ga.", "- disable login? Old records stay safe."], ["Staff edit", "Edit staff"], ["Kis ne kitna liya", "Who collected how much"], ["Is mahine", "This month"], ["Qist wasooli \\+ jurmana \\+ advance \\+ cash sale", "Instalments + fines + advance + cash sales"], ["Staff ka PIN: Aur → Staff", "Staff PINs: More → Staff"], ["Jaise: Ahmed", "e.g. Ahmed"], ["🏦 Logon ne dena hai", "🏦 To Collect (Customers)"], ["🏪 Dukaan ka maal", "🏪 Shop stock value"], ["🚚 Dealers ko dena", "🚚 To Pay (Dealers)"], ["Logon ne dena hai", "To Collect (Customers)"], ["Dukaan ka maal", "Shop stock value"], ["Dealers ko dena", "To Pay (Dealers)"], ["=Piece", "Pieces"], ["Bechne par", "At sale price"], ["Sab bik jaye to takreeban munafa:", "Approx. profit if all sold:"], ["Kul lena hai \\(munafa samet\\)", "Total to receive (with profit)"], ["Asal raqam \\(principal\\)", "Principal amount"], ["Munafa jo aana hai", "Profit still to come"], ["Is mein asal raqam", "Of which principal"], ["Asal:", "Principal:"], ["Munafa:", "Profit:"], ["Munafa % \\(agar pata ho, asal raqam ke hisaab ke liye\\)", "Profit % (if known, for principal calculation)"], ["Dealer ka hisaab rakhna ho to pehle Aur → Dealer mein dealer add karein.", "To track dealer accounts, first add a dealer in More → Dealer."], ["Dealer \\(kis se liya\\)", "Dealer (bought from)"], ["— koi nahi —", "— none —"], ["=Paisa", "Payment"], ["=Udhaar", "On credit"], ["Cash diya", "Paid cash"], ["Naya dealer", "New dealer"], ["Jaise: Hafeez Centre - Ali Traders", "e.g. Hafeez Centre - Ali Traders"], ["Koi dealer nahi", "No dealers"], ["Kul dena hai:", "Total to pay:"], ["Kul maal liya", "Total goods bought"], ["Paisa diya", "Paid"], ["Baqi dena hai", "Balance to pay"], ["Payment / maal add karein", "Add payment / goods"], ["Jaise: cash, JazzCash", "e.g. cash, JazzCash"], ["Payment di", "Payment made"], ["Udhaar maal liya", "Bought on credit"], ["Maal liya", "Goods bought"], ["=Hisaab", "Ledger"], ["Ye entry delete karein\\?", "Delete this entry?"], ["Is browser mein Bluetooth nahi chalta. Android par Chrome use karein.", "Bluetooth does not work in this browser. Use Chrome on Android."], ["Printer ka write port nahi mila", "Printer write port not found"], ["Printer se jud raha hai...", "Connecting to printer..."], ["Print ho gaya ✔", "Printed ✔"], ["Printer chuna nahi gaya", "No printer selected"], ["Print nahi hua:", "Print failed:"], ["Thermal printer ka size", "Thermal printer size"], ["58mm \\(chhota\\)", "58mm (small)"], ["80mm \\(bara\\)", "80mm (large)"], ["Photos \\(CNIC aur customer\\)", "Photos (CNIC and customer)"], ["Customer ki photo", "Customer photo"], ["Zamin CNIC aage", "Guarantor CNIC front"], ["Zamin CNIC peeche", "Guarantor CNIC back"], ["CNIC aage", "CNIC front"], ["CNIC peeche", "CNIC back"], ["Photo nahi khuli", "Could not open photo"], ["Photo save ho gayi", "Photo saved"], ["Phir bhi mobile qist par dena hai\\?", "Still give the mobile on instalment?"], ["ko defaulter mark karein\\?", "- mark as defaulter?"], ["Defaulter hatayein", "Remove defaulter"], ["🚩 Defaulter mark", "🚩 Mark defaulter"], ["=Mahina", "Month"], ["Kab diya", "Paid on"], ["=Halat", "Status"], ["din late", "days late"], ["✔ Ada", "✔ Paid"], ["❌ Late", "❌ Late"], ["⏰ Aaj due", "⏰ Due today"], ["=Baqi", "Pending"], ["diye\\)", "paid)"], ["ada", "paid"], ["📄 Iqrarnama", "📄 Agreement"], ["Iqrarnama ki sharait \\(har line alag\\)", "Agreement terms (one per line)"], ["Popup band hai. Browser mein popup allow karein.", "Popup blocked. Allow popups in the browser."], ["Mobile stock mein add", "Add mobile to stock"], ["IMEI — scan karein", "IMEI — scan it"], ["Accessory edit", "Edit accessory"], ["Mobile edit", "Edit mobile"], ["Accessory add karein", "Add accessory"], ["Sale mukammal karein", "Complete sale"], ["Mobile qist par dein", "Give mobile on instalment"], ["Kul ada \\(is dafa\\):", "Total paid (this time):"], ["Backup wapas laayein", "Restore backup"], ["Dukaan ki maloomat", "Shop details"], ["Koi active qist nahi", "No active instalments"], ["Mobiles \\(stock mein\\)", "Mobiles (in stock)"], ["Qeemat \\(har ek\\)", "Price (each)"], ["Baqi kitni qistain", "Instalments remaining"], ["Default munafa %", "Default profit %"], ["Cash sale munafa", "Cash sale profit"], ["Naye qist account", "New instalment accounts"], ["Bechne ki qeemat", "Selling price"], ["Pehchana gaya:", "Recognised:"], ["Accessory chunein", "Select an accessory"], ["Dono PIN alag rakhein", "Both PINs must be different"], ["Bill khali hai", "Bill is empty"], ["Cash qeemat likhein", "Enter cash price"], ["Koi customer nahi", "No customers"], ["Guarantor \\(zamin\\)", "Guarantor"], ["-- stock se chunein --", "-- select from stock --"], ["Pehli dafa setup", "First time setup"], ["Aaj due qistain", "Instalments due today"], ["Aaj ki cash sale", "Today's cash sale"], ["Aaj ki wasooli", "Today's collection"], ["Aaj ki sales", "Today's sales"], ["Ya mobile cash par", "Or mobile for cash"], ["khali = stock wali", "empty = stock price"], ["khali = wahi", "empty = same"], ["Khareed qeemat", "Buying price"], ["Qeemat likhein", "Enter price"], ["Raqam likhein", "Enter amount"], ["Naam likhein", "Enter name"], ["Naam aur phone zaroori hai", "Name and phone are required"], ["Mobile chunein", "Select a mobile"], ["Abhi khali hai", "Empty for now"], ["Abhi koi nahi", "None yet"], ["Wasool ho gaya", "Collected"], ["Save ho gaya", "Saved"], ["Save nahi hua:", "Not saved:"], ["Add ho gaya", "Added"], ["Backup aa gaya", "Backup restored"], ["File theek nahi", "Invalid file"], ["PIN ghalat hai", "Wrong PIN"], ["PIN likhein", "Enter PIN"], ["Shuru karein", "Start"], ["Save karein", "Save"], ["Wasool karein", "Collect"], ["Band karein", "Close"], ["Delete karein\\?", "Delete?"], ["Account delete", "Delete account"], ["Customer delete", "Delete customer"], ["Dukaan ka naam", "Shop name"], ["Pata \\(address\\)", "Address"], ["Naya Malik PIN", "New Owner PIN"], ["Naya Staff PIN", "New Staff PIN"], ["\\+ Naya customer", "+ New customer"], ["\\+ Mobile add", "+ Add mobile"], ["-- chunein --", "-- select --"], ["Late qistain", "Late instalments"], ["Late raqam", "Late amount"], ["Late customers", "Late customers"], ["Jurmana mila", "Fines received"], ["Advance mila", "Advance received"], ["Kul munafa", "Total profit"], ["Abhi tak", "Overall so far"], ["Active accounts", "Active accounts"], ["Bik chuke", "Sold"], ["Form saaf", "Clear form"], ["Qist wasooli", "Instalment collection"], ["Qist Wasooli", "Receive Instalment"], ["Qist par Mobile", "New Instalment Sale"], ["Purana Record", "Old Record"], ["Purana record", "Old record"], ["Qist wasool", "Collect instalment"], ["Wasooliyan", "Payments"], ["Kitne mahine", "How many months"], ["Munafa %", "Profit %"], ["Har mahine qist:", "Monthly instalment:"], ["Malik login", "Owner login"], ["Staff login", "Staff login"], ["qist late", "instalment(s) late"], ["Aaj due", "Due today"], ["Agli qist:", "Next instalment:"], ["Agli:", "Next:"], ["Mukammal", "Completed"], ["Ab tak ada:", "Paid so far:"], ["Pehle ada:", "Paid earlier:"], ["Baqi kul:", "Total remaining:"], ["Late jurmana:", "Late fine:"], ["Qist ada:", "Instalment paid:"], ["QIST RECEIPT", "INSTALMENT RECEIPT"], ["NAYA QIST ACCOUNT", "NEW INSTALMENT ACCOUNT"], ["ACCOUNT STATEMENT", "ACCOUNT STATEMENT"], ["Account MUKAMMAL", "Account COMPLETED"], ["CASH BILL", "CASH BILL"], ["Shukriya!", "Thank you!"], ["Tareekh:", "Date:"], ["Cheez:", "Item:"], ["Zamin:", "Guarantor:"], ["Pata:", "Address:"], ["Munafa:", "Profit:"], ["Baqi:", "Remaining:"], ["Kul:", "Total:"], ["KUL:", "TOTAL:"], ["Ada:", "Paid:"], ["=Dhoondein", "Search"], ["=Tadaad", "Quantity"], ["=Raqam", "Amount"], ["=Tareekh", "Date"], ["=Mahina", "Month"], ["=Naam", "Name"], ["=Pata", "Address"], ["=Khali", "Empty"], ["=Saaf", "Clear"], ["=Wapas", "Back"], ["=Wasool", "Collect"], ["=Qist", "Instalment"], ["=Ada", "Paid"], ["ADA", "PAID"], ["=Koi nahi", "None"], ["Cash qeemat", "Cash price"], ["jurmana", "fine"], ["khareed", "purchase"], ["baqi", "remaining"], ["Jaise:", "e.g."], ["Phone number", "Phone number"], ["qist", "instalment"], ["wasooli", "payment"], ["qistain", "instalments"]].map(([a,b])=>a[0]==='='?[new RegExp('^(\\s*)'+a.slice(1)+'(?=\\s*$)'),b]:[new RegExp('(^|[^A-Za-z])'+a+'(?![A-Za-z])','g'),b]);
+function tr(t){if(lang!=='en'||!t)return t;let r=String(t);for(const[re,b]of DICT)r=r.replace(re,(m,pre,...g)=>pre+b.replace(/\$(\d)/g,(x,i)=>g[i-1]));return r}
+const trDone=new WeakMap();
+function trDom(root){if(lang!=='en'||!root)return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){if(trDone.get(n)===n.nodeValue)continue;if(n.parentElement&&n.parentElement.id==='receipt')continue;const t=tr(n.nodeValue);if(t!==n.nodeValue)n.nodeValue=t;trDone.set(n,n.nodeValue)}
+ root.querySelectorAll('[placeholder]').forEach(e=>{if(e.dataset.tr)return;e.placeholder=tr(e.placeholder);e.dataset.tr=1})}
+let trBusy=false;new MutationObserver(()=>{if(trBusy)return;trBusy=true;trDom($('app'));trDom($('sheet'));trBusy=false}).observe(document.body,{childList:true,subtree:true});
+const _al=window.alert.bind(window),_cf=window.confirm.bind(window),_pr=window.prompt.bind(window);
+window.alert=t=>_al(tr(t));window.confirm=t=>_cf(tr(t));window.prompt=(t,d)=>_pr(tr(t),d);
+function setLang(l){render()}
+function langBtn(){return ''}
+
+
+// ---------- Bottom navigation ----------
+const ICON={home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
+ users:'<circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3-6 7-6s7 2.5 7 6"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14c2.5.6 4 2.8 4 6"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',stock:'<rect x="4" y="3" width="6" height="18" rx="2"/><rect x="14" y="8" width="6" height="13" rx="2"/>',
+ more:'<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>'};
+const svg=k=>`<svg viewBox="0 0 24 24">${ICON[k]}</svg>`;
+function bottomNav(){const on=k=>k.includes(tab)?'on':'';
+ return`<nav class="bottom"><button class="${on(['home'])}" onclick="go('home')">${svg('home')}<span>Aaj</span></button>
+ <button class="${on(['customers'])}" onclick="go('customers')">${svg('users')}<span>Grahak</span></button>
+ <button class="plus" onclick="plusMenu()">${svg('plus')}</button>
+ <button class="${on(['stock'])}" onclick="go('stock')">${svg('stock')}<span>Stock</span></button>
+ <button class="${on(['reports','old','settings','staff','dealers','investors'])}" onclick="moreMenu()">${svg('more')}<span>Aur</span></button></nav>`}
+function sheetGo(t){closeM();go(t)}
+function plusMenu(){$('sheet').innerHTML=`<h2>Kya karna hai?</h2><div class="tiles">
+ <button class="tile" onclick="sheetGo('wasooli')"><span>💰</span>Qist Wasool</button>
+ <button class="tile" onclick="sheetGo('qist')"><span>📱</span>Qist par Mobile</button>
+ <button class="tile" onclick="sheetGo('sale')"><span>🛒</span>Cash Sale</button></div>
+ <button class="btn sec full" onclick="closeM()">Band karein</button>`;$('modal').classList.add('show')}
+function moreMenu(){const o=isOwner();$('sheet').innerHTML=`<h2>Aur</h2><div class="tiles">
+ ${o?`<button class="tile" onclick="sheetGo('staff')"><span>🧑‍💼</span>Staff</button><button class="tile" onclick="sheetGo('dealers')"><span>🚚</span>Dealer</button>${cloudOn()?`<button class="tile" onclick="sheetGo('investors')"><span>🤝</span>Investors</button>`:''}<button class="tile" onclick="sheetGo('reports')"><span>📊</span>Reports</button><button class="tile" onclick="sheetGo('old')"><span>📒</span>Purana Record</button><button class="tile" onclick="sheetGo('settings')"><span>⚙️</span>Settings</button>`:''}
+ <button class="tile" onclick="closeM();logout()"><span>🚪</span>Logout</button></div>
+ <button class="btn sec full" onclick="closeM()">Band karein</button>`;$('modal').classList.add('show')}
+
+// ---------- Setup / Login ----------
+function render(){
+  if(window.__clBoot){$('app').innerHTML='<div class="login card"><h2>⏳</h2></div>';return}
+  if(cloudOn()){
+    if(!CL.member||!role)return renderCloudLogin();
+    if(CL.member.role==='investor')return renderInvestorPortal();
+    if(CL.member.role==='admin')return renderSuperAdmin();
+    if(!db){$('app').innerHTML=`<div class="login card"><h2>⏳ ${'Loading data...'}</h2><p class="muted">${esc(CL.err)}</p><button class="btn sec full" onclick="cloudSync(true)">Try again</button><button class="btn sec full" onclick="cloudLogout()">Logout</button></div>`;return}
+  }else{
+  if(!db){return renderSetup()}
+  if(!role){return renderLogin()}
+  }
+
+  $('app').innerHTML=`<header><div style="display:flex;gap:10px;align-items:center"><button class="btn sec sm" style="font-size:20px;padding:4px 12px" onclick="sideMenu()" title="Menu">☰</button><div><b>${esc(db.settings.shop)}</b><br><small>${isOwner()?(cloudOn()?esc(whoName())+' (Malik)':'Malik login'):esc(whoName())+' (Staff)'}</small>${cloudOn()?' <small id="cloudst" onclick="cloudSync(true)" style="cursor:pointer"></small>':''}</div></div><div>${langBtn()} <button class="btn sec sm" onclick="logout()">Logout</button></div></header>
+  <main id="main"></main>${bottomNav()}`;
+  (views[tab]||views.home)();
+  if(cloudOn())cloudBadge();
+}
+function go(t){tab=t;render();scrollTo(0,0)}
+function logout(){if(cloudOn())return cloudLogout();setRole(null);render()}
+function renderSetup(){
+  $('app').innerHTML=`<div class="login card"><div style="text-align:right">${langBtn()}</div><h2>Pehli dafa setup</h2>
+  <label>Dukaan ka naam</label><input id="s_shop" placeholder="Jaise: Ali Mobile Zone">
+  <label>Phone number</label><input id="s_phone" inputmode="tel">
+  <label>Pata (address)</label><input id="s_addr">
+  <label>Malik PIN (sirf aap)</label><input id="s_op" type="password" inputmode="numeric">
+  <label>Staff PIN</label><input id="s_sp" type="password" inputmode="numeric">
+  <button class="btn full" onclick="doSetup()">Shuru karein</button></div>`;
+}
+function doSetup(){
+  if(!val('s_shop')||!val('s_op')||!val('s_sp'))return alert('Naam, Malik PIN aur Staff PIN zaroori hain');
+  if(val('s_op')===val('s_sp'))return alert('Malik aur Staff ka PIN alag rakhein');
+  db={settings:{shop:val('s_shop'),phone:val('s_phone'),address:val('s_addr'),ownerPin:val('s_op'),defaultPercent:20,defaultFine:0},staff:[{id:uid(),name:'Staff',phone:'',pin:val('s_sp'),active:true}],dealers:[],dealerTx:[],
+      accessories:[],mobiles:[],models:{},customers:[],plans:[],sales:[]};
+  save();setRole('owner');render();
+}
+function renderLogin(){
+  $('app').innerHTML=`<div class="login card"><div style="text-align:right">${langBtn()}</div><h2>${esc(db.settings.shop)}</h2>
+  <label>PIN likhein</label><input id="pin" type="password" inputmode="numeric" onkeydown="if(event.key==='Enter')doLogin()">
+  <button class="btn full" onclick="doLogin()">Login</button></div>`;
+  setTimeout(()=>$('pin')?.focus(),50);
+}
+function doLogin(){const p=val('pin');if(p===db.settings.ownerPin)setRole('owner');else{const st=db.staff.find(x=>x.active&&x.pin===p);if(st)setRole('staff',st.id);else return alert('PIN ghalat hai')}tab='home';render()}
+
+// ---------- Views ----------
+const views={};
+function planRow(p){const c=cust(p.customerId),st=status(p),nx=nextDue(p);return`<div class="item"><div onclick="custDetail('${c.id}')" style="cursor:pointer;flex:1"><b>${esc(c?.name)}</b> <span class="tag ${st.c}">${st.t}</span><br><span class="muted">${esc(p.item)} · ${esc(c?.phone)}${st.lateAmt?' · baqi '+rs(st.lateAmt)+(st.days?' · '+st.days+' din':''):' · qist '+rs(nx?.amount-nx?.paid)}</span><br><span class="muted" style="color:#4f46e5">Poori history ›</span></div><div><button class="btn wa sm" onclick="remind('${p.id}')">WhatsApp</button><button class="btn sm" onclick="openPay('${p.id}')">Wasool</button></div></div>`}
+function homeData(){const t=today();const active=db.plans.filter(p=>remaining(p)>0);
+ return{t,late:active.filter(p=>status(p).c==='late').sort((a,b)=>status(b).days-status(a).days),due:active.filter(p=>status(p).c==='due'),
+  pays:db.plans.flatMap(p=>p.payments.filter(x=>x.date===t).map(x=>({p,x}))),sales:db.sales.filter(s=>s.date===t),
+  week:active.filter(p=>{const st=status(p);if(st.c)return false;const nx=nextDue(p);const w=pd(t);w.setDate(w.getDate()+7);return nx&&nx.due>t&&nx.due<=ymd(w)}).sort((a,b)=>nextDue(a).due.localeCompare(nextDue(b).due)),
+  low:(HIDE_ACC?[]:db.accessories).filter(a=>a.qty<=3).sort((a,b)=>a.qty-b.qty),
+  monthPays:db.plans.flatMap(p=>p.payments.filter(x=>x.date.startsWith(t.slice(0,7))).map(x=>({p,x}))).sort((a,b)=>b.x.date.localeCompare(a.x.date)),
+  get monthColl(){return this.monthPays.reduce((a,o)=>a+o.x.amount+(o.x.fine||0),0)},
+  out:active.reduce((a,p)=>a+remaining(p),0),active}}
+views.home=()=>{
+  const h=homeData();
+  const coll=h.pays.reduce((a,o)=>a+o.x.amount+(o.x.fine||0),0),sale=h.sales.reduce((a,s)=>a+s.total,0);
+  const box=(k,label,v,col)=>`<button class="stat statbtn" onclick="homeOpen('${k}')"><span>${label}</span><b${col?` style="color:${col}"`:''}>${v}</b><i>Dekhein ›</i></button>`;
+  $('main').innerHTML=`<div class="card"><div class="stats">
+   ${box('coll','Aaj ki wasooli',rs(coll))}${box('sale','Aaj ki cash sale',rs(sale))}${box('due','Aaj due',h.due.length)}${box('late','Late customers',h.late.length)}</div></div>
+   <div class="card"><div class="stats">
+   ${box2('week','📅 Agle 7 din',h.week.length+' qist')}${box2('low','📦 Stock kam',h.low.length+(h.low.length===1?' cheez':' cheezein'))}
+   ${isOwner()?box2('month','💰 Is mahine ki wasooli',rs(h.monthColl))+box2('out','🏦 Logon ne dena hai',rs(h.out),'Asal: '+rs(principalTotal())+'<br>Munafa: '+rs(h.out-principalTotal()))+box2('maal','🏪 Dukaan ka maal',rs(stockValue().cost))+box2('dealer','🚚 Dealers ko dena',rs(dealerTotal())):''}</div></div>`;
+};
+function box2(k,label,v,sub){return`<button class="stat statbtn light" onclick="homeOpen('${k}')"><span>${label}</span><b>${v}</b>${sub?`<small class="sub">${sub}</small>`:''}<i>Dekhein ›</i></button>`}
+function homeOpen(k){const h=homeData();let title='',body='';
+ if(k==='due'){title='Aaj due qistain';body=h.due.map(planRow).join('')}
+ if(k==='late'){title='Late customers';body=h.late.map(planRow).join('')}
+ if(k==='coll'){title='Aaj ki wasooli';body=h.pays.map(({p,x})=>{const c=cust(p.customerId);return`<div class="item"><div onclick="custDetail('${c.id}')" style="cursor:pointer;flex:1"><b>${esc(c.name)}</b><br><span class="muted">${esc(p.item)} · ${esc(x.by)}${x.fine?' · jurmana '+rs(x.fine):''}</span><br><span class="muted" style="color:#4f46e5">Poori history ›</span></div><div><b>${rs(x.amount)}</b><br><button class="btn sec sm" onclick="showReceipt(payReceipt(db.plans.find(q=>q.id==='${p.id}'),db.plans.find(q=>q.id==='${p.id}').payments.find(y=>y.id==='${x.id}')),'${esc(c.phone)}')">Receipt</button></div></div>`}).join('');
+  body+=h.pays.length?`<h3>Kul: ${rs(h.pays.reduce((a,o)=>a+o.x.amount+(o.x.fine||0),0))}</h3>`:''}
+ if(k==='week'){title='Agle 7 din ki qistain';body=h.week.map(p=>{const c=cust(p.customerId),nx=nextDue(p);return`<div class="item"><div onclick="custDetail('${c.id}')" style="cursor:pointer;flex:1"><b>${esc(c.name)}</b> <span class="tag">${fmtD(nx.due)}</span><br><span class="muted">${esc(p.item)} · qist ${rs(nx.amount-nx.paid)}</span><br><span class="muted" style="color:#4f46e5">Poori history ›</span></div><div><button class="btn wa sm" onclick="remindAhead('${p.id}')">WhatsApp</button></div></div>`}).join('')}
+ if(k==='low'){title='Stock kam';const mobs=db.mobiles.filter(m=>m.status==='stock');const byModel={};mobs.forEach(m=>byModel[m.model]=(byModel[m.model]||0)+1);
+  body='<h3>Accessories (3 ya kam)</h3>'+(h.low.map(a=>`<div class="item"><b>${esc(a.name)}</b><span class="tag ${a.qty===0?'late':'due'}">${a.qty}</span></div>`).join('')||'<p class="muted">Sab theek hai</p>')+'<h3>Mobiles stock mein: '+mobs.length+'</h3>'+(Object.entries(byModel).map(([m,n])=>`<div class="item"><span>${esc(m)}</span><span class="tag ${n===1?'due':''}">${n}</span></div>`).join('')||'<p class="muted">Koi mobile nahi</p>')}
+ if(k==='month'){title='Is mahine ki wasooli';let last='';body=h.monthPays.map(({p,x})=>{const c=cust(p.customerId);const hd=x.date!==last?`<h3>${fmtD(x.date)} — ${rs(h.monthPays.filter(o=>o.x.date===x.date).reduce((a,o)=>a+o.x.amount+(o.x.fine||0),0))}</h3>`:'';last=x.date;return hd+`<div class="item"><div onclick="custDetail('${c.id}')" style="cursor:pointer;flex:1"><b>${esc(c.name)}</b><br><span class="muted">${esc(p.item)} · ${esc(x.by)}</span></div><b>${rs(x.amount+(x.fine||0))}</b></div>`}).join('');body+=h.monthPays.length?`<h3>Kul: ${rs(h.monthColl)}</h3>`:''}
+ if(k==='maal'){title='Dukaan ka maal';const v=stockValue();body=`<table><tr><th></th><th>Piece</th><th>Khareed</th><th>Bechne par</th></tr><tr><td><b>Accessories</b></td><td>${v.accQty}</td><td>${rs(v.accCost)}</td><td>${rs(v.accPrice)}</td></tr><tr><td><b>Mobiles</b></td><td>${v.mobQty}</td><td>${rs(v.mobCost)}</td><td>${rs(v.mobPrice)}</td></tr><tr><td><b>Kul</b></td><td>${v.accQty+v.mobQty}</td><td><b>${rs(v.cost)}</b></td><td><b>${rs(v.price)}</b></td></tr></table><p class="muted">Sab bik jaye to takreeban munafa: ${rs(v.price-v.cost)}</p>`}
+ if(k==='dealer'){title='Dealers ko dena';body=db.dealers.map(d=>`<div class="item" onclick="closeM();go('dealers');setTimeout(()=>dealerDetail('${d.id}'),50)" style="cursor:pointer"><div><b>${esc(d.name)}</b><br><span class="muted">${esc(d.phone)}</span></div><b>${rs(dealerBal(d.id))}</b></div>`).join('')+`<h3>Kul: ${rs(dealerTotal())}</h3>`}
+ if(k==='out'){title='Logon ne dena hai';const arr=h.active.slice().sort((a,b)=>remaining(b)-remaining(a));const pr=principalTotal();body=`<div class="stats"><div class="stat"><span>Kul lena hai (munafa samet)</span><b>${rs(h.out)}</b></div><div class="stat"><span>Asal raqam (principal)</span><b>${rs(pr)}</b></div><div class="stat"><span>Munafa jo aana hai</span><b style="color:#4f46e5">${rs(h.out-pr)}</b></div><div class="stat"><span>Accounts</span><b>${arr.length}</b></div></div><h3>Customers</h3>`+arr.map(p=>{const c=cust(p.customerId),st=status(p);return`<div class="item"><div onclick="custDetail('${c.id}')" style="cursor:pointer;flex:1"><b>${esc(c.name)}</b> <span class="tag ${st.c}">${st.t}</span><br><span class="muted">${esc(p.item)}</span></div><b>${rs(remaining(p))}</b></div>`}).join('')}
+ if(k==='sale'){title='Aaj ki cash sale';body=h.sales.slice().reverse().map(s=>`<div class="item"><div>${s.items.map(i=>esc(i.name)+' x'+i.qty).join(', ')}<br><span class="muted">${esc(s.by)}${s.discount?' · discount '+rs(s.discount):''}</span></div><div><b>${rs(s.total)}</b><br><button class="btn sec sm" onclick="saleReceipt('${s.id}')">Receipt</button></div></div>`).join('');
+  body+=h.sales.length?`<h3>Kul: ${rs(h.sales.reduce((a,s)=>a+s.total,0))}</h3>`:''}
+ $('sheet').innerHTML=`<h2>${title}</h2>${body||'<p class="muted">Koi nahi</p>'}<button class="btn sec full" onclick="closeM()">Band karein</button>`;$('modal').classList.add('show')}
+
+// Accessories sale
+// ---------- Search picker (likh kar dhoondein) ----------
+const PK={};
+function pickerHtml(id,ph,scanBtn){return`<div class="scanrow"><input id="${id}_s" placeholder="${ph}" autocomplete="off" oninput="pkRun('${id}')" onfocus="pkRun('${id}')">${scanBtn||''}</div><div id="${id}_l" class="sugg"></div><div id="${id}_c"></div><input type="hidden" id="${id}">`}
+function pkRun(id){const cfg=PK[id];const q=val(id+'_s').toLowerCase();const box=$(id+'_l');if(!box)return;
+ let res=cfg.source(q).slice(0,8);let h=res.map((r,k)=>`<button class="sg" onclick="pkPick('${id}',${k})"><b>${esc(r.label)}</b><span>${esc(r.sub||'')}</span></button>`).join('');
+ if(q&&cfg.onNew)h+=`<button class="sg new" onclick="PK['${id}'].onNew(val('${id}_s'))"><b>➕ "${esc(val(id+'_s'))}" haath se add karein</b><span>Stock mein nahi hai to naam aur qeemat khud likhein</span></button>`;
+ if(q&&!res.length&&!cfg.onNew)h='<p class="muted">Kuch nahi mila</p>';
+ cfg._res=res;box.innerHTML=h}
+function pkPick(id,k){const r=PK[id]._res[k];PK[id].onPick(r);}
+function pkChoose(id,r){$(id).value=r.id;$(id+'_s').value='';$(id+'_l').innerHTML='';$(id+'_c').innerHTML=`<div class="chip">✔ <b>${esc(r.label)}</b> <span class="muted">${esc(r.sub||'')}</span><button onclick="pkClear('${id}')">✕</button></div>`;$(id+'_s').parentElement.style.display='none';if(PK[id].afterChoose)PK[id].afterChoose(r)}
+function pkClear(id){$(id).value='';$(id+'_c').innerHTML='';$(id+'_s').parentElement.style.display='';if(PK[id].afterClear)PK[id].afterClear()}
+const custSource=q=>db.customers.filter(c=>!q||(c.name+' '+c.phone+' '+c.cnic).toLowerCase().includes(q)).map(c=>({id:c.id,label:c.name,sub:c.phone+(c.cnic?' · '+c.cnic:'')}));
+const mobSource=q=>db.mobiles.filter(m=>m.status==='stock'&&(!q||(m.model+' '+m.imei).toLowerCase().includes(q))).map(m=>({id:m.id,label:m.model,sub:'IMEI '+m.imei+' · '+rs(m.price),m}));
+
+// ---------- Cash sale ----------
+let cart=[];
+views.sale=()=>{
+  $('main').innerHTML=`<div class="card"><h2>🛒 Cash sale</h2>
+   <div class="steps"><span>1</span> Cheez dhoondein &nbsp; <span>2</span> Tadaad / qeemat theek karein &nbsp; <span>3</span> Mukammal dabayein</div>
+   <label>Kya bechna hai? Naam, model ya IMEI likhein</label>
+   ${pickerHtml('cs','Jaise: charger, cover, Spark 20 ...',`<button class="btn sec" onclick="scan(v=>{const m=db.mobiles.find(x=>x.status==='stock'&&x.imei===v.replace(/\\D/g,''));if(m)saleAdd({m});else alert('Ye IMEI stock mein nahi mila: '+v)})">📷</button>`)}
+   <div id="cartbox"></div></div>
+   <div class="card"><h2>Aaj ki sales</h2>${db.sales.filter(s=>s.date===today()).reverse().map(s=>`<div class="item"><div>${s.items.map(i=>esc(i.name)).join(', ')}<br><span class="muted">${esc(s.by)}</span></div><div><b>${rs(s.total)}</b> <button class="btn sec sm" onclick="saleReceipt('${s.id}')">Receipt</button></div></div>`).join('')||'<p class="muted">Koi nahi</p>'}</div>`;
+  PK.cs={source:q=>!q?[]:[...(HIDE_ACC?[]:db.accessories).filter(a=>a.qty>0&&a.name.toLowerCase().includes(q)).map(a=>({label:a.name,sub:'Stock: '+a.qty+' · '+rs(a.price),a})),...mobSource(q)],
+   onPick:saleAdd,onNew:t=>{cart.push({name:t,qty:1,price:0,cost:0,manual:true});$('cs_s').value='';$('cs_l').innerHTML='';renderCart(true)}};
+  renderCart();
+};
+function saleAdd(r){
+  if(r.a){const a=r.a;const ex=cart.find(c=>c.accId===a.id);if(ex){if(ex.qty+1>a.qty)return alert('Stock mein sirf '+a.qty+' hain');ex.qty++}else cart.push({accId:a.id,name:a.name,qty:1,price:a.price,cost:a.cost||0,max:a.qty})}
+  if(r.m){const m=r.m;if(cart.some(c=>c.mobId===m.id))return toast('Pehle se bill mein hai');cart.push({mobId:m.id,name:m.model+' ('+m.imei+')',qty:1,price:m.price,cost:m.cost||0,max:1})}
+  $('cs_s').value='';$('cs_l').innerHTML='';renderCart();
+}
+function cartQty(i,d){const c=cart[i];const n=c.qty+d;if(n<1)return;if(c.max&&n>c.max)return alert('Stock mein sirf '+c.max+' hain');c.qty=n;renderCart()}
+function cartPrice(i,v){cart[i].price=parseFloat(v)||0;renderTotals()}
+function renderTotals(){const sub=cart.reduce((a,c)=>a+c.price*c.qty,0),d=num('c_disc');const e=$('c_tot');if(e)e.textContent=rs(sub-d)}
+function renderCart(focusLast){const b=$('cartbox');if(!b)return;
+  if(!cart.length){b.innerHTML='<div class="empty">Bill abhi khali hai. Upar likh kar cheez chunein.</div>';return}
+  const disc=$('c_disc')?.value||0,ph=$('c_ph')?.value||'';
+  b.innerHTML=`<h3>Bill</h3>${cart.map((c,i)=>`<div class="cartrow"><div class="cn"><b>${esc(c.name)}</b>${c.manual?' <span class="tag">haath se</span>':''}<button class="x" onclick="cart.splice(${i},1);renderCart()">✕</button></div>
+   <div class="cq">${c.mobId?'<span class="muted">1 mobile</span>':`<button onclick="cartQty(${i},-1)">−</button><b>${c.qty}</b><button onclick="cartQty(${i},1)">+</button>`}
+   <span class="muted">x</span><input type="number" id="cp_${i}" value="${c.price||''}" placeholder="Qeemat" oninput="cartPrice(${i},this.value)"></div></div>`).join('')}
+   <div class="row"><div><label>Discount (Rs)</label><input id="c_disc" type="number" value="${disc}" oninput="renderTotals()"></div><div><label>Customer phone (WhatsApp ke liye)</label><input id="c_ph" inputmode="tel" value="${esc(ph)}"></div></div>
+   <div class="totbar"><span>Total</span><b id="c_tot"></b></div><button class="btn full big" onclick="finishSale()">✔ Sale mukammal karein</button>`;
+  renderTotals();if(focusLast)setTimeout(()=>$('cp_'+(cart.length-1))?.focus(),50)}
+function finishSale(){
+  if(!cart.length)return alert('Bill khali hai');if(cart.some(c=>!(c.price>0)))return alert('Har cheez ki qeemat likhein');
+  const disc=num('c_disc');const sub=cart.reduce((a,c)=>a+c.price*c.qty,0);
+  const s={id:uid(),date:today(),items:cart,total:sub-disc,discount:disc,cost:cart.reduce((a,c)=>a+c.cost*c.qty,0),by:whoName(),phone:val('c_ph')};
+  cart.forEach(c=>{if(c.accId){db.accessories.find(a=>a.id===c.accId).qty-=c.qty}if(c.mobId){const m=db.mobiles.find(x=>x.id===c.mobId);m.status='sold';m.soldTo='Cash sale'}});
+  db.sales.push(s);cart=[];save();views.sale();saleReceipt(s.id);
+}
+
+// Instalment sale
+views.qist=()=>{
+  const mob=db.mobiles.filter(m=>m.status==='stock').map(m=>`<option value="${m.id}">${esc(m.model)} · ${esc(m.imei)} - ${rs(m.price)}</option>`).join('');
+  const custs=db.customers.map(c=>`<option value="${c.id}">${esc(c.name)} · ${esc(c.phone)}</option>`).join('');
+  $('main').innerHTML=`<div class="card"><h2>📱 Mobile qist par dein</h2>
+   <h3>1. Customer</h3><label>Purana customer? Naam ya phone likhein. Naya ho to neeche form bharein.</label>${pickerHtml('q_c','Naam ya phone ...')}<div id="q_risk"></div>
+   <div id="newc">${custForm('q')}</div>
+   <h3>2. Mobile</h3><label>Model ya IMEI likhein, ya 📷 scan karein</label>${pickerHtml('q_m','Jaise: Spark 20 ya IMEI ...',`<button class="btn sec" onclick="scan(v=>pickImei('q_m',v),true)">📷</button>`)}
+   <h3>3. Qist ka hisaab</h3>
+   <div class="row"><div><label>Cash qeemat</label><input id="q_cash" type="number" oninput="qCalc()"></div><div><label>Munafa %</label><input id="q_pct" type="number" value="${db.settings.defaultPercent}" oninput="qCalc()"></div></div>
+   <div class="row"><div><label>Advance</label><input id="q_adv" type="number" value="0" oninput="qCalc()"></div><div><label>Kitne mahine</label><input id="q_mon" type="number" value="6" oninput="qCalc()"></div></div>
+   <label>Pehli qist ki tareekh</label><input id="q_start" type="date" value="${addMonths(today(),1)}">
+   <div class="card" style="background:#eef2ff;margin-top:10px" id="q_sum">Qeemat likhein</div>
+   <button class="btn full big" onclick="saveQist()">✔ Save karein</button></div>`;
+  PK.q_c={source:custSource,onPick:r=>pkChoose('q_c',r),afterChoose:()=>{$('newc').style.display='none';qRisk()},afterClear:()=>{$('newc').style.display='block';qRisk()}};
+  PK.q_m={source:mobSource,onPick:r=>pkChoose('q_m',r),afterChoose:qFill,afterClear:qFill};
+};
+function custForm(p){const rk=p==='q'?' onchange="qRisk()"':'';return`<label>Naam *</label><input id="${p}_name"><div class="row"><div><label>Phone *</label><input id="${p}_phone" inputmode="tel"${rk}></div><div><label>CNIC</label><input id="${p}_cnic" inputmode="numeric"${rk}></div></div><label>Pata</label><input id="${p}_addr">
+ <h3>Guarantor (zamin)</h3><label>Naam</label><input id="${p}_gname"><div class="row"><div><label>Phone</label><input id="${p}_gphone" inputmode="tel"></div><div><label>CNIC</label><input id="${p}_gcnic" inputmode="numeric"${rk}></div></div>${photoInputs(p)}`}
+function readCust(p){return{id:uid(),name:val(p+'_name'),phone:val(p+'_phone'),cnic:val(p+'_cnic'),address:val(p+'_addr'),gName:val(p+'_gname'),gPhone:val(p+'_gphone'),gCnic:val(p+'_gcnic'),created:today()}}
+function qFill(){const m=db.mobiles.find(x=>x.id===val('q_m'));if(m){$('q_cash').value=m.price}qCalc()}
+function qCalc(){const cash=num('q_cash'),pct=num('q_pct'),adv=num('q_adv'),mon=Math.max(1,num('q_mon'));if(!cash){$('q_sum').textContent='Qeemat likhein';return}
+ const total=Math.round(cash*(1+pct/100));const rest=total-adv;const per=Math.ceil(rest/mon/10)*10;
+ $('q_sum').innerHTML=`Qist wali kul qeemat: <b>${rs(total)}</b><br>Advance ke baad baqi: <b>${rs(rest)}</b><br>Har mahine qist: <b>${rs(per)}</b> x ${mon}`}
+function saveQist(){
+  let cid=val('q_c');
+  const rk=(cid?riskCheck({exclude:cid}):riskCheck({cnic:val('q_cnic'),phone:val('q_phone'),gCnic:val('q_gcnic')})).filter(r=>r.bad);
+  if(rk.length&&!confirm(rk.map(r=>r.t).join('\n')+'\n\nPhir bhi mobile qist par dena hai?'))return;
+  let newCust=null;if(!cid){const c=readCust('q');if(!c.name||!c.phone)return alert('Customer ka naam aur phone zaroori hai');newCust=c}
+  const cash=num('q_cash'),pct=num('q_pct'),adv=num('q_adv'),mon=Math.max(1,num('q_mon'));
+  if(!cash)return alert('Cash qeemat likhein');
+  const m=db.mobiles.find(x=>x.id===val('q_m'));
+  const total=Math.round(cash*(1+pct/100));if(adv>=total)return alert('Advance kul qeemat se kam hona chahiye');
+  const p={id:uid(),customerId:cid,mobileId:m?.id||null,item:m?(m.model+' · IMEI '+m.imei):'Mobile',cashPrice:cash,percent:pct,total,advance:adv,months:mon,cost:m?.cost||0,date:today(),schedule:makeSchedule(total-adv,mon,val('q_start')||addMonths(today(),1)),payments:[],by:whoName()};
+  if(!m&&!confirm('Stock se mobile nahi chuna. Phir bhi save karein?'))return;
+  if(newCust){db.customers.push(newCust);cid=newCust.id;p.customerId=cid;commitPhotos('q',cid)}
+  if(m){m.status='sold';m.soldTo=cust(cid).name}
+  db.plans.push(p);save();toast('Save ho gaya');
+  showReceipt(planReceipt(p,'Naya qist account'),cust(cid).phone);go('customers');
+}
+
+// Wasooli
+views.wasooli=()=>{
+  $('main').innerHTML=`<div class="card"><h2>Qist wasooli</h2><input id="w_s" placeholder="Naam, phone ya IMEI se dhoondein" oninput="wList()"><div id="w_l"></div></div>`;wList();
+};
+function wList(){const q=val('w_s').toLowerCase();const arr=db.plans.filter(p=>remaining(p)>0).filter(p=>{const c=cust(p.customerId);return!q||(c?.name+' '+c?.phone+' '+p.item).toLowerCase().includes(q)});
+ $('w_l').innerHTML=arr.map(p=>{const c=cust(p.customerId),st=status(p);return`<div class="item"><div><b>${esc(c?.name)}</b> <span class="tag ${st.c}">${st.t}</span><br><span class="muted">${esc(p.item)} · baqi ${rs(remaining(p))}</span></div><button class="btn sm" onclick="openPay('${p.id}')">Wasool</button></div>`}).join('')||'<p class="muted">Koi active qist nahi</p>'}
+function openPay(pid){
+  const p=db.plans.find(x=>x.id===pid),c=cust(p.customerId),nx=nextDue(p),st=status(p);
+  const sugg=st.lateAmt?st.lateAmt:(nx.amount-nx.paid);
+  $('sheet').innerHTML=`<h2>${esc(c.name)} — qist wasooli</h2><p class="muted">${esc(p.item)}<br>Baqi kul: <b>${rs(remaining(p))}</b> · ${st.t}</p>
+  <label>Raqam</label><input id="p_amt" type="number" value="${sugg}">
+  <label>Late jurmana (optional)</label><input id="p_fine" type="number" value="${st.c==='late'&&db.settings.defaultFine?db.settings.defaultFine:0}">
+  <label>Note</label><input id="p_note">
+  <button class="btn full" onclick="doPay('${pid}')">Wasool karein</button><button class="btn sec full" onclick="closeM()">Wapas</button>`;
+  $('modal').classList.add('show');
+}
+function doPay(pid){
+  const p=db.plans.find(x=>x.id===pid);const amt=num('p_amt'),fine=num('p_fine');
+  if(amt<=0&&fine<=0)return alert('Raqam likhein');if(amt>remaining(p))return alert('Raqam baqi se zyada hai ('+rs(remaining(p))+')');
+  applyPayment(p,amt);const pay={id:uid(),date:today(),amount:amt,fine,note:val('p_note'),by:whoName()};p.payments.push(pay);save();
+  closeM();toast('Wasool ho gaya');showReceipt(payReceipt(p,pay),cust(p.customerId).phone);render();
+}
+
+// Customers
+views.customers=()=>{
+  $('main').innerHTML=`<div class="card"><h2>Customers</h2><input id="cs" placeholder="Dhoondein" oninput="cList()"><div id="cl"></div></div>`;cList();
+};
+function cList(){const q=val('cs').toLowerCase();$('cl').innerHTML=db.customers.filter(c=>!q||(c.name+' '+c.phone+' '+c.cnic).toLowerCase().includes(q)).map(c=>{const ps=db.plans.filter(p=>p.customerId===c.id);const rem=ps.reduce((a,p)=>a+remaining(p),0);return`<div class="item" onclick="custDetail('${c.id}')"><div><b>${esc(c.name)}</b><br><span class="muted">${esc(c.phone)} · ${ps.length} account</span></div><b>${rem?rs(rem):'<span class="tag ok">Saaf</span>'}</b></div>`}).join('')||'<p class="muted">Koi customer nahi</p>'}
+function custDetail(cid){
+  const c=cust(cid);const ps=db.plans.filter(p=>p.customerId===cid);
+  $('sheet').innerHTML=`<h2>${esc(c.name)} ${c.defaulter?'<span class="tag late">🚩 DEFAULTER</span>':''}</h2><p class="muted">Phone: ${esc(c.phone)}<br>CNIC: ${esc(c.cnic)}<br>Pata: ${esc(c.address)}<br>Zamin: ${esc(c.gName)} ${esc(c.gPhone)} ${esc(c.gCnic)}</p>
+  <div class="phgrid small">${PHOTO_SLOTS.map(([k,l])=>`<div class="phslot"><img id="cp_${k}" alt="" onclick="viewPhoto(this.src)"><label><span>📷 ${l}</span><input type="file" accept="image/*" capture="environment" style="display:none" onchange="replacePhoto('${cid}','${k}',this)"></label></div>`).join('')}</div>
+  ${ps.map(p=>{const st=status(p);return`<div class="card" style="border:1px solid #e2e8f0"><b>${esc(p.item)}</b> <span class="tag ${st.c}">${st.t}</span>${p.old?' <span class="tag">Purana record</span>':''}
+   <p class="muted">Kul: ${rs(p.total)} · Ada: ${rs(paidTotal(p))} · Baqi: <b>${rs(remaining(p))}</b>${isOwner()&&!p.old?'<br>Cash: '+rs(p.cashPrice)+' · '+p.percent+'%'+(p.cost?' · Munafa: '+rs(p.total-p.cost):''):''}</p>
+   ${monthTable(p)}
+   <h3>Wasooliyan</h3>${p.payments.map(x=>`<div class="item"><span>${fmtD(x.date)} · ${rs(x.amount)}${x.fine?' + jurmana '+rs(x.fine):''} <span class="muted">${esc(x.by)}</span></span><span><button class="btn sec sm" onclick="showReceipt(payReceipt(db.plans.find(q=>q.id==='${p.id}'),db.plans.find(q=>q.id==='${p.id}').payments.find(y=>y.id==='${x.id}')),'${esc(c.phone)}')">Receipt</button>${isOwner()?`<button class="btn red sm" onclick="delPay('${p.id}','${x.id}')">x</button>`:''}</span></div>`).join('')||'<p class="muted">Abhi koi nahi</p>'}
+   ${remaining(p)>0?`<button class="btn" onclick="openPay('${p.id}')">Qist wasool</button>`:''}<button class="btn sec" onclick="showReceipt(planReceipt(db.plans.find(q=>q.id==='${p.id}'),'Account statement'),'${esc(c.phone)}')">Statement</button><button class="btn sec" onclick="iqrarnama('${p.id}')">📄 Iqrarnama</button>${isOwner()?`<button class="btn red" onclick="delPlan('${p.id}')">Account delete</button>`:''}</div>`}).join('')}
+  <a class="btn wa" href="tel:${esc(c.phone)}">Call</a>${isOwner()?`<button class="btn ${c.defaulter?'sec':'red'}" onclick="toggleDefaulter('${cid}')">${c.defaulter?'Defaulter hatayein':'🚩 Defaulter mark'}</button><button class="btn red" onclick="delCust('${cid}')">Customer delete</button>`:''}<button class="btn sec full" onclick="closeM()">Band karein</button>`;
+  $('modal').classList.add('show');loadCustPhotos(cid);
+}
+function rebuild(p){p.schedule.forEach(s=>s.paid=0);applyPayment(p,p.payments.reduce((a,x)=>a+x.amount,0)+(p.openingInSchedule||0))}
+function delPay(pid,xid){if(!confirm('Ye wasooli delete karein?'))return;const p=db.plans.find(x=>x.id===pid);p.payments=p.payments.filter(x=>x.id!==xid);rebuild(p);save();custDetail(p.customerId)}
+function delPlan(pid){if(!confirm('Poora account delete? Wapas nahi aaye ga'))return;const p=db.plans.find(x=>x.id===pid);const m=db.mobiles.find(x=>x.id===p.mobileId);if(m&&confirm('Mobile wapas stock mein daalein?')){m.status='stock';delete m.soldTo}db.plans=db.plans.filter(x=>x.id!==pid);save();custDetail(p.customerId)}
+function delCust(cid){if(db.plans.some(p=>p.customerId===cid))return alert('Pehle is ke accounts delete karein');if(!confirm('Customer delete karein?'))return;db.customers=db.customers.filter(c=>c.id!==cid);save();closeM();render()}
+
+// Stock
+let mf={},af={};let stockTab='mob';
+views.stock=()=>{
+  const o=isOwner();
+  $('main').innerHTML=`<div class="row" style="margin-bottom:12px"><button class="btn ${stockTab==='mob'?'':'sec'}" style="margin:0" onclick="stockTab='mob';views.stock()">📱 Mobiles</button><button class="btn ${stockTab==='acc'?'':'sec'}" style="margin:0" onclick="stockTab='acc';views.stock()">🎧 Accessories</button></div>
+  ${stockTab==='mob'?`${o?`<div class="card"><h2>Mobile stock mein add</h2>
+  <label>Dabbe ka barcode (EAN) — scan karein</label><div class="scanrow"><input id="m_e" inputmode="numeric" value="${esc(mf.e)}" onchange="eanLookup()" onkeydown="if(event.key==='Enter'){eanLookup();$('m_i').focus()}"><button class="btn sec" onclick="scan(v=>{$('m_e').value=v;eanLookup()})">📷 Scan</button></div>
+  <p class="muted" id="m_info"></p>
+  <label>Model (RAM/storage/colour ke saath)</label><input id="m_m" value="${esc(mf.m)}" placeholder="Jaise: Tecno Spark 10 8/128 Black">
+  <label>IMEI — scan karein</label><div class="scanrow"><input id="m_i" inputmode="numeric" onkeydown="if(event.key==='Enter')addMob()"><button class="btn sec" onclick="scan(v=>{$('m_i').value=v},true)">📷 Scan</button></div>
+  <div class="row"><div><label>Khareed qeemat</label><input id="m_c" type="number" value="${mf.c||''}"></div><div><label>Cash qeemat</label><input id="m_p" type="number" value="${mf.p||''}"></div></div>${dealerFields('m',mf.dl,mf.pm)}
+  <button class="btn" onclick="addMob()">Add</button> <button class="btn sec" onclick="mf={};views.stock()">Form saaf</button>
+  <p class="muted">Ek hi model ke kai mobile: Add ke baad sirf agla IMEI scan karte jayein.</p></div>`:''}<div class="card"><h2>Mobiles (stock mein)</h2>${db.mobiles.filter(m=>m.status==='stock').map(m=>`<div class="item"><div><b>${esc(m.model)}</b><br><span class="muted">IMEI ${esc(m.imei)} · ${rs(m.price)}${o?' · khareed '+rs(m.cost):''}</span></div>${o?`<div><button class="btn sec sm" onclick="editMob('${m.id}')">Edit</button><button class="btn red sm" onclick="delMob('${m.id}')">x</button></div>`:''}</div>`).join('')||'<p class="muted">Khali</p>'}
+  <h3>Bik chuke</h3>${db.mobiles.filter(m=>m.status==='sold').slice(-20).reverse().map(m=>`<div class="item muted">${esc(m.model)} · ${esc(m.imei)} → ${esc(m.soldTo)}</div>`).join('')||'<p class="muted">Koi nahi</p>'}</div>`:`${o?`<div class="card"><h2>Accessory add karein</h2><label>Naam</label><input id="a_n" placeholder="Jaise: Type-C charger"><div class="row"><div><label>Tadaad</label><input id="a_q" type="number"></div><div><label>Khareed qeemat</label><input id="a_c" type="number"></div><div><label>Bechne ki qeemat</label><input id="a_p" type="number"></div></div>${dealerFields('a',af.dl,af.pm)}<button class="btn" onclick="addAcc()">Add</button></div>
+  `:''}<div class="card"><h2>Accessories</h2>${db.accessories.map(a=>`<div class="item"><div><b>${esc(a.name)}</b><br><span class="muted">${rs(a.price)}${o?' · khareed '+rs(a.cost):''}</span></div><div><span class="tag ${a.qty<=3?'late':''}">${a.qty}</span>${o?` <button class="btn sec sm" onclick="editAcc('${a.id}')">+/-</button><button class="btn sec sm" onclick="editAccFull('${a.id}')">Edit</button><button class="btn red sm" onclick="delAcc('${a.id}')">x</button>`:''}</div></div>`).join('')||'<p class="muted">Khali</p>'}</div>
+  `}`;
+};
+function addAcc(){if(!val('a_n'))return alert('Naam likhein');dealerBuy(val('a_dl'),num('a_q')*num('a_c'),val('a_pm'),val('a_n')+' x'+num('a_q'));af={dl:val('a_dl'),pm:val('a_pm')};const ex=db.accessories.find(a=>a.name.toLowerCase()===val('a_n').toLowerCase());if(ex){ex.qty+=num('a_q');if(num('a_c'))ex.cost=num('a_c');if(num('a_p'))ex.price=num('a_p')}else db.accessories.push({id:uid(),name:val('a_n'),qty:num('a_q'),cost:num('a_c'),price:num('a_p')});save();toast('Add ho gaya');views.stock()}
+function editAcc(id){const a=db.accessories.find(x=>x.id===id);const n=prompt(a.name+' — kitne add karein? (kam karne ke liye minus likhein, jaise -2)','');if(n===null)return;a.qty=Math.max(0,a.qty+(parseInt(n)||0));save();views.stock()}
+function editAccFull(id){const a=db.accessories.find(x=>x.id===id);
+ $('sheet').innerHTML=`<h2>Accessory edit</h2><label>Naam</label><input id="ea_n" value="${esc(a.name)}"><div class="row"><div><label>Tadaad</label><input id="ea_q" type="number" value="${a.qty}"></div><div><label>Khareed qeemat</label><input id="ea_c" type="number" value="${a.cost||0}"></div><div><label>Bechne ki qeemat</label><input id="ea_p" type="number" value="${a.price||0}"></div></div>
+ <button class="btn full" onclick="saveAccEdit('${id}')">Save karein</button><button class="btn sec full" onclick="closeM()">Wapas</button>`;$('modal').classList.add('show')}
+function saveAccEdit(id){const a=db.accessories.find(x=>x.id===id);if(!val('ea_n'))return alert('Naam likhein');a.name=val('ea_n');a.qty=Math.max(0,num('ea_q'));a.cost=num('ea_c');a.price=num('ea_p');save();closeM();toast('Save ho gaya');views.stock()}
+function editMob(id){const m=db.mobiles.find(x=>x.id===id);
+ $('sheet').innerHTML=`<h2>Mobile edit</h2><label>Model (RAM/storage/colour ke saath)</label><input id="em_m" value="${esc(m.model)}">
+ <label>IMEI</label><div class="scanrow"><input id="em_i" inputmode="numeric" value="${esc(m.imei)}"><button class="btn sec" onclick="const k=$('sheet').innerHTML;scan(v=>{editMob('${id}');$('em_i').value=v},true)">📷</button></div>
+ <label>Dabbe ka barcode (EAN)</label><input id="em_e" inputmode="numeric" value="${esc(m.ean||'')}">
+ <div class="row"><div><label>Khareed qeemat</label><input id="em_c" type="number" value="${m.cost||0}"></div><div><label>Cash qeemat</label><input id="em_p" type="number" value="${m.price||0}"></div></div>
+ <button class="btn full" onclick="saveMobEdit('${id}')">Save karein</button><button class="btn sec full" onclick="closeM()">Wapas</button>`;$('modal').classList.add('show')}
+function saveMobEdit(id){const m=db.mobiles.find(x=>x.id===id);const imei=val('em_i').replace(/\D/g,''),model=val('em_m'),ean=val('em_e');if(!model||!imei)return alert('Model aur IMEI zaroori hain');
+ if(db.mobiles.some(x=>x.id!==id&&x.imei===imei))return alert('Ye IMEI pehle se stock mein hai');if(imei.length!==15&&!confirm('IMEI 15 number ka hota hai, ye '+imei.length+' ka hai. Phir bhi save karein?'))return;
+ m.model=model;m.imei=imei;m.ean=ean;m.cost=num('em_c');m.price=num('em_p');if(ean)db.models[ean]={name:model,cost:m.cost,price:m.price};save();closeM();toast('Save ho gaya');views.stock()}
+function delAcc(id){if(confirm('Delete karein?')){db.accessories=db.accessories.filter(a=>a.id!==id);save();views.stock()}}
+function eanLookup(){const e=val('m_e');const m=db.models[e];if(e&&m){$('m_m').value=m.name;if(m.cost)$('m_c').value=m.cost;if(m.price)$('m_p').value=m.price;$('m_info').textContent='✔ Pehchana gaya: '+m.name}else if(e){$('m_info').textContent='Naya barcode — model ka naam likhein, agli dafa khud aa jaye ga';$('m_m').focus()}}
+function addMob(){const imei=val('m_i').replace(/\D/g,''),model=val('m_m'),ean=val('m_e');if(!model||!imei)return alert('Model aur IMEI zaroori hain');if(imei.length!==15&&!confirm('IMEI 15 number ka hota hai, ye '+imei.length+' ka hai. Phir bhi save karein?'))return;if(db.mobiles.some(m=>m.imei===imei))return alert('Ye IMEI pehle se stock mein hai');
+ db.mobiles.push({id:uid(),model,imei,ean,cost:num('m_c'),price:num('m_p'),status:'stock',added:today()});if(ean)db.models[ean]={name:model,cost:num('m_c'),price:num('m_p')};
+ dealerBuy(val('m_dl'),num('m_c'),val('m_pm'),model+' · '+imei);
+ mf={e:ean,m:model,c:num('m_c'),p:num('m_p'),dl:val('m_dl'),pm:val('m_pm')};save();toast('Add ho gaya: '+imei);views.stock();setTimeout(()=>$('m_i')?.focus(),50)}
+function pickImei(sel,v){v=(v||'').replace(/\D/g,'');const m=db.mobiles.find(x=>x.status==='stock'&&x.imei===v);if(!m)return alert('Ye IMEI stock mein nahi mila: '+v);if(PK[sel])pkChoose(sel,{id:m.id,label:m.model,sub:'IMEI '+m.imei+' · '+rs(m.price),m});else $(sel).value=m.id;toast(m.model)}
+function delMob(id){if(confirm('Delete karein?')){db.mobiles=db.mobiles.filter(m=>m.id!==id);save();views.stock()}}
+
+// Reports (owner)
+views.reports=()=>{
+  const ym=val('r_m')||today().slice(0,7);
+  const inM=d=>d&&d.startsWith(ym);
+  const sales=db.sales.filter(s=>inM(s.date));const saleTot=sales.reduce((a,s)=>a+s.total,0),saleProfit=sales.reduce((a,s)=>a+s.total-s.cost,0);
+  const newPlans=db.plans.filter(p=>!p.old&&inM(p.date));const planProfit=newPlans.reduce((a,p)=>a+(p.cost?p.total-p.cost:0),0);
+  let coll=0,fines=0,adv=newPlans.reduce((a,p)=>a+p.advance,0);db.plans.forEach(p=>p.payments.filter(x=>inM(x.date)).forEach(x=>{coll+=x.amount;fines+=x.fine||0}));
+  const out=db.plans.reduce((a,p)=>a+remaining(p),0);const lateAmt=db.plans.reduce((a,p)=>a+(status(p).lateAmt||0),0);
+  const stockVal=db.accessories.reduce((a,x)=>a+x.qty*x.cost,0)+db.mobiles.filter(m=>m.status==='stock').reduce((a,m)=>a+m.cost,0);
+  $('main').innerHTML=`<div class="card"><h2>Report</h2><label>Mahina</label><input id="r_m" type="month" value="${ym}" onchange="views.reports()">
+  <div class="stats" style="margin-top:10px">
+   <div class="stat"><span>Cash sale</span><b>${rs(saleTot)}</b></div><div class="stat"><span>Cash sale munafa</span><b>${rs(saleProfit)}</b></div>
+   <div class="stat"><span>Naye qist account</span><b>${newPlans.length}</b></div><div class="stat"><span>Qist munafa (naye accounts)</span><b>${rs(planProfit)}</b></div>
+   <div class="stat"><span>Advance mila</span><b>${rs(adv)}</b></div><div class="stat"><span>Qist wasooli</span><b>${rs(coll)}</b></div>
+   <div class="stat"><span>Jurmana mila</span><b>${rs(fines)}</b></div><div class="stat"><span>Kul munafa</span><b style="color:#4f46e5">${rs(saleProfit+planProfit+fines)}</b></div></div></div>
+  <div class="card"><h2>Kis ne kitna liya</h2><table><tr><th></th><th>Aaj</th><th>Is mahine</th></tr>${staffTable(ym)}</table><p class="muted">Qist wasooli + jurmana + advance + cash sale</p></div>
+  <div class="card"><h2>Abhi tak</h2><div class="stats"><div class="stat"><span>Bazaar mein paisa (baqi qistain)</span><b>${rs(out)}</b></div><div class="stat"><span>Is mein asal raqam</span><b>${rs(principalTotal())}</b></div><div class="stat"><span>Dealers ko dena</span><b style="color:#dc2626">${rs(dealerTotal())}</b></div><div class="stat"><span>Late raqam</span><b style="color:#dc2626">${rs(lateAmt)}</b></div><div class="stat"><span>Stock ki qeemat (khareed)</span><b>${rs(stockVal)}</b></div><div class="stat"><span>Active accounts</span><b>${db.plans.filter(p=>remaining(p)>0).length}</b></div></div></div>`;
+};
+
+function staffTable(ym){const t=today(),m={};const add=(by,d,a)=>{by=by||'—';m[by]=m[by]||{d:0,m:0};if(d===t)m[by].d+=a;if(d&&d.startsWith(ym))m[by].m+=a};
+ db.plans.forEach(p=>{if(!p.old)add(p.by,p.date,p.advance);p.payments.forEach(x=>add(x.by,x.date,x.amount+(x.fine||0)))});db.sales.forEach(s=>add(s.by,s.date,s.total));
+ return Object.entries(m).filter(([k,v])=>v.d||v.m).sort((a,b)=>b[1].m-a[1].m).map(([k,v])=>`<tr><td><b>${esc(k)}</b></td><td>${rs(v.d)}</td><td>${rs(v.m)}</td></tr>`).join('')||'<tr><td colspan=3 class="muted">Koi nahi</td></tr>'}
+// Old record (owner)
+views.old=()=>{
+  const custs=db.customers.map(c=>`<option value="${c.id}">${esc(c.name)} · ${esc(c.phone)}</option>`).join('');
+  $('main').innerHTML=`<div class="card"><h2>Purane customer ka record daalein</h2><p class="muted">Jo qist pehle se chal rahi hai, us ka baqi hisaab yahan daalein.</p>
+  <label>Customer pehle se app mein hai? Naam ya phone likhein. Naya ho to neeche form bharein.</label>${pickerHtml('o_c','Naam ya phone ...')}<div id="o_new">${custForm('o')}</div>
+  <label>Cheez (mobile model / IMEI)</label><input id="o_item">
+  <div class="row"><div><label>Kul qeemat (qist wali)</label><input id="o_tot" type="number"></div><div><label>Ab tak kitna ada kiya</label><input id="o_paid" type="number"></div></div>
+  <label>Munafa % (agar pata ho, asal raqam ke hisaab ke liye)</label><input id="o_pct" type="number" value="${db.settings.defaultPercent}">
+  <div class="row"><div><label>Baqi kitni qistain</label><input id="o_n" type="number"></div><div><label>Agli qist ki tareekh</label><input id="o_d" type="date" value="${today()}"></div></div>
+  <div class="card" style="background:#eef2ff;margin-top:10px" id="o_sum"></div>
+  <button class="btn full" onclick="saveOld()">Save karein</button></div>`;
+  ['o_tot','o_paid','o_n'].forEach(i=>$(i).oninput=oCalc);
+  PK.o_c={source:custSource,onPick:r=>pkChoose('o_c',r),afterChoose:()=>$('o_new').style.display='none',afterClear:()=>$('o_new').style.display='block'};
+};
+function oCalc(){const r=num('o_tot')-num('o_paid'),n=Math.max(1,num('o_n'));$('o_sum').innerHTML=r>0?`Baqi: <b>${rs(r)}</b> · Har qist takreeban <b>${rs(Math.ceil(r/n/10)*10)}</b>`:''}
+function saveOld(){
+  const tot=num('o_tot'),paid=num('o_paid'),n=Math.max(1,num('o_n'));if(!tot||paid>=tot)return alert('Kul qeemat aur ada ki gayi raqam theek likhein');
+  let cid=val('o_c');if(!cid){const c=readCust('o');if(!c.name||!c.phone)return alert('Naam aur phone zaroori hai');db.customers.push(c);cid=c.id;commitPhotos('o',cid)}
+  db.plans.push({id:uid(),customerId:cid,mobileId:null,item:val('o_item')||'Mobile',cashPrice:0,percent:num('o_pct'),total:tot,advance:0,openingPaid:paid,months:n,cost:0,date:today(),old:true,schedule:makeSchedule(tot-paid,n,val('o_d')||today()),payments:[],by:'Malik'});
+  save();toast('Purana record save ho gaya');go('customers');
+}
+
+
+// ---------- Maal, asal raqam, dealers ----------
+function stockValue(){const v={accQty:0,accCost:0,accPrice:0,mobQty:0,mobCost:0,mobPrice:0};
+ db.accessories.forEach(a=>{v.accQty+=a.qty;v.accCost+=a.qty*(a.cost||0);v.accPrice+=a.qty*(a.price||0)});
+ db.mobiles.filter(m=>m.status==='stock').forEach(m=>{v.mobQty++;v.mobCost+=m.cost||0;v.mobPrice+=m.price||0});
+ v.cost=v.accCost+v.mobCost;v.price=v.accPrice+v.mobPrice;return v}
+function principalOf(p){const r=remaining(p);const pct=+p.percent||0;return pct>0?r*100/(100+pct):r}
+function principalTotal(){return Math.round(db.plans.reduce((a,p)=>a+principalOf(p),0))}
+function dealerBal(id){return db.dealerTx.filter(t=>t.dealerId===id).reduce((a,t)=>a+(t.type==='buy'?t.amount:-t.amount),0)}
+function dealerTotal(){return db.dealers.reduce((a,d)=>a+dealerBal(d.id),0)}
+function dealerFields(p,sel,pm){if(!db.dealers.length)return`<p class="muted">Dealer ka hisaab rakhna ho to pehle Aur → Dealer mein dealer add karein.</p>`;
+ return`<div class="row"><div><label>Dealer (kis se liya)</label><select id="${p}_dl"><option value="">— koi nahi —</option>${db.dealers.map(d=>`<option value="${d.id}" ${d.id===sel?'selected':''}>${esc(d.name)}</option>`).join('')}</select></div><div><label>Paisa</label><select id="${p}_pm"><option value="udhaar">Udhaar</option><option value="cash" ${pm==='cash'?'selected':''}>Cash diya</option></select></div></div>`}
+function dealerBuy(id,amt,mode,note){if(!id||!(amt>0))return;const d=today();db.dealerTx.push({id:uid(),dealerId:id,date:d,type:'buy',amount:amt,note,by:whoName()});if(mode==='cash')db.dealerTx.push({id:uid(),dealerId:id,date:d,type:'pay',amount:amt,note:'Cash diya: '+note,by:whoName()})}
+views.dealers=()=>{
+  $('main').innerHTML=`<div class="card"><h2>🚚 Naya dealer</h2><div class="row"><div><label>Naam</label><input id="dl_n" placeholder="Jaise: Hafeez Centre - Ali Traders"></div><div><label>Phone</label><input id="dl_p" inputmode="tel"></div></div><button class="btn" onclick="addDealer()">Add karein</button></div>
+  <div class="card"><h2>Dealers</h2>${db.dealers.map(d=>`<div class="item" onclick="dealerDetail('${d.id}')" style="cursor:pointer"><div><b>${esc(d.name)}</b><br><span class="muted">${esc(d.phone)}</span></div><b>${rs(dealerBal(d.id))}</b></div>`).join('')||'<p class="muted">Koi dealer nahi</p>'}
+  ${db.dealers.length?`<h3>Kul dena hai: ${rs(dealerTotal())}</h3>`:''}</div>`;
+};
+function addDealer(){if(!val('dl_n'))return alert('Naam likhein');db.dealers.push({id:uid(),name:val('dl_n'),phone:val('dl_p')});save();toast('Add ho gaya');views.dealers()}
+function dealerDetail(id){const d=db.dealers.find(x=>x.id===id);const tx=db.dealerTx.filter(t=>t.dealerId===id).slice().reverse();
+ const buy=tx.filter(t=>t.type==='buy').reduce((a,t)=>a+t.amount,0),pay=tx.filter(t=>t.type==='pay').reduce((a,t)=>a+t.amount,0);
+ $('sheet').innerHTML=`<h2>${esc(d.name)}</h2><p class="muted">${esc(d.phone)}</p><div class="stats"><div class="stat"><span>Kul maal liya</span><b>${rs(buy)}</b></div><div class="stat"><span>Paisa diya</span><b>${rs(pay)}</b></div><div class="stat"><span>Baqi dena hai</span><b style="color:#dc2626">${rs(buy-pay)}</b></div></div>
+ <h3>Payment / maal add karein</h3><div class="row"><div><label>Raqam</label><input id="dt_a" type="number"></div><div><label>Note</label><input id="dt_n" placeholder="Jaise: cash, JazzCash"></div></div>
+ <button class="btn" onclick="dealerTx('${id}','pay')">💵 Payment di</button><button class="btn sec" onclick="dealerTx('${id}','buy')">📦 Udhaar maal liya</button>
+ <h3>Hisaab</h3>${tx.map(t=>`<div class="item"><div><b style="color:${t.type==='buy'?'#b45309':'#166534'}">${t.type==='buy'?'Maal liya':'Payment di'}</b> · ${fmtD(t.date)}<br><span class="muted">${esc(t.note)} · ${esc(t.by)}</span></div><div><b>${rs(t.amount)}</b> <button class="btn red sm" onclick="delDealerTx('${id}','${t.id}')">x</button></div></div>`).join('')||'<p class="muted">Abhi koi nahi</p>'}
+ ${d.phone?`<a class="btn wa" href="tel:${esc(d.phone)}">Call</a>`:''}<button class="btn sec full" onclick="closeM();views.dealers()">Band karein</button>`;$('modal').classList.add('show')}
+function dealerTx(id,type){const a=num('dt_a');if(!(a>0))return alert('Raqam likhein');db.dealerTx.push({id:uid(),dealerId:id,date:today(),type,amount:a,note:val('dt_n')||(type==='pay'?'Payment':'Udhaar maal'),by:whoName()});save();toast('Save ho gaya');dealerDetail(id)}
+function delDealerTx(id,tid){if(!confirm('Ye entry delete karein?'))return;db.dealerTx=db.dealerTx.filter(t=>t.id!==tid);save();dealerDetail(id)}
+
+// Staff (owner)
+views.staff=()=>{
+  if(cloudOn())return cloudStaffView();
+  $('main').innerHTML=`<div class="card"><h2>🧑‍💼 Naya staff add karein</h2><label>Naam</label><input id="sf_n" placeholder="Jaise: Ahmed"><div class="row"><div><label>Phone</label><input id="sf_p" inputmode="tel"></div><div><label>PIN (login ke liye)</label><input id="sf_pin" inputmode="numeric"></div></div><button class="btn" onclick="addStaff()">Add karein</button></div>
+  <div class="card"><h2>Staff list</h2>${db.staff.map(x=>`<div class="item"><div><b>${esc(x.name)}</b> <span class="tag ${x.active?'ok':'late'}">${x.active?'Chalu':'Band'}</span><br><span class="muted">${esc(x.phone)} · PIN ${esc(x.pin)}</span></div><div><button class="btn sec sm" onclick="editStaff('${x.id}')">Edit</button><button class="btn ${x.active?'red':''} sm" onclick="toggleStaff('${x.id}')">${x.active?'Login band':'Chalu karein'}</button></div></div>`).join('')||'<p class="muted">Koi staff nahi</p>'}</div>`;
+};
+function pinTaken(pin,exceptId){return pin===db.settings.ownerPin||db.staff.some(x=>x.pin===pin&&x.id!==exceptId)}
+function addStaff(){const n=val('sf_n'),pin=val('sf_pin');if(!n||!pin)return alert('Naam aur PIN zaroori hain');if(pinTaken(pin))return alert('Ye PIN pehle se kisi ka hai, doosra rakhein');db.staff.push({id:uid(),name:n,phone:val('sf_p'),pin,active:true});save();toast('Staff add ho gaya');views.staff()}
+function toggleStaff(id){const x=db.staff.find(y=>y.id===id);if(x.active&&!confirm(x.name+' ka login band karein? Purana record mehfooz rahe ga.'))return;x.active=!x.active;save();views.staff()}
+function editStaff(id){const x=db.staff.find(y=>y.id===id);
+ $('sheet').innerHTML=`<h2>Staff edit</h2><label>Naam</label><input id="se_n" value="${esc(x.name)}"><label>Phone</label><input id="se_p" value="${esc(x.phone)}"><label>PIN</label><input id="se_pin" value="${esc(x.pin)}" inputmode="numeric">
+ <button class="btn full" onclick="saveStaff('${id}')">Save karein</button><button class="btn sec full" onclick="closeM()">Wapas</button>`;$('modal').classList.add('show')}
+function saveStaff(id){const x=db.staff.find(y=>y.id===id);const n=val('se_n'),pin=val('se_pin');if(!n||!pin)return alert('Naam aur PIN zaroori hain');if(pinTaken(pin,id))return alert('Ye PIN pehle se kisi ka hai, doosra rakhein');x.name=n;x.phone=val('se_p');x.pin=pin;save();closeM();toast('Save ho gaya');views.staff()}
+
+// Settings (owner)
+views.settings=()=>{
+  const s=db.settings;
+  $('main').innerHTML=`<div class="card"><h2>Dukaan ki maloomat</h2><label>Naam</label><input id="st_shop" value="${esc(s.shop)}"><label>Phone</label><input id="st_ph" value="${esc(s.phone)}"><label>Pata</label><input id="st_ad" value="${esc(s.address)}">
+  <label>Iqrarnama ki sharait (har line alag)</label><textarea id="st_terms" rows="7">${esc(db.settings.terms||DEFAULT_TERMS)}</textarea>
+  <label>Thermal printer ka size</label><select id="st_pw"><option value="384">58mm (chhota)</option><option value="576" ${db.settings.printerWidth==576?'selected':''}>80mm (bara)</option></select>
+  <div class="row"><div><label>Default munafa %</label><input id="st_pct" type="number" value="${s.defaultPercent}"></div><div><label>Default late jurmana (0 = nahi)</label><input id="st_fine" type="number" value="${s.defaultFine}"></div></div>
+  ${cloudOn()?'':`<div class="row"><div><label>Naya Malik PIN</label><input id="st_op" type="password" placeholder="khali = wahi"></div><div></div></div><p class="muted">Staff ka PIN: Aur → Staff</p>`}
+  <button class="btn" onclick="saveSet()">Save</button></div>
+  ${cloudOn()?`<div class="card"><h2>🔑 Change my password</h2><div class="row"><div><label>New password</label><input id="st_pw1" type="password"></div><div><label>Repeat</label><input id="st_pw2" type="password"></div></div><button class="btn" onclick="cloudMyPw()">Change password</button></div>`:''}<div class="card"><h2>Backup</h2><p class="muted">${cloudOn()?'Data is saved online and is the same on every phone. Still, save a backup file to Drive sometimes.':'Data abhi isi phone mein hai. Backup file WhatsApp/Drive par save kar lein.'}</p><button class="btn" onclick="backup()">Backup download</button><label class="btn sec">Backup wapas laayein<input type="file" accept=".json" style="display:none" onchange="restore(this)"></label></div>
+  ${cloudOn()&&!HUB.demo?'':`<div class="card"><h2>Demo data</h2><p class="muted">Client ko dikhane ke liye 10 customers ka farzi record. Abhi ka data mit jaye ga.</p><button class="btn" onclick="loadDemo()">Demo data daalein</button><button class="btn red" onclick="wipeAll()">Sab data saaf karein</button></div>`}`;
+};
+function saveSet(){const s=db.settings;s.shop=val('st_shop')||s.shop;s.phone=val('st_ph');s.address=val('st_ad');s.defaultPercent=num('st_pct');s.defaultFine=num('st_fine');s.printerWidth=parseInt(val('st_pw'))||384;s.terms=$('st_terms').value.trim()||DEFAULT_TERMS;
+ if(!cloudOn()){const op=val('st_op')||s.ownerPin;if(db.staff.some(x=>x.pin===op))return alert('Ye PIN kisi staff ka hai, doosra rakhein');s.ownerPin=op}save();if(cloudOn())cloudSaveShop();toast('Save ho gaya');render()}
+async function backup(){let ph={};try{ph=await photoAll()}catch(e){}const b=new Blob([JSON.stringify({...db,_photos:ph})],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='mobile-shop-backup-'+today()+'.json';a.click()}
+function restore(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.settings)throw 0;if(!confirm('Abhi ka data is backup se badal jaye ga. Theek?'))return;const ph=d._photos;delete d._photos;db=d;if(ph){photoClear().then(async()=>{for(const k in ph)await photoPut(k,ph[k])}).catch(()=>{})}if(!db.models)db.models={};if(!db.dealers){db.dealers=[];db.dealerTx=[]}if(!db.staff){db.staff=db.settings.staffPin?[{id:uid(),name:'Staff',phone:'',pin:db.settings.staffPin,active:true}]:[];delete db.settings.staffPin}save();toast('Backup aa gaya');render()}catch(e){alert('File theek nahi')}};r.readAsText(f)}
+
+
+// ---------- WhatsApp reminder ----------
+function remind(pid){const p=db.plans.find(x=>x.id===pid),c=cust(p.customerId),st=status(p),nx=nextDue(p);
+ const amt=st.lateAmt||(nx.amount-nx.paid);
+ let t=lang==='en'?`Dear ${c.name},\n${st.c==='late'?'Your instalment of '+rs(amt)+' is overdue (due '+fmtD(p.schedule.find(s=>s.paid<s.amount).due)+').':'Your instalment of '+rs(amt)+' is due today ('+fmtD(nx.due)+').'}\nItem: ${p.item}\nTotal remaining: ${rs(remaining(p))}\nPlease pay at the shop.\n- ${db.settings.shop} ${db.settings.phone||''}`
+ :`Assalam o Alaikum ${c.name},\n${st.c==='late'?'Aap ki qist '+rs(amt)+' late ho chuki hai (tareekh '+fmtD(p.schedule.find(s=>s.paid<s.amount).due)+').':'Aap ki qist '+rs(amt)+' aaj ('+fmtD(nx.due)+') due hai.'}\nCheez: ${p.item}\nKul baqi: ${rs(remaining(p))}\nMeharbani kar ke dukaan par ada kar dein.\n- ${db.settings.shop} ${db.settings.phone||''}`;
+ window.open('https://wa.me/'+waNum(c.phone)+'?text='+encodeURIComponent(t),'_blank')}
+
+function remindAhead(pid){const p=db.plans.find(x=>x.id===pid),c=cust(p.customerId),nx=nextDue(p);const amt=nx.amount-nx.paid;
+ const t=lang==='en'?`Dear ${c.name},\nReminder: your instalment of ${rs(amt)} is due on ${fmtD(nx.due)}.\nItem: ${p.item}\n- ${db.settings.shop} ${db.settings.phone||''}`:`Assalam o Alaikum ${c.name},\nYaad dihani: aap ki qist ${rs(amt)} ki tareekh ${fmtD(nx.due)} hai.\nCheez: ${p.item}\n- ${db.settings.shop} ${db.settings.phone||''}`;
+ window.open('https://wa.me/'+waNum(c.phone)+'?text='+encodeURIComponent(t),'_blank')}
+// ---------- Demo data ----------
+function wipeAll(){if(!confirm('Saara data (customers, stock, qistain, sales) mit jaye ga. Pakka?'))return;db.accessories=[];db.mobiles=[];db.customers=[];db.plans=[];db.sales=[];db.models={};db.dealers=[];db.dealerTx=[];photoClear().catch(()=>{});save();toast('Data saaf ho gaya');render()}
+function loadDemo(){
+ if(!confirm('Abhi ka data mit kar demo data aa jaye ga. Theek?'))return;photoClear().catch(()=>{});
+ const T=today(),D=k=>{const d=pd(T);d.setDate(d.getDate()+k);return ymd(d)};
+ db.accessories=[['Type-C fast charger',25,450,800],['iPhone charger 20W',8,1200,2000],['Handsfree (wired)',40,150,350],['Bluetooth earbuds',12,1800,3200],['Back cover (mix)',60,120,350],['Tempered glass',80,60,250],['Power bank 10000mAh',6,2500,4000],['Data cable (Type-C)',3,120,300]].map(([name,qty,cost,price])=>({id:uid(),name,qty,cost,price}));
+ const im=n=>'3567'+String(80000000000+n*7919).slice(0,11);
+ const mk=(model,n,cost,price,ean)=>({id:uid(),model,imei:im(n),ean,cost,price,status:'stock',added:D(-20)});
+ db.models={'6941059600011':{name:'Tecno Spark 20 8/128 Black',cost:31000,price:35500},'6941059600028':{name:'Infinix Hot 40i 8/128 Blue',cost:28500,price:32500},'8806095000034':{name:'Samsung Galaxy A15 6/128 Black',cost:44000,price:49000},'6934177700041':{name:'Redmi 13C 6/128 Green',cost:30000,price:34000},'6932169300058':{name:'Vivo Y03 4/64 Gold',cost:23500,price:27000}};
+ const st=[['Tecno Spark 20 8/128 Black',1,31000,35500,'6941059600011'],['Tecno Spark 20 8/128 Black',2,31000,35500,'6941059600011'],['Infinix Hot 40i 8/128 Blue',3,28500,32500,'6941059600028'],['Samsung Galaxy A15 6/128 Black',4,44000,49000,'8806095000034'],['Redmi 13C 6/128 Green',5,30000,34000,'6934177700041'],['Vivo Y03 4/64 Gold',6,23500,27000,'6932169300058']];
+ db.mobiles=st.map(a=>mk(...a));
+ const people=[
+  ['Muhammad Asif','03001234561','35202-1234567-1','Gali 4, Ichra, Lahore','Tariq Mehmood','03111234561','35202-7654321-1'],
+  ['Bilal Ahmed','03211234562','35201-2345678-3','Mohalla Islampura, Lahore','Kashif Ali','03021234562','35201-8765432-3'],
+  ['Shazia Bibi','03331234563','35202-3456789-2','Samanabad, Lahore','Imran Shah','03451234563','35202-9876543-5'],
+  ['Usman Ghani','03451234564','35201-4567890-5','Shadbagh, Lahore','Naveed Akhtar','03001234564','35201-1987654-7'],
+  ['Hamza Riaz','03011234565','35202-5678901-7','Bilal Ganj, Lahore','Zubair Ahmed','03211234565','35202-2198765-9'],
+  ['Ayesha Noreen','03121234566','35201-6789012-4','Krishan Nagar, Lahore','Abdul Rehman','03331234566','35201-3219876-1'],
+  ['Faisal Iqbal','03221234567','35202-7890123-9','Sanda, Lahore','Waqas Javed','03121234567','35202-4321987-3'],
+  ['Zeeshan Haider','03041234568','35201-8901234-1','Mozang, Lahore','Ali Raza','03041234568','35201-5432198-5'],
+  ['Rizwan Khan','03141234569','35202-9012345-3','Gulshan-e-Ravi, Lahore','Sajid Hussain','03141234569','35202-6543219-7'],
+  ['Nadia Parveen','03241234560','35201-0123456-6','Data Nagar, Lahore','Shahid Latif','03241234560','35201-7654329-9']];
+ db.customers=people.map(([name,phone,cnic,address,gName,gPhone,gCnic],i)=>({id:uid(),name,phone,cnic,address,gName,gPhone,gCnic,created:D(-200+i*10)}));
+ db.plans=[];
+ // [custIdx, model, cost, cash, pct, advance, months, firstDue offset days, paid instalments count, old]
+ const plan=(ci,item,cost,cash,pct,adv,months,firstDue,paidN,extra={})=>{
+  const total=Math.round(cash*(1+pct/100));const sch=makeSchedule(total-adv,months,firstDue);
+  const p={id:uid(),customerId:db.customers[ci].id,mobileId:null,item,cashPrice:cash,percent:pct,total,advance:adv,months,cost,date:addMonths(firstDue,-1),schedule:sch,payments:[],by:'Malik',...extra};
+  for(let k=0;k<paidN&&k<sch.length;k++){const a=sch[k].amount;const fine=extra.fines&&extra.fines[k]||0;p.payments.push({id:uid(),date:D(Math.min(0,Math.round((new Date(sch[k].due)-new Date(T))/864e5))+ (extra.lateDays&&extra.lateDays[k]||0)),amount:a,fine,note:'',by:k%2?'Staff':'Malik'});applyPayment(p,a)}
+  delete p.fines;delete p.lateDays;
+  const m={id:uid(),model:item.split(' · ')[0],imei:item.split('IMEI ')[1]||im(100+ci),cost,price:cash,status:'sold',soldTo:db.customers[ci].name,added:p.date};db.mobiles.push(m);p.mobileId=m.id;
+  db.plans.push(p);return p};
+ // Late customers (3)
+ plan(0,'Tecno Spark 20 8/128 Black · IMEI '+im(11),31000,35500,20,8000,6,addMonths(D(-12),-2),2,{});      // 1 qist late (12 din)
+ plan(1,'Samsung Galaxy A15 6/128 Black · IMEI '+im(12),44000,49000,22,10000,10,addMonths(D(-40),-1),1,{}); // 2 qist late
+ plan(2,'Infinix Hot 40i 8/128 Blue · IMEI '+im(13),28500,32500,20,5000,8,addMonths(D(-5),-3),3,{fines:[0,200,0],lateDays:[0,6,0]}); // 1 late (5 din), jurmana history
+ // Due today (2)
+ plan(3,'Redmi 13C 6/128 Green · IMEI '+im(14),30000,34000,20,6000,6,addMonths(T,-2),2,{});
+ plan(4,'Vivo Y03 4/64 Gold · IMEI '+im(15),23500,27000,18,4000,5,addMonths(T,-1),1,{});
+ // On time, upcoming (3)
+ plan(5,'Tecno Camon 30 8/256 White · IMEI '+im(16),52000,58000,20,15000,12,addMonths(D(7),-3),3,{});
+ plan(6,'Infinix Note 40 8/256 Black · IMEI '+im(17),46000,51000,20,12000,8,addMonths(D(3),-1),1,{});
+ plan(7,'Samsung Galaxy A05 4/64 Silver · IMEI '+im(18),25000,28500,15,5000,4,D(15),0,{});
+ // Completed (1)
+ plan(8,'Itel A70 4/128 Blue · IMEI '+im(19),17000,19500,15,4000,4,addMonths(D(-20),-3),4,{});
+ db.customers[1].defaulter=true;
+ // Aaj ki wasooli (demo): kuch payments aaj ki tareekh par
+ db.plans[5].payments[db.plans[5].payments.length-1].date=T; db.plans[8].payments[db.plans[8].payments.length-1].date=T; db.plans[2].payments[db.plans[2].payments.length-1].date=T;
+ // Old record (1): purana customer, pehle se chal rahi qist
+ const o={id:uid(),customerId:db.customers[9].id,mobileId:null,item:'Oppo A18 4/128 (purana record)',cashPrice:0,percent:0,total:42000,advance:0,openingPaid:24000,months:4,cost:0,date:D(-30),old:true,schedule:makeSchedule(18000,4,D(-3)),payments:[],by:'Malik'};db.plans.push(o);
+ // Second account for Muhammad Asif (cleared accessory? no) - keep simple
+ // Cash sales
+ db.dealers=[{id:uid(),name:'Ali Traders (Hall Road)',phone:'03004567890'},{id:uid(),name:'Star Mobile Wholesale',phone:'03214567891'}];
+ db.dealerTx=[];const dt=(i,d,type,amount,note)=>db.dealerTx.push({id:uid(),dealerId:db.dealers[i].id,date:D(d),type,amount,note,by:'Malik'});
+ dt(0,-25,'buy',121000,'4 mobile (Tecno/Infinix)');dt(0,-20,'pay',60000,'Cash');dt(0,-5,'pay',25000,'JazzCash');dt(1,-18,'buy',74000,'Samsung A15 + Redmi 13C');dt(1,-18,'buy',38500,'Accessories maal');dt(1,-10,'pay',50000,'Cash');
+ db.sales=[];const sale=(d,items,disc=0)=>{const total=items.reduce((a,i)=>a+i.qty*i.price,0)-disc;db.sales.push({id:uid(),date:d,items,total,discount:disc,cost:items.reduce((a,i)=>a+i.qty*i.cost,0),by:'Staff',phone:''})};
+ sale(T,[{name:'Type-C fast charger',qty:1,price:800,cost:450},{name:'Tempered glass',qty:2,price:250,cost:60}]);
+ sale(T,[{name:'Bluetooth earbuds',qty:1,price:3200,cost:1800}],200);
+ sale(T,[{name:'Back cover (mix)',qty:3,price:350,cost:120}]);
+ sale(D(-1),[{name:'Power bank 10000mAh',qty:1,price:4000,cost:2500}]);
+ sale(D(-2),[{name:'Handsfree (wired)',qty:2,price:350,cost:150},{name:'Data cable (Type-C)',qty:1,price:300,cost:120}]);
+ sale(D(-3),[{name:'Tecno Spark 20 8/128 Black ('+im(30)+')',qty:1,price:35500,cost:31000}]);
+ sale(D(-6),[{name:'iPhone charger 20W',qty:1,price:2000,cost:1200}]);
+ save();toast('Demo data aa gaya');tab='home';render();
+}
+
+
+// ---------- Thermal print (Bluetooth, ESC/POS) ----------
+function drawReceipt(text){
+  const W=(db.settings.printerWidth||384),pad=8,lines=text.split('\n'),L=[];
+  const cv0=document.createElement('canvas').getContext('2d');
+  const fontOf=l=>(l.b?'bold ':'')+(l.big?26:22)+'px sans-serif';
+  let headerDone=false,first=true;
+  for(let raw of lines){
+    const t=raw.replace(/\s+$/,'');
+    if(/^-{5,}$/.test(t)){L.push({sep:1});headerDone=true;continue}
+    if(!t){L.push({t:''});continue}
+    if(first){L.push({t,c:1,b:1,big:1});first=false;continue}
+    if(!headerDone){L.push({t,c:1});continue}
+    const big=/^(KUL|TOTAL|Baqi|Remaining|Kul ada|Total paid|Account)/i.test(t);
+    if(/^[A-Z][A-Z ]{3,}$/.test(t)||/^(Shukriya|Thank you)/.test(t)){L.push({t,c:1,b:1});continue}
+    const m=t.match(/^([^:]{1,24}):\s+(.+)$/);
+    if(m&&/^(Rs|-?Rs|[\d-])/.test(m[2])){L.push({t:m[1],r:m[2],b:big,big});continue}
+    L.push({t,b:big,big});
+  }
+  // wrap long lines
+  const out=[];
+  L.forEach(l=>{if(l.sep||l.r!==undefined||!l.t){out.push(l);return}
+    cv0.font=fontOf(l);const words=l.t.split(' ');let cur='';
+    words.forEach(w=>{const tryS=cur?cur+' '+w:w;if(cv0.measureText(tryS).width>W-pad*2&&cur){out.push({...l,t:cur});cur=w}else cur=tryS});
+    if(cur)out.push({...l,t:cur})});
+  const lh=34,H=out.length*lh+pad*2+20,cv=document.createElement('canvas');cv.width=W;cv.height=H;
+  const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,W,H);g.fillStyle='#000';g.textBaseline='middle';
+  out.forEach((l,i)=>{const y=pad+i*lh+lh/2;
+    if(l.sep){g.fillRect(pad,y-1,W-pad*2,2);return}
+    g.font=fontOf(l);
+    if(l.c){g.textAlign='center';g.fillText(l.t,W/2,y,W-pad*2)}
+    else{g.textAlign='left';g.fillText(l.t,pad,y,l.r?W*0.5:W-pad*2);if(l.r){g.textAlign='right';g.fillText(l.r,W-pad,y,W*0.5-pad)}}});
+  return cv;
+}
+function toRaster(cv){
+  const W=cv.width,H=cv.height,bpr=W/8,px=cv.getContext('2d').getImageData(0,0,W,H).data,out=[];
+  for(let y0=0;y0<H;y0+=100){
+    const h=Math.min(100,H-y0),buf=new Uint8Array(8+bpr*h);buf.set([0x1d,0x76,0x30,0,bpr&255,bpr>>8,h&255,h>>8]);
+    for(let y=0;y<h;y++)for(let x=0;x<W;x++){const i=((y0+y)*W+x)*4;if(px[i]*0.3+px[i+1]*0.59+px[i+2]*0.11<140)buf[8+y*bpr+(x>>3)]|=0x80>>(x&7)}
+    out.push(buf);
+  }
+  return out;
+}
+const BT_SVC=["000018f0-0000-1000-8000-00805f9b34fb","0000ff00-0000-1000-8000-00805f9b34fb","e7810a71-73ae-499d-8c15-faa9aef0c3f2","49535343-fe7d-4ae5-8fa9-9fafd205e455","0000ffe0-0000-1000-8000-00805f9b34fb","0000fee7-0000-1000-8000-00805f9b34fb"];
+let btDev=null,btChar=null;const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function connectPrinter(){
+  if(btChar&&btDev&&btDev.gatt.connected)return;
+  if(!navigator.bluetooth)throw new Error(tr('Is browser mein Bluetooth nahi chalta. Android par Chrome use karein.'));
+  if(!btDev)btDev=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:BT_SVC});
+  const s=await btDev.gatt.connect();
+  for(const svc of await s.getPrimaryServices())for(const c of await svc.getCharacteristics())if(c.properties.write||c.properties.writeWithoutResponse){btChar=c;return}
+  throw new Error(tr('Printer ka write port nahi mila'));
+}
+async function btSend(d){for(let i=0;i<d.length;i+=100){const c=d.slice(i,i+100);if(btChar.properties.writeWithoutResponse)await btChar.writeValueWithoutResponse(c);else await btChar.writeValue(c);await sleep(25)}}
+async function thermalPrint(){
+  try{toast('Printer se jud raha hai...');await connectPrinter();await btSend(new Uint8Array([0x1b,0x40]));
+    for(const part of toRaster(drawReceipt(window._rt)))await btSend(part);
+    await btSend(new Uint8Array([0x1b,0x64,5]));toast('Print ho gaya ✔');
+  }catch(e){btChar=null;alert(e&&e.name==='NotFoundError'?tr('Printer chuna nahi gaya'):tr('Print nahi hua:')+' '+(e.message||e))}
+}
+
+
+// ---------- Photos (IndexedDB) ----------
+let _idb=null;
+function idb(){if(_idb)return _idb;_idb=new Promise((ok,no)=>{const r=indexedDB.open('mobileShopPhotos',1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});return _idb}
+async function phTx(mode,fn){const d=await idb();return new Promise((ok,no)=>{const t=d.transaction('p',mode);const st=t.objectStore('p');const r=fn(st);t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>no(t.error)})}
+const photoPut=(k,v)=>phTx('readwrite',s=>s.put(v,k)).then(r=>{try{if(window.__clReady&&shopId()){photoQueue(k);setTimeout(photoFlush,500)}}catch(e){}return r});
+const photoGet=k=>phTx('readonly',s=>s.get(k)).then(v=>v||((window.__clReady&&shopId())?photoFromCloud(k):v));
+const photoDel=k=>phTx('readwrite',s=>s.delete(k));
+const photoClear=()=>phTx('readwrite',s=>s.clear());
+async function photoAll(){const d=await idb();return new Promise((ok,no)=>{const out={};const t=d.transaction('p','readonly');const r=t.objectStore('p').openCursor();r.onsuccess=()=>{const c=r.result;if(c){out[c.key]=c.value;c.continue()}};t.oncomplete=()=>ok(out);t.onerror=()=>no(t.error)})}
+function compressImage(file){return new Promise((ok,no)=>{const img=new Image();const u=URL.createObjectURL(file);img.onload=()=>{const M=900;let w=img.width,h=img.height;if(w>M||h>M){const r=Math.min(M/w,M/h);w=Math.round(w*r);h=Math.round(h*r)}const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',0.65))};img.onerror=no;img.src=u})}
+const PHOTO_SLOTS=[['photo','Customer ki photo']];
+const pendingPhotos={};
+function photoInputs(p){pendingPhotos[p]={};return`<h3>Customer photo</h3><div class="phgrid">${PHOTO_SLOTS.map(([k,l])=>`<label class="phslot"><img id="${p}_ph_${k}" alt=""><span>📷 ${l}</span><input type="file" accept="image/*" capture="environment" style="display:none" onchange="pickPhoto('${p}','${k}',this)"></label>`).join('')}</div>`}
+async function pickPhoto(p,k,inp){const f=inp.files[0];if(!f)return;try{const d=await compressImage(f);pendingPhotos[p][k]=d;const im=$(p+'_ph_'+k);im.src=d;im.parentElement.classList.add('has')}catch(e){alert('Photo nahi khuli')}}
+async function commitPhotos(p,cid){const ph=pendingPhotos[p]||{};for(const k in ph)await photoPut(cid+'_'+k,ph[k]);pendingPhotos[p]={}}
+async function loadCustPhotos(cid){for(const[k]of PHOTO_SLOTS){const im=$('cp_'+k);if(!im)continue;try{const d=await photoGet(cid+'_'+k);if(d){im.src=d;im.parentElement.classList.add('has')}}catch(e){}}}
+async function replacePhoto(cid,k,inp){const f=inp.files[0];if(!f)return;try{const d=await compressImage(f);await photoPut(cid+'_'+k,d);const im=$('cp_'+k);im.src=d;im.parentElement.classList.add('has');toast('Photo save ho gayi')}catch(e){alert('Photo nahi khuli')}}
+function viewPhoto(src){if(!src)return;const w=document.createElement('div');w.className='phview';w.innerHTML=`<img src="${src}">`;w.onclick=()=>w.remove();document.body.appendChild(w)}
+
+// ---------- Defaulter / risk ----------
+function custLate(c){return db.plans.some(p=>p.customerId===c.id&&status(p).c==='late')}
+function riskCheck(o){const out=[];const norm=s=>(s||'').replace(/\D/g,'');const cn=norm(o.cnic),ph=norm(o.phone),gc=norm(o.gCnic);
+ db.customers.forEach(c=>{if(c.id===o.exclude)return;const bad=c.defaulter||custLate(c);
+  const hit=(cn&&norm(c.cnic)===cn)?'CNIC':(ph&&norm(c.phone)===ph)?'Phone':'';
+  if(hit)out.push({bad,t:bad?`⚠️ Ye ${hit} "${c.name}" ka hai — ${c.defaulter?'DEFAULTER mark hai':'is ki qist late hai'}. Soch samajh kar dein.`:`ℹ️ Ye ${hit} pehle se "${c.name}" ke naam par hai. Upar dhoond kar purana customer chun lein.`});
+  if(gc&&norm(c.cnic)===gc&&bad)out.push({bad:true,t:`⚠️ Zamin ka CNIC "${c.name}" ka hai, jo khud ${c.defaulter?'defaulter':'late'} hai.`})});
+ if(gc){const n=db.customers.filter(c=>c.id!==o.exclude&&norm(c.gCnic)===gc&&db.plans.some(p=>p.customerId===c.id&&remaining(p)>0)).length;if(n)out.push({bad:n>=2,t:`ℹ️ Ye zamin pehle se ${n} chalte account mein zamin hai.`})}
+ if(o.exclude){const c=cust(o.exclude);if(c&&(c.defaulter||custLate(c)))out.unshift({bad:true,t:`⚠️ "${c.name}" ${c.defaulter?'DEFAULTER mark hai':'ki pichli qist abhi late hai'}. Naya mobile dene se pehle soch lein.`})}
+ return out}
+function riskHtml(arr){return arr.map(r=>`<div class="risk ${r.bad?'bad':''}">${esc(r.t)}</div>`).join('')}
+function qRisk(){const b=$('q_risk');if(!b)return;const cid=val('q_c');b.innerHTML=riskHtml(cid?riskCheck({exclude:cid}):riskCheck({cnic:val('q_cnic'),phone:val('q_phone'),gCnic:val('q_gcnic')}))}
+function toggleDefaulter(cid){const c=cust(cid);if(!c.defaulter&&!confirm(c.name+' ko defaulter mark karein?'))return;c.defaulter=!c.defaulter;save();custDetail(cid)}
+
+// ---------- Month-wise history ----------
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function schedDates(p){const s=p.schedule.map(x=>({...x,got:0,paidOn:null}));let i=0;
+ p.payments.slice().sort((a,b)=>a.date.localeCompare(b.date)).forEach(x=>{let left=x.amount;while(left>0&&i<s.length){const need=s[i].amount-s[i].got;const t=Math.min(need,left);s[i].got+=t;left-=t;if(s[i].got>=s[i].amount){s[i].paidOn=x.date;i++}}});return s}
+function monthTable(p){const t=today();const s=schedDates(p);let ok=0,late=0,left=0;
+ const rows=s.map(x=>{const[y,m]=x.due.split('-');let st,cls='';
+  if(x.got>=x.amount){const dl=Math.round((pd(x.paidOn)-pd(x.due))/864e5);st=dl>0?`✔ Ada (${dl} din late)`:'✔ Ada';cls='okc';ok++}
+  else if(x.due<t){st=x.got?`❌ Late (${rs(x.got)} diye)`:'❌ Late';cls='latec';late++}
+  else if(x.due===t){st='⏰ Aaj due';cls='duec';left++}
+  else{st=x.got?`Baqi (${rs(x.got)} diye)`:'Baqi';left++}
+  return`<tr class="${cls}"><td>${MON[+m-1]} ${y}</td><td>${rs(x.amount)}</td><td>${x.paidOn?fmtD(x.paidOn):'—'}</td><td>${st}</td></tr>`}).join('');
+ return`<div class="msum"><span class="tag ok">${ok} ada</span> <span class="tag late">${late} late</span> <span class="tag">${left} baqi</span></div><table class="mtab"><tr><th>Mahina</th><th>Qist</th><th>Kab diya</th><th>Halat</th></tr>${rows}</table>`}
+
+// ---------- Iqrarnama ----------
+const DEFAULT_TERMS=`1. Har mahine ki qist muqarrara tareekh tak dukaan par ada karni hogi.
+2. Qist late hone par dukandar jurmana le sakta hai.
+3. Poori adaigi tak mobile dukaan ki amanat hai. 2 qistain late hone par dukandar mobile wapas le sakta hai.
+4. Zamin (guarantor) poori adaigi ka barabar zimmedar hai.
+5. Mobile mein kharabi company warranty ke mutabiq theek hogi. Is dauran qist nahi rukegi.
+6. Advance aur ada ki gayi qistain wapas nahi hongi.`;
+async function iqrarnama(pid){const p=db.plans.find(x=>x.id===pid),c=cust(p.customerId),S=db.settings;
+ let photo='';try{photo=await photoGet(c.id+'_photo')||''}catch(e){}
+ const nx=p.schedule;const terms=esc(S.terms||DEFAULT_TERMS).replace(/\n/g,'<br>');
+ const html=`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Iqrarnama - ${esc(c.name)}</title><style>
+ body{font-family:Arial,sans-serif;font-size:13px;color:#000;max-width:780px;margin:auto;padding:18px}h1{text-align:center;margin:0;font-size:22px}.c{text-align:center}
+ h2{font-size:15px;border-bottom:2px solid #000;padding-bottom:3px;margin:16px 0 8px}table{width:100%;border-collapse:collapse}td,th{border:1px solid #555;padding:5px;text-align:left}
+ .info td{border:0;padding:3px 4px}.ph{float:right;width:95px;height:115px;border:1px solid #555;object-fit:cover;margin-left:10px}.sig{display:flex;gap:16px;margin-top:40px}.sig div{flex:1;text-align:center}
+ .line{border-top:1px solid #000;margin-top:45px;padding-top:4px}.thumb{width:70px;height:70px;border:1px solid #555;margin:8px auto 0}.btns{text-align:center;margin:10px}@media print{.btns{display:none}}</style></head><body>
+ <div class="btns"><button onclick="print()" style="font-size:16px;padding:8px 20px">🖨️ Print / PDF</button></div>
+ <h1>${esc(S.shop)}</h1><div class="c">${esc(S.address||'')}${S.phone?' · Ph: '+esc(S.phone):''}</div>
+ <h2 class="c" style="border:0;font-size:18px;margin-top:10px">IQRARNAMA — QIST PAR MOBILE</h2><div class="c">Tareekh: ${fmtD(p.date)} · Account no: ${esc(p.id.slice(-6).toUpperCase())}</div>
+ <h2>Khareedar (Customer)</h2>${photo?`<img class="ph" src="${photo}">`:''}<table class="info"><tr><td><b>Naam:</b> ${esc(c.name)}</td><td><b>Phone:</b> ${esc(c.phone)}</td></tr><tr><td><b>CNIC:</b> ${esc(c.cnic||'')}</td><td></td></tr><tr><td colspan="2"><b>Pata:</b> ${esc(c.address||'')}</td></tr></table><div style="clear:both"></div>
+ <h2>Zamin (Guarantor)</h2><table class="info"><tr><td><b>Naam:</b> ${esc(c.gName||'')}</td><td><b>Phone:</b> ${esc(c.gPhone||'')}</td></tr><tr><td><b>CNIC:</b> ${esc(c.gCnic||'')}</td><td></td></tr></table>
+ <h2>Mobile aur qeemat</h2><table class="info"><tr><td colspan="2"><b>Mobile:</b> ${esc(p.item)}</td></tr><tr><td><b>Qist par kul qeemat:</b> ${rs(p.total)}</td><td><b>${p.old?'Pehle ada':'Advance'}:</b> ${rs(p.old?p.openingPaid:p.advance)}</td></tr><tr><td><b>Baqi raqam:</b> ${rs(p.total-(p.old?p.openingPaid:p.advance))}</td><td><b>Qistain:</b> ${nx.length} mahine</td></tr></table>
+ <h2>Qiston ka schedule</h2><table><tr><th>#</th><th>Tareekh</th><th>Raqam</th><th>Ada ki tareekh / dastakhat</th></tr>${nx.map(s=>`<tr><td>${s.no}</td><td>${fmtD(s.due)}</td><td>${rs(s.amount)}</td><td></td></tr>`).join('')}</table>
+ <h2>Sharait</h2><div style="line-height:1.7">${terms}</div><p>Main ne upar likhi tamam sharait parh aur samajh li hain aur in par raazi hoon.</p>
+ <div class="sig"><div><div class="line">Khareedar ke dastakhat</div><div class="thumb"></div><small>Angootha</small></div><div><div class="line">Zamin ke dastakhat</div><div class="thumb"></div><small>Angootha</small></div><div><div class="line">Dukandar ke dastakhat / mohar</div></div></div>
+ </body></html>`;
+ const w=window.open('','_blank');if(!w)return alert('Popup band hai. Browser mein popup allow karein.');w.document.write(html);w.document.close()}
+
+// ---------- Receipts ----------
+function head(){const s=db.settings;return`${s.shop}\n${s.address||''}${s.phone?'\nPh: '+s.phone:''}\n--------------------------------\n`}
+function payReceipt(p,x){const c=cust(p.customerId);return head()+`QIST RECEIPT\nTareekh: ${fmtD(x.date)}\nCustomer: ${c.name}\nPhone: ${c.phone}\nCheez: ${p.item}\n--------------------------------\nQist ada: ${rs(x.amount)}${x.fine?'\nLate jurmana: '+rs(x.fine):''}\nKul ada (is dafa): ${rs(x.amount+(x.fine||0))}\n--------------------------------\nAb tak ada: ${rs(paidTotal(p))}\nBaqi: ${rs(remaining(p))}${nextDue(p)?'\nAgli qist: '+fmtD(nextDue(p).due)+' - '+rs(nextDue(p).amount-nextDue(p).paid):'\nAccount MUKAMMAL'}\n\nShukriya!`}
+function planReceipt(p,title){const c=cust(p.customerId);return head()+`${title.toUpperCase()}\nTareekh: ${fmtD(today())}\nCustomer: ${c.name}\nPhone: ${c.phone}\nCheez: ${p.item}\n--------------------------------\nKul qeemat: ${rs(p.total)}\n${p.old?'Pehle ada: '+rs(p.openingPaid):'Advance: '+rs(p.advance)}\nAb tak ada: ${rs(paidTotal(p))}\nBaqi: ${rs(remaining(p))}\n--------------------------------\n${p.schedule.map(s=>`${String(s.no).padStart(2)}. ${fmtD(s.due)}  ${rs(s.amount)}  ${s.paid>=s.amount?'ADA':''}`).join('\n')}\n\nShukriya!`}
+function saleReceipt(id){const s=db.sales.find(x=>x.id===id);showReceipt(head()+`CASH BILL\nTareekh: ${fmtD(s.date)}\n--------------------------------\n${s.items.map(i=>`${i.name}\n  ${i.qty} x ${rs(i.price)} = ${rs(i.qty*i.price)}`).join('\n')}\n--------------------------------${s.discount?'\nDiscount: '+rs(s.discount):''}\nKUL: ${rs(s.total)}\n\nShukriya!`,s.phone)}
+function waNum(p){p=(p||'').replace(/\D/g,'');if(p.startsWith('0'))p='92'+p.slice(1);return p}
+function showReceipt(text,phone){
+  text=tr(text);$('sheet').innerHTML=`<div id="receipt">${esc(text)}</div>
+  <label>WhatsApp number</label><input id="wa_n" inputmode="tel" value="${esc(phone||'')}">
+  <button class="btn" onclick="thermalPrint()">🖨️ Thermal</button><button class="btn sec" onclick="window.print()">Print</button><button class="btn wa" onclick="sendWa()">WhatsApp</button><button class="btn sec" onclick="closeM()">Band karein</button>`;
+  window._rt=text;$('modal').classList.add('show');
+}
+function sendWa(){const n=waNum(val('wa_n'));window.open('https://wa.me/'+n+'?text='+encodeURIComponent(window._rt),'_blank')}
+// ---------- Barcode scan ----------
+let scanStream=null,scanLib=null;
+async function scan(cb,imeiOnly){
+  $('sheet').innerHTML=`<h2>Barcode scan</h2><p class="muted">Barcode ko camera ke saamne seedha rakhein</p><div id="scanbox"><video id="sv" playsinline muted></video></div><button class="btn sec full" onclick="stopScan()">Band karein</button>`;
+  $('modal').classList.add('show');
+  const done=v=>{if(!scanStream&&!scanLib&&!('BarcodeDetector' in window&&$('sv')))return true;v=String(v).trim();if(imeiOnly){const d=v.replace(/\D/g,'');if(d.length!==15)return false;v=d}stopScan();if(navigator.vibrate)navigator.vibrate(80);cb(v);return true};
+  try{
+    if('BarcodeDetector' in window){
+      const det=new BarcodeDetector();scanStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+      const v=$('sv');v.srcObject=scanStream;await v.play();
+      const loop=async()=>{if(!scanStream)return;try{const r=await det.detect(v);for(const b of r){if(done(b.rawValue))return}}catch(e){}requestAnimationFrame(loop)};loop();
+    }else{
+      $('scanbox').innerHTML='<div id="sr"></div>';
+      if(!window.Html5Qrcode)await new Promise((ok,no)=>{const t=document.createElement('script');t.src='https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js';t.onload=ok;t.onerror=no;document.head.appendChild(t)});
+      scanLib=new Html5Qrcode('sr');await scanLib.start({facingMode:'environment'},{fps:10,qrbox:{width:280,height:120}},t=>done(t));
+    }
+  }catch(e){$('scanbox').innerHTML='<p class="muted">Camera nahi khula. Camera ki permission dein, ya number haath se / scanner machine se likhein.</p>'}
+}
+function stopScan(){if(scanStream){scanStream.getTracks().forEach(t=>t.stop());scanStream=null}if(scanLib){scanLib.stop().catch(()=>{});scanLib=null}closeM()}
+function closeM(){$('modal').classList.remove('show')}
+$('modal').addEventListener('click',e=>{if(e.target.id==='modal'){if(scanStream||scanLib)stopScan();else closeM()}});
+function cloudOn(){return !!(window.CL&&CL.cfg)}
+
+// =====================================================================
+// ---------- Cloud (Supabase) : login + data online + sab devices par ek data ----------
+// Config: config.json (URL/key yahan pakki nahi). Aakhri config phone mein bhi save.
+// =====================================================================
+const CL={sb:null,cfg:null,member:null,ready:false,busy:false,pend:false,stamp:0,timer:null,err:''};
+const CK={cfg:'ms_cfg',member:'ms_member',snap:'ms_snap',legacy:KEY+'_legacy',last:'ms_lastlogin',photoQ:'ms_photoq'};
+function isUuid(s){return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s||'')}
+function lsGet(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
+function lsSet(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function omit(o,ks){const r={...o};ks.forEach(k=>delete r[k]);return r}
+const shopId=()=>CL.member&&CL.member.shop_id;
+
+async function cloudInit(){
+  CL.cfg=lsGet(CK.cfg,null);CL.member=lsGet(CK.member,null);
+  try{const r=await fetch('config.json?'+Date.now(),{cache:'no-store'});if(r.ok){const c=await r.json();if(c&&c.supabaseUrl&&c.supabaseKey){CL.cfg=c;lsSet(CK.cfg,c)}}}catch(e){}
+  if(!CL.cfg)return; // config nahi: purana (sirf phone) tareeqa
+  // Purana sirf-phone data alag rakh do (baad mein upload ka option)
+  if(db&&!lsGet('ms_shop',null)&&!localStorage.getItem(CK.legacy)){try{localStorage.setItem(CK.legacy,JSON.stringify(db))}catch(e){}db=null;try{localStorage.removeItem(KEY)}catch(e){}}
+  if(CL.member&&(db||CL.member.role==='investor'||CL.member.role==='admin')){role=CL.member.role}
+  if(window.supabase){CL.sb=window.supabase.createClient(CL.cfg.supabaseUrl,CL.cfg.supabaseKey,{db:{schema:CL.cfg.schema||'mobileshop'},auth:{persistSession:true,autoRefreshToken:true,storageKey:'ms_auth'}})}
+  if(CL.sb&&CL.member){const{data}=await CL.sb.auth.getSession();if(!data||!data.session){if(!db||CL.member.role==='investor'||CL.member.role==='admin'){CL.member=null;lsSet(CK.member,null);role=null}}}
+  CL.ready=true;
+  window.addEventListener('online',()=>cloudSync());
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')cloudSync()});
+  clearInterval(CL.timer);CL.timer=setInterval(()=>cloudSync(),45000);
+  if(CL.member)cloudSync(!db);
+}
+
+// ---------- Login ----------
+function renderCloudLogin(){
+  const l=lsGet(CK.last,{});
+  $('app').innerHTML=`<div class="login card"><div class="brand"><div class="lg">📱</div><b>Easy Instalment</b><small>Mobile Shop & Instalment Manager</small></div>
+  <label>Shop code</label><input id="cl_code" value="${esc(l.code||'')}" autocapitalize="none" placeholder="e.g. umar">
+  <label>Login name</label><input id="cl_login" value="${esc(l.login||'')}" autocapitalize="none" placeholder="e.g. asmat">
+  <label>Password</label><input id="cl_pw" type="password" onkeydown="if(event.key==='Enter')cloudLogin()">
+  <button class="btn full" id="cl_btn" onclick="cloudLogin()">Login</button>
+  <p class="muted" id="cl_msg">${!window.supabase?'No internet. Internet is needed for the first login.':''}</p></div>`;
+  setTimeout(()=>$(l.code?'cl_pw':'cl_code')?.focus(),50);
+}
+async function cloudLogin(){
+  const code=val('cl_code').toLowerCase(),login=val('cl_login').toLowerCase(),pw=$('cl_pw').value;
+  if(!code||!login||!pw)return alert('Enter shop code, login name and password');
+  if(!CL.sb){if(window.supabase)CL.sb=window.supabase.createClient(CL.cfg.supabaseUrl,CL.cfg.supabaseKey,{db:{schema:CL.cfg.schema||'mobileshop'},auth:{persistSession:true,autoRefreshToken:true,storageKey:'ms_auth'}});else return alert('No internet')}
+  $('cl_btn').disabled=true;$('cl_msg').textContent='Logging in...';
+  const{error}=await CL.sb.auth.signInWithPassword({email:login+'@'+code+'.mobileshop.local',password:pw});
+  if(error){$('cl_btn').disabled=false;$('cl_msg').textContent='';return alert('Wrong login name or password')}
+  if(code==='admin'){const{data:ia}=await CL.sb.rpc('am_admin');if(!ia){await CL.sb.auth.signOut();$('cl_btn').disabled=false;$('cl_msg').textContent='';return alert('Wrong login name or password')}
+    lsSet(CK.last,{code,login});CL.member={role:'admin',name:'Super Admin',shop_id:null,shop_code:'admin'};lsSet(CK.member,CL.member);lsSet('ms_shop',null);db=null;role='admin';render();return}
+  const{data:ms,error:e2}=await CL.sb.rpc('my_memberships');
+  const m=(ms||[]).find(x=>x.shop_code===code&&['owner','staff','investor'].includes(x.role));
+  if(e2||!m){await CL.sb.auth.signOut();$('cl_btn').disabled=false;$('cl_msg').textContent='';return alert('This login has no access to this shop')}
+  lsSet(CK.last,{code,login});
+  if(lsGet('ms_shop',null)!==m.shop_id){db=null;lsSet(CK.snap,null)}
+  CL.member=m;lsSet(CK.member,m);lsSet('ms_shop',m.shop_id);role=m.role;tab='home';
+  if(m.role==='investor'){render();return}
+  $('cl_msg').textContent='Loading data...';
+  const ok=await cloudPull(true);
+  if(!ok){$('cl_btn').disabled=false;return alert('Data did not load. Check internet.'+' '+CL.err)}
+  await offerLegacyUpload();
+  render();
+}
+async function cloudLogout(){
+  if(cloudDiffCount()>0&&!confirm('Some changes are not uploaded yet. Logging out will lose them. Logout anyway?'))return;
+  try{await CL.sb?.auth.signOut()}catch(e){}
+  CL.member=null;lsSet(CK.member,null);lsSet(CK.snap,null);lsSet('ms_shop',null);db=null;try{localStorage.removeItem(KEY)}catch(e){}role=null;render();
+}
+
+// ---------- App record -> Supabase row ----------
+function toRows(d){
+  const sid=shopId(),R={customers:[],dealers:[],products:[],models:[],plans:[],payments:[],sales:[],dealer_tx:[],costs:[]};
+  const mob={};(d.mobiles||[]).forEach(m=>mob[m.id]=m);
+  (d.customers||[]).forEach(c=>R.customers.push({id:c.id,business_id:sid,name:c.name||'-',phone:c.phone||null,cnic:c.cnic||null,address:c.address||null,guarantor:{name:c.gName||'',phone:c.gPhone||'',cnic:c.gCnic||''},is_defaulter:!!c.defaulter,extra:c}));
+  (d.dealers||[]).forEach(x=>R.dealers.push({id:x.id,business_id:sid,name:x.name||'-',phone:x.phone||null,data:x}));
+  (d.mobiles||[]).forEach(m=>{R.products.push({id:m.id,business_id:sid,kind:'mobile',name:m.model||'Mobile',imei:m.imei||null,barcode:m.ean||null,sale_price:+m.price||0,qty:m.status==='stock'?1:0,status:m.status==='stock'?'in_stock':'sold',show_in_catalog:!!(webOf('mobile',m.model)||{}).show,data:{...omit(m,['cost']),web:webOf('mobile',m.model)}});R.costs.push({business_id:sid,ref_type:'product',ref_id:m.id,cost:+m.cost||0})});
+  (d.accessories||[]).forEach(a=>{R.products.push({id:a.id,business_id:sid,kind:'accessory',name:a.name||'-',sale_price:+a.price||0,qty:Math.max(0,Math.round(+a.qty||0)),status:'in_stock',show_in_catalog:!!(webOf('acc',a.name)||{}).show,data:{...omit(a,['cost']),web:webOf('acc',a.name)}});R.costs.push({business_id:sid,ref_type:'product',ref_id:a.id,cost:+a.cost||0})});
+  Object.entries(d.models||{}).forEach(([e,v])=>{if(e)R.models.push({id:'m:'+e,business_id:sid,ean:e,kind:'mobile',name:(v&&v.name)||e,data:v||{}})});
+  (d.plans||[]).forEach(p=>{const m=mob[p.mobileId];const s0=(p.schedule||[])[0]||{};
+    R.plans.push({id:p.id,business_id:sid,customer_id:p.customerId,product_id:m?m.id:null,item_name:p.item||'Mobile',imei:m?m.imei:null,total_price:+p.total||0,advance:+p.advance||0,profit_percent:p.percent==null?null:+p.percent,months:Math.max(1,+p.months||(p.schedule||[]).length||1),installment_amount:+s0.amount||0,start_date:s0.due||p.date||today(),status:(p.schedule&&remaining(p)<=0)?'completed':'active',data:omit(p,['payments','cost'])});
+    R.costs.push({business_id:sid,ref_type:'plan',ref_id:p.id,cost:+p.cost||0});
+    (p.payments||[]).forEach(x=>R.payments.push({id:x.id,business_id:sid,plan_id:p.id,customer_id:p.customerId,amount:Math.max(0,+x.amount||0),late_fee:+x.fine||0,paid_on:x.date||today(),note:x.note||null,data:x}))});
+  (d.sales||[]).forEach(s=>{R.sales.push({id:s.id,business_id:sid,items:s.items||[],total:+s.total||0,discount:+s.discount||0,sold_on:s.date||today(),phone:s.phone||null,data:omit(s,['cost','items'])});R.costs.push({business_id:sid,ref_type:'sale',ref_id:s.id,cost:+s.cost||0})});
+  (d.dealerTx||[]).forEach(t=>R.dealer_tx.push({id:t.id,business_id:sid,dealer_id:t.dealerId,type:t.type==='buy'?'purchase':'payment',amount:+t.amount||0,tx_date:t.date||today(),note:t.note||null,data:t}));
+  return R;
+}
+const rowKey=(t,r)=>t==='costs'?r.ref_type+':'+r.ref_id:r.id;
+function rowsToSnap(R){const S={};for(const t in R){S[t]={};R[t].forEach(r=>S[t][rowKey(t,r)]=JSON.stringify(r))}return S}
+function cloudDiff(){
+  if(!db||!shopId())return null;const cur=rowsToSnap(toRows(db)),old=lsGet(CK.snap,{})||{},D={};
+  for(const t in cur){const o=old[t]||{},c=cur[t];D[t]={up:[],del:[]};for(const k in c)if(o[k]!==c[k])D[t].up.push(JSON.parse(c[k]));for(const k in o)if(!(k in c))D[t].del.push({k,row:JSON.parse(o[k])})}
+  return{D,cur};
+}
+function cloudDiffCount(){const x=cloudDiff();if(!x)return 0;let n=0;for(const t in x.D)n+=x.D[t].up.length+x.D[t].del.length;return n}
+
+// ---------- Push (phone -> online) ----------
+async function cloudPush(){
+  const x=cloudDiff();if(!x)return true;const{D,cur}=x;const snap=lsGet(CK.snap,{})||{};
+  const own=role==='owner';const now=new Date().toISOString();
+  const order=['customers','dealers','products','models','plans','payments','sales','dealer_tx','costs'];
+  const commit=(t,keys,fromCur)=>{snap[t]=snap[t]||{};keys.forEach(k=>{if(fromCur&&cur[t][k]!==undefined)snap[t][k]=cur[t][k];else delete snap[t][k]});lsSet(CK.snap,snap)};
+  for(const t of order){
+    const up=D[t].up;if(!up.length)continue;
+    for(let i=0;i<up.length;i+=200){const ch=up.slice(i,i+200);let r;
+      if(t==='models'){r=await CL.sb.from('ms_models').upsert(ch.map(z=>omit(z,['id'])),{onConflict:'business_id,ean'})}
+      else if(t==='costs'){r=own?await CL.sb.from('ms_costs').upsert(ch,{onConflict:'ref_type,ref_id'}):await CL.sb.from('ms_costs').upsert(ch,{onConflict:'ref_type,ref_id',ignoreDuplicates:true})}
+      else r=await CL.sb.from('ms_'+t).upsert(ch);
+      if(r.error){CL.err=t+': '+r.error.message;return false}
+      commit(t,ch.map(z=>rowKey(t,z)),true)}
+  }
+  for(const t of order.slice().reverse()){
+    for(const{k,row}of D[t].del){let r={error:null};
+      if(t==='payments'||t==='sales'||t==='dealer_tx')r=await CL.sb.from('ms_'+t).update({cancelled:true,cancelled_at:now,cancel_reason:'app se delete'}).eq('id',k);
+      else if(t==='plans')r=await CL.sb.from('ms_plans').update({status:'cancelled',cancel_reason:'app se delete'}).eq('id',k);
+      else if(t==='products'||t==='dealers'){r=await CL.sb.from('ms_'+t).delete().eq('id',k);if(r.error)r=await CL.sb.from('ms_'+t).update({data:{...row.data,_deleted:true},...(t==='products'?{status:'hidden',show_in_catalog:false}:{})}).eq('id',k)}
+      else if(t==='customers'){r=await CL.sb.from('ms_customers').delete().eq('id',k);if(r.error)r=await CL.sb.from('ms_customers').update({extra:{...row.extra,_deleted:true}}).eq('id',k)}
+      if(r.error){CL.err=t+': '+r.error.message;return false}
+      commit(t,[k],false)}
+  }
+  return true;
+}
+
+// ---------- Pull (online -> phone) ----------
+async function fetchAll(t,sel){const out=[];for(let f=0;;f+=1000){const{data,error}=await CL.sb.from('ms_'+t).select(sel||'*').eq('business_id',shopId()).order('created_at',{ascending:true}).range(f,f+999);if(error)throw new Error(t+': '+error.message);out.push(...data);if(data.length<1000)break}return out}
+async function cloudPull(force){
+  if(!CL.sb||!shopId())return false;const st=CL.stamp;
+  try{
+    let{data:shop,error}=await CL.sb.from('ms_shops').select('*').eq('business_id',shopId()).maybeSingle();if(error)throw new Error(error.message);if(!shop)shop={name:CL.member.shop_name||'Mobile Shop',settings:{}};
+    const own=role==='owner';
+    const[cu,pr,mo,dl,dt,pl,py,sa,co]=await Promise.all([fetchAll('customers'),fetchAll('products'),CL.sb.from('ms_models').select('*').eq('business_id',shopId()).then(r=>{if(r.error)throw new Error(r.error.message);return r.data}),fetchAll('dealers'),fetchAll('dealer_tx'),fetchAll('plans'),fetchAll('payments'),fetchAll('sales'),own?CL.sb.from('ms_costs').select('ref_type,ref_id,cost').eq('business_id',shopId()).then(r=>r.data||[]):Promise.resolve([])]);
+    if(!force&&st!==CL.stamp)return false; // beech mein tabdeeli hui: agli dafa
+    const cost={};co.forEach(c=>cost[c.ref_type+':'+c.ref_id]=+c.cost);
+    const old=db||{};const n={settings:{...(old.settings||{}),...(shop.settings||{}),shop:shop.name,phone:shop.phone||'',address:shop.address||''},staff:[],models:{},customers:[],plans:[],sales:[],mobiles:[],accessories:[],dealers:[],dealerTx:[]};
+    if(n.settings.defaultPercent==null)n.settings.defaultPercent=20;if(n.settings.defaultFine==null)n.settings.defaultFine=0;
+    cu.forEach(r=>{const e=r.extra||{};if(e._deleted)return;const g=r.guarantor||{};n.customers.push({...e,id:r.id,name:r.name,phone:r.phone||'',cnic:r.cnic||'',address:r.address||'',gName:g.name||'',gPhone:g.phone||'',gCnic:g.cnic||'',defaulter:!!r.is_defaulter})});
+    pr.forEach(r=>{const d=r.data||{};if(d._deleted)return;delete d.web;if(r.kind==='mobile')n.mobiles.push({...d,id:r.id,model:r.name,imei:r.imei||'',ean:r.barcode||'',price:+r.sale_price,cost:cost['product:'+r.id]??(+d.cost||0),status:r.status==='in_stock'?'stock':(d.status&&d.status!=='stock'?d.status:'sold')});else n.accessories.push({...d,id:r.id,name:r.name,qty:r.qty,price:+r.sale_price,cost:cost['product:'+r.id]??(+d.cost||0)})});
+    mo.forEach(r=>{if(r.ean)n.models[r.ean]={...(r.data||{}),name:r.name}});
+    dl.forEach(r=>{const d=r.data||{};if(d._deleted)return;n.dealers.push({...d,id:r.id,name:r.name,phone:r.phone||''})});
+    dt.forEach(r=>{if(r.cancelled)return;n.dealerTx.push({...(r.data||{}),id:r.id,dealerId:r.dealer_id,date:r.tx_date,type:r.type==='purchase'?'buy':'pay',amount:+r.amount,note:r.note||''})});
+    const pays={};py.forEach(r=>{if(r.cancelled)return;(pays[r.plan_id]=pays[r.plan_id]||[]).push({...(r.data||{}),id:r.id,date:r.paid_on,amount:+r.amount,fine:+r.late_fee,note:r.note||''})});
+    pl.forEach(r=>{if(r.status==='cancelled')return;const d=r.data||{};n.plans.push({...d,id:r.id,customerId:r.customer_id,mobileId:d.mobileId??r.product_id,item:r.item_name,total:+r.total_price,advance:+r.advance,months:r.months,percent:r.profit_percent==null?d.percent:+r.profit_percent,cost:cost['plan:'+r.id]??0,schedule:d.schedule||[],payments:pays[r.id]||[]})});
+    sa.forEach(r=>{if(r.cancelled)return;n.sales.push({...(r.data||{}),id:r.id,date:r.sold_on,items:r.items||[],total:+r.total,discount:+r.discount,phone:r.phone||'',cost:cost['sale:'+r.id]??0})});
+    if(!force&&st!==CL.stamp)return false;
+    db=n;try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}
+    lsSet(CK.snap,rowsToSnap(toRows(db)));CL.err='';return true;
+  }catch(e){CL.err=String(e.message||e);return false}
+}
+
+// ---------- Sync (pehle bhejo, phir lao) ----------
+async function cloudSync(force){
+  if(!CL.sb||!shopId()||CL.busy||CL.member.role==='investor'||CL.member.role==='admin')return;if(!navigator.onLine){cloudBadge();return}
+  CL.busy=true;cloudBadge();
+  try{const{data}=await CL.sb.auth.getSession();if(!data.session){CL.err='login';CL.busy=false;cloudBadge();return}
+    const ok=await cloudPush();
+    if(ok){const before=JSON.stringify(db);const got=await cloudPull(!!force);if(got&&JSON.stringify(db)!==before&&!document.querySelector('#modal.show')&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))render();if(!db&&force)render()}
+    await photoFlush();
+  }catch(e){CL.err=String(e.message||e)}
+  CL.busy=false;cloudBadge();
+}
+let _pushT=null;function cloudQueue(){CL.stamp++;cloudBadge();clearTimeout(_pushT);_pushT=setTimeout(()=>cloudSync(),1200)}
+function cloudBadge(){const e=$('cloudst');if(!e)return;const n=cloudDiffCount();
+  if(CL.err==='login'){e.textContent='⚠ login again';e.title='';return}
+  e.textContent=!navigator.onLine?('📴 offline'+(n?' ('+n+')':'')):CL.busy?'⏳':n?('⏳ '+n):(CL.err?'⚠':'☁️✓');e.title=CL.err||''}
+
+// ---------- Purana sirf-phone data online daalna ----------
+async function offerLegacyUpload(){
+  let L=null;try{L=JSON.parse(localStorage.getItem(CK.legacy)||'null')}catch(e){}
+  if(!L||role!=='owner')return;const cnt=(L.customers||[]).length+(L.mobiles||[]).length+(L.accessories||[]).length+(L.plans||[]).length;
+  if(!cnt){localStorage.removeItem(CK.legacy);return}
+  const empty=!db.customers.length&&!db.plans.length&&!db.mobiles.length&&!db.accessories.length;
+  if(!empty)return;
+  if(!confirm('This phone has old data'+' ('+cnt+'). '+'Upload it to the online shop?'))return;
+  const map={};const nid=o=>{if(!o||!o.id)return;if(!isUuid(o.id)){map[o.id]=uid();o.id=map[o.id]}};
+  const fix=i=>i&&map[i]?map[i]:i;
+  ['customers','mobiles','accessories','dealers','plans','sales','dealerTx'].forEach(k=>(L[k]||[]).forEach(nid));
+  (L.plans||[]).forEach(p=>{p.customerId=fix(p.customerId);p.mobileId=fix(p.mobileId);(p.payments||[]).forEach(nid)});
+  (L.dealerTx||[]).forEach(t=>t.dealerId=fix(t.dealerId));
+  (L.sales||[]).forEach(s=>(s.items||[]).forEach(it=>{it.accId=fix(it.accId);it.mobId=fix(it.mobId)}));
+  try{const ph=await photoAll();for(const k in ph){const i=k.lastIndexOf('_');const c=k.slice(0,i);if(map[c]){await photoPut(map[c]+k.slice(i),ph[k]);await photoDel(k)}}}catch(e){}
+  ['customers','mobiles','accessories','dealers','plans','sales','dealerTx'].forEach(k=>db[k]=L[k]||[]);db.models=L.models||{};
+  save();localStorage.setItem(CK.legacy+'_done',localStorage.getItem(CK.legacy));localStorage.removeItem(CK.legacy);
+  try{const ph=await photoAll();Object.keys(ph).forEach(k=>photoQueue(k))}catch(e){}
+  toast('Old data is uploading');
+}
+
+// ---------- Photos online (private bucket) ----------
+function photoQueue(k){const q=lsGet(CK.photoQ,[]);if(!q.includes(k)){q.push(k);lsSet(CK.photoQ,q)}}
+async function photoFlush(){
+  if(!CL.sb||!shopId()||!navigator.onLine)return;const q=lsGet(CK.photoQ,[]);if(!q.length)return;const left=[];
+  for(const k of q){try{const v=await photoGet(k);if(!v)continue;const b=await (await fetch(v)).blob();const{error}=await CL.sb.storage.from('mobileshop-private').upload(shopId()+'/customers/'+k.replace('_','/')+'.jpg',b,{upsert:true,contentType:'image/jpeg'});if(error)left.push(k)}catch(e){left.push(k)}}
+  lsSet(CK.photoQ,left);
+}
+async function photoFromCloud(k){
+  if(!CL.sb||!shopId()||!navigator.onLine)return null;
+  try{const{data,error}=await CL.sb.storage.from('mobileshop-private').download(shopId()+'/customers/'+k.replace('_','/')+'.jpg');if(error||!data)return null;
+    const d=await new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.readAsDataURL(data)});await phTx('readwrite',s=>s.put(d,k));return d}catch(e){return null}
+}
+
+// ---------- Staff (online logins) ----------
+async function usersFn(body){const{data,error}=await CL.sb.functions.invoke(CL.cfg.usersFunction||'mobileshop-users',{body:{...body,business_id:shopId()}});if(error){let m=error.message;try{const j=await error.context.json();m=j.error||m}catch(e){}throw new Error(m)}if(data&&data.error)throw new Error(data.error);return data}
+async function cloudStaffView(){
+  $('main').innerHTML=`<div class="card"><h2>🧑‍💼 Naya staff add karein</h2><label>Naam</label><input id="sf_n" placeholder="Jaise: Ahmed"><div class="row"><div><label>Login name (small English letters)</label><input id="sf_l" autocapitalize="none" placeholder="e.g. ahmed"></div><div><label>Password (min 6)</label><input id="sf_pw"></div></div><label>Phone</label><input id="sf_p" inputmode="tel"><button class="btn" onclick="cloudAddStaff()">Add karein</button><p class="muted">Staff logs in on his phone with shop code <b>${esc(CL.member.shop_code)}</b>, his login name and password.</p></div><div class="card"><h2>Staff list</h2><div id="sf_list"><p class="muted">⏳</p></div></div>`;
+  if(!navigator.onLine){$('sf_list').innerHTML='<p class="muted">No internet</p>';return}
+  const{data,error}=await CL.sb.from('members').select('id,name,login,phone,role,active').eq('business_id',shopId()).eq('role','staff').order('created_at');
+  if(error){$('sf_list').innerHTML='<p class="muted">'+esc(error.message)+'</p>';return}
+  $('sf_list').innerHTML=data.map(x=>`<div class="item"><div><b>${esc(x.name)}</b> <span class="tag ${x.active?'ok':'late'}">${x.active?'Chalu':'Band'}</span><br><span class="muted">Login: ${esc(x.login||'')} ${x.phone?'· '+esc(x.phone):''}</span></div><div><button class="btn sec sm" onclick="cloudStaffPw('${x.id}')">Password</button><button class="btn ${x.active?'red':''} sm" onclick="cloudStaffToggle('${x.id}',${!x.active})">${x.active?'Login band':'Chalu karein'}</button></div></div>`).join('')||'<p class="muted">Koi staff nahi</p>';
+}
+async function cloudAddStaff(){const n=val('sf_n'),l=val('sf_l').toLowerCase(),pw=val('sf_pw');if(!n||!l||!pw)return alert('Name, login name and password are required');if(!/^[a-z0-9_]{3,30}$/.test(l))return alert('Login name: only a-z, 0-9 (3 to 30)');if(pw.length<6)return alert('Password must be at least 6');
+  try{await usersFn({action:'create_member',role:'staff',name:n,login:l,password:pw,phone:val('sf_p')});toast('Staff add ho gaya');cloudStaffView()}catch(e){alert(e.message)}}
+async function cloudStaffToggle(id,on){if(!on&&!confirm('Disable this staff login?'))return;try{await usersFn({action:'set_active',member_id:id,active:on});cloudStaffView()}catch(e){alert(e.message)}}
+async function cloudStaffPw(id){const pw=prompt('New password (min 6)');if(!pw)return;if(pw.length<6)return alert('At least 6');try{await usersFn({action:'set_password',member_id:id,password:pw});toast('Password changed')}catch(e){alert(e.message)}}
+async function cloudMyPw(){const a=val('st_pw1'),b=val('st_pw2');if(a.length<6)return alert('Password must be at least 6');if(a!==b)return alert('Both passwords must match');const{error}=await CL.sb.auth.updateUser({password:a});if(error)return alert(error.message);$('st_pw1').value='';$('st_pw2').value='';toast('Password changed')}
+async function cloudSaveShop(){if(role!=='owner'||!CL.sb)return;const s=db.settings;const{error}=await CL.sb.from('ms_shops').upsert({business_id:shopId(),updated_at:new Date().toISOString(),name:s.shop||'',phone:s.phone||null,address:s.address||null,settings:{defaultPercent:s.defaultPercent,defaultFine:s.defaultFine,printerWidth:s.printerWidth,terms:s.terms,webItems:s.webItems||{},site:s.site||{}}});if(error)toast('Shop details not uploaded')}
+
+
+// =====================================================================
+// ---------- Side menu (☰) ----------
+// =====================================================================
+function sideMenu(){const o=isOwner();const it=(t,ic,l)=>`<button class="mitem ${tab===t?'on':''}" onclick="sheetGo('${t}')"><span>${ic}</span>${l}</button>`;
+ $('sheet').innerHTML=`<h2>☰ Menu</h2><p class="muted">${esc(db.settings.shop)} · ${esc(whoName())} (${o?'Owner':'Staff'})</p><div class="mlist">
+ ${it('home','🏠','Home (Today)')}${it('customers','👥','Customers')}${it('qist','📱','New Instalment Sale')}${it('wasooli','💰','Receive Instalment')}${it('sale','🛒','Cash Sale')}${it('stock','📦','Stock')}
+ ${o?it('dealers','🚚','Dealers (Suppliers)')+it('investors','🤝','Investors')+it('staff','🧑‍💼','Staff')+it('reports','📊','Reports')+it('old','📒','Add Old Record')+it('settings','⚙️','Settings'):''}
+ <a class="mitem" href="../" style="text-decoration:none"><span>🏠</span>Qureshi Software Hub</a><button class="mitem" onclick="closeM();logout()"><span>🚪</span>Logout</button></div>
+ <button class="btn sec full" onclick="closeM()">Close</button>`;$('modal').classList.add('show')}
+
+// =====================================================================
+// ---------- Investors (owner) — online ----------
+// =====================================================================
+const INV_TYPES={investment:'Investment (money in)',withdrawal:'Withdrawal (money back)',profit_earned:'Profit Earned',profit_paid:'Profit Paid',adjust:'Adjustment'};
+function invNeedNet(){if(!cloudOn()||!CL.sb){$('main').innerHTML='<div class="card"><h2>🤝 Investors</h2><p class="muted">Investors work online only. Please log in with internet.</p></div>';return true}
+ if(!navigator.onLine){$('main').innerHTML='<div class="card"><h2>🤝 Investors</h2><p class="muted">No internet. Investors need internet.</p></div>';return true}return false}
+views.investors=async()=>{
+ if(!isOwner())return go('home');if(invNeedNet())return;
+ $('main').innerHTML=`<div class="card"><h2>🤝 Add New Investor</h2>
+  <div class="row"><div><label>Name</label><input id="iv_n" placeholder="e.g. Ali Raza"></div><div><label>Phone</label><input id="iv_p" inputmode="tel"></div></div>
+  <div class="row"><div><label>CNIC</label><input id="iv_c" inputmode="numeric"></div><div><label>First investment amount</label><input id="iv_a" type="number" placeholder="e.g. 500000"></div></div>
+  <div class="row"><div><label>Profit type</label><select id="iv_t"><option value="percent">Percent (%) of investment, per month</option><option value="fixed">Fixed amount per month</option></select></div><div><label>Profit value (% or Rs)</label><input id="iv_v" type="number" placeholder="e.g. 5"></div></div>
+  <button class="btn" onclick="invAdd()">Add Investor</button></div>
+  <div class="card"><h2>Investors</h2><div id="iv_list"><p class="muted">⏳ Loading...</p></div></div>`;
+ const{data,error}=await CL.sb.from('ms_investor_summary').select('*').eq('business_id',shopId()).order('name');
+ if(error){$('iv_list').innerHTML='<p class="muted">'+esc(error.message)+'</p>';return}
+ const T=k=>data.reduce((a,x)=>a+(+x[k]||0),0);
+ $('iv_list').innerHTML=(data.length?`<div class="stats"><div class="stat"><span>Total investment (balance)</span><b>${rs(T('capital_balance'))}</b></div><div class="stat"><span>Profit to pay</span><b style="color:#dc2626">${rs(T('profit_remaining'))}</b></div><div class="stat"><span>Profit paid</span><b>${rs(T('profit_paid'))}</b></div></div>`:'')+
+  data.map(x=>`<div class="item" onclick="invDetail('${x.investor_id}')" style="cursor:pointer"><div><b>${esc(x.name)}</b><br><span class="muted">Investment: ${rs(x.capital_balance)} · Profit ${x.profit_type==='percent'?(+x.profit_value)+'%':rs(x.profit_value)}/month</span></div><div style="text-align:right"><span class="muted">Profit to pay</span><br><b>${rs(x.profit_remaining)}</b></div></div>`).join('')||'<p class="muted">No investors yet</p>';
+};
+async function invAdd(){const n=val('iv_n');if(!n)return alert('Enter investor name');const a=num('iv_a');
+ const{data,error}=await CL.sb.from('ms_investors').insert({business_id:shopId(),name:n,phone:val('iv_p')||null,cnic:val('iv_c')||null,profit_type:val('iv_t'),profit_value:num('iv_v')}).select('id').single();
+ if(error)return alert(error.message);
+ if(a>0){const r=await CL.sb.from('ms_investor_tx').insert({business_id:shopId(),investor_id:data.id,type:'investment',amount:a,note:'First investment'});if(r.error)alert(r.error.message)}
+ toast('Investor added');views.investors()}
+async function invDetail(id){
+ $('sheet').innerHTML='<p>⏳ Loading...</p>';$('modal').classList.add('show');
+ const[s,t,m]=await Promise.all([CL.sb.from('ms_investor_summary').select('*').eq('investor_id',id).single(),CL.sb.from('ms_investor_tx').select('*').eq('investor_id',id).order('tx_date',{ascending:false}).order('created_at',{ascending:false}),Promise.resolve({data:null})]);
+ if(s.error)return $('sheet').innerHTML='<p>'+esc(s.error.message)+'</p><button class="btn sec full" onclick="closeM()">Close</button>';
+ const x=s.data,inv=await CL.sb.from('ms_investors').select('*').eq('id',id).single();const I=inv.data||{};
+ const sug=x.profit_type==='percent'?Math.round((+x.capital_balance)*(+x.profit_value)/100):(+x.profit_value);
+ $('sheet').innerHTML=`<h2>🤝 ${esc(x.name)}</h2><p class="muted">${esc(I.phone||'')} ${I.cnic?'· CNIC '+esc(I.cnic):''}<br>Profit: ${x.profit_type==='percent'?(+x.profit_value)+'% of investment per month':rs(x.profit_value)+' fixed per month'}</p>
+ <div class="stats"><div class="stat"><span>Total invested</span><b>${rs(x.total_investment)}</b></div><div class="stat"><span>Withdrawn</span><b>${rs(x.total_withdrawn)}</b></div><div class="stat"><span>Investment balance</span><b>${rs(x.capital_balance)}</b></div>
+ <div class="stat"><span>Profit earned</span><b>${rs(x.profit_earned)}</b></div><div class="stat"><span>Profit paid</span><b>${rs(x.profit_paid)}</b></div><div class="stat"><span>Profit to pay</span><b style="color:#dc2626">${rs(x.profit_remaining)}</b></div></div>
+ <h3>Add entry</h3><div class="row"><div><label>Type</label><select id="it_t" onchange="if(this.value==='profit_earned')$('it_a').value=${sug}">${Object.entries(INV_TYPES).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></div><div><label>Amount</label><input id="it_a" type="number"></div></div>
+ <div class="row"><div><label>Date</label><input id="it_d" type="date" value="${today()}"></div><div><label>Note</label><input id="it_n" placeholder="e.g. December profit, cash"></div></div>
+ <button class="btn" onclick="invTx('${id}')">Save entry</button>
+ <p class="muted">This month's profit (by formula): <b>${rs(sug)}</b> — choose "Profit Earned" to add it.</p>
+ <h3>History</h3>${(t.data||[]).map(e=>`<div class="item" style="${e.cancelled?'opacity:.45;text-decoration:line-through':''}"><div><b>${INV_TYPES[e.type]||e.type}</b> · ${fmtD(e.tx_date)}<br><span class="muted">${esc(e.note||'')}${e.cancelled?' · Cancelled':''}</span></div><div><b>${rs(e.amount)}</b> ${e.cancelled?'':`<button class="btn red sm" onclick="invCancel('${id}','${e.id}')">Cancel</button>`}</div></div>`).join('')||'<p class="muted">No entries yet</p>'}
+ <p class="muted">Investor ka apna login jald aa raha hai.</p>
+ <button class="btn sec full" onclick="closeM();views.investors()">Close</button>`;
+}
+async function invTx(id){const a=num('it_a');if(!(a>0))return alert('Enter amount');const{error}=await CL.sb.from('ms_investor_tx').insert({business_id:shopId(),investor_id:id,type:val('it_t'),amount:a,tx_date:val('it_d')||today(),note:val('it_n')||null});if(error)return alert(error.message);toast('Saved');invDetail(id)}
+async function invCancel(id,tid){const r=prompt('Cancel this entry? It will stay in history. Reason:','Wrong entry');if(r===null)return;const{error}=await CL.sb.from('ms_investor_tx').update({cancelled:true,cancel_reason:r||'cancelled',cancelled_at:new Date().toISOString()}).eq('id',tid);if(error)return alert(error.message);invDetail(id)}
+async function invMakeLogin(id){const l=val('il_l').toLowerCase(),p=val('il_p');if(!/^[a-z0-9_]{3,30}$/.test(l))return alert('Login name: only a-z, 0-9 (3 to 30)');if(p.length<6)return alert('Password must be at least 6');
+ const{data}=await CL.sb.from('ms_investors').select('name,phone').eq('id',id).single();
+ try{await usersFn({action:'create_member',role:'investor',investor_id:id,name:data?.name||l,phone:data?.phone,login:l,password:p});toast('Login created');invDetail(id)}catch(e){alert(e.message)}}
+async function invLoginToggle(id,mid,on){try{await usersFn({action:'set_active',member_id:mid,active:on});invDetail(id)}catch(e){alert(e.message)}}
+
+// ---------- Investor portal (investor login) ----------
+async function renderInvestorPortal(){
+ $('app').innerHTML=`<header><div><b>${esc(CL.member.shop_name)}</b><br><small>${esc(CL.member.name)} (Investor)</small></div><div><button class="btn sec sm" onclick="cloudLogout()">Logout</button></div></header><main id="main"><div class="card"><p>⏳ Loading...</p></div></main>`;
+ if(!navigator.onLine){$('main').innerHTML='<div class="card"><p class="muted">No internet.</p><button class="btn" onclick="renderInvestorPortal()">Try again</button></div>';return}
+ const iid=CL.member.investor_id;
+ const[s,t]=await Promise.all([CL.sb.from('ms_investor_summary').select('*').eq('investor_id',iid).single(),CL.sb.from('ms_investor_tx').select('*').eq('investor_id',iid).order('tx_date',{ascending:false})]);
+ if(s.error){$('main').innerHTML='<div class="card"><p class="muted">'+esc(s.error.message)+'</p></div>';return}const x=s.data;
+ $('main').innerHTML=`<div class="card"><h2>🤝 My Investment</h2><div class="stats"><div class="stat"><span>Total invested</span><b>${rs(x.total_investment)}</b></div><div class="stat"><span>Withdrawn</span><b>${rs(x.total_withdrawn)}</b></div><div class="stat"><span>Investment balance</span><b>${rs(x.capital_balance)}</b></div><div class="stat"><span>Profit earned</span><b>${rs(x.profit_earned)}</b></div><div class="stat"><span>Profit received</span><b>${rs(x.profit_paid)}</b></div><div class="stat"><span>Profit still to receive</span><b style="color:#166534">${rs(x.profit_remaining)}</b></div></div>
+ <p class="muted">Profit: ${x.profit_type==='percent'?(+x.profit_value)+'% of investment per month':rs(x.profit_value)+' per month'}</p></div>
+ <div class="card"><h2>History</h2>${(t.data||[]).map(e=>`<div class="item"><div><b>${INV_TYPES[e.type]||e.type}</b> · ${fmtD(e.tx_date)}<br><span class="muted">${esc(e.note||'')}</span></div><b>${rs(e.amount)}</b></div>`).join('')||'<p class="muted">No entries yet</p>'}</div>
+ <div class="card"><h2>🔑 Change my password</h2><div class="row"><div><label>New password</label><input id="st_pw1" type="password"></div><div><label>Repeat</label><input id="st_pw2" type="password"></div></div><button class="btn" onclick="cloudMyPw()">Change password</button></div>`;
+}
+
+
+// =====================================================================
+// ---------- Naya look (Easy Instalment) ----------
+// =====================================================================
+function greet(){const h=new Date().getHours();return h<12?'Good morning':h<17?'Good afternoon':'Good evening'}
+const _homeOld=views.home;
+views.home=()=>{_homeOld();const d=new Date();
+ const hello=`<div class="hello"><div><small>${greet()},</small><b>${esc(whoName())} 👋</b><span>${esc(db.settings.shop)}</span></div><div class="hdate"><b>${d.getDate()}</b><span>${d.toLocaleDateString('en-GB',{month:'short'})}</span><small>${d.toLocaleDateString('en-GB',{weekday:'short'})}</small></div></div>
+ <div class="quick">${QA().slice(0,4).map(a=>`<button onclick="${a.go}"><span style="background:${a.c}">${a.i}</span>${a.t}</button>`).join('')}</div>`;
+ $('main').insertAdjacentHTML('afterbegin',hello)};
+function QA(){const o=isOwner();return[
+ {i:'💰',t:'Receive Instalment',d:'Customer pays monthly instalment',c:'#059669',go:"sheetGo('wasooli')"},
+ {i:'📱',t:'New Instalment Sale',d:'Give a mobile on instalments',c:'#4f46e5',go:"sheetGo('qist')"},
+ {i:'🛒',t:'Cash Sale',d:'Sell for cash and print bill',c:'#ea580c',go:"sheetGo('sale')"},
+ {i:'📦',t:'Add Stock',d:'Add mobiles to stock',c:'#0891b2',go:"sheetGo('stock')"},
+ {i:'👤',t:'New Customer',d:'Save a customer for later',c:'#db2777',go:"newCustomer()"},
+ ...(o&&cloudOn()?[{i:'🤝',t:'Investor Entry',d:'Investment or profit entry',c:'#7c3aed',go:"sheetGo('investors')"}]:[])]}
+function plusMenu(){$('sheet').innerHTML=`<h2>What do you want to do?</h2><div class="acts">${QA().map(a=>`<button class="act" onclick="${a.go}"><span style="background:${a.c}">${a.i}</span><div><b>${a.t}</b><small>${a.d}</small></div><i>›</i></button>`).join('')}</div>
+ <button class="btn sec full" onclick="closeM()">Close</button>`;$('modal').classList.add('show')}
+function newCustomer(){$('sheet').innerHTML=`<h2>👤 New Customer</h2>${custForm('nc')}${photoInputs('nc')}<button class="btn full" onclick="saveNewCustomer()">Save customer</button><button class="btn sec full" onclick="closeM()">Back</button>`;$('modal').classList.add('show')}
+function saveNewCustomer(){const c=readCust('nc');if(!c.name||!c.phone)return alert('Customer name and phone are required');
+ if(db.customers.some(x=>x.phone&&x.phone===c.phone)&&!confirm('A customer with this phone already exists. Save anyway?'))return;
+ db.customers.push(c);commitPhotos('nc',c.id);save();closeM();toast('Customer saved');go('customers')}
+function custStatus(cid){const ps=db.plans.filter(p=>p.customerId===cid);if(!ps.length)return{k:'none',t:'No account'};const st=ps.map(status);
+ if(st.some(s=>s.c==='late'))return{k:'late',t:'Late'};if(st.some(s=>s.c==='due'))return{k:'due',t:'Due today'};if(ps.every(p=>remaining(p)<=0))return{k:'done',t:'Completed'};return{k:'ok',t:'On time'}}
+function cList(){const q=val('cs').toLowerCase();$('cl').innerHTML=db.customers.filter(c=>!q||(c.name+' '+c.phone+' '+c.cnic).toLowerCase().includes(q)).map(c=>{const ps=db.plans.filter(p=>p.customerId===c.id);const rem=ps.reduce((a,p)=>a+remaining(p),0);const s=custStatus(c.id);
+ return`<div class="item citem s-${s.k}" onclick="custDetail('${c.id}')"><div class="av">${esc((c.name||'?').trim().charAt(0).toUpperCase())}</div><div style="flex:1"><b>${esc(c.name)}</b>${c.defaulter?' 🚩':''}<br><span class="muted">${esc(c.phone)} · ${ps.length} account${ps.length===1?'':'s'}</span></div><div style="text-align:right"><span class="pill p-${s.k}">${s.t}</span><br><b>${rem?rs(rem):''}</b></div></div>`}).join('')||'<p class="muted">No customers</p>'}
+
+
+// ---------- Password dikhane wali aankh 👁 ----------
+function addEyes(root){(root||document).querySelectorAll('input[type=password]:not([data-eye])').forEach(inp=>{inp.dataset.eye=1;const w=document.createElement('span');w.className='pwwrap';inp.parentNode.insertBefore(w,inp);w.appendChild(inp);
+ const b=document.createElement('button');b.type='button';b.className='eye';b.textContent='👁';b.title='Show password';b.onclick=()=>{const s=inp.type==='password';inp.type=s?'text':'password';b.textContent=s?'🙈':'👁';b.title=s?'Hide password':'Show password'};w.appendChild(b)})}
+new MutationObserver(()=>addEyes()).observe(document.body,{childList:true,subtree:true});
+
+
+// =====================================================================
+// ---------- Super Admin (sirf developer) ----------
+// =====================================================================
+function fmtDT(s){if(!s)return'Never';const d=new Date(s);return d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'})+' '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}
+function agoTxt(s){if(!s)return'';const m=Math.floor((Date.now()-new Date(s))/60000);return m<60?m+' min ago':m<1440?Math.floor(m/60)+' hours ago':Math.floor(m/1440)+' days ago'}
+async function renderSuperAdmin(){
+ $('app').innerHTML=`<header><div><b>🛡️ Super Admin</b><br><small>Qureshi Software Hub</small></div><div><button class="btn sec sm" onclick="cloudLogout()">Logout</button></div></header><main id="main"><div class="card"><p>⏳ Loading...</p></div></main>`;
+ if(!navigator.onLine){$('main').innerHTML='<div class="card"><p class="muted">No internet.</p><button class="btn" onclick="renderSuperAdmin()">Try again</button></div>';return}
+ const{data,error}=await CL.sb.rpc('admin_overview');if(error){$('main').innerHTML='<div class="card"><p class="muted">'+esc(error.message)+'</p><button class="btn" onclick="renderSuperAdmin()">Try again</button></div>';return}
+ const shops=data||[];const logins=shops.reduce((a,s)=>a+s.members.length,0);
+ const roleTag=r=>({owner:'👑 Owner',staff:'🧑‍💼 Staff',investor:'🤝 Investor',customer:'👤 Customer'}[r]||r);
+ $('main').innerHTML=`<div class="hello"><div><small>${greet()},</small><b>Super Admin 🛡️</b><span>Only you can see this page</span></div><div class="hdate"><b>${shops.length}</b><span>Shops</span><small>${logins} logins</small></div></div>
+ ${shops.map(s=>`<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><h2 style="margin:0">🏪 ${esc(s.name)}</h2><span class="muted">Code: <b>${esc(s.code)}</b> · ${s.customers} customers · ${s.plans} instalment accounts<br>Last entry: ${s.last_entry?fmtDT(s.last_entry)+' ('+agoTxt(s.last_entry)+')':'None yet'}<br>Storage used: <b>${((s.storage_bytes||0)/1048576).toFixed(1)} MB</b> (${s.files||0} photos)</span></div><span class="pill ${s.active?'p-ok':'p-late'}">${s.active?'Active':'Disabled'}</span></div>
+  <h3>Logins</h3>${s.members.map(m=>`<div class="item"><div><b>${esc(m.name)}</b> <span class="muted">${roleTag(m.role)}</span> ${m.active?'':'<span class="pill p-late">Disabled</span>'}<br><span class="muted">Login: <b>${esc(m.login||'')}</b> · Last login: ${fmtDT(m.last_sign_in)}${m.last_sign_in?' ('+agoTxt(m.last_sign_in)+')':''}</span></div><div style="white-space:nowrap"><button class="btn sec sm" onclick="saPw('${m.id}')">Password</button> <button class="btn ${m.active?'red':''} sm" onclick="saMember('${m.id}',${!m.active})">${m.active?'Disable':'Enable'}</button></div></div>`).join('')||'<p class="muted">No logins</p>'}
+  <details style="margin-top:10px"><summary class="btn sec sm">➕ Add staff / partner login</summary><div class="row"><div><label>Name</label><input id="sa_n_${s.id}"></div><div><label>Role</label><select id="sa_r_${s.id}"><option value="staff">Staff (limited)</option><option value="owner">Partner / 2nd Owner (full)</option></select></div></div><div class="row"><div><label>Login name</label><input id="sa_l_${s.id}" autocapitalize="none"></div><div><label>Password (min 6)</label><input id="sa_p_${s.id}"></div></div><button class="btn" onclick="saAddMember('${s.id}')">Create login</button></details>
+  <div style="margin-top:10px"><button class="btn ${s.active?'red':''} sm" onclick="saShop('${s.id}',${!s.active})">${s.active?'Disable this shop':'Enable this shop'}</button></div></div>`).join('')}
+ <div class="card"><h2>➕ New Shop (new client)</h2><div class="row"><div><label>Shop name</label><input id="ns_name" placeholder="e.g. Ali Mobile Zone"></div><div><label>Shop code (small letters)</label><input id="ns_code" autocapitalize="none" placeholder="e.g. alimobile"></div></div>
+  <div class="row"><div><label>Owner name</label><input id="ns_on"></div><div><label>Phone</label><input id="ns_ph" inputmode="tel"></div></div>
+  <div class="row"><div><label>Owner login name</label><input id="ns_ol" autocapitalize="none"></div><div><label>Owner password (min 6)</label><input id="ns_op"></div></div><button class="btn" onclick="saNewShop()">Create shop</button></div>
+ <div class="card"><h2>🔑 Change my password</h2><div class="row"><div><label>New password</label><input id="st_pw1" type="password"></div><div><label>Repeat</label><input id="st_pw2" type="password"></div></div><button class="btn" onclick="cloudMyPw()">Change password</button></div>`;
+}
+async function saFn(body){const{data,error}=await CL.sb.functions.invoke(CL.cfg.usersFunction||'mobileshop-users',{body});if(error){let m=error.message;try{const j=await error.context.json();m=j.error||m}catch(e){}throw new Error(m)}if(data&&data.error)throw new Error(data.error);return data}
+async function saPw(mid){const p=prompt('New password for this login (min 6)');if(!p)return;if(p.length<6)return alert('At least 6');try{await saFn({action:'admin_set_password',member_id:mid,password:p});alert('Password changed. New password: '+p)}catch(e){alert(e.message)}}
+async function saMember(mid,on){if(!on&&!confirm('Disable this login?'))return;const{error}=await CL.sb.rpc('admin_set_member_active',{p_member:mid,p_active:on});if(error)return alert(error.message);renderSuperAdmin()}
+async function saShop(sid,on){if(!on&&!confirm('Disable this whole shop? Nobody of this shop can use the app until you enable it again.'))return;const{error}=await CL.sb.rpc('admin_set_shop_active',{p_shop:sid,p_active:on});if(error)return alert(error.message);renderSuperAdmin()}
+async function saAddMember(sid){const n=val('sa_n_'+sid),r=val('sa_r_'+sid),l=val('sa_l_'+sid).toLowerCase(),p=val('sa_p_'+sid);if(!n||!l||!p)return alert('Name, login name and password are required');
+ try{await saFn({action:'admin_create_member',business_id:sid,role:r,name:n,login:l,password:p});alert('Login created');renderSuperAdmin()}catch(e){alert(e.message)}}
+async function saNewShop(){const b={action:'admin_create_shop',name:val('ns_name'),code:val('ns_code').toLowerCase(),owner_name:val('ns_on'),phone:val('ns_ph'),owner_login:val('ns_ol').toLowerCase(),owner_password:val('ns_op')};
+ if(!b.name||!b.code||!b.owner_name||!b.owner_login||!b.owner_password)return alert('Fill all fields');try{await saFn(b);alert('Shop created. Code: '+b.code+', login: '+b.owner_login);renderSuperAdmin()}catch(e){alert(e.message)}}
+
+// =====================================================================
+// ---------- Staff: sirf apna khata + stock + wasooli + cash sale ----------
+// =====================================================================
+const isStaff=()=>role==='staff';
+const STAFF_TABS=['home','wasooli','sale','stock'];
+const _go=go;go=function(t){if(isStaff()&&!STAFF_TABS.includes(t))t='home';_go(t)};
+const _bottomNav=bottomNav;bottomNav=function(){if(!isStaff())return _bottomNav();const on=k=>k===tab?'on':'';
+ return`<nav class="bottom"><button class="${on('home')}" onclick="go('home')">${svg('home')}<span>My Account</span></button><button class="${on('wasooli')}" onclick="go('wasooli')">${svg('users')}<span>Collect</span></button><button class="plus" onclick="plusMenu()">${svg('plus')}</button><button class="${on('stock')}" onclick="go('stock')">${svg('stock')}<span>Stock</span></button><button onclick="sideMenu()">${svg('more')}<span>Menu</span></button></nav>`};
+const _QA=QA;QA=function(){const a=_QA();return isStaff()?a.filter(x=>/wasooli|sale/.test(x.go)):a};
+const _sideMenu=sideMenu;sideMenu=function(){if(!isStaff())return _sideMenu();const it=(t,ic,l)=>`<button class="mitem ${tab===t?'on':''}" onclick="sheetGo('${t}')"><span>${ic}</span>${l}</button>`;
+ $('sheet').innerHTML=`<h2>☰ Menu</h2><p class="muted">${esc(db.settings.shop)} · ${esc(whoName())} (Staff)</p><div class="mlist">${it('home','👤','My Account')}${it('wasooli','💰','Receive Instalment')}${it('sale','🛒','Cash Sale')}${it('stock','📦','Stock')}<a class="mitem" href="../" style="text-decoration:none"><span>🏠</span>Qureshi Software Hub</a><button class="mitem" onclick="closeM();logout()"><span>🚪</span>Logout</button></div><button class="btn sec full" onclick="closeM()">Close</button>`;$('modal').classList.add('show')};
+const _home2=views.home;views.home=()=>{if(!isStaff())return _home2();
+ const me=whoName(),t=today(),mo=t.slice(0,7);const P=[];db.plans.forEach(p=>(p.payments||[]).forEach(x=>{if(x.by===me)P.push({p,x})}));const S=db.sales.filter(s=>s.by===me);
+ const sum=a=>a.reduce((s,o)=>s+(o.x?o.x.amount+(o.x.fine||0):o.total),0);const pt=P.filter(o=>o.x.date===t),pm=P.filter(o=>(o.x.date||'').startsWith(mo)),st=S.filter(s=>s.date===t),sm=S.filter(s=>(s.date||'').startsWith(mo));
+ const d=new Date();
+ $('main').innerHTML=`<div class="hello"><div><small>${greet()},</small><b>${esc(me)} 👋</b><span>${esc(db.settings.shop)} · Staff</span></div><div class="hdate"><b>${d.getDate()}</b><span>${d.toLocaleDateString('en-GB',{month:'short'})}</span><small>${d.toLocaleDateString('en-GB',{weekday:'short'})}</small></div></div>
+ <div class="quick" style="grid-template-columns:1fr 1fr">${QA().map(a=>`<button onclick="${a.go}"><span style="background:${a.c}">${a.i}</span>${a.t}</button>`).join('')}</div>
+ <div class="card"><h2>👤 My Account</h2><div class="stats"><button class="stat statbtn"><span>I collected today</span><b>${rs(sum(pt))}</b><i>${pt.length} payments</i></button><button class="stat statbtn"><span>My cash sales today</span><b>${rs(sum(st))}</b><i>${st.length} bills</i></button><button class="stat statbtn"><span>Collected this month</span><b>${rs(sum(pm))}</b><i>${pm.length} payments</i></button><button class="stat statbtn"><span>Cash sales this month</span><b>${rs(sum(sm))}</b><i>${sm.length} bills</i></button></div>
+ <p class="muted">Total cash with me today: <b>${rs(sum(pt)+sum(st))}</b></p></div>
+ <div class="card"><h2>Today's entries</h2>${[...pt.map(o=>`<div class="item"><div><b>${esc(cust(o.p.customerId)?.name||'')}</b><br><span class="muted">Instalment ${o.x.note?'· '+esc(o.x.note):''}</span></div><b>${rs(o.x.amount+(o.x.fine||0))}</b></div>`),...st.map(s=>`<div class="item"><div><b>Cash sale</b><br><span class="muted">${(s.items||[]).length} items</span></div><b>${rs(s.total)}</b></div>`)].join('')||'<p class="muted">No entries today</p>'}</div>
+ ${cloudOn()?`<div class="card"><h2>🔑 Change my password</h2><div class="row"><div><label>New password</label><input id="st_pw1" type="password"></div><div><label>Repeat</label><input id="st_pw2" type="password"></div></div><button class="btn" onclick="cloudMyPw()">Change password</button></div>`:''}`};
+const _stock2=views.stock;views.stock=()=>{if(!isStaff())return _stock2();const q=(window._sq||'').toLowerCase();
+ const mob=db.mobiles.filter(m=>m.status==='stock'&&(!q||(m.model+' '+m.imei).toLowerCase().includes(q))),acc=db.accessories.filter(a=>!q||a.name.toLowerCase().includes(q));
+ $('main').innerHTML=`<div class="card"><h2>📦 Stock</h2><input id="sq" placeholder="Search model, IMEI or item" value="${esc(window._sq||'')}" oninput="window._sq=this.value;views.stock();setTimeout(()=>{const e=$('sq');e.focus();e.setSelectionRange(e.value.length,e.value.length)},0)">
+ <h3>📱 Mobiles in stock (${mob.length})</h3>${mob.map(m=>`<div class="item"><div><b>${esc(m.model)}</b><br><span class="muted">IMEI ${esc(m.imei)}</span></div><b>${rs(m.price)}</b></div>`).join('')||'<p class="muted">None</p>'}
+ <h3>🎧 Accessories (${acc.length})</h3>${acc.map(a=>`<div class="item"><div><b>${esc(a.name)}</b><br><span class="muted">${a.qty} in stock</span></div><b>${rs(a.price)}</b></div>`).join('')||'<p class="muted">None</p>'}</div>`};
+
+// Malik ke liye Staff screen: sirf dekhna (staff Qureshi Software Hub dalta hai)
+cloudStaffView=async function(){
+ $('main').innerHTML=`<div class="card"><h2>🧑‍💼 Staff</h2><p>Staff accounts are added by <b>Qureshi Software Hub</b>. To add a new staff member, change a password or close a staff login, please contact us.</p><div id="sf_list"><p class="muted">⏳</p></div></div>`;
+ if(!navigator.onLine){$('sf_list').innerHTML='<p class="muted">No internet</p>';return}
+ const{data,error}=await CL.sb.from('members').select('name,login,role,active').eq('business_id',shopId()).in('role',['staff','owner']).order('created_at');
+ if(error){$('sf_list').innerHTML='<p class="muted">'+esc(error.message)+'</p>';return}
+ $('sf_list').innerHTML=data.map(x=>`<div class="item"><div><b>${esc(x.name)}</b> <span class="muted">${x.role==='owner'?'👑 Owner':'Staff'}</span><br><span class="muted">Login: ${esc(x.login||'')}</span></div><span class="pill ${x.active?'p-ok':'p-late'}">${x.active?'Active':'Disabled'}</span></div>`).join('')||'<p class="muted">No staff yet</p>'};
+
+
+// =====================================================================
+// ---------- Website ke liye maal (malik) ----------
+// =====================================================================
+const webKey=(kind,name)=>(kind==='mobile'?'m:':'a:')+String(name||'').trim().toLowerCase();
+function webOf(kind,name){return((db.settings.webItems||{})[webKey(kind,name)])||null}
+function webGroups(){const g={};db.mobiles.forEach(m=>{const k=webKey('mobile',m.model);(g[k]=g[k]||{k,kind:'mobile',name:m.model,price:m.price,stock:0}).stock+=m.status==='stock'?1:0;if(m.status==='stock')g[k].price=m.price});
+ db.accessories.forEach(a=>{const k=webKey('acc',a.name);g[k]={k,kind:'accessory',name:a.name,price:a.price,stock:a.qty}});return Object.values(g).sort((a,b)=>a.name.localeCompare(b.name))}
+function webCard(){return'';const gs=webGroups();const on=gs.filter(x=>((db.settings.webItems||{})[x.k]||{}).show).length;
+ return`<div class="card"><h2>🌐 Website</h2><p class="muted">Choose which items show on your website. Buying price never shows. Sold out items show "Out of stock" automatically.</p><p><b>${on}</b> of ${gs.length} items are on the website.</p>
+ ${gs.filter(x=>stockTab==='mob'?x.kind==='mobile':x.kind!=='mobile').map(x=>{const w=(db.settings.webItems||{})[x.k]||{};return`<div class="item"><div style="display:flex;gap:10px;align-items:center">${(w.images||[])[0]?`<img src="${esc(w.images[0])}" style="width:44px;height:44px;object-fit:cover;border-radius:8px">`:'<div class="av">🖼️</div>'}<div><b>${esc(x.name)}</b><br><span class="muted">${rs(x.price)} · ${x.stock} in stock${w.cat?' · '+esc(w.cat):''}</span></div></div><div style="white-space:nowrap"><span class="pill ${w.show?'p-ok':'p-none'}">${w.show?'On website':'Hidden'}</span> <button class="btn sec sm" onclick="webEdit('${esc(x.k)}')">Edit</button></div></div>`}).join('')||'<p class="muted">No items</p>'}</div>`}
+const _stock3=views.stock;views.stock=()=>{_stock3();if(!isStaff())$('main').insertAdjacentHTML('beforeend',webCard())};
+function webEdit(k){const g=webGroups().find(x=>x.k===k);if(!g)return;const w=JSON.parse(JSON.stringify((db.settings.webItems||{})[k]||{show:false,images:[]}));window._we={k,w};
+ const cats=[...new Set(Object.values(db.settings.webItems||{}).map(x=>x.cat).filter(Boolean))];
+ $('sheet').innerHTML=`<h2>🌐 ${esc(g.name)}</h2><p class="muted">${rs(g.price)} · ${g.stock} in stock</p>
+ <label style="display:flex;gap:10px;align-items:center;font-size:16px;margin:10px 0"><input type="checkbox" id="we_show" ${w.show?'checked':''} style="width:22px;height:22px"> Show on website</label>
+ <label>Category</label><input id="we_cat" list="we_cats" value="${esc(w.cat||'')}" placeholder="e.g. Tecno, Samsung, Chargers"><datalist id="we_cats">${cats.map(c=>`<option value="${esc(c)}">`).join('')}</datalist>
+ <label>Description (optional)</label><textarea id="we_desc" rows="3" placeholder="e.g. 8GB RAM, 128GB storage, 5000mAh battery, 1 year warranty">${esc(w.desc||'')}</textarea>
+ <label>Photos (max 4)</label><div class="phgrid" id="we_ph">${webPhHtml(w)}</div>
+ <button class="btn full" onclick="webSave()">Save</button><button class="btn sec full" onclick="closeM()">Cancel</button>`;$('modal').classList.add('show')}
+function webPhHtml(w){return (w.images||[]).map((u,i)=>`<div class="phslot has" style="cursor:default"><img src="${esc(u)}" style="display:block"><button class="btn red sm" style="position:absolute;top:4px;right:4px" onclick="webDelPh(${i})">x</button></div>`).join('')+((w.images||[]).length<4?`<label class="phslot"><span>📷 Add photo</span><input type="file" accept="image/*" style="display:none" onchange="webAddPh(this)"></label>`:'')}
+async function webAddPh(inp){const f=inp.files[0];if(!f)return;if(!navigator.onLine)return alert('Internet is needed to add photos');const w=window._we.w;if((w.images||[]).length>=4)return alert('Maximum 4 photos');
+ try{toast('Uploading photo...');const d=await compressImage(f);const b=await (await fetch(d)).blob();const path=shopId()+'/web/'+Date.now()+'-'+Math.random().toString(36).slice(2,7)+'.jpg';
+  const{error}=await CL.sb.storage.from('mobileshop-public').upload(path,b,{contentType:'image/jpeg'});if(error)throw error;
+  const u=CL.sb.storage.from('mobileshop-public').getPublicUrl(path).data.publicUrl;(w.images=w.images||[]).push(u);$('we_ph').innerHTML=webPhHtml(w);toast('Photo added')}catch(e){alert('Photo not uploaded: '+(e.message||e))}}
+async function webDelPh(i){const w=window._we.w;const u=w.images[i];w.images.splice(i,1);$('we_ph').innerHTML=webPhHtml(w);
+ try{const p=u.split('/mobileshop-public/')[1];if(p)await CL.sb.storage.from('mobileshop-public').remove([decodeURIComponent(p)])}catch(e){}}
+async function webSave(){const{k,w}=window._we;w.show=$('we_show').checked;w.cat=val('we_cat');w.desc=$('we_desc').value.trim();
+ db.settings.webItems=db.settings.webItems||{};db.settings.webItems[k]=w;save();await cloudSaveShop();closeM();toast('Saved');views.stock()}
+
+// Website ka text (malik, Settings mein)
+const _settings2=views.settings;views.settings=()=>{_settings2();return;const t=db.settings.site||{};
+ $('main').insertAdjacentHTML('afterbegin',`<div class="card"><h2>🌐 Website text</h2><p class="muted">This shows on your website: <b>${esc(location.host)}</b></p>
+ <label>Tagline (one line)</label><input id="ws_tag" value="${esc(t.tagline||'')}" placeholder="e.g. Latest mobiles on easy monthly instalments">
+ <label>About us</label><textarea id="ws_about" rows="4" placeholder="Tell customers about your shop">${esc(t.about||'')}</textarea>
+ <div class="row"><div><label>Phone</label><input id="ws_ph" value="${esc(t.phone||db.settings.phone||'')}" inputmode="tel"></div><div><label>WhatsApp number</label><input id="ws_wa" value="${esc(t.whatsapp||'')}" inputmode="tel" placeholder="e.g. 03001234567"></div></div>
+ <label>Address</label><input id="ws_ad" value="${esc(t.address||db.settings.address||'')}">
+ <div class="row"><div><label>Shop timing</label><input id="ws_hr" value="${esc(t.hours||'')}" placeholder="e.g. 11am - 10pm (Friday off)"></div><div><label>Google Maps link (optional)</label><input id="ws_map" value="${esc(t.map||'')}"></div></div>
+ <button class="btn" onclick="webSiteSave()">Save website text</button></div>`)};
+async function webSiteSave(){const t={pct:db.settings.defaultPercent,tagline:val('ws_tag'),about:$('ws_about').value.trim(),phone:val('ws_ph'),whatsapp:val('ws_wa'),address:val('ws_ad'),hours:val('ws_hr'),map:val('ws_map')};
+ db.settings.site=t;save();if(!navigator.onLine)return alert('No internet. Saved on phone, will not show on website until online.');
+ const{error}=await CL.sb.from('site_content').upsert({business_id:shopId(),page:'site',content:t,updated_at:new Date().toISOString()},{onConflict:'shop_id,page'});if(error)return alert(error.message);await cloudSaveShop();toast('Website updated')}
+
+
+// ---------- Accessories chhupao (client ki farmaish, 3 Dec) ----------
+var HIDE_ACC=false; // platform: hub_licenses.features.hide_accessories
+const _stock4=views.stock;views.stock=()=>{if(HIDE_ACC)stockTab='mob';_stock4();if(!HIDE_ACC)return;
+ const r=[...document.querySelectorAll('#main .row')].find(x=>/Accessories/.test(x.textContent)&&x.querySelector('button'));if(r)r.remove();
+ [...document.querySelectorAll('#main h3')].forEach(h=>{if(/Accessories/.test(h.textContent)){let n=h.nextSibling;while(n){const nx=n.nextSibling;n.remove();n=nx}h.remove()}})};
+
+// =====================================================================
+// ---------- Qureshi Software Hub platform se jor (Mobile Shop Module, code ms) ----------
+// Login, staff, license aur fee platform ke. Data ms_* tables mein, har dukan ka alag (business_id + RLS).
+// Demo account: sample data sirf isi phone par, online kuch save nahi hota.
+// =====================================================================
+const HUB={ctx:null,demo:false,stop:false};
+const CFG_KEY_HUB='qsh_cfg_v1',CTX_KEY_HUB='qsh_ms_ctx',WHO_KEY_HUB='qsh_ms_who';
+function hubMsg(title,msg,btn){HUB.stop=true;$('app').innerHTML=`<div class="login card"><div class="brand"><div class="lg">📱</div><b>Mobile Shop &amp; Installment</b><small>Qureshi Software Hub</small></div><h2>${esc(title)}</h2><p class="muted">${esc(msg)}</p>${btn||'<a class="btn full" href="../" style="display:block;text-align:center;text-decoration:none">Home page par jayein</a>'}</div>`}
+const _renderHub=render;render=function(){if(HUB.stop)return;_renderHub()};
+renderCloudLogin=function(){location.replace('../')};
+renderSuperAdmin=function(){hubMsg('Super Admin','Ye module client ke account se khulta hai. Clients aur license Super Admin panel mein hain.')};
+renderInvestorPortal=function(){location.replace('../')};
+cloudLogout=async function(){
+  if(!HUB.demo&&cloudDiffCount()>0&&!confirm('Kuch tabdeeliyan abhi online nahi gayin. Logout karne se wo mit jayengi. Phir bhi logout?'))return;
+  try{await CL.sb?.auth.signOut()}catch(e){}
+  try{localStorage.removeItem(KEY)}catch(e){}lsSet(CK.snap,null);lsSet(WHO_KEY_HUB,null);lsSet(CTX_KEY_HUB,null);
+  location.replace('../');
+};
+// Photos abhi sirf phone mein (online photo folder baad mein)
+photoFlush=async function(){};photoFromCloud=async function(){return null};
+offerLegacyUpload=async function(){};
+// Staff platform ke Home page se banta hai
+cloudStaffView=async function(){$('main').innerHTML=`<div class="card"><h2>🧑‍💼 Staff</h2><p>Staff ka login Qureshi Software Hub ke Home page se banta hai (malik ke account mein "Staff" ka hissa). Wahan naya staff, password aur login band karna sab hai.</p><a class="btn" href="../" style="text-decoration:none">Home page kholein</a></div>`};
+const _myPwHub=cloudMyPw;cloudMyPw=async function(){if(HUB.demo)return alert('Demo account ka password nahi badalta.');return _myPwHub()};
+const _invNeedHub=invNeedNet;invNeedNet=function(){if(HUB.demo){$('main').innerHTML='<div class="card"><h2>🤝 Investors</h2><p class="muted">Investors ka hisaab asli account mein online chalta hai (kis ne kitna lagaya, munafa diya/baaqi). Demo mein ye hissa band hai.</p></div>';return true}return _invNeedHub()};
+
+const _badgeHub=cloudBadge;cloudBadge=function(){if(HUB.demo){const e=$('cloudst');if(e){e.textContent='🧪 Demo';e.title='Demo: data sirf is phone par'}return}return _badgeHub()};
+
+async function hubBoot(){
+  let cfg=null;
+  try{const r=await fetch('../config.json?'+Date.now(),{cache:'no-store'});if(r.ok){cfg=await r.json();try{localStorage.setItem(CFG_KEY_HUB,JSON.stringify(cfg))}catch(e){}}}catch(e){}
+  if(!cfg)cfg=lsGet(CFG_KEY_HUB,null);
+  const mc=cfg&&((cfg.modules&&cfg.modules.ms&&cfg.modules.ms.url&&cfg.modules.ms)||cfg.core);
+  if(!mc||!mc.url||!mc.key||!window.supabase)return hubMsg('Internet check karein','App ki setting load nahi hui. Internet on kar ke dobara kholein.');
+  CL.cfg=mc;
+  CL.sb=window.supabase.createClient(mc.url,mc.key,{auth:{persistSession:true,autoRefreshToken:true}});
+  const{data:ss}=await CL.sb.auth.getSession();
+  if(!ss||!ss.session)return location.replace('../');
+  let ctx=null;
+  if(navigator.onLine){const{data,error}=await CL.sb.rpc('hub_my_context');if(!error&&data){ctx=data;lsSet(CTX_KEY_HUB,ctx)}}
+  if(!ctx)ctx=lsGet(CTX_KEY_HUB,null);
+  if(!ctx)return hubMsg('Internet check karein','Pehli dafa kholne ke liye internet zaroori hai.');
+  if(ctx.super_admin)return renderSuperAdmin();
+  if(ctx.no_account||!ctx.business)return location.replace('../');
+  const m=(ctx.modules||[]).find(x=>x.code==='ms');
+  if(!ctx.business.active||ctx.member_active===false)return hubMsg('Account band hai','Aap ka account abhi band hai. Qureshi Software Hub se rabta karein.');
+  if(!m||m.status==='none')return hubMsg('Module nahi mila','Ye module lene ke liye Qureshi Software Hub se rabta karein.');
+  if(m.status==='off')return hubMsg('Module band hai','Ye module abhi band hai. Qureshi Software Hub se rabta karein.');
+  if(m.status==='expired'||(m.expires_on&&m.expires_on<today()))return hubMsg('License khatam','License khatam, renew karwayein. Apni fee jama karwa kar license renew karwayein.');
+  HUB.ctx=ctx;HUB.demo=!!ctx.business.demo;
+  HIDE_ACC=!!(m.features&&m.features.hide_accessories);
+  const bid=ctx.business.id,r=ctx.role==='owner'?'owner':'staff';
+  // Doosre business/login ka purana data is phone se hata do
+  const who=bid+':'+r+':'+(ctx.username||'');
+  if(lsGet(WHO_KEY_HUB,null)!==who){db=null;try{localStorage.removeItem(KEY)}catch(e){}lsSet(CK.snap,null);try{await photoClear()}catch(e){}lsSet(WHO_KEY_HUB,who)}
+  CL.member={role:r,name:ctx.full_name||ctx.username||(r==='owner'?'Malik':'Staff'),shop_id:HUB.demo?null:bid,shop_name:ctx.business.name,shop_code:''};
+  role=r;tab='home';
+  if(HUB.demo){
+    if(!db||!db.settings){db={settings:{shop:'Demo Mobile Shop',phone:'0300-0000000',address:'Lahore',defaultPercent:20,defaultFine:0},staff:[],dealers:[],dealerTx:[],accessories:[],mobiles:[],models:{},customers:[],plans:[],sales:[]};
+      const c=window.confirm;window.confirm=()=>true;try{loadDemo()}finally{window.confirm=c}}
+    return;
+  }
+  CL.ready=true;
+  window.addEventListener('online',()=>cloudSync());
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')cloudSync()});
+  clearInterval(CL.timer);CL.timer=setInterval(()=>cloudSync(),45000);
+  if(!db){const ok=await cloudPull(true);if(!ok&&!db)return hubMsg('Data load nahi hua','Internet check kar ke dobara kholein. ('+CL.err+')','<button class="btn full" onclick="location.reload()">Dobara koshish</button>')}
+  else cloudSync();
+}
+window.CL=CL;window.__clBoot=true;render();
+hubBoot().catch(e=>{console.error(e);hubMsg('Masla aa gaya',String(e.message||e),'<button class="btn full" onclick="location.reload()">Dobara koshish</button>')}).finally(()=>{window.__clBoot=false;window.__clReady=true;render()});
+
+</script>
+</body>
+</html>

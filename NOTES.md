@@ -52,6 +52,15 @@ jw Jewellers · ms Mobile Shop & Installment ("Mobile Shop Module") · kh My Acc
 - Offline: data phone par (localStorage), internet par jewellers_* se sync (45 sec, online hone par).
 - Demo account: sample data sirf phone par, online kuch save nahi.
 
+### dc: Death Committee (folder `death-committee/`, tables `death_committee_*`)
+- Irum ka faisla: poore naam. hub module code `dc`; hub_modules.table_prefix = 'death_committee_'.
+- Page: `death-committee/index.html` (purani qureshisoftwarehub/death-committee index.html se port, logic wahi). PIN lock aur email login hata, platform login.
+- Tables: death_committee_settings, _members, _payments, _deaths, _special_payments, _loans, _loan_payments, _expenses (kind expense/income), _transfers, _officers. Har ek: (business_id, id text) primary key, poora record `data` jsonb, kuch columns parhne ke liye. SQL: supabase/005_death_committee_module.sql.
+- RLS: `death_committee_ok(business_id)`. Delete aur settings sirf malik (`death_committee_owner`). Staff ko delete buttons nazar nahi aate.
+- Offline: data phone par (localStorage `qsh_dc_rows`), tabdeeliyan line (`qsh_dc_queue`) mein, internet par online; har 60 sec online se taaza.
+- Demo account: namoona committee (8 members, chanda, wafat, loan) sirf phone par.
+- Purani app deathcommittee.qureshibrothers.digital (trial/demo) ko haath nahi lagaya.
+
 ## Accounts
 - Edge function `hub-admin`: create_user, reset_password, set_active, list_staff. Super admin sab; malik sirf apna staff.
 - Supabase Auth: naye sign up BAND (sirf admin account banata hai). "Confirm email" ON theek hai, kyunke admin wale accounts pehle se confirmed bante hain.
@@ -61,6 +70,7 @@ jw Jewellers · ms Mobile Shop & Installment ("Mobile Shop Module") · kh My Acc
 index.html, style.css, app.js, config.json, sw.js, manifest.json, supabase.min.js (supabase-js 2.45.4), supabase/001_hub_core.sql, supabase/functions/hub-admin/index.ts
 
 ## Aakhri update
+4 Dec 2026: Death Committee module v1 (death-committee/).
 4 Dec 2026: Jewellers module v1 (jewellers/).
 4 Dec 2026: Mobile Shop Module v1 (ms/).
 4 Dec 2026: Core v1.0 (login, client home, license lock, super admin, fee, staff).

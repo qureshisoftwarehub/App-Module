@@ -65,6 +65,9 @@ nav a.on{color:var(--g);font-weight:700}
 body.staff button.red{display:none}
 #cloudst{font-size:11px;opacity:.9;margin-inline-start:6px}
 .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#1d2b24;color:#fff;padding:10px 16px;border-radius:20px;font-size:14px;display:none;z-index:20}
+.mp{position:relative}.mpl{display:none;border:1px solid #d6e2db;border-radius:12px;margin:-6px 0 10px;max-height:240px;overflow:auto;background:#fff}
+.mpl div{padding:10px 12px;border-bottom:1px solid #eef3f0;cursor:pointer;display:flex;justify-content:space-between;gap:8px}.mpl div:last-child{border-bottom:0}
+.mpl div.on{background:var(--gl)}.mpl small{color:var(--mut)}.mpl .none{color:var(--mut);cursor:default}
 .chk{display:flex;align-items:center;gap:8px;margin-bottom:10px}.chk input{width:auto;margin:0}
 .lang{display:flex;align-items:center;justify-content:space-between;width:100%;margin-top:10px;padding:16px;font-size:17px;background:var(--gl);color:var(--gd);border:2px solid transparent}
 .lang.on{border-color:var(--g)}
@@ -632,6 +635,10 @@ Object.assign(D,{
  'Home page (staff, password)':['ہوم پیج (اسٹاف، پاس ورڈ)','Home page (staff, password)'],
  'Committee ki settings sirf malik badal sakta hai.':['کمیٹی کی سیٹنگز صرف مالک بدل سکتا ہے۔','Only the owner can change committee settings.'],
  'Kuch tabdeeliyan abhi online nahi gayin. Logout karne se wo mit jayengi. Phir bhi logout?':['کچھ تبدیلیاں ابھی آن لائن نہیں گئیں۔ لاگ آؤٹ سے وہ مٹ جائیں گی۔ پھر بھی لاگ آؤٹ؟','Some changes are not online yet. Logging out will lose them. Log out anyway?'],
+ 'Purana hisaab: collection kis mahine se kis mahine tak ada hai?':['پرانا حساب: چندہ کس مہینے سے کس مہینے تک ادا ہے؟','Old record: collection paid from which month to which month?'],
+ 'Kis mahine se':['کس مہینے سے','From month'],'Kis mahine tak':['کس مہینے تک','To month'],
+ 'Khali chhorein = abhi koi collection ada nahi':['خالی چھوڑیں = ابھی کوئی چندہ ادا نہیں','Leave empty = nothing paid yet'],
+ 'Koi member nahi mila':['کوئی ممبر نہیں ملا','No member found'],
  'Home page par jayein':['ہوم پیج پر جائیں','Go to home page'],'Dobara koshish':['دوبارہ کوشش','Try again'],
  'Qureshi Software Hub home':['قریشی سافٹ ویئر ہب ہوم','Qureshi Software Hub home'],
  'Demo: data sirf is phone par hai, online kuch save nahi hota.':['ڈیمو: ڈیٹا صرف اس فون پر ہے، آن لائن کچھ محفوظ نہیں ہوتا۔','Demo: data stays on this phone only, nothing is saved online.']
@@ -668,9 +675,20 @@ function waNum(p){p=String(p||'').replace(/\D/g,'');if(p.startsWith('0'))p='92'+
 function wa(phone,msg){window.open('https://wa.me/'+waNum(phone)+'?text='+encodeURIComponent(msg),'_blank')}
 function memName(id){const m=get(id);return m?m.name:'-'}
 const memLbl=m=>(m.no?m.no+' - ':'')+m.name+(m.phone?' - '+m.phone:'');
-function memPick(sel,onch,emptyOk){const m=sel?get(sel):null;return `<input id="f_mq" list="memDL" autocomplete="off" placeholder="🔍 ${L('Naam, phone ya number se dhoondein')}" value="${m?esc(memLbl(m)):''}" oninput="pickMem(this,'${onch||''}')" onfocus="this.select()" onblur="const m=get($('#f_member').value);if(m)this.value=memLbl(m)">
-  <datalist id="memDL">${list('member').filter(x=>x.active!==false||x.id===sel).sort((a,b)=>(+a.no||1e9)-(+b.no||1e9)||a.name.localeCompare(b.name)).map(x=>`<option value="${esc(memLbl(x))}"></option>`).join('')}</datalist>
+function memPick(sel,onch,emptyOk){const m=sel?get(sel):null;onch=onch||'';return `<div class="mp"><input id="f_mq" autocomplete="off" placeholder="🔍 ${L('Naam, phone ya number se dhoondein')}" value="${m?esc(memLbl(m)):''}" oninput="mpShow('${onch}')" onfocus="this.select();mpShow('${onch}')" onblur="setTimeout(mpHide,250)">
+  <div id="mpList" class="mpl"></div></div>
   <input type="hidden" id="f_member" value="${sel||''}">`}
+/* search: naam ke shuru se milne wale sab se upar, phir kisi lafz ke shuru se, phir number/phone, phir naam ke beech mein */
+function mpRank(x,v){if(!v)return 4;const n=(x.name||'').toLowerCase(),no=String(x.no||'').toLowerCase(),d=v.replace(/\D/g,''),ph=String(x.phone||'').replace(/\D/g,'');
+  if(n.startsWith(v))return 0;if(no===v)return 0;if(n.split(/\s+/).some(w=>w.startsWith(v)))return 1;if(d&&(no.startsWith(d)||ph.includes(d)))return 2;if(n.includes(v)||memLbl(x).toLowerCase().includes(v))return 3;return -1}
+function mpShow(onch){const el=$('#f_mq'),box=$('#mpList');if(!el||!box)return;const v=el.value.trim().toLowerCase(),cur=$('#f_member').value;
+  const exact=list('member').find(x=>memLbl(x).toLowerCase()===v);const q=exact?'':v;
+  const c=list('member').filter(x=>x.active!==false||x.id===cur).map(x=>[mpRank(x,q),x]).filter(a=>a[0]>=0)
+    .sort((a,b)=>a[0]-b[0]||(q?a[1].name.localeCompare(b[1].name):((+a[1].no||1e9)-(+b[1].no||1e9)||a[1].name.localeCompare(b[1].name)))).slice(0,60);
+  box.innerHTML=c.map(([r,x])=>`<div class="${x.id===cur?'on':''}" onmousedown="event.preventDefault()" onclick="mpSet('${x.id}','${onch}')"><b>${esc(x.no?x.no+'. ':'')}${esc(x.name)}</b>${x.phone?`<small>${esc(x.phone)}</small>`:''}</div>`).join('')||`<div class="none">${L('Koi member nahi mila')}</div>`;
+  box.style.display='block';pickMem(el,onch)}
+function mpSet(id,onch){const m=get(id);if(!m)return;$('#f_mq').value=memLbl(m);const h=$('#f_member'),old=h.value;h.value=id;mpHide();if(onch&&old!==id)new Function(onch)()}
+function mpHide(){const b=$('#mpList');if(b)b.style.display='none';const m=get(($('#f_member')||{}).value);const e=$('#f_mq');if(m&&e)e.value=memLbl(m)}
 function pickMem(el,onch){const v=el.value.trim().toLowerCase();let m=list('member').find(x=>memLbl(x).toLowerCase()===v);
   if(!m&&v){const c=list('member').filter(x=>memLbl(x).toLowerCase().includes(v));if(c.length===1)m=c[0]}
   const h=$('#f_member'),old=h.value;h.value=m?m.id:'';if(onch&&h.value!==old)new Function(onch)()}
@@ -881,10 +899,12 @@ function memberForm(id){
   <b style="display:block;margin:6px 0">🤝 ${L('Waris / Nominee')}</b>
   <div class="row"><div><label>${L('Waris ka naam')}</label><input id="f_nom" value="${esc(m.nom||'')}"></div><div><label>${L('Rishta')}</label><input id="f_nomrel" value="${esc(m.nomrel||'')}"></div></div>
   <label>${L('Waris ka phone')}</label><input id="f_nomph" type="tel" value="${esc(m.nomph||'')}">
-  <label>${L('Shamil hone ki tareekh')}</label><input id="f_joined" type="date" value="${esc(m.joined||today())}" oninput="bfCalc()">
+  <label>${L('Shamil hone ki tareekh')}</label><input id="f_joined" type="date" value="${esc(m.joined||today())}" oninput="const f=document.getElementById('f_paidfrom');if(f&&this.value)f.value=this.value.slice(0,7);bfCalc()">
   <label>${L('Entry fee (Rs)')}</label><input id="f_entry" type="number" min="0" value="${feeFor(m)}" oninput="bfCalc()">
   ${id?'':`<div class="card" style="background:var(--gl)"><div class="chk"><input type="checkbox" id="f_epaid" onchange="bfCalc()"><label for="f_epaid">${L('Entry fee ada hai')}</label></div>
-  <label>${L('Purana hisaab: kis mahine tak collection ada hai (khali = koi nahi)')}</label><input id="f_paidto" type="month" oninput="bfCalc()"><b id="bfTot"></b></div>`}
+  <b style="display:block;margin:4px 0">${L('Purana hisaab: collection kis mahine se kis mahine tak ada hai?')}</b>
+  <div class="row"><div><label>${L('Kis mahine se')}</label><input id="f_paidfrom" type="month" value="${ym(m.joined||today())}" oninput="bfCalc()"></div><div><label>${L('Kis mahine tak')}</label><input id="f_paidto" type="month" oninput="bfCalc()"></div></div>
+  <div class="s" style="color:var(--mut);font-size:12px;margin:-4px 0 6px">${L('Khali chhorein = abhi koi collection ada nahi')}</div><b id="bfTot"></b></div>`}
   <div class="chk"><input type="checkbox" id="f_active" ${m.active!==false?'checked':''}><label for="f_active">${L('Member chalu hai (active)')}</label></div>
   <button class="full" onclick="saveMember('${id||''}')">${L('Save')}</button>
   ${id?`<button class="full red" onclick="delMember('${id}')">${L('Delete')}</button>`:''}
@@ -892,8 +912,8 @@ function memberForm(id){
   bfCalc();
 }
 function bfCalc(){const t=document.getElementById('bfTot');if(!t)return;const a=+val('f_amount')||S().defAmount,ef=+val('f_entry')||0,e=$('#f_epaid').checked?ef:0,pt=val('f_paidto'),j=ym(val('f_joined')||today());
-  const cnt=(to)=>{let n=0,mm=j;while(mm<=to&&n<600){n++;mm=addM(mm,1)}return n};
-  const nw=cnt(ym()),np=pt?cnt(pt):0,wajib=ef+a*nw,ada=e+a*np;
+  const pf=(document.getElementById('f_paidfrom')&&val('f_paidfrom'))||j;const cnt=(to,fr)=>{let n=0,mm=fr||j;while(mm<=to&&n<600){n++;mm=addM(mm,1)}return n};
+  const nw=cnt(ym()),np=pt?cnt(pt,pf<j?j:pf):0,wajib=ef+a*nw,ada=e+a*np;
   t.innerHTML=`${L('Ab tak wajib')}: ${ef?rs(ef)+' + ':''}${rs(a)} × ${nw} = <span class="amt-r">${rs(wajib)}</span>`+((e||np)?`<br>${L('Purana ada')}: ${e?rs(e)+' + ':''}${rs(a)} × ${np} = <span class="amt-g">${rs(ada)}</span><br>${L('Baqi bachega')}: <span class="amt-r">${rs(Math.max(0,wajib-ada))}</span>`:'')}
 function memLinked(id){const lns=list('loan').filter(l=>l.member===id).map(l=>l.id);
   return [...list('payment').filter(p=>p.member===id),...list('spay').filter(p=>p.member===id),...list('loan').filter(l=>l.member===id),
@@ -917,7 +937,7 @@ async function saveMember(id){
   if(!id){const nm=list('member').find(x=>x.name===val('f_name')&&x.joined===val('f_joined')&&!entryPaid(x)&&!list('payment').some(p=>p.member===x.id));
     if(nm){const j=val('f_joined')||today();let rno=Math.max(0,...list('payment').map(p=>+p.rno||0));
       if($('#f_epaid').checked&&+val('f_entry'))await save('payment',{member:nm.id,type:'entry',month:ym(j),amount:+val('f_entry'),date:j,method:'cash',rno:++rno,note:'purana',t:Date.now()});
-      const pt=val('f_paidto');if(pt){let mm=ym(j);while(mm<=pt){await save('payment',{member:nm.id,month:mm,amount:newAmt,date:j>mm+'-01'?j:mm+'-01',method:'cash',rno:++rno,note:'purana',t:Date.now()});mm=addM(mm,1)}}}}
+      const pt=val('f_paidto'),pf=(document.getElementById('f_paidfrom')&&val('f_paidfrom'))||ym(j);if(pt){let mm=pf<ym(j)?ym(j):pf;while(mm<=pt){await save('payment',{member:nm.id,month:mm,amount:newAmt,date:j>mm+'-01'?j:mm+'-01',method:'cash',rno:++rno,note:'purana',t:Date.now()});mm=addM(mm,1)}}}}
   closeM();toast(L('Save ho gaya'));go(CUR);
 }
 function memberView(id){

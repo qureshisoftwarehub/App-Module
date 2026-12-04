@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ur">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Qureshi Software Hub</title>
+<meta name="theme-color" content="#07142a">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- Loading -->
+  <section id="v-loading" class="view center">
+    <div class="brand big"><img src="icon.svg" alt=""><div><b>QURESHI<br>SOFTWARE HUB</b><small>Business Management</small></div></div>
+    <p class="muted">Load ho raha hai…</p>
+  </section>
+
+  <!-- Login -->
+  <section id="v-login" class="view" hidden>
+    <form id="login-form" class="card login">
+      <p class="eyebrow">Khush aamdeed</p>
+      <h1>Apne account mein sign in karein</h1>
+      <label for="li-user">Username ya Email</label>
+      <input id="li-user" autocomplete="username" autocapitalize="none" spellcheck="false" required placeholder="maslan: ali.mobiles">
+      <label for="li-pass">Password</label>
+      <div class="pw"><input id="li-pass" type="password" autocomplete="current-password" required placeholder="Aap ka password"><button type="button" class="eye" data-eye="li-pass">Dikhao</button></div>
+      <button class="btn primary" id="li-btn">Sign in</button>
+      <p class="err" id="li-err" hidden></p>
+      <p class="muted small center-t">Account sirf admin banata hai.</p>
+    </form>
+    <div class="brand big"><img src="icon.svg" alt=""><div><b>QURESHI<br>SOFTWARE HUB</b><small>Business Management</small></div></div>
+    <h2 class="hero">Har karobaar ke liye ek system.</h2>
+    <p class="muted">Jewellers, mobile shop, school, water supply, khata aur bohat kuch, ek hi jagah se.</p>
+    <div class="chips" id="login-chips"></div>
+    <p class="muted small center-t foot">Qureshi Software Hub · <span class="ver"></span></p>
+  </section>
+
+  <!-- Lock -->
+  <section id="v-lock" class="view center" hidden>
+    <div class="lock-ic"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
+    <h1 id="lock-title">License khatam</h1>
+    <p class="muted" id="lock-msg">Apni fee jama karwa kar license renew karwayein.</p>
+    <p class="muted small">Aap ka data mehfooz hai, sirf app band hai.</p>
+    <p class="muted small">Rabta: Qureshi Software Hub</p>
+    <div class="row-btns"><button class="btn ghost" id="lock-back" hidden>Wapas</button><button class="btn ghost" data-logout>Log out</button></div>
+  </section>
+
+  <!-- Client home -->
+  <section id="v-home" class="view" hidden>
+    <header class="top">
+      <div class="brand"><img src="icon.svg" alt=""><div><b id="h-biz">…</b><small id="h-user"></small></div></div>
+      <button class="btn ghost sm" data-logout>Log out</button>
+    </header>
+    <h3>Aap ke modules</h3>
+    <div id="h-mods" class="mods"></div>
+    <div id="h-more-wrap" hidden><h3>Aur modules</h3><p class="muted small">Ye bhi le sakte hain, Qureshi Software Hub se rabta karein.</p><div id="h-more" class="mods"></div></div>
+
+    <div id="h-staff" class="card" hidden>
+      <div class="card-h"><h3>Mera staff</h3><button class="btn sm" id="st-add-btn">+ Naya staff</button></div>
+      <form id="st-form" class="grid2" hidden>
+        <div><label for="st-name">Naam</label><input id="st-name" required></div>
+        <div><label for="st-user">Username</label><input id="st-user" autocapitalize="none" required></div>
+        <div><label for="st-pass">Password</label><input id="st-pass" required minlength="6"></div>
+        <div class="end"><button class="btn primary">Banao</button></div>
+      </form>
+      <div id="st-list"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><h3>Password badlein</h3></div>
+      <form id="pw-form" class="grid2">
+        <div><label for="pw-new">Naya password</label><input id="pw-new" type="password" minlength="6" required autocomplete="new-password"></div>
+        <div class="end"><button class="btn">Badlo</button></div>
+      </form>
+    </div>
+  </section>
+
+  <!-- Super Admin -->
+  <section id="v-admin" class="view wide" hidden>
+    <header class="top">
+      <div class="brand"><img src="icon.svg" alt=""><div><b>Super Admin</b><small>Qureshi Software Hub</small></div></div>
+      <button class="btn ghost sm" data-logout>Log out</button>
+    </header>
+    <nav class="tabs" id="a-tabs">
+      <button data-tab="dash" class="on">Dashboard</button>
+      <button data-tab="clients">Clients</button>
+      <button data-tab="modules">Modules</button>
+      <button data-tab="me">Mera account</button>
+    </nav>
+
+    <div data-pane="dash">
+      <div class="stats" id="a-stats"></div>
+      <div class="card"><div class="card-h"><h3>Fee baaqi / jald khatam</h3></div><div id="a-due"></div></div>
+    </div>
+
+    <div data-pane="clients" hidden>
+      <div class="card-h"><input id="c-search" placeholder="Client dhoondein…"><button class="btn primary sm" id="c-new-btn">+ Naya client</button></div>
+      <form id="c-form" class="card grid2" hidden>
+        <div><label for="c-name">Business ka naam</label><input id="c-name" required></div>
+        <div><label for="c-owner">Malik ka naam</label><input id="c-owner"></div>
+        <div><label for="c-phone">Phone</label><input id="c-phone" inputmode="tel"></div>
+        <div><label for="c-city">Shehar</label><input id="c-city"></div>
+        <div class="end"><button class="btn primary">Client banao</button></div>
+      </form>
+      <div id="c-list"></div>
+    </div>
+
+    <div data-pane="client" hidden>
+      <button class="btn ghost sm" id="cd-back">‹ Clients</button>
+      <div id="cd-body"></div>
+    </div>
+
+    <div data-pane="modules" hidden>
+      <p class="muted">Har module ke clients alag. Kisi module par click karein.</p>
+      <div id="m-list" class="mods"></div>
+      <div id="m-detail"></div>
+    </div>
+
+    <div data-pane="me" hidden>
+      <div class="card"><div class="card-h"><h3>Password badlein</h3></div>
+        <form id="apw-form" class="grid2"><div><label for="apw-new">Naya password</label><input id="apw-new" type="password" minlength="6" required autocomplete="new-password"></div><div class="end"><button class="btn">Badlo</button></div></form>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div id="toast" hidden></div>
+<dialog id="dlg"><form method="dialog" id="dlg-form"><h3 id="dlg-t"></h3><div id="dlg-b"></div><div class="row-btns"><button value="no" class="btn ghost" formnovalidate>Cancel</button><button value="ok" class="btn primary" id="dlg-ok">Theek</button></div></form></dialog>
+
+<script src="supabase.min.js"></script><!-- supabase-js 2.45.4 -->
+<script src="app.js"></script>
+</body>
+</html>

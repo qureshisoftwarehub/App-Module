@@ -39,6 +39,15 @@ jw Jewellers · ms Mobile Shop & Installment ("Mobile Shop Module") · kh My Acc
 - Abhi nahi: investor login, dukan ki website, customer photos online (abhi sirf phone mein).
 - Purana live client (mobile-shops repo + "Mobile Shop" Supabase) ko haath nahi lagaya. Data migration baad mein, Irum ki ijazat se.
 
+### jw: Jewellers (folder `jewellers/`, tables `jewellers_*`)
+- Irum ka faisla: naam poore likhne hain (jw_ nahi). hub module code `jw` hi hai; hub_modules.table_prefix = 'jewellers_'.
+- Page: `jewellers/index.html` (purani qureshisoftwarehub/jewellers index.html se port, logic wahi). PIN login hata, platform login.
+- Tables: jewellers_shops, jewellers_customers, jewellers_stock, jewellers_bills, jewellers_ledger, jewellers_karigars, jewellers_karigar_entries. SQL: supabase/004_jewellers_module.sql.
+- RLS: `jewellers_ok(business_id)` (apna business + jw license chalu). Delete aur dukan settings (rate, naam) sirf malik.
+- Photos ONLINE: private bucket `jewellery-photos`, rasta `<business_id>/stock/<stock id>.jpg`; phone par IndexedDB mein copy.
+- Offline: data phone par (localStorage), internet par jewellers_* se sync (45 sec, online hone par).
+- Demo account: sample data sirf phone par, online kuch save nahi.
+
 ## Accounts
 - Edge function `hub-admin`: create_user, reset_password, set_active, list_staff. Super admin sab; malik sirf apna staff.
 - Supabase Auth: naye sign up BAND (sirf admin account banata hai). "Confirm email" ON theek hai, kyunke admin wale accounts pehle se confirmed bante hain.
@@ -48,6 +57,7 @@ jw Jewellers · ms Mobile Shop & Installment ("Mobile Shop Module") · kh My Acc
 index.html, style.css, app.js, config.json, sw.js, manifest.json, supabase.min.js (supabase-js 2.45.4), supabase/001_hub_core.sql, supabase/functions/hub-admin/index.ts
 
 ## Aakhri update
+4 Dec 2026: Jewellers module v1 (jewellers/).
 4 Dec 2026: Mobile Shop Module v1 (ms/).
 4 Dec 2026: Core v1.0 (login, client home, license lock, super admin, fee, staff).
 4 Dec 2026: v1.1 demo account (demo / 12345, login page par), har password par Dikhao button, admin ka username badalna.

@@ -636,7 +636,7 @@ Object.assign(D,{
  'Committee ki settings sirf malik badal sakta hai.':['کمیٹی کی سیٹنگز صرف مالک بدل سکتا ہے۔','Only the owner can change committee settings.'],
  'Kuch tabdeeliyan abhi online nahi gayin. Logout karne se wo mit jayengi. Phir bhi logout?':['کچھ تبدیلیاں ابھی آن لائن نہیں گئیں۔ لاگ آؤٹ سے وہ مٹ جائیں گی۔ پھر بھی لاگ آؤٹ؟','Some changes are not online yet. Logging out will lose them. Log out anyway?'],
  'Purana hisaab: collection kis mahine se kis mahine tak ada hai?':['پرانا حساب: چندہ کس مہینے سے کس مہینے تک ادا ہے؟','Old record: collection paid from which month to which month?'],
- 'Kis mahine se':['کس مہینے سے','From month'],'Kis mahine tak':['کس مہینے تک','To month'],
+ 'Collection kis mahine se ada':['چندہ کس مہینے سے ادا','Paid from month'],'Kis mahine tak ada':['کس مہینے تک ادا','Paid up to month'],
  'Khali chhorein = abhi koi collection ada nahi':['خالی چھوڑیں = ابھی کوئی چندہ ادا نہیں','Leave empty = nothing paid yet'],
  'Koi member nahi mila':['کوئی ممبر نہیں ملا','No member found'],
  'Home page par jayein':['ہوم پیج پر جائیں','Go to home page'],'Dobara koshish':['دوبارہ کوشش','Try again'],
@@ -900,11 +900,11 @@ function memberForm(id){
   <div class="row"><div><label>${L('Waris ka naam')}</label><input id="f_nom" value="${esc(m.nom||'')}"></div><div><label>${L('Rishta')}</label><input id="f_nomrel" value="${esc(m.nomrel||'')}"></div></div>
   <label>${L('Waris ka phone')}</label><input id="f_nomph" type="tel" value="${esc(m.nomph||'')}">
   <label>${L('Shamil hone ki tareekh')}</label><input id="f_joined" type="date" value="${esc(m.joined||today())}" oninput="const f=document.getElementById('f_paidfrom');if(f&&this.value)f.value=this.value.slice(0,7);bfCalc()">
+  ${id?'':`<div class="row"><div><label>${L('Collection kis mahine se ada')}</label><input id="f_paidfrom" type="month" value="${ym(m.joined||today())}" oninput="bfCalc()"></div><div><label>${L('Kis mahine tak ada')}</label><input id="f_paidto" type="month" oninput="bfCalc()"></div></div>
+  <div class="s" style="color:var(--mut);font-size:12px;margin:-4px 0 8px">${L('Khali chhorein = abhi koi collection ada nahi')}</div>`}
   <label>${L('Entry fee (Rs)')}</label><input id="f_entry" type="number" min="0" value="${feeFor(m)}" oninput="bfCalc()">
   ${id?'':`<div class="card" style="background:var(--gl)"><div class="chk"><input type="checkbox" id="f_epaid" onchange="bfCalc()"><label for="f_epaid">${L('Entry fee ada hai')}</label></div>
-  <b style="display:block;margin:4px 0">${L('Purana hisaab: collection kis mahine se kis mahine tak ada hai?')}</b>
-  <div class="row"><div><label>${L('Kis mahine se')}</label><input id="f_paidfrom" type="month" value="${ym(m.joined||today())}" oninput="bfCalc()"></div><div><label>${L('Kis mahine tak')}</label><input id="f_paidto" type="month" oninput="bfCalc()"></div></div>
-  <div class="s" style="color:var(--mut);font-size:12px;margin:-4px 0 6px">${L('Khali chhorein = abhi koi collection ada nahi')}</div><b id="bfTot"></b></div>`}
+  <b id="bfTot"></b></div>`}
   <div class="chk"><input type="checkbox" id="f_active" ${m.active!==false?'checked':''}><label for="f_active">${L('Member chalu hai (active)')}</label></div>
   <button class="full" onclick="saveMember('${id||''}')">${L('Save')}</button>
   ${id?`<button class="full red" onclick="delMember('${id}')">${L('Delete')}</button>`:''}

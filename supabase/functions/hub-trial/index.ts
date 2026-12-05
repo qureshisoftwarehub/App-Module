@@ -24,28 +24,28 @@ Deno.serve(async (req) => {
   const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
 
   let body: Record<string, unknown>;
-  try { body = await req.json(); } catch { return json({ error: "Ghalat request" }, 400); }
+  try { body = await req.json(); } catch { return json({ error: "Bad request" }, 400); }
   const name = String(body.name || "").trim().slice(0, 60);
   const shop = String(body.shop || "").trim().slice(0, 60);
   const phone = String(body.phone || "").replace(/[^0-9]/g, "").replace(/^92/, "0");
   const password = String(body.password || "");
 
-  if (name.length < 2) return json({ error: "Apna naam likhein" }, 400);
-  if (shop.length < 2) return json({ error: "Shop ka naam likhein" }, 400);
-  if (!/^03\d{9}$/.test(phone)) return json({ error: "Mobile number 03xxxxxxxxx jaisa likhein (11 number)" }, 400);
-  if (password.length < 6) return json({ error: "Password kam az kam 6 harf" }, 400);
+  if (name.length < 2) return json({ error: "Please write your name" }, 400);
+  if (shop.length < 2) return json({ error: "Please write your shop / business name" }, 400);
+  if (!/^03\d{9}$/.test(phone)) return json({ error: "Please write mobile number like 03001234567 (11 digits)" }, 400);
+  if (password.length < 6) return json({ error: "Password must be at least 6 characters" }, 400);
 
   // Ek number se ek hi demo
   const { data: taken } = await admin.from("hub_members").select("user_id").eq("username", phone).maybeSingle();
-  if (taken) return json({ error: "Is number se demo pehle ban chuka hai. Upar login mein yehi number aur apna password likhein.", exists: true }, 409);
+  if (taken) return json({ error: "A demo already exists with this number. Tap Log in and use this number and your password.", exists: true }, 409);
 
   const hourAgo = new Date(Date.now() - 3600e3).toISOString();
   const { count } = await admin.from("hub_businesses").select("id", { count: "exact", head: true }).eq("is_trial", true).gte("created_at", hourAgo);
-  if ((count ?? 0) >= MAX_PER_HOUR) return json({ error: "Abhi bohat log demo le rahe hain, thori der baad koshish karein." }, 429);
+  if ((count ?? 0) >= MAX_PER_HOUR) return json({ error: "Too many demos right now. Please try again after some time." }, 429);
 
   const { data: biz, error: bErr } = await admin.from("hub_businesses")
     .insert({ name: shop, owner_name: name, phone, is_trial: true, notes: "Website se demo (7 din)" }).select("id").single();
-  if (bErr || !biz) return json({ error: bErr?.message || "Demo nahi bana" }, 400);
+  if (bErr || !biz) return json({ error: bErr?.message || "Could not create demo" }, 400);
 
   const { data: created, error: uErr } = await admin.auth.admin.createUser({
     email: `${phone}@${EMAIL_DOMAIN}`, password, email_confirm: true,
@@ -53,7 +53,7 @@ Deno.serve(async (req) => {
   });
   if (uErr || !created.user) {
     await admin.from("hub_businesses").delete().eq("id", biz.id);
-    return json({ error: /already/i.test(uErr?.message || "") ? "Is number se account pehle se hai. Login karein." : (uErr?.message || "Account nahi bana") }, 400);
+    return json({ error: /already/i.test(uErr?.message || "") ? "An account already exists with this number. Please log in." : (uErr?.message || "Could not create account") }, 400);
   }
   const { error: mErr } = await admin.from("hub_members").insert({ user_id: created.user.id, business_id: biz.id, role: "owner", full_name: name, username: phone });
   const { data: mods } = await admin.from("hub_modules").select("code").eq("is_available", true);

@@ -17,41 +17,46 @@
   <!-- Loading -->
   <section id="v-loading" class="view center">
     <div class="brand big"><img src="icon.svg" alt=""><div><b>QURESHI<br>SOFTWARE HUB</b><small>Business Management</small></div></div>
-    <p class="muted">Load ho raha hai…</p>
+    <p class="muted">Loading…</p>
   </section>
 
   <!-- Login -->
   <section id="v-login" class="view" hidden>
-    <form id="login-form" class="card login">
-      <p class="eyebrow">Khush aamdeed</p>
-      <h1>Apne account mein sign in karein</h1>
-      <label for="li-user">Username ya Email</label>
-      <input id="li-user" autocomplete="username" autocapitalize="none" spellcheck="false" required placeholder="username ya mobile number">
-      <label for="li-pass">Password</label>
-      <div class="pw"><input id="li-pass" type="password" autocomplete="current-password" required placeholder="Aap ka password"><button type="button" class="eye" data-eye="li-pass">Dikhao</button></div>
-      <button class="btn primary" id="li-btn">Sign in</button>
-      <p class="err" id="li-err" hidden></p>
-      <p class="muted small center-t">Account sirf admin banata hai.</p>
-    </form>
-    <div class="card demo" id="demo-card">
-      <div><b>Muft demo (7 din)</b><p class="muted small">Apni shop ke naam se saare software 7 din muft chala kar dekhein.</p></div>
-      <button class="btn primary" id="demo-btn" type="button">Demo shuru karein</button>
+    <div class="brand"><img src="icon.svg" alt=""><div><b>QURESHI SOFTWARE HUB</b><small>Business Management Software</small></div></div>
+
+    <div id="signup-area">
+      <h1 class="hero">Try our software free for 7 days</h1>
+      <p class="muted">Your own shop name, your own data. No payment needed.</p>
+      <p class="pick">1. Pick a software to try <span class="muted small">(or try all)</span></p>
+      <div class="chips left" id="login-chips"></div>
+      <form id="trial-form" class="card">
+        <h3>2. Start your free demo</h3>
+        <label for="tr-name">Your name</label><input id="tr-name" required maxlength="60" autocomplete="name" placeholder="e.g. Ali Raza">
+        <label for="tr-shop">Shop / business name</label><input id="tr-shop" required maxlength="60" placeholder="e.g. Ali Mobiles">
+        <label for="tr-phone">Mobile number</label><input id="tr-phone" required inputmode="tel" maxlength="14" autocomplete="tel" placeholder="03001234567">
+        <label for="tr-pass">Create a password (min 6 characters)</label><input id="tr-pass" type="password" required minlength="6" autocomplete="new-password">
+        <button class="btn primary" id="tr-btn">Start free demo</button>
+        <p class="err" id="tr-err" hidden></p>
+        <p class="muted small center-t">Next time, log in with your mobile number and this password.</p>
+      </form>
+      <p class="center-t switch">Already have an account? <button type="button" class="link" id="show-login">Log in</button></p>
     </div>
-    <form id="trial-form" class="card" hidden>
-      <h3>Apna muft demo banayein</h3>
-      <p class="muted small">7 din tak saare software aap ki shop ke naam se chalenge.</p>
-      <label for="tr-name">Aap ka naam</label><input id="tr-name" required maxlength="60" placeholder="maslan: Ali Raza">
-      <label for="tr-shop">Shop / business ka naam</label><input id="tr-shop" required maxlength="60" placeholder="maslan: Ali Mobiles">
-      <label for="tr-phone">Mobile number</label><input id="tr-phone" required inputmode="tel" maxlength="14" placeholder="03001234567">
-      <label for="tr-pass">Password banayein (6+ harf)</label><input id="tr-pass" type="password" required minlength="6" autocomplete="new-password">
-      <p class="muted small">Agli dafa isi mobile number aur password se login karein.</p>
-      <div class="row-btns"><button type="button" class="btn ghost" id="tr-cancel">Wapas</button><button class="btn primary" id="tr-btn">Demo shuru karein</button></div>
-      <p class="err" id="tr-err" hidden></p>
-    </form>
-    <div class="brand big"><img src="icon.svg" alt=""><div><b>QURESHI<br>SOFTWARE HUB</b><small>Business Management</small></div></div>
-    <h2 class="hero">Har karobaar ke liye ek system.</h2>
-    <p class="muted">Jewellers, mobile shop, school, water supply, khata aur bohat kuch, ek hi jagah se.</p>
-    <div class="chips" id="login-chips"></div>
+
+    <div id="login-area" hidden>
+      <form id="login-form" class="card login">
+        <p class="eyebrow">Welcome back</p>
+        <h1>Log in to your account</h1>
+        <label for="li-user">Mobile number or username</label>
+        <input id="li-user" autocomplete="username" autocapitalize="none" spellcheck="false" required placeholder="03001234567">
+        <label for="li-pass">Password</label>
+        <div class="pw"><input id="li-pass" type="password" autocomplete="current-password" required placeholder="Your password"><button type="button" class="eye" data-eye="li-pass">Show</button></div>
+        <button class="btn primary" id="li-btn">Log in</button>
+        <p class="err" id="li-err" hidden></p>
+        <p class="muted small center-t">Forgot your password? Contact Qureshi Software Hub.</p>
+      </form>
+      <p class="center-t switch">New here? <button type="button" class="link" id="show-signup">Start a free demo</button></p>
+    </div>
+
     <p class="muted small center-t foot">Qureshi Software Hub · <span class="ver"></span></p>
   </section>
 

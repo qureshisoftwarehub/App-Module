@@ -1,6 +1,6 @@
 /* Qureshi Software Hub: Core app (login, client home, license lock, super admin) */
 {
-const VERSION = 'Version 1.3';
+const VERSION = 'Version 1.4';
 const EMAIL_DOMAIN = 'users.qureshibrothers.digital';
 const CFG_KEY = 'qsh_cfg_v1';
 const MOD_ICON = { jw:'JW', ms:'MS', kh:'MA', sc:'SC', ws:'WS', pt:'PT', ss:'SS', dc:'DC', qn:'QN' };
@@ -53,10 +53,10 @@ async function boot() {
   $$('.ver').forEach(e => e.textContent = VERSION);
   $('#login-chips').innerHTML = DEFAULT_MODULES.map(([c, n]) => `<button type="button" class="chip" data-chip="${c}"><i>${MOD_ICON[c]}</i>${esc(n)}</button>`).join('');
   cfg = await loadConfig();
-  if (!cfg?.core?.url || !cfg?.core?.key || !window.supabase) { show('v-lock'); $('#lock-title').textContent = 'Internet check karein'; $('#lock-msg').textContent = 'App ki setting load nahi hui. Internet on kar ke dobara kholein.'; return; }
+  if (!cfg?.core?.url || !cfg?.core?.key || !window.supabase) { show('v-lock'); $('#lock-title').textContent = 'Check your internet'; $('#lock-msg').textContent = 'Could not load the app. Please turn on internet and open again.'; return; }
   sb = supabase.createClient(cfg.core.url, cfg.core.key, { auth: { persistSession: true, autoRefreshToken: true } });
   const { data } = await sb.auth.getSession();
-  if (data.session) await enter(); else show('v-login');
+  if (data.session) await enter(); else { let has = false; try { has = !!localStorage.getItem('qsh_has_account'); } catch {} showLoginArea(has); show('v-login'); }
 }
 
 // ---------- Login ----------
@@ -68,7 +68,8 @@ $('#login-form').addEventListener('submit', async e => {
   const email = u.includes('@') ? u : `${u}@${EMAIL_DOMAIN}`;
   const { error } = await sb.auth.signInWithPassword({ email, password: $('#li-pass').value });
   busy(btn, false);
-  if (error) { err.textContent = /invalid/i.test(error.message) ? 'Username ya password ghalat hai.' : 'Login nahi hua: ' + error.message; err.hidden = false; return; }
+  if (error) { err.textContent = /invalid/i.test(error.message) ? 'Wrong mobile number / username or password.' : 'Could not log in: ' + error.message; err.hidden = false; return; }
+  try { localStorage.setItem('qsh_has_account', '1'); } catch {}
   $('#li-pass').value = '';
   await enter();
 });
@@ -77,25 +78,29 @@ function addEyes(root = document) {
   $$('input[type=password]', root).forEach(i => {
     if (i.parentElement.classList.contains('pw')) return;
     const w = document.createElement('div'); w.className = 'pw'; i.before(w); w.append(i);
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'eye'; b.dataset.eye = i.id; b.textContent = 'Dikhao'; w.append(b);
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'eye'; b.dataset.eye = i.id; b.textContent = i.closest('#v-login') ? 'Show' : 'Dikhao'; w.append(b);
   });
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-eye]'); if (!b) return;
-  const i = $('#' + b.dataset.eye); i.type = i.type === 'password' ? 'text' : 'password'; b.textContent = i.type === 'password' ? 'Dikhao' : 'Chhupao';
+  const i = $('#' + b.dataset.eye), en = !!b.closest('#v-login'); i.type = i.type === 'password' ? 'text' : 'password'; b.textContent = i.type === 'password' ? (en ? 'Show' : 'Dikhao') : (en ? 'Hide' : 'Chhupao');
 });
 addEyes();
 // Login page ke module button: demo account se seedha wo module
 let pendingModule = null;
 // Muft demo (7 din): naam, shop, mobile, password
-function openTrial(code) {
-  pendingModule = code || null;
-  $('#demo-card').hidden = true; $('#trial-form').hidden = false; $('#tr-err').hidden = true;
-  $('#trial-form').scrollIntoView({ block: 'start', behavior: 'smooth' }); setTimeout(() => $('#tr-name').focus(), 300);
+function showLoginArea(login) {
+  $('#login-area').hidden = !login; $('#signup-area').hidden = login;
+  window.scrollTo(0, 0); setTimeout(() => (login ? $('#li-user') : $('#tr-name')).focus(), 200);
 }
-$('#login-chips').addEventListener('click', e => { const c = e.target.closest('[data-chip]'); if (c) openTrial(c.dataset.chip); });
-$('#demo-btn').addEventListener('click', () => openTrial());
-$('#tr-cancel').addEventListener('click', () => { $('#trial-form').hidden = true; $('#demo-card').hidden = false; pendingModule = null; });
+$('#show-login').addEventListener('click', () => showLoginArea(true));
+$('#show-signup').addEventListener('click', () => showLoginArea(false));
+$('#login-chips').addEventListener('click', e => {
+  const c = e.target.closest('[data-chip]'); if (!c) return;
+  const on = c.classList.contains('on'); $$('#login-chips .chip').forEach(x => x.classList.remove('on'));
+  pendingModule = on ? null : c.dataset.chip; if (!on) c.classList.add('on');
+  $('#trial-form').scrollIntoView({ block: 'start', behavior: 'smooth' }); setTimeout(() => $('#tr-name').focus(), 300);
+});
 $('#trial-form').addEventListener('submit', async e => {
   e.preventDefault(); const b = $('#tr-btn'), err = $('#tr-err'); err.hidden = true; busy(b, true);
   const phone = $('#tr-phone').value.replace(/[^0-9]/g, '').replace(/^92/, '0'), password = $('#tr-pass').value;
@@ -105,13 +110,14 @@ $('#trial-form').addEventListener('submit', async e => {
     if (error) { msg = error.message; try { msg = (await error.context.json()).error || msg; } catch {} }
     if (msg) throw new Error(msg);
     const { error: le } = await sb.auth.signInWithPassword({ email: `${phone}@${EMAIL_DOMAIN}`, password });
-    if (le) throw new Error('Demo ban gaya, lekin login nahi hua. Upar mobile number aur password se login karein.');
-    e.target.reset(); toast('Khush aamdeed! Aap ka demo 7 din ke liye tayyar hai.');
+    if (le) throw new Error('Your demo is ready, but login failed. Please tap "Log in" and use your mobile number and password.');
+    try { localStorage.setItem('qsh_has_account', '1'); } catch {}
+    e.target.reset(); toast('Welcome! Your free demo is ready for 7 days.');
     await enter();
   } catch (x) { err.textContent = x.message; err.hidden = false; }
   busy(b, false);
 });
-document.addEventListener('click', async e => { if (e.target.closest('[data-logout]')) { await sb.auth.signOut(); ctx = A = null; show('v-login'); } });
+document.addEventListener('click', async e => { if (e.target.closest('[data-logout]')) { await sb.auth.signOut(); ctx = A = null; showLoginArea(true); show('v-login'); } });
 
 function lock(title, msg, back) {
   $('#lock-title').textContent = title; $('#lock-msg').textContent = msg;

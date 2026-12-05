@@ -85,3 +85,9 @@ dialog h3{margin:0 0 10px}
 #trial-form{gap:6px}
 .tabs button{flex:0 0 auto}
 @media(max-width:520px){.li{grid-template-columns:minmax(0,1fr)}.acts{justify-content:flex-start}}
+.pick{font-weight:600;margin:6px 0 0}
+.switch{margin:4px 0 0;color:var(--mute)}
+.link{background:none;border:0;color:#6fb4ff;font:600 16px Inter,sans-serif;cursor:pointer;padding:8px 4px;text-decoration:underline}
+h1.hero{font-size:clamp(28px,7vw,40px);margin:4px 0 0}
+#login-chips{gap:7px}
+#login-chips .chip{padding:7px 10px;font-size:14px;border-radius:12px}

@@ -1253,7 +1253,7 @@ renderSuperAdmin=function(){hubMsg('Super Admin','Ye module client ke account se
 renderInvestorPortal=function(){location.replace('../')};
 cloudLogout=async function(){
   if(!HUB.demo&&cloudDiffCount()>0&&!confirm('Kuch tabdeeliyan abhi online nahi gayin. Logout karne se wo mit jayengi. Phir bhi logout?'))return;
-  try{await CL.sb?.auth.signOut()}catch(e){}
+  try{await CL.sb?.auth.signOut({scope:'local'})}catch(e){}
   try{localStorage.removeItem(KEY)}catch(e){}lsSet(CK.snap,null);lsSet(WHO_KEY_HUB,null);lsSet(CTX_KEY_HUB,null);
   location.replace('../');
 };

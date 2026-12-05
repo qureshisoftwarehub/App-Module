@@ -628,7 +628,7 @@ $("btn-logout").addEventListener("click", async () => {
   await flush();
   if (queue.length && !confirm("Kuch tabdeeliyan abhi online nahi gayin. Logout karne se wo mit jayengi. Phir bhi logout?")) return;
   [K("entries"), K("daily"), K("queue"), CTX_KEY].forEach((k) => lsSet(k, null));
-  await sb.auth.signOut().catch(() => {});
+  await sb.auth.signOut({ scope: "local" }).catch(() => {});
   location.replace("../");
 });
 

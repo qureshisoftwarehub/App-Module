@@ -117,7 +117,7 @@ $('#trial-form').addEventListener('submit', async e => {
   } catch (x) { err.textContent = x.message; err.hidden = false; }
   busy(b, false);
 });
-document.addEventListener('click', async e => { if (e.target.closest('[data-logout]')) { await sb.auth.signOut(); ctx = A = null; showLoginArea(true); show('v-login'); } });
+document.addEventListener('click', async e => { if (e.target.closest('[data-logout]')) { await sb.auth.signOut({ scope: 'local' }); ctx = A = null; showLoginArea(true); show('v-login'); } });
 
 function lock(title, msg, back) {
   $('#lock-title').textContent = title; $('#lock-msg').textContent = msg;

@@ -989,7 +989,7 @@ function cloudBadge(){const e=$("#cloudst");if(!e)return;e.textContent=badgeText
 /* ---------- Logout ---------- */
 async function hubLogout(){
   if(!HUB.demo&&(cloudDiffCount()>0||lsGet(PHQ_KEY,[]).length)&&!confirm("Kuch tabdeeliyan abhi online nahi gayin. Logout karne se wo mit jayengi. Phir bhi logout?"))return;
-  try{await CL.sb?.auth.signOut()}catch(e){}
+  try{await CL.sb?.auth.signOut({scope:'local'})}catch(e){}
   try{localStorage.removeItem(STORE_KEY)}catch(e){}lsSet(SNAP_KEY,null);lsSet(WHO_KEY,null);lsSet(CTX_KEY,null);lsSet(PHQ_KEY,null);await phClear();
   location.replace("../");
 }

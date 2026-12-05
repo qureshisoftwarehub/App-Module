@@ -554,7 +554,7 @@ function staffSettings(){$('#view').innerHTML=`<div class="bal"><div class="lbl"
   <div class="card"><b>${L('Backup')}</b><button class="full sec" onclick="backup()">⬇️ ${L('Backup file')}</button></div></div>`}
 async function logout(){
   if(!DEMO&&qAll().length&&!confirm(L('Kuch tabdeeliyan abhi online nahi gayin. Logout karne se wo mit jayengi. Phir bhi logout?')))return;
-  try{if(sb)await sb.auth.signOut()}catch(e){}
+  try{if(sb)await sb.auth.signOut({scope:'local'})}catch(e){}
   [LS,QK,QK+'_n',WHO_KEY,CTX_KEY].forEach(k=>lsSet(k,null));
   location.replace('../');
 }

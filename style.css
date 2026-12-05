@@ -80,3 +80,8 @@ dialog h3{margin:0 0 10px}
 .chip{color:var(--ink);font:600 15px Inter,sans-serif;cursor:pointer}
 .chip:hover{border-color:var(--gold)}
 .chip:active{transform:translateY(1px)}
+.chips.left{justify-content:flex-start}
+.chip.on{border-color:var(--gold);background:#2a4a7a}
+#trial-form{gap:6px}
+.tabs button{flex:0 0 auto}
+@media(max-width:520px){.li{grid-template-columns:minmax(0,1fr)}.acts{justify-content:flex-start}}

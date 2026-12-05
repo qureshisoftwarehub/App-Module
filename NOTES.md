@@ -74,4 +74,5 @@ index.html, style.css, app.js, config.json, sw.js, manifest.json, supabase.min.j
 4 Dec 2026: Jewellers module v1 (jewellers/).
 4 Dec 2026: Mobile Shop Module v1 (ms/).
 4 Dec 2026: Core v1.0 (login, client home, license lock, super admin, fee, staff).
+5 Dec 2026: v1.3 muft demo 7 din (naam, shop, mobile, password; hub-trial function; hub_businesses.is_trial), Users page, Demo log page; purana saanjha demo band.
 4 Dec 2026: v1.1 demo account (demo / 12345, login page par), har password par Dikhao button, admin ka username badalna.

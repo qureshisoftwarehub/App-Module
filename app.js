@@ -1,6 +1,6 @@
 /* Qureshi Software Hub: Core app (login, client home, license lock, super admin) */
 {
-const VERSION = 'Version 1.2';
+const VERSION = 'Version 1.3';
 const EMAIL_DOMAIN = 'users.qureshibrothers.digital';
 const CFG_KEY = 'qsh_cfg_v1';
 const MOD_ICON = { jw:'JW', ms:'MS', kh:'MA', sc:'SC', ws:'WS', pt:'PT', ss:'SS', dc:'DC', qn:'QN' };
@@ -64,6 +64,7 @@ $('#login-form').addEventListener('submit', async e => {
   e.preventDefault();
   const btn = $('#li-btn'), err = $('#li-err'); err.hidden = true; busy(btn, true);
   let u = $('#li-user').value.trim().toLowerCase();
+  if (/^[+0-9 -]{10,15}$/.test(u)) u = u.replace(/[^0-9]/g, '').replace(/^92/, '0');
   const email = u.includes('@') ? u : `${u}@${EMAIL_DOMAIN}`;
   const { error } = await sb.auth.signInWithPassword({ email, password: $('#li-pass').value });
   busy(btn, false);
@@ -86,18 +87,29 @@ document.addEventListener('click', e => {
 addEyes();
 // Login page ke module button: demo account se seedha wo module
 let pendingModule = null;
-$('#login-chips').addEventListener('click', async e => {
-  const c = e.target.closest('[data-chip]'); if (!c) return;
-  pendingModule = c.dataset.chip; show('v-loading');
-  const { error } = await sb.auth.signInWithPassword({ email: `demo@${EMAIL_DOMAIN}`, password: '12345' });
-  if (error) { pendingModule = null; show('v-login'); toast('Demo nahi khula: ' + error.message); return; }
-  await enter();
-});
-// Demo: username khud "demo", password likhte waqt nazar aaye
-$('#demo-btn').addEventListener('click', () => {
-  $('#li-user').value = 'demo'; const p = $('#li-pass'); p.value = ''; p.type = 'text';
-  const eb = $('[data-eye=li-pass]'); if (eb) eb.textContent = 'Chhupao';
-  p.placeholder = '12345 likhein'; p.focus();
+// Muft demo (7 din): naam, shop, mobile, password
+function openTrial(code) {
+  pendingModule = code || null;
+  $('#demo-card').hidden = true; $('#trial-form').hidden = false; $('#tr-err').hidden = true;
+  $('#trial-form').scrollIntoView({ block: 'start', behavior: 'smooth' }); setTimeout(() => $('#tr-name').focus(), 300);
+}
+$('#login-chips').addEventListener('click', e => { const c = e.target.closest('[data-chip]'); if (c) openTrial(c.dataset.chip); });
+$('#demo-btn').addEventListener('click', () => openTrial());
+$('#tr-cancel').addEventListener('click', () => { $('#trial-form').hidden = true; $('#demo-card').hidden = false; pendingModule = null; });
+$('#trial-form').addEventListener('submit', async e => {
+  e.preventDefault(); const b = $('#tr-btn'), err = $('#tr-err'); err.hidden = true; busy(b, true);
+  const phone = $('#tr-phone').value.replace(/[^0-9]/g, '').replace(/^92/, '0'), password = $('#tr-pass').value;
+  try {
+    const { data, error } = await sb.functions.invoke('hub-trial', { body: { name: $('#tr-name').value, shop: $('#tr-shop').value, phone, password } });
+    let msg = data?.error;
+    if (error) { msg = error.message; try { msg = (await error.context.json()).error || msg; } catch {} }
+    if (msg) throw new Error(msg);
+    const { error: le } = await sb.auth.signInWithPassword({ email: `${phone}@${EMAIL_DOMAIN}`, password });
+    if (le) throw new Error('Demo ban gaya, lekin login nahi hua. Upar mobile number aur password se login karein.');
+    e.target.reset(); toast('Khush aamdeed! Aap ka demo 7 din ke liye tayyar hai.');
+    await enter();
+  } catch (x) { err.textContent = x.message; err.hidden = false; }
+  busy(b, false);
 });
 document.addEventListener('click', async e => { if (e.target.closest('[data-logout]')) { await sb.auth.signOut(); ctx = A = null; show('v-login'); } });
 
@@ -117,7 +129,9 @@ async function enter() {
   if (!ctx.business.active || !ctx.member_active) return lock('Account band hai', 'Aap ka account abhi band hai. Qureshi Software Hub se rabta karein.');
   const mine = ctx.modules.filter(m => m.licensed);
   if (!mine.length) return lock('Koi module nahi', 'Aap ke account mein abhi koi module nahi diya gaya.');
-  if (!mine.some(m => m.status === 'active')) return lock('License khatam', 'Apni fee jama karwa kar license renew karwayein.');
+  if (!mine.some(m => m.status === 'active')) return ctx.business.trial
+    ? lock('Demo ke 7 din poore', 'Umeed hai software pasand aaya! Isay apni shop ke liye lene ke liye Qureshi Software Hub se rabta karein: softwarehub.qureshibrothers.digital')
+    : lock('License khatam', 'Apni fee jama karwa kar license renew karwayein.');
   renderHome();
 }
 
@@ -134,7 +148,8 @@ function renderHome() {
   $('#h-more-wrap').hidden = !rest.length;
   $('#h-more').innerHTML = rest.map(m => modCard(m)).join('');
   const demo = !!ctx.business.demo;
-  $('#h-demo').hidden = !demo; $('#h-pw').hidden = demo;
+  $('#h-demo').hidden = !demo && !ctx.business.trial; $('#h-pw').hidden = demo;
+  if (ctx.business.trial) { const d = daysLeft(ctx.business.trial_ends_on); $('#h-demo').textContent = `Muft demo: ${d <= 0 ? 'aaj aakhri din' : d + ' din baaqi'}. Software lene ke liye Qureshi Software Hub se rabta karein.`; }
   $('#h-staff').hidden = ctx.role !== 'owner' || demo;
   if (ctx.role === 'owner' && !demo) loadStaff();
   show('v-home');
@@ -203,7 +218,7 @@ async function loadAdmin() {
   const [b, l, m, mo, p] = await Promise.all([
     sb.from('hub_businesses').select('*').order('created_at', { ascending: false }),
     sb.from('hub_licenses').select('*'),
-    sb.from('hub_members').select('user_id,business_id,role,full_name,username,is_active,last_seen_at'),
+    sb.from('hub_members').select('user_id,business_id,role,full_name,username,is_active,last_seen_at,open_count'),
     sb.from('hub_modules').select('*').order('sort'),
     sb.from('hub_payments').select('*').order('paid_on', { ascending: false }).limit(500),
   ]);
@@ -211,6 +226,7 @@ async function loadAdmin() {
   A = { biz: b.data, lic: l.data, mem: m.data, mods: mo.data, pay: p.data };
   A.modName = Object.fromEntries(A.mods.map(x => [x.code, x.name]));
   A.bizById = Object.fromEntries(A.biz.map(x => [x.id, x]));
+  A.realLic = A.lic.filter(l => !A.bizById[l.business_id]?.is_trial);
   A.lastSeen = id => A.mem.filter(x => x.business_id === id).map(x => x.last_seen_at).filter(Boolean).sort().pop();
 }
 let curTab = 'dash', curClient = null, curMod = null;
@@ -223,17 +239,17 @@ function tab(t) {
   curTab = t;
   $$('#a-tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === t || (t === 'client' && b.dataset.tab === 'clients')));
   $$('[data-pane]').forEach(p => p.hidden = p.dataset.pane !== t);
-  ({ dash: renderDash, clients: renderClients, client: renderClient, modules: renderModules, me: renderMe })[t]();
+  ({ dash: renderDash, clients: renderClients, client: renderClient, modules: renderModules, me: renderMe, users: renderUsers, trials: renderTrials })[t]();
 }
 $('#a-tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) tab(b.dataset.tab); });
 async function refresh() { await loadAdmin(); tab(curTab); }
 
 function renderDash() {
-  const st = A.lic.map(licState);
+  const st = A.realLic.map(licState);
   const n = k => st.filter(s => s.k === k).length;
-  const stats = [[A.biz.length, 'Clients'], [n('paid') + n('soon'), 'Chalte license'], [n('unpaid'), 'Fee baaqi'], [n('soon'), 'Jald khatam'], [n('off'), 'Band']];
+  const stats = [[A.biz.filter(b => !b.is_trial).length, 'Clients'], [n('paid') + n('soon'), 'Chalte license'], [n('unpaid'), 'Fee baaqi'], [n('soon'), 'Jald khatam'], [n('off'), 'Band']];
   $('#a-stats').innerHTML = stats.map(([v, t]) => `<div class="stat"><b>${v}</b><span>${t}</span></div>`).join('');
-  const due = A.lic.filter(l => ['unpaid', 'soon'].includes(licState(l).k)).sort((a, b) => a.expires_on.localeCompare(b.expires_on));
+  const due = A.realLic.filter(l => ['unpaid', 'soon'].includes(licState(l).k)).sort((a, b) => a.expires_on.localeCompare(b.expires_on));
   $('#a-due').innerHTML = due.length ? `<div class="list">${due.map(l => licRow(l, true)).join('')}</div>` : '<p class="muted">Sab ki fee theek hai.</p>';
 }
 function licRow(l, showBiz) {
@@ -246,7 +262,7 @@ function licRow(l, showBiz) {
 
 function renderClients() {
   const q = $('#c-search').value.trim().toLowerCase();
-  const list = A.biz.filter(b => !q || [b.name, b.owner_name, b.phone, b.city].join(' ').toLowerCase().includes(q));
+  const list = A.biz.filter(b => !b.is_trial).filter(b => !q || [b.name, b.owner_name, b.phone, b.city].join(' ').toLowerCase().includes(q));
   $('#c-list').innerHTML = list.length ? `<div class="card list">${list.map(b => {
     const ls = A.lic.filter(l => l.business_id === b.id);
     const tags = ls.map(l => { const s = licState(l); return `<span class="tag ${s.c}">${esc(MOD_ICON[l.module_code])} ${esc(s.t)}</span>`; }).join(' ');
@@ -354,13 +370,56 @@ async function editBiz(b) {
   if (error) return toast(error.message); toast('Save ho gaya'); refresh();
 }
 
+// ---------- Users: module ke hisaab se saare users ----------
+let uMod = 'all';
+function renderUsers() {
+  const real = A.biz.filter(b => !b.is_trial && !b.is_demo);
+  $('#u-mods').innerHTML = [['all', 'Sab']].concat(A.mods.map(m => [m.code, m.name])).map(([c, n]) => `<button type="button" class="chip ${uMod === c ? 'on' : ''}" data-umod="${esc(c)}">${esc(n)}</button>`).join('');
+  const ids = new Set(uMod === 'all' ? real.map(b => b.id) : A.lic.filter(l => l.module_code === uMod && real.some(b => b.id === l.business_id)).map(l => l.business_id));
+  const q = $('#u-search').value.trim().toLowerCase();
+  const rows = A.mem.filter(m => ids.has(m.business_id)).map(m => ({ m, b: A.bizById[m.business_id] }))
+    .filter(({ m, b }) => !q || [m.full_name, m.username, b?.name, b?.phone].join(' ').toLowerCase().includes(q))
+    .sort((x, y) => String(y.m.last_seen_at || '').localeCompare(String(x.m.last_seen_at || '')));
+  $('#u-list').innerHTML = rows.length ? `<div class="card list">${rows.map(({ m, b }) => {
+    const mods = A.lic.filter(l => l.business_id === m.business_id).map(l => MOD_ICON[l.module_code]).join(' ');
+    return `<div class="li click" data-open="${esc(m.business_id)}"><div>${esc(m.full_name || m.username)} <span class="tag mute">${m.role === 'owner' ? 'Malik' : 'Staff'}</span> ${m.is_active ? '' : '<span class="tag bad">Band</span>'}<small>${esc(b?.name)} · ${esc(b?.phone || '-')} · username: ${esc(m.username)} · ${esc(mods)}</small></div><div class="acts"><small class="muted">Aakhri istemal: ${esc(ago(m.last_seen_at))}<br>${Number(m.open_count || 0)} dafa khola</small></div></div>`;
+  }).join('')}</div>` : '<p class="muted">Is module ka abhi koi user nahi.</p>';
+}
+$('#u-mods').addEventListener('click', e => { const c = e.target.closest('[data-umod]'); if (c) { uMod = c.dataset.umod; renderUsers(); } });
+$('#u-search').addEventListener('input', () => renderUsers());
+
+// ---------- Demo log: website se aaye 7 din ke demo ----------
+function renderTrials() {
+  const tr = A.biz.filter(b => b.is_trial).map(b => {
+    const ls = A.lic.filter(l => l.business_id === b.id), ends = ls.map(l => l.expires_on).sort().pop();
+    const mem = A.mem.filter(m => m.business_id === b.id), opens = mem.reduce((s, m) => s + Number(m.open_count || 0), 0);
+    return { b, ends, left: ends ? daysLeft(ends) : -1, opens, last: A.lastSeen(b.id) };
+  }).sort((x, y) => String(y.b.created_at).localeCompare(String(x.b.created_at)));
+  const active = tr.filter(t => t.left >= 0).length;
+  const week = tr.filter(t => (Date.now() - new Date(t.b.created_at)) < 7 * 864e5).length;
+  $('#t-stats').innerHTML = [[tr.length, 'Kul demo'], [active, 'Chal rahe'], [tr.length - active, 'Khatam'], [week, 'Is hafte naye']].map(([v, t]) => `<div class="stat"><b>${v}</b><span>${t}</span></div>`).join('');
+  $('#t-list').innerHTML = tr.length ? `<div class="card list">${tr.map(t => `<div class="li"><div>${esc(t.b.owner_name || '-')} · <b>${esc(t.b.name)}</b> ${t.left >= 0 ? `<span class="tag ${t.left <= 1 ? 'warn' : 'ok'}">${t.left === 0 ? 'Aaj aakhri din' : t.left + ' din baaqi'}</span>` : '<span class="tag bad">Khatam</span>'}
+      <small>Mobile: ${esc(t.b.phone || '-')} · aaya: ${esc(fmtD(String(t.b.created_at).slice(0, 10)))} · aakhri istemal: ${esc(ago(t.last))} · ${t.opens} dafa khola</small></div>
+      <div class="acts"><button class="btn sm" data-tconvert="${esc(t.b.id)}">Asli client banao</button><button class="btn sm danger" data-tdel="${esc(t.b.id)}">Data mitao</button></div></div>`).join('')}</div>` : '<p class="muted">Abhi tak kisi ne website se demo nahi liya.</p>';
+}
+$('#t-list').addEventListener('click', async e => {
+  const del = e.target.closest('[data-tdel]'), cv = e.target.closest('[data-tconvert]');
+  if (del) { const b = A.bizById[del.dataset.tdel];
+    if (!(await ask('Demo ka data mitayein?', `<p>${esc(b.owner_name)} · ${esc(b.name)} · ${esc(b.phone)}</p><p class="muted small">Is ka login aur saara data hamesha ke liye mit jayega. Wapas nahi aayega.</p>`, 'Haan, mitao'))) return;
+    try { await fn({ action: 'delete_trial', business_id: b.id }); toast('Demo ka data mita diya'); refresh(); } catch (x) { toast(x.message); } }
+  if (cv) { const b = A.bizById[cv.dataset.tconvert];
+    if (!(await ask('Asli client banayein?', `<p>${esc(b.name)} ab demo nahi rahega. Is ka data aur login waise hi rahenge. Phir Clients mein ja kar module, fee aur date set karein.</p>`, 'Haan'))) return;
+    const { error } = await sb.from('hub_businesses').update({ is_trial: false, notes: 'Demo se asli client bana' }).eq('id', b.id);
+    if (error) return toast(error.message); toast('Asli client ban gaya'); curClient = b.id; await loadAdmin(); tab('client'); }
+});
+
 function renderModules() {
   $('#m-list').innerHTML = A.mods.map(m => {
-    const ls = A.lic.filter(l => l.module_code === m.code), unpaid = ls.filter(l => licState(l).k === 'unpaid').length;
+    const ls = A.realLic.filter(l => l.module_code === m.code), unpaid = ls.filter(l => licState(l).k === 'unpaid').length;
     return `<button class="mod ${curMod === m.code ? 'sel' : ''}" data-mfilter="${esc(m.code)}"><span class="mi">${esc(MOD_ICON[m.code])}</span><span><b>${esc(m.name)}</b><small>${ls.length} clients${unpaid ? ` · <span class="st-expired">${unpaid} unpaid</span>` : ''}</small></span></button>`;
   }).join('');
   if (!curMod) { $('#m-detail').innerHTML = ''; return; }
-  const ls = A.lic.filter(l => l.module_code === curMod);
+  const ls = A.realLic.filter(l => l.module_code === curMod);
   $('#m-detail').innerHTML = `<div class="card"><div class="card-h"><h3>${esc(A.modName[curMod])}: clients</h3></div>${ls.length ? `<div class="list">${ls.map(l => licRow(l, true)).join('')}</div>` : '<p class="muted">Is module ka abhi koi client nahi.</p>'}</div>`;
 }
 

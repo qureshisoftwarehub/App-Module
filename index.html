@@ -26,17 +26,28 @@
       <p class="eyebrow">Khush aamdeed</p>
       <h1>Apne account mein sign in karein</h1>
       <label for="li-user">Username ya Email</label>
-      <input id="li-user" autocomplete="username" autocapitalize="none" spellcheck="false" required placeholder="maslan: ali.mobiles">
+      <input id="li-user" autocomplete="username" autocapitalize="none" spellcheck="false" required placeholder="username ya mobile number">
       <label for="li-pass">Password</label>
       <div class="pw"><input id="li-pass" type="password" autocomplete="current-password" required placeholder="Aap ka password"><button type="button" class="eye" data-eye="li-pass">Dikhao</button></div>
       <button class="btn primary" id="li-btn">Sign in</button>
       <p class="err" id="li-err" hidden></p>
       <p class="muted small center-t">Account sirf admin banata hai.</p>
     </form>
-    <div class="card demo">
-      <div><b>Demo dekhein</b><p class="muted small">Saare modules ke features dekhne ke liye<br>Username: <b>demo</b> · Password: <b>12345</b></p></div>
-      <button class="btn" id="demo-btn" type="button">Demo kholein</button>
+    <div class="card demo" id="demo-card">
+      <div><b>Muft demo (7 din)</b><p class="muted small">Apni shop ke naam se saare software 7 din muft chala kar dekhein.</p></div>
+      <button class="btn primary" id="demo-btn" type="button">Demo shuru karein</button>
     </div>
+    <form id="trial-form" class="card" hidden>
+      <h3>Apna muft demo banayein</h3>
+      <p class="muted small">7 din tak saare software aap ki shop ke naam se chalenge.</p>
+      <label for="tr-name">Aap ka naam</label><input id="tr-name" required maxlength="60" placeholder="maslan: Ali Raza">
+      <label for="tr-shop">Shop / business ka naam</label><input id="tr-shop" required maxlength="60" placeholder="maslan: Ali Mobiles">
+      <label for="tr-phone">Mobile number</label><input id="tr-phone" required inputmode="tel" maxlength="14" placeholder="03001234567">
+      <label for="tr-pass">Password banayein (6+ harf)</label><input id="tr-pass" type="password" required minlength="6" autocomplete="new-password">
+      <p class="muted small">Agli dafa isi mobile number aur password se login karein.</p>
+      <div class="row-btns"><button type="button" class="btn ghost" id="tr-cancel">Wapas</button><button class="btn primary" id="tr-btn">Demo shuru karein</button></div>
+      <p class="err" id="tr-err" hidden></p>
+    </form>
     <div class="brand big"><img src="icon.svg" alt=""><div><b>QURESHI<br>SOFTWARE HUB</b><small>Business Management</small></div></div>
     <h2 class="hero">Har karobaar ke liye ek system.</h2>
     <p class="muted">Jewellers, mobile shop, school, water supply, khata aur bohat kuch, ek hi jagah se.</p>
@@ -95,6 +106,8 @@
       <button data-tab="dash" class="on">Dashboard</button>
       <button data-tab="clients">Clients</button>
       <button data-tab="modules">Modules</button>
+      <button data-tab="users">Users</button>
+      <button data-tab="trials">Demo log</button>
       <button data-tab="me">Mera account</button>
     </nav>
 
@@ -118,6 +131,19 @@
     <div data-pane="client" hidden>
       <button class="btn ghost sm" id="cd-back">‹ Clients</button>
       <div id="cd-body"></div>
+    </div>
+
+    <div data-pane="users" hidden>
+      <p class="muted">Module chunein: us ke saare users, number aur aakhri istemal.</p>
+      <div class="chips left" id="u-mods"></div>
+      <input id="u-search" placeholder="Naam, shop ya number dhoondein…">
+      <div id="u-list"></div>
+    </div>
+
+    <div data-pane="trials" hidden>
+      <div class="stats" id="t-stats"></div>
+      <p class="muted small">Website se jo log 7 din ka muft demo lete hain. Demo khatam hone ke baad unhe "rabta karein" ka paigham aata hai.</p>
+      <div id="t-list"></div>
     </div>
 
     <div data-pane="modules" hidden>

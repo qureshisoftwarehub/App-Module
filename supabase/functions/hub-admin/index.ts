@@ -118,5 +118,19 @@ Deno.serve(async (req) => {
     return json({ ok: true, username });
   }
 
+  if (action === "delete_trial") {
+    // Sirf demo (is_trial) business ka saara data aur us ke logins mitao
+    if (!isSuper) return json({ error: "Ijazat nahi" }, 403);
+    const bid = String(body.business_id || "");
+    const { data: b } = await admin.from("hub_businesses").select("id, is_trial").eq("id", bid).maybeSingle();
+    if (!b) return json({ error: "Business nahi mila" }, 400);
+    if (!b.is_trial) return json({ error: "Ye demo nahi, asli client hai. Isay yahan se nahi mitaya ja sakta." }, 400);
+    const { data: mem } = await admin.from("hub_members").select("user_id").eq("business_id", bid);
+    for (const m of mem || []) await admin.auth.admin.deleteUser(m.user_id);
+    const { error } = await admin.from("hub_businesses").delete().eq("id", bid);
+    if (error) return json({ error: error.message }, 400);
+    return json({ ok: true });
+  }
+
   return json({ error: "Action nahi pehchana" }, 400);
 });

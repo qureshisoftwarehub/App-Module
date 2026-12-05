@@ -61,6 +61,16 @@ jw Jewellers · ms Mobile Shop & Installment ("Mobile Shop Module") · kh My Acc
 - Demo account: namoona committee (8 members, chanda, wafat, loan) sirf phone par.
 - Purani app deathcommittee.qureshibrothers.digital (trial/demo) ko haath nahi lagaya.
 
+### qn: Qaza Namaz Tracker (folder `qaza-namaz-tracker/`, tables `qaza_namaz_*`)
+- Irum ki haan (5 Dec): poore naam. hub module code `qn`; hub_modules.table_prefix = 'qaza_namaz_', app_url = 'qaza-namaz-tracker/'.
+- Page: `qaza-namaz-tracker/` (index.html, app.js, calc.js, style.css) purani qureshisoftwarehub/qaza-namaz-tracker web/ se port, hisaab wahi. Email login, register, account delete hataye; platform login.
+- Tables: qaza_namaz_profiles, qaza_namaz_entries (ledger, sirf insert: koi edit/delete nahi, ghalti par undo/correction), qaza_namaz_daily_status. RPC qaza_namaz_fill_missed_days. SQL: supabase/006_qaza_namaz_module.sql.
+- Privacy: har LOGIN ka hisaab alag (`user_id`); RLS `qaza_namaz_ok(business_id, user_id)` = apna business + qn license + apna user. Malik bhi staff ka hisaab nahi dekhta.
+- DOB, gender, haiz sirf phone par (localStorage `qsh_qn_setup_<user>`), online nahi.
+- Offline: data phone par (`qsh_qn_entries_<user>`, `qsh_qn_daily_<user>`), nayi entries line `qsh_qn_queue_<user>` mein, internet par online (har 60 sec bhi).
+- Demo (business.demo): sab kuch sirf phone par. 7 din wala trial (is_trial) asli tarah online save karta hai.
+- Purana data: purane Supabase "Qaza Namaz" (delete) ka backup /mnt/project-files/backups/qaza-namaz-2026-12-04/. Irum ka record (110 entries, 70 din) login `irum` (business "Irum Jabeen", sirf qn license, 2099, fee 0) mein daala gaya.
+
 ## Accounts
 - Edge function `hub-admin`: create_user, reset_password, set_active, list_staff. Super admin sab; malik sirf apna staff.
 - Supabase Auth: naye sign up BAND (sirf admin account banata hai). "Confirm email" ON theek hai, kyunke admin wale accounts pehle se confirmed bante hain.
@@ -70,6 +80,7 @@ jw Jewellers · ms Mobile Shop & Installment ("Mobile Shop Module") · kh My Acc
 index.html, style.css, app.js, config.json, sw.js, manifest.json, supabase.min.js (supabase-js 2.45.4), supabase/001_hub_core.sql, supabase/functions/hub-admin/index.ts
 
 ## Aakhri update
+5 Dec 2026: Qaza Namaz Tracker module v1 (qaza-namaz-tracker/).
 4 Dec 2026: Death Committee module v1 (death-committee/).
 4 Dec 2026: Jewellers module v1 (jewellers/).
 4 Dec 2026: Mobile Shop Module v1 (ms/).

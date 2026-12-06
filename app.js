@@ -1,6 +1,6 @@
 /* Qureshi Software Hub: Core app (login, client home, license lock, super admin) */
 {
-const VERSION = 'Version 1.13';
+const VERSION = 'Version 1.14';
 const EMAIL_DOMAIN = 'users.qureshibrothers.digital';
 const CFG_KEY = 'qsh_cfg_v1';
 const MOD_ICON = { jw:'JW', ms:'MS', kh:'MA', sc:'SC', ws:'WS', pt:'PT', ss:'SS', dc:'DC', qn:'QN' };
@@ -202,7 +202,8 @@ function modCard(m, extra = '') {
 function renderHome() {
   $('#h-biz').textContent = ctx.business.name;
   $('#h-user').textContent = `${ctx.full_name || ctx.username} · ${ctx.role === 'owner' ? 'Malik' : 'Staff'}`;
-  const mine = ctx.modules.filter(m => m.licensed), rest = ctx.modules.filter(m => !m.licensed);
+  const liveFirst = l => l.map((m, i) => [m, i]).sort((x, y) => (!!y[0].app_url - !!x[0].app_url) || (x[1] - y[1])).map(x => x[0]);
+  const mine = liveFirst(ctx.modules.filter(m => m.licensed)), rest = liveFirst(ctx.modules.filter(m => !m.licensed));
   $('#h-mods').innerHTML = mine.map(m => modCard(m)).join('');
   $('#h-more-wrap').hidden = !rest.length;
   $('#h-more').innerHTML = rest.map(m => modCard(m)).join('');

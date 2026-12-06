@@ -10,13 +10,33 @@
   <link rel="icon" href="../icon.svg">
   <link rel="stylesheet" href="style.css">
   <script src="../supabase.min.js"></script>
+<style id="qsh-menu">
+/* Saare modules: upar left achha ☰ button, upar right Language + Logout (ek ke neeche ek) */
+.qb{width:42px;height:38px;border:0;border-radius:11px;background:#fff;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(0,0,0,.18);cursor:pointer;flex:none;padding:0;margin:0}
+.qb i{display:block;width:18px;height:2.5px;border-radius:2px;background:#1f2937;box-shadow:0 -6px 0 #1f2937,0 6px 0 #1f2937}
+.qb:active{transform:scale(.95)}
+.qrt{display:flex;flex-direction:column;gap:5px;align-items:stretch;flex:none}
+.qrt>button,.qrt>select{background:#fff!important;color:#1f2937!important;border:0!important;border-radius:9px!important;padding:5px 10px!important;font-size:12.5px!important;font-weight:600!important;line-height:1.25!important;box-shadow:0 1px 4px rgba(0,0,0,.18)!important;cursor:pointer;white-space:nowrap;min-width:92px;width:auto!important;height:auto!important;margin:0!important;text-align:center;font-family:inherit}
+.qdr-o{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:60;display:none}
+.qdr-o.on{display:block}
+.qdr{position:fixed;top:0;bottom:0;left:0;width:78%;max-width:300px;background:#fff;z-index:61;transform:translateX(-105%);transition:transform .25s;overflow:auto;display:flex;flex-direction:column;box-shadow:2px 0 18px rgba(0,0,0,.2)}
+[dir=rtl] .qdr{left:auto;right:0;transform:translateX(105%)}
+.qdr.on{transform:none}
+.qdr .dh{padding:22px 16px;color:#fff}
+.qdr .dh b{display:block;font-size:17px}.qdr .dh small{opacity:.85}
+.qdr a{display:flex;gap:12px;align-items:center;padding:13px 18px;color:#1f2937;cursor:pointer;font-size:15px;text-decoration:none}
+.qdr a svg{width:20px;height:20px;flex:none}
+.qdr a.on{background:#f3f4f6;font-weight:600}
+.qdr .sep{height:1px;background:#eee;margin:6px 0}
+.qdr a.out{color:#c62828;margin-top:auto;border-top:1px solid #eee}
+</style>
 </head>
 <body>
   <main class="shell">
     <div class="topbar" id="topbar" hidden>
-      <button type="button" class="home" id="btn-home">&#8962; Home</button>
+      <div style="display:flex;align-items:center;gap:8px"><button type="button" class="qb" id="btn-menu" aria-label="Menu"><i></i></button><button type="button" class="home" id="btn-home">&#8962; Home</button></div>
       <span class="sync" id="sync"></span>
-      <button type="button" class="home" id="btn-lang">Roman Urdu</button>
+      <div class="qrt"><button type="button" id="btn-lang">Roman Urdu</button><button type="button" id="btn-logout2">Logout</button></div>
     </div>
     <header class="brand" id="brand">
       <div class="logo" aria-hidden="true">
@@ -163,6 +183,7 @@
     <footer class="muted small">Only you can see your data. This app is a way to keep count, not a fatwa.</footer>
   </main>
 
+  <div class="qdr-o" id="qdr-o"></div><aside class="qdr" id="qdr"></aside>
   <nav id="nav" class="nav" hidden>
     <button type="button" data-nav="dashboard" class="active">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>

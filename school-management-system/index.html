@@ -137,6 +137,27 @@ td,th{padding:7px 6px;border-bottom:1px solid var(--bd);text-align:left}
  .pbreak{page-break-after:always}
 }
 </style>
+<style id="qsh-menu">
+/* Saare modules: upar left achha ☰ button, upar right Language + Logout (ek ke neeche ek) */
+.qb{width:42px;height:38px;border:0;border-radius:11px;background:#fff;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(0,0,0,.18);cursor:pointer;flex:none;padding:0;margin:0}
+.qb i{display:block;width:18px;height:2.5px;border-radius:2px;background:#1f2937;box-shadow:0 -6px 0 #1f2937,0 6px 0 #1f2937}
+.qb:active{transform:scale(.95)}
+.qrt{display:flex;flex-direction:column;gap:5px;align-items:stretch;flex:none}
+.qrt>button,.qrt>select{background:#fff!important;color:#1f2937!important;border:0!important;border-radius:9px!important;padding:5px 10px!important;font-size:12.5px!important;font-weight:600!important;line-height:1.25!important;box-shadow:0 1px 4px rgba(0,0,0,.18)!important;cursor:pointer;white-space:nowrap;min-width:92px;width:auto!important;height:auto!important;margin:0!important;text-align:center;font-family:inherit}
+.qdr-o{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:60;display:none}
+.qdr-o.on{display:block}
+.qdr{position:fixed;top:0;bottom:0;left:0;width:78%;max-width:300px;background:#fff;z-index:61;transform:translateX(-105%);transition:transform .25s;overflow:auto;display:flex;flex-direction:column;box-shadow:2px 0 18px rgba(0,0,0,.2)}
+[dir=rtl] .qdr{left:auto;right:0;transform:translateX(105%)}
+.qdr.on{transform:none}
+.qdr .dh{padding:22px 16px;color:#fff}
+.qdr .dh b{display:block;font-size:17px}.qdr .dh small{opacity:.85}
+.qdr a{display:flex;gap:12px;align-items:center;padding:13px 18px;color:#1f2937;cursor:pointer;font-size:15px;text-decoration:none}
+.qdr a svg{width:20px;height:20px;flex:none}
+.qdr a.on{background:#f3f4f6;font-weight:600}
+.qdr .sep{height:1px;background:#eee;margin:6px 0}
+.qdr a.out{color:#c62828;margin-top:auto;border-top:1px solid #eee}
+.qb.menu-b{margin-right:10px}[dir=rtl] .qb.menu-b{margin-right:0;margin-left:10px}
+</style>
 </head>
 <body>
 <div id="app"></div>
@@ -443,6 +464,7 @@ try{if(localStorage.getItem('school_en_default')!=='1'){localStorage.setItem('sc
 let LANG="en";try{LANG=localStorage.getItem("school_lang")||"en"}catch(e){}
 // EXACT: poora text match ho to
 const TX_EXACT={
+"Teachers aur haazri":["ٹیچرز اور حاضری","Teachers & attendance"],"Haazri QR print":["حاضری QR پرنٹ","Print attendance QR"],
 "Monthly fee (kul)":["ماہانہ فیس (کل)","Monthly fee (total)"],"Discount (mahana)":["رعایت (ماہانہ)","Discount (monthly)"],"Tankhwah (mahana)":["تنخواہ (ماہانہ)","Salaries (monthly)"],"Haazri QR":["حاضری QR","Attendance QR"],
 "Gharane (families)":["گھرانے","Families"],"Aaj haazir teachers":["آج حاضر ٹیچرز","Teachers present today"],"Aaj late":["آج لیٹ","Late today"],"Aaj ghair-haazir":["آج غیر حاضر","Absent today"],"Aaj fee wusool":["آج فیس وصول","Fee received today"],
 "School":["اسکول","School"],"Demo":["ڈیمو","Demo"],"Teacher":["ٹیچر","Teacher"],"Haazri":["حاضری","Attendance"],"Home":["ہوم","Home"],"Settings":["سیٹنگز","Settings"],
@@ -523,7 +545,7 @@ function render(){
   const admin=S.user.role==="admin";
   const tabs=admin?[["dash","🏠","Home"],["stu","🎒","Students"],["fees","🧾","Fee"],["teach","👩‍🏫","Teachers"],["set","⚙️","Settings"]]:[["tcheck","✅","Haazri"]];
   const v={dash:viewDash,stu:viewStudents,fees:viewFees,teach:viewTeach,set:viewSet,tcheck:viewTCheck}[S.tab]||viewDash;
-  app.innerHTML=`<header><div style="display:flex;align-items:center">${admin?'<button class="menu-b" onclick="drawer(1)" aria-label="Menu">⋮</button>':''}<div><h1 class="notr">🏫 ${esc(mem.settings.school)}</h1><small>${admin?"Office":"Teacher"}${HUB.demo?" · Demo":""} <span id="cloudSt" class="notr"></span></small></div></div><div class="row" style="flex-wrap:nowrap">${langSel()}<button class="btn sec sm" onclick="location.href='../'" title="Home">🏠</button>${!admin?'<button class="btn sec sm" onclick="logout()">Logout</button>':''}</div></header><main>${v()}</main>
+  app.innerHTML=`<header><div style="display:flex;align-items:center">${admin?'<button class="qb menu-b" onclick="drawer(1)" aria-label="Menu"><i></i></button>':''}<div><h1 class="notr">🏫 ${esc(mem.settings.school)}</h1><small>${admin?"Office":"Teacher"}${HUB.demo?" · Demo":""} <span id="cloudSt" class="notr"></span></small></div></div><div class="row" style="flex-wrap:nowrap"><button class="btn sec sm" onclick="location.href='../'" title="Home">🏠</button><div class="qrt">${langSel()}<button onclick="logout()">Logout</button></div></div></header><main>${v()}</main>
   ${tabs.length>1?`<nav>${tabs.map(t=>`<button class="${S.tab===t[0]?"on":""}" onclick="go('${t[0]}')"><b>${t[1]}</b>${t[2]}</button>`).join("")}</nav>`:""}`;
   if(S.tab==="teach")repT();
   if(S.tab==="set")drawQR($("#qrBox"),180);

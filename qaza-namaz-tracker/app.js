@@ -652,6 +652,30 @@ const flipLang = () => { flushAll(); try { localStorage.setItem("qaza_lang", LAN
 $("btn-lang").addEventListener("click", flipLang);
 $("btn-lang2").addEventListener("click", flipLang);
 
+// ================= ☰ MENU =================
+function qDrawer(o) {
+  const d = $("qdr");
+  if (o) {
+    const cur = NAV_VIEWS.find((v) => !$("view-" + v).hidden);
+    const items = [["dashboard", "🏠", "Home", "Home"], ["add", "➕", "Add Qaza", "Qaza Darj Karein"], ["history", "🕘", "History", "History"], ["settings", "⚙️", "Settings", "Settings"]];
+    d.innerHTML = `<div class="dh" style="background:linear-gradient(135deg,#0E5A4A,#083a30)"><b>Qaza Namaz Tracker</b><small></small></div>`
+      + items.map(([v, ic, en, ro]) => `<a data-dnav="${v}" class="${cur === v ? "on" : ""}"><span>${ic}</span>${L(en, ro)}</a>`).join("")
+      + `<div class="sep"></div><a data-dnav="hub"><span>🏠</span>Qureshi Software Hub Home</a><a class="out" data-dnav="logout"><span>🚪</span>Logout</a>`;
+    d.querySelector("small").textContent = (HUB.ctx && (HUB.ctx.full_name || HUB.ctx.username)) || "";
+  }
+  d.classList.toggle("on", !!o); $("qdr-o").classList.toggle("on", !!o);
+}
+$("btn-menu").addEventListener("click", () => qDrawer(1));
+$("qdr-o").addEventListener("click", () => qDrawer(0));
+$("qdr").addEventListener("click", (e) => {
+  const a = e.target.closest("[data-dnav]"); if (!a) return;
+  const v = a.dataset.dnav; qDrawer(0);
+  if (v === "hub") return $("btn-hub").click();
+  if (v === "logout") return $("btn-logout").click();
+  go(v);
+});
+$("btn-logout2").addEventListener("click", () => $("btn-logout").click());
+
 // ================= NAVIGATION =================
 function go(v) {
   flushAll();

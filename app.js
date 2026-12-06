@@ -1,13 +1,13 @@
 /* Qureshi Software Hub: Core app (login, client home, license lock, super admin) */
 {
-const VERSION = 'Version 1.11';
+const VERSION = 'Version 1.14';
 const EMAIL_DOMAIN = 'users.qureshibrothers.digital';
 const CFG_KEY = 'qsh_cfg_v1';
 const MOD_ICON = { jw:'JW', ms:'MS', kh:'MA', sc:'SC', ws:'WS', pt:'PT', ss:'SS', dc:'DC', qn:'QN' };
 const MOD_SHOW = [
-  ['jw','gold-bar.svg'],['ss','silver-store.png'],['sc','school.png'],['ms','mobile-shop.png'],['ws','water-supply.png'],['pt','profit-tracker.png'],
+  ['jw','gold-bar.svg'],['ss','silver-bar.svg'],['sc','school.png'],['ms','mobile-shop.png'],['ws','water-supply.png'],['pt','profit-tracker.png'],
   ['dc','death-committee.png'],['kh',''],['bot',''],['qn','qaza-namaz.png']];
-const SHOW_NAME = { ms: 'Mobile Shop &<br>Installment', bot: 'Chatbot' };
+const SHOW_NAME = { ms: 'Mobile Shop &<br>Installment', sc: 'School Management<br>System', bot: 'Chatbot' };
 const SHOW_EMOJI = { kh: '📒', bot: '🤖' };
 const DEFAULT_MODULES = [
   ['jw','Jewellers'],['ms','Mobile Shop & Installment'],['kh','My Account (Khata)'],['sc','School Management System'],
@@ -104,7 +104,7 @@ addEyes();
 let pendingModule = null;
 // Muft demo (7 din): naam, shop, mobile, password
 function openDemo(code) {
-  $('#signup-area').hidden = false; $('#demo-toggle').classList.add('open'); $('#demo-toggle').setAttribute('aria-expanded', 'true');
+  openDemoState(); $('#signup-area').hidden = false; $('#demo-toggle').classList.add('open'); $('#demo-toggle').setAttribute('aria-expanded', 'true');
   if (code !== undefined) {
     pendingModule = code;
     $$('#login-chips .chip').forEach(x => x.classList.toggle('on', x.dataset.chip === code));
@@ -113,6 +113,7 @@ function openDemo(code) {
   }
   $('#trial-form').scrollIntoView({ block: 'start', behavior: 'smooth' }); setTimeout(() => $('#tr-name').focus({ preventScroll: true }), 400);
 }
+function openDemoState() { if (!(history.state && history.state.demo)) history.pushState({ demo: 1 }, ''); }
 function closeDemo() { $('#signup-area').hidden = true; $('#demo-toggle').classList.remove('open'); $('#demo-toggle').setAttribute('aria-expanded', 'false'); }
 function showLoginArea(login) {
   if (!login) return openDemo();
@@ -194,12 +195,15 @@ async function enter() {
 // ---------- Client home ----------
 function modCard(m, extra = '') {
   const st = { active: '', expired: 'License khatam', off: 'Band hai', none: 'License nahi' }[m.status];
-  return `<button class="mod ${m.status === 'active' ? '' : 'dim'}" data-mod="${esc(m.code)}"><span class="mi">${esc(MOD_ICON[m.code] || m.code.toUpperCase())}</span><span><b>${esc(m.name)}</b>${st ? `<small class="st-${esc(m.status)}">${esc(st)}</small>` : ''}${extra}</span></button>`;
+  const c = m.code, ic = (MOD_SHOW.find(x => x[0] === c) || [])[1];
+  const long = !SHOW_NAME[c] && String(m.name).length > 16;
+  return `<button class="sc sc-${esc(c)}${long ? ' two' : ''}${m.status === 'active' ? '' : ' dim'}" data-mod="${esc(c)}"><span class="sc-ic">${ic ? `<img src="login-icons/${ic}" alt="">` : (SHOW_EMOJI[c] || '📦')}</span><b>${SHOW_NAME[c] || esc(m.name)}${st ? `<small>${esc(st)}</small>` : ''}${extra}</b><svg class="sc-go" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>`;
 }
 function renderHome() {
   $('#h-biz').textContent = ctx.business.name;
   $('#h-user').textContent = `${ctx.full_name || ctx.username} · ${ctx.role === 'owner' ? 'Malik' : 'Staff'}`;
-  const mine = ctx.modules.filter(m => m.licensed), rest = ctx.modules.filter(m => !m.licensed);
+  const liveFirst = l => l.map((m, i) => [m, i]).sort((x, y) => (!!y[0].app_url - !!x[0].app_url) || (x[1] - y[1])).map(x => x[0]);
+  const mine = liveFirst(ctx.modules.filter(m => m.licensed)), rest = liveFirst(ctx.modules.filter(m => !m.licensed));
   $('#h-mods').innerHTML = mine.map(m => modCard(m)).join('');
   $('#h-more-wrap').hidden = !rest.length;
   $('#h-more').innerHTML = rest.map(m => modCard(m)).join('');
@@ -481,4 +485,18 @@ function renderModules() {
 
 boot();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+
+// ---------- Phone ka Back button: app se bahar na nikle ----------
+let exitArm = false;
+const backGuard = () => history.pushState({ qsh: 1 }, '');
+window.addEventListener('popstate', () => {
+  const vis = id => !$('#' + id).hidden;
+  if (vis('v-login') && !$('#signup-area').hidden) { closeDemo(); window.scrollTo(0, 0); return; }
+  if (vis('v-lock') && !$('#lock-back').hidden) { show('v-home'); backGuard(); return; }
+  if (vis('v-admin') && !$('#cd-back').closest('[data-pane]')?.hidden) { $('#cd-back').click(); backGuard(); return; }
+  if (exitArm) { history.back(); return; }
+  exitArm = true; backGuard(); toast(vis('v-login') ? 'Press Back again to exit' : 'Bahar jane ke liye dobara Back dabayein');
+  setTimeout(() => { exitArm = false; }, 2500);
+});
+backGuard();
 }

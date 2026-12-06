@@ -1,1 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 80"><defs><linearGradient id="t" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6b0"/><stop offset="1" stop-color="#ffd23a"/></linearGradient><linearGradient id="f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffcf2e"/><stop offset="1" stop-color="#c98a00"/></linearGradient><linearGradient id="s" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e0a100"/><stop offset="1" stop-color="#9c6400"/></linearGradient></defs><g stroke="#8a5500" stroke-width="1.5" stroke-linejoin="round"><path d="M10 52 L22 38 H58 L66 52 Z" fill="url(#t)"/><path d="M10 52 H66 V66 H10 Z" fill="url(#f)"/><path d="M54 52 L62 38 H98 L110 52 Z" fill="url(#t)"/><path d="M54 52 H110 V66 H54 Z" fill="url(#f)"/><path d="M32 30 L44 16 H80 L88 30 Z" fill="url(#t)"/><path d="M32 30 H88 V44 H32 Z" fill="url(#f)"/></g><g fill="#fff" opacity=".85"><path d="M26 41 h14 l-3 4 h-13z"/><path d="M48 19 h14 l-3 4 h-13z"/><path d="M66 41 h14 l-3 4 h-13z"/></g><g fill="#7a4a00" font-family="Arial,sans-serif" font-weight="700" font-size="8" text-anchor="middle"><text x="60" y="40">999.9</text><text x="38" y="62">GOLD</text><text x="82" y="62">GOLD</text></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 90"><defs>
+<linearGradient id="f" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff1a0"/><stop offset=".45" stop-color="#ffc928"/><stop offset="1" stop-color="#c98a00"/></linearGradient>
+<linearGradient id="t" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff1a0"/></linearGradient>
+<linearGradient id="s" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c98a00"/><stop offset="1" stop-color="#7a4a00"/></linearGradient></defs>
+<g stroke="#7a4a00" stroke-width="1.2" stroke-linejoin="round">
+<path d="M10 26 H26 L30 84 H6 Z" fill="url(#f)"/>
+<path d="M10 26 L19 20.6 H35 L26 26 Z" fill="url(#t)"/>
+<path d="M26 26 L35 20.6 L35.4 80.4 L30 84 Z" fill="url(#s)"/>
+<path d="M14 31 H18 L17 78 H12 Z" fill="#fff" opacity=".55" stroke="none"/>
+<text x="19.0" y="57.900000000000006" transform="rotate(-90 19.0 57.900000000000006)" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="8" fill="#7a4a00" stroke="none">GOLD</text><path d="M66 26 H82 L86 84 H62 Z" fill="url(#f)"/>
+<path d="M66 26 L75 20.6 H91 L82 26 Z" fill="url(#t)"/>
+<path d="M82 26 L91 20.6 L91.4 80.4 L86 84 Z" fill="url(#s)"/>
+<path d="M70 31 H74 L73 78 H68 Z" fill="#fff" opacity=".55" stroke="none"/>
+<text x="75.0" y="57.900000000000006" transform="rotate(-90 75.0 57.900000000000006)" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="8" fill="#7a4a00" stroke="none">GOLD</text><path d="M38 12 H54 L58 84 H34 Z" fill="url(#f)"/>
+<path d="M38 12 L47 6.6000000000000005 H63 L54 12 Z" fill="url(#t)"/>
+<path d="M54 12 L63 6.6000000000000005 L63.4 80.4 L58 84 Z" fill="url(#s)"/>
+<path d="M42 17 H46 L45 78 H40 Z" fill="#fff" opacity=".55" stroke="none"/>
+<text x="47.0" y="51.6" transform="rotate(-90 47.0 51.6)" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="8" fill="#7a4a00" stroke="none">GOLD</text>
+</g></svg>

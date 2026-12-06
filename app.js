@@ -1,6 +1,6 @@
 /* Qureshi Software Hub: Core app (login, client home, license lock, super admin) */
 {
-const VERSION = 'Version 1.12';
+const VERSION = 'Version 1.13';
 const EMAIL_DOMAIN = 'users.qureshibrothers.digital';
 const CFG_KEY = 'qsh_cfg_v1';
 const MOD_ICON = { jw:'JW', ms:'MS', kh:'MA', sc:'SC', ws:'WS', pt:'PT', ss:'SS', dc:'DC', qn:'QN' };
@@ -195,7 +195,9 @@ async function enter() {
 // ---------- Client home ----------
 function modCard(m, extra = '') {
   const st = { active: '', expired: 'License khatam', off: 'Band hai', none: 'License nahi' }[m.status];
-  return `<button class="mod ${m.status === 'active' ? '' : 'dim'}" data-mod="${esc(m.code)}"><span class="mi">${esc(MOD_ICON[m.code] || m.code.toUpperCase())}</span><span><b>${esc(m.name)}</b>${st ? `<small class="st-${esc(m.status)}">${esc(st)}</small>` : ''}${extra}</span></button>`;
+  const c = m.code, ic = (MOD_SHOW.find(x => x[0] === c) || [])[1];
+  const long = !SHOW_NAME[c] && String(m.name).length > 16;
+  return `<button class="sc sc-${esc(c)}${long ? ' two' : ''}${m.status === 'active' ? '' : ' dim'}" data-mod="${esc(c)}"><span class="sc-ic">${ic ? `<img src="login-icons/${ic}" alt="">` : (SHOW_EMOJI[c] || '📦')}</span><b>${SHOW_NAME[c] || esc(m.name)}${st ? `<small>${esc(st)}</small>` : ''}${extra}</b><svg class="sc-go" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>`;
 }
 function renderHome() {
   $('#h-biz').textContent = ctx.business.name;

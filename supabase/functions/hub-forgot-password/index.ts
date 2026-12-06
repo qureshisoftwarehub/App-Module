@@ -1,6 +1,10 @@
 // Qureshi Software Hub: "Forgot password?" — client ki apni email (Gmail) par naya password rakhne ka link
-// Zaroori secrets (Supabase > Edge Functions > Secrets): RESEND_API_KEY, RESET_FROM (jaise "Qureshi Software Hub <no-reply@...>")
+// Email Gmail se jati hai: secret GMAIL_APP_PASSWORD (qureshisoftwarehub@gmail.com ka App Password).
+// (Mutabadil: RESEND_API_KEY + RESET_FROM)
 import { createClient } from "npm:@supabase/supabase-js@2";
+import nodemailer from "npm:nodemailer@6.9.16";
+
+const GMAIL_USER = "qureshisoftwarehub@gmail.com";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -20,8 +24,9 @@ const esc = (v: string) => v.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return json({ error: "POST only" }, 405);
+  const gpass = (Deno.env.get("GMAIL_APP_PASSWORD") || "").replace(/\s+/g, "");
   const key = Deno.env.get("RESEND_API_KEY"), from = Deno.env.get("RESET_FROM");
-  if (!key || !from) return json({ error: "not_ready" }, 503);
+  if (!gpass && !(key && from)) return json({ error: "not_ready" }, 503);
   const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
 
   let body: Record<string, unknown>;
@@ -48,11 +53,19 @@ Deno.serve(async (req) => {
 <p><a href="${url}" style="display:inline-block;background:#0b47c9;color:#fff;padding:12px 22px;border-radius:24px;text-decoration:none;font-weight:bold">Set a new password</a></p>
 <p style="font-size:13px;color:#55678a">This link works one time and expires in 1 hour. If you did not ask for this, ignore this email. Your password will not change.</p>
 </div>`;
-  const r = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ from, to: [m.email], subject: "Reset your Qureshi Software Hub password", html }),
-  });
-  if (!r.ok) console.error("resend", r.status, await r.text());
+  const subject = "Reset your Qureshi Software Hub password";
+  try {
+    if (gpass) {
+      const t = nodemailer.createTransport({ host: "smtp.gmail.com", port: 465, secure: true, auth: { user: GMAIL_USER, pass: gpass } });
+      await t.sendMail({ from: `Qureshi Software Hub <${GMAIL_USER}>`, to: m.email, subject, html });
+    } else {
+      const r = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ from, to: [m.email], subject, html }),
+      });
+      if (!r.ok) console.error("resend", r.status, await r.text());
+    }
+  } catch (e) { console.error("mail", (e as Error).message); }
   return json(DONE);
 });

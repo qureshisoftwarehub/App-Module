@@ -150,7 +150,7 @@ html:has(#v-login:not([hidden])){background:#016c91}
 .sc-ic img{max-width:38px;max-height:32px;display:block;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
 .sc b{flex:1;text-align:center;letter-spacing:-.02em;font:600 clamp(12.5px,3.7vw,15px)/1.12 Poppins,sans-serif;text-shadow:0 1px 2px rgba(0,0,0,.3);white-space:nowrap}
 .sc.two b{white-space:normal;text-align:left;font-size:clamp(10.5px,3.05vw,12.5px)}
-.sc-sc b{font-size:clamp(9.5px,2.5vw,11.5px)!important;letter-spacing:-.03em}
+.sc-sc b{font-size:clamp(11px,3.1vw,13px)!important;letter-spacing:-.02em}
 .sc-dc b{font-size:clamp(11px,3.2vw,13.5px)}
 .sc-go{flex:0 0 auto}
 .sc-jw{background:linear-gradient(180deg,#d4143e,#9a0a2a 60%,#760620)}
@@ -176,3 +176,16 @@ html:has(#v-login:not([hidden])){background:#016c91}
 #v-login .lg-form h1{font-size:clamp(19px,6vw,25px)}
 .tr-note.left{text-align:left;margin-top:-2px}
 .lg-fg:disabled{opacity:.6}
+
+/* v1.12: poori screen bhar jaye, boxes lambe; tikkiyan khari */
+#v-login{min-height:100svh}
+.sc-list{flex:1;grid-auto-rows:minmax(44px,1fr);max-height:520px}
+.sc{height:auto;min-height:44px}
+.sc-ic{flex-basis:42px;width:42px;height:auto}
+.sc-ic img{max-width:42px;max-height:40px}
+.sc-jw .sc-ic img,.sc-ss .sc-ic img{width:40px;max-width:40px;max-height:40px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.45))}
+@media(min-height:700px){.sc b{font-size:clamp(13px,4vw,16.5px)}.sc.two b{font-size:clamp(11.5px,3.3vw,13.5px)}.sc-ic{font-size:28px}}
+.sc-sc b{white-space:nowrap!important;font-size:clamp(10px,2.75vw,12px)!important}
+.sc-dc b{font-size:clamp(11px,3.1vw,13px)!important}
+.sc-jw .sc-ic img,.sc-ss .sc-ic img{width:46px;max-width:46px;max-height:46px}
+.sc-jw .sc-ic,.sc-ss .sc-ic{flex-basis:48px;width:48px}

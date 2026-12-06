@@ -1,13 +1,13 @@
 /* Qureshi Software Hub: Core app (login, client home, license lock, super admin) */
 {
-const VERSION = 'Version 1.11';
+const VERSION = 'Version 1.12';
 const EMAIL_DOMAIN = 'users.qureshibrothers.digital';
 const CFG_KEY = 'qsh_cfg_v1';
 const MOD_ICON = { jw:'JW', ms:'MS', kh:'MA', sc:'SC', ws:'WS', pt:'PT', ss:'SS', dc:'DC', qn:'QN' };
 const MOD_SHOW = [
-  ['jw','gold-bar.svg'],['ss','silver-store.png'],['sc','school.png'],['ms','mobile-shop.png'],['ws','water-supply.png'],['pt','profit-tracker.png'],
+  ['jw','gold-bar.svg'],['ss','silver-bar.svg'],['sc','school.png'],['ms','mobile-shop.png'],['ws','water-supply.png'],['pt','profit-tracker.png'],
   ['dc','death-committee.png'],['kh',''],['bot',''],['qn','qaza-namaz.png']];
-const SHOW_NAME = { ms: 'Mobile Shop &<br>Installment', bot: 'Chatbot' };
+const SHOW_NAME = { ms: 'Mobile Shop &<br>Installment', sc: 'School Management<br>System', bot: 'Chatbot' };
 const SHOW_EMOJI = { kh: '📒', bot: '🤖' };
 const DEFAULT_MODULES = [
   ['jw','Jewellers'],['ms','Mobile Shop & Installment'],['kh','My Account (Khata)'],['sc','School Management System'],
@@ -104,7 +104,7 @@ addEyes();
 let pendingModule = null;
 // Muft demo (7 din): naam, shop, mobile, password
 function openDemo(code) {
-  $('#signup-area').hidden = false; $('#demo-toggle').classList.add('open'); $('#demo-toggle').setAttribute('aria-expanded', 'true');
+  openDemoState(); $('#signup-area').hidden = false; $('#demo-toggle').classList.add('open'); $('#demo-toggle').setAttribute('aria-expanded', 'true');
   if (code !== undefined) {
     pendingModule = code;
     $$('#login-chips .chip').forEach(x => x.classList.toggle('on', x.dataset.chip === code));
@@ -113,6 +113,7 @@ function openDemo(code) {
   }
   $('#trial-form').scrollIntoView({ block: 'start', behavior: 'smooth' }); setTimeout(() => $('#tr-name').focus({ preventScroll: true }), 400);
 }
+function openDemoState() { if (!(history.state && history.state.demo)) history.pushState({ demo: 1 }, ''); }
 function closeDemo() { $('#signup-area').hidden = true; $('#demo-toggle').classList.remove('open'); $('#demo-toggle').setAttribute('aria-expanded', 'false'); }
 function showLoginArea(login) {
   if (!login) return openDemo();
@@ -481,4 +482,18 @@ function renderModules() {
 
 boot();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+
+// ---------- Phone ka Back button: app se bahar na nikle ----------
+let exitArm = false;
+const backGuard = () => history.pushState({ qsh: 1 }, '');
+window.addEventListener('popstate', () => {
+  const vis = id => !$('#' + id).hidden;
+  if (vis('v-login') && !$('#signup-area').hidden) { closeDemo(); window.scrollTo(0, 0); return; }
+  if (vis('v-lock') && !$('#lock-back').hidden) { show('v-home'); backGuard(); return; }
+  if (vis('v-admin') && !$('#cd-back').closest('[data-pane]')?.hidden) { $('#cd-back').click(); backGuard(); return; }
+  if (exitArm) { history.back(); return; }
+  exitArm = true; backGuard(); toast(vis('v-login') ? 'Press Back again to exit' : 'Bahar jane ke liye dobara Back dabayein');
+  setTimeout(() => { exitArm = false; }, 2500);
+});
+backGuard();
 }

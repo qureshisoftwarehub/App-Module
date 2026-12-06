@@ -64,7 +64,7 @@ Deno.serve(async (req) => {
       email: `${username}@${EMAIL_DOMAIN}`, password, email_confirm: true,
       user_metadata: { full_name: fullName, username, hub: true },
     });
-    if (error || !created.user) return json({ error: error?.message || "Account nahi bana" }, 400);
+    if (error || !created.user) return json({ error: error?.message || "Account could not be created" }, 400);
     const { error: mErr } = await admin.from("hub_members").insert({
       user_id: created.user.id, business_id: businessId, role, full_name: fullName || null, username,
     });

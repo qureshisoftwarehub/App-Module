@@ -1,9 +1,11 @@
 /* Qureshi Software Hub: Core app (login, client home, license lock, super admin) */
 {
-const VERSION = 'Version 1.5';
+const VERSION = 'Version 1.6';
 const EMAIL_DOMAIN = 'users.qureshibrothers.digital';
 const CFG_KEY = 'qsh_cfg_v1';
 const MOD_ICON = { jw:'JW', ms:'MS', kh:'MA', sc:'SC', ws:'WS', pt:'PT', ss:'SS', dc:'DC', qn:'QN' };
+const MOD_SHOW = [
+  ['jw','💎'],['ss','🥈'],['sc','🏫'],['ms','🏪'],['ws','💧'],['pt','📈'],['dc','🕊️'],['kh','📒'],['qn','🕌']];
 const DEFAULT_MODULES = [
   ['jw','Jewellers'],['ms','Mobile Shop & Installment'],['kh','My Account (Khata)'],['sc','School Management System'],
   ['ws','Water Supply Application'],['pt','Profit Tracker (Easy Paisa)'],['ss','Silver Store'],['dc','Death Committee'],['qn','Qaza Namaz Tracker']];
@@ -51,12 +53,14 @@ let sb, cfg, ctx = null, A = null;
 
 async function boot() {
   $$('.ver').forEach(e => e.textContent = VERSION);
+  const MN = Object.fromEntries(DEFAULT_MODULES);
+  $('#sc-list').innerHTML = MOD_SHOW.map(([c, ic]) => `<button type="button" class="sc sc-${c}" data-try="${c}"><span class="sc-ic">${ic}</span><b>${esc(MN[c])}</b><span class="sc-go">›</span></button>`).join('');
   $('#login-chips').innerHTML = DEFAULT_MODULES.map(([c, n]) => `<button type="button" class="chip" data-chip="${c}"><i>${MOD_ICON[c]}</i>${esc(n)}</button>`).join('');
   cfg = await loadConfig();
   if (!cfg?.core?.url || !cfg?.core?.key || !window.supabase) { show('v-lock'); $('#lock-title').textContent = 'Check your internet'; $('#lock-msg').textContent = 'Could not load the app. Please turn on internet and open again.'; return; }
   sb = supabase.createClient(cfg.core.url, cfg.core.key, { auth: { persistSession: true, autoRefreshToken: true } });
   const { data } = await sb.auth.getSession();
-  if (data.session) await enter(); else { let has = false; try { has = !!localStorage.getItem('qsh_has_account'); } catch {} showLoginArea(has); show('v-login'); }
+  if (data.session) await enter(); else { let has = false; try { has = !!localStorage.getItem('qsh_has_account'); } catch {} closeDemo(); show('v-login'); }
 }
 
 // ---------- Login ----------
@@ -89,18 +93,30 @@ addEyes();
 // Login page ke module button: demo account se seedha wo module
 let pendingModule = null;
 // Muft demo (7 din): naam, shop, mobile, password
+function openDemo(code) {
+  $('#signup-area').hidden = false; $('#demo-toggle').classList.add('open'); $('#demo-toggle').setAttribute('aria-expanded', 'true');
+  if (code !== undefined) {
+    pendingModule = code;
+    $$('#login-chips .chip').forEach(x => x.classList.toggle('on', x.dataset.chip === code));
+    const n = (DEFAULT_MODULES.find(m => m[0] === code) || [])[1];
+    $('#tr-mod').textContent = n ? `${n} + all other software. No payment needed.` : 'All software included. No payment needed.';
+  }
+  $('#trial-form').scrollIntoView({ block: 'start', behavior: 'smooth' }); setTimeout(() => $('#tr-name').focus({ preventScroll: true }), 400);
+}
+function closeDemo() { $('#signup-area').hidden = true; $('#demo-toggle').classList.remove('open'); $('#demo-toggle').setAttribute('aria-expanded', 'false'); }
 function showLoginArea(login) {
-  $('#login-area').hidden = !login; $('#signup-area').hidden = login;
-  window.scrollTo(0, 0); setTimeout(() => (login ? $('#li-user') : $('#tr-name')).focus(), 200);
+  if (!login) return openDemo();
+  closeDemo(); window.scrollTo(0, 0); setTimeout(() => $('#li-user').focus(), 200);
 }
 $('#show-login').addEventListener('click', () => showLoginArea(true));
-$('#show-signup').addEventListener('click', () => showLoginArea(false));
+$('#demo-toggle').addEventListener('click', () => $('#signup-area').hidden ? openDemo() : closeDemo());
 $('#login-chips').addEventListener('click', e => {
   const c = e.target.closest('[data-chip]'); if (!c) return;
   const on = c.classList.contains('on'); $$('#login-chips .chip').forEach(x => x.classList.remove('on'));
   pendingModule = on ? null : c.dataset.chip; if (!on) c.classList.add('on');
   $('#trial-form').scrollIntoView({ block: 'start', behavior: 'smooth' }); setTimeout(() => $('#tr-name').focus(), 300);
 });
+$('#sc-list').addEventListener('click', e => { const t = e.target.closest('[data-try]'); if (t) openDemo(t.dataset.try); });
 $('#trial-form').addEventListener('submit', async e => {
   e.preventDefault(); const b = $('#tr-btn'), err = $('#tr-err'); err.hidden = true; busy(b, true);
   const phone = $('#tr-phone').value.replace(/[^0-9]/g, '').replace(/^92/, '0'), password = $('#tr-pass').value;

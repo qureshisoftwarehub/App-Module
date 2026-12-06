@@ -22,42 +22,51 @@
 
   <!-- Login -->
   <section id="v-login" class="view" hidden>
-    <div class="brand"><img src="icon.svg" alt=""><div><b>QURESHI SOFTWARE HUB</b><small>Business Management Software</small></div></div>
+    <header class="lg-head">
+      <img src="icon.svg" alt="Qureshi Software Hub">
+      <div><b>QURESHI SOFTWARE HUB</b><small>Business Management Software</small></div>
+    </header>
 
-    <div id="signup-area">
-      <h1 class="hero">Try our software free for 7 days</h1>
-      <p class="muted">Your own shop name, your own data. No payment needed.</p>
-      <p class="pick">1. Pick a software to try <span class="muted small">(or try all)</span></p>
-      <div class="chips left" id="login-chips"></div>
-      <form id="trial-form" class="card">
-        <h3>2. Start your free demo</h3>
+    <div id="login-area" class="lg-card">
+      <img class="lg-art" src="login-picture.jpg" alt="">
+      <form id="login-form" class="lg-form">
+        <p class="lg-pill">Welcome back</p>
+        <h1>Log in to your account</h1>
+        <label for="li-user" class="sr">Mobile number or username</label>
+        <div class="lg-in"><span class="lg-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg></span><input id="li-user" autocomplete="username" autocapitalize="none" spellcheck="false" required placeholder="Mobile or username"></div>
+        <label for="li-pass" class="sr">Password</label>
+        <div class="lg-in pw"><span class="lg-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span><input id="li-pass" type="password" autocomplete="current-password" required placeholder="Password"><button type="button" class="eye" data-eye="li-pass">Show</button></div>
+        <button class="lg-btn" id="li-btn"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/></svg> Log in</button>
+        <p class="err" id="li-err" hidden></p>
+        <p class="lg-forgot">Forgot your password? Contact <b>Qureshi Software Hub</b>.</p>
+      </form>
+    </div>
+
+    <button type="button" class="demo-bar" id="demo-toggle" aria-expanded="false" aria-controls="signup-area">
+      <span class="db-gift">🎁</span>
+      <span class="db-tx"><b>Start your <em>free</em> demo</b><small>Explore all our software products</small></span>
+      <span class="db-go"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></span>
+    </button>
+
+    <div id="signup-area" hidden>
+      <form id="trial-form" class="tr-card">
+        <h3>Free demo for 7 days</h3>
+        <p class="tr-mod" id="tr-mod">All software included. No payment needed.</p>
+        <div class="chips left" id="login-chips" hidden></div>
         <label for="tr-name">Your name</label><input id="tr-name" required maxlength="60" autocomplete="name" placeholder="e.g. Ali Raza">
         <label for="tr-shop">Shop / business name</label><input id="tr-shop" required maxlength="60" placeholder="e.g. Ali Mobiles">
         <label for="tr-phone">Mobile number</label><input id="tr-phone" required inputmode="tel" maxlength="14" autocomplete="tel" placeholder="03001234567">
         <label for="tr-pass">Create a password (min 6 characters)</label><input id="tr-pass" type="password" required minlength="6" autocomplete="new-password">
-        <button class="btn primary" id="tr-btn">Start free demo</button>
+        <button class="lg-btn" id="tr-btn">Start free demo</button>
         <p class="err" id="tr-err" hidden></p>
-        <p class="muted small center-t">Next time, log in with your mobile number and this password.</p>
+        <p class="tr-note">Next time, log in with your mobile number and this password.</p>
+        <p class="tr-note">Already have an account? <button type="button" class="link" id="show-login">Log in</button></p>
       </form>
-      <p class="center-t switch">Already have an account? <button type="button" class="link" id="show-login">Log in</button></p>
     </div>
 
-    <div id="login-area" hidden>
-      <form id="login-form" class="card login">
-        <p class="eyebrow">Welcome back</p>
-        <h1>Log in to your account</h1>
-        <label for="li-user">Mobile number or username</label>
-        <input id="li-user" autocomplete="username" autocapitalize="none" spellcheck="false" required placeholder="03001234567">
-        <label for="li-pass">Password</label>
-        <div class="pw"><input id="li-pass" type="password" autocomplete="current-password" required placeholder="Your password"><button type="button" class="eye" data-eye="li-pass">Show</button></div>
-        <button class="btn primary" id="li-btn">Log in</button>
-        <p class="err" id="li-err" hidden></p>
-        <p class="muted small center-t">Forgot your password? Contact Qureshi Software Hub.</p>
-      </form>
-      <p class="center-t switch">New here? <button type="button" class="link" id="show-signup">Start a free demo</button></p>
-    </div>
+    <div id="sc-list" class="sc-list"></div>
 
-    <p class="muted small center-t foot">Qureshi Software Hub · <span class="ver"></span></p>
+    <p class="lg-foot"><span>★</span>Qureshi Software Hub · <a href="tel:03212802606">0321-2802606</a> · <span class="ver"></span></p>
   </section>
 
   <!-- Lock -->

@@ -71,6 +71,15 @@ jw Jewellers · ms Mobile Shop & Installment ("Mobile Shop Module") · kh My Acc
 - Demo (business.demo): sab kuch sirf phone par. 7 din wala trial (is_trial) asli tarah online save karta hai.
 - Purana data: purane Supabase "Qaza Namaz" (delete) ka backup /mnt/project-files/backups/qaza-namaz-2026-12-04/. Irum ka record (110 entries, 70 din) login `irum` (business "Irum Jabeen", sirf qn license, 2099, fee 0) mein daala gaya.
 
+### kh: My Account (Khata) (folder `khata/`, table `khata_records`)
+- Irum (6 Dec): purani Khata app (https://qureshisoftwarehub.github.io/Khata/) ek client ke paas chal rahi hai; us ka data khud naye module mein aaye. Business / Investor hissa Khata mein hi rahega.
+- Page: `khata/index.html` (purani qureshisoftwarehub/khata index.html, logic wahi) + `khata/platform.js` (platform login, sync, purane data ka import; purane same-naam function ki jagah leta hai). App ka apna login/admin/PIN hata.
+- Table: `khata_records` (user_id, business_id, kind, id, data jsonb, deleted, updated_at server ka). Purani app ka ek JSON (D) yahan alag rows: kind = tx/people/led/committees/bills/quick/assets/loans/accs/goals/recur, biz.businesses/investors/profits/payouts, ya `obj` (cats, subcats, budgets, billPaid, recurDone, zakat, set, users). Delete = deleted true. SQL: supabase/007_khata_module.sql.
+- Privacy: har LOGIN ka khata alag; RLS `khata_ok(business_id, user_id)` = apna business + kh license + apna user. Malik bhi nahi dekhta.
+- Sync: phone par `qsh_kh_data_<user>`; har save par farq (hash `qsh_kh_snap_`) line `qsh_kh_queue_` mein, internet par upsert; `qsh_kh_cursor_` ke baad wali rows pull (har 60 sec, online/visible par). Pehli dafa naye phone par internet zaroori (online khata pehle aata hai).
+- Purani app se: purani app mein "Naye app mein chalein" button -> `khata/#import=z.<deflate base64url>` -> `qsh_kh_import_raw` -> login ke baad pooch kar jorta hai (khaali khata = poora, warna jo nahi wo add). Raseed photos nahi aatin (sirf phone mein).
+- Demo (business.demo): sab sirf phone par.
+
 ## Accounts
 - Edge function `hub-admin`: create_user, reset_password, set_active, list_staff. Super admin sab; malik sirf apna staff.
 - Supabase Auth: naye sign up BAND (sirf admin account banata hai). "Confirm email" ON theek hai, kyunke admin wale accounts pehle se confirmed bante hain.

@@ -80,6 +80,16 @@ jw Jewellers · ms Mobile Shop & Installment ("Mobile Shop Module") · kh My Acc
 - Purani app se: purani app mein "Naye app mein chalein" button -> `khata/#import=z.<deflate base64url>` -> `qsh_kh_import_raw` -> login ke baad pooch kar jorta hai (khaali khata = poora, warna jo nahi wo add). Raseed photos nahi aatin (sirf phone mein).
 - Demo (business.demo): sab sirf phone par.
 
+### sc: School Management System (folder `school-management-system/`, table `school_records`)
+- Irum ki haan (6 Dec): poore naam. hub module code `sc`; hub_modules.table_prefix = 'school_'.
+- Page: `school-management-system/index.html` (purani qureshisoftwarehub/school index.html, logic wahi: students, fee voucher, teacher haazri QR+GPS, ID cards, 3 zabanein) + `platform.js` (platform login, sync). Admin/PIN login hata.
+- Table: `school_records` (business_id, kind students/teachers/fees/tatt/obj, id, data jsonb, deleted, updated_by, updated_at server ka). SQL: supabase/009_school_module.sql.
+- Data poore school (business) ka saanjha; RLS `school_ok(business_id)` = apna business + sc license.
+- Teacher: malik Staff mein login banaye, username = teacher ka mobile -> sirf Haazri screen. Baaqi staff = office (sab kuch).
+- Fee voucher id `f_<student>_<mahina>`, haazri id `a_<teacher>_<din>` (do phones par dobara na banein).
+- Sync: phone par `qsh_sc_data_<business>`, line `qsh_sc_queue_`, har 60 sec. Pehli dafa naye phone par internet zaroori.
+- Naya asli school khaali shuru (naam = business ka naam); demo/7 din trial mein namoona data. Purani app sirf demo thi: koi client data nahi.
+
 ## Accounts
 - Edge function `hub-admin`: create_user, reset_password, set_active, list_staff. Super admin sab; malik sirf apna staff.
 - Supabase Auth: naye sign up BAND (sirf admin account banata hai). "Confirm email" ON theek hai, kyunke admin wale accounts pehle se confirmed bante hain.
@@ -89,6 +99,7 @@ jw Jewellers · ms Mobile Shop & Installment ("Mobile Shop Module") · kh My Acc
 index.html, style.css, app.js, config.json, sw.js, manifest.json, supabase.min.js (supabase-js 2.45.4), supabase/001_hub_core.sql, supabase/functions/hub-admin/index.ts
 
 ## Aakhri update
+6 Dec 2026: School Management System module v1 (school-management-system/).
 5 Dec 2026: Qaza Namaz Tracker module v1 (qaza-namaz-tracker/).
 4 Dec 2026: Death Committee module v1 (death-committee/).
 4 Dec 2026: Jewellers module v1 (jewellers/).

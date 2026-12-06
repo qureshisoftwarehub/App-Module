@@ -1,6 +1,6 @@
 /* Qureshi Software Hub: Core app (login, client home, license lock, super admin) */
 {
-const VERSION = 'Version 1.15';
+const VERSION = 'Version 1.16';
 const EMAIL_DOMAIN = 'users.qureshibrothers.digital';
 const CFG_KEY = 'qsh_cfg_v1';
 const MOD_ICON = { jw:'JW', ms:'MS', kh:'MA', sc:'SC', ws:'WS', pt:'PT', ss:'SS', dc:'DC', qn:'QN' };
@@ -58,7 +58,7 @@ let sb, cfg, ctx = null, A = null;
 async function boot() {
   $$('.ver').forEach(e => e.textContent = VERSION);
   const MN = Object.fromEntries(DEFAULT_MODULES);
-  $('#sc-list').innerHTML = MOD_SHOW.map(([c, ic]) => `<button type="button" class="sc sc-${c}${(MN[c] || '').length > 16 ? ' two' : ''}" data-try="${c}"><span class="sc-ic">${ic ? `<img src="login-icons/${ic}" alt="">` : SHOW_EMOJI[c]}</span><b>${SHOW_NAME[c] || esc(MN[c])}</b><svg class="sc-go" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>`).join('');
+  $('#sc-list').innerHTML = MOD_SHOW.map(([c, ic]) => `<button type="button" class="sc sc-${c}${(MN[c] || '').length > 16 ? ' two' : ''}" data-try="${c}"><span class="sc-ic">${ic ? `<img src="login-icons/${ic}" alt="">` : SHOW_EMOJI[c]}</span><b>${SHOW_NAME[c] || esc(MN[c])}</b>${c === 'bot' ? '<i class="sc-tag">Testing Phase</i>' : ''}<svg class="sc-go" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>`).join('');
   $('#login-chips').innerHTML = DEFAULT_MODULES.map(([c, n]) => `<button type="button" class="chip" data-chip="${c}"><i>${MOD_ICON[c]}</i>${esc(n)}</button>`).join('');
   cfg = await loadConfig();
   if (!cfg?.core?.url || !cfg?.core?.key || !window.supabase) { show('v-lock'); $('#lock-title').textContent = 'Check your internet'; $('#lock-msg').textContent = 'Could not load the app. Please turn on internet and open again.'; return; }
@@ -205,7 +205,7 @@ function renderHome() {
   $('#h-user').textContent = `${ctx.full_name || ctx.username} · ${ctx.role === 'owner' ? 'Malik' : 'Staff'}`;
   const liveFirst = l => l.map((m, i) => [m, i]).sort((x, y) => (!!y[0].app_url - !!x[0].app_url) || (x[1] - y[1])).map(x => x[0]);
   const mine = liveFirst(ctx.modules.filter(m => m.licensed)), rest = liveFirst(ctx.modules.filter(m => !m.licensed));
-  $('#h-mods').innerHTML = mine.map(m => modCard(m)).join('');
+  $('#h-mods').innerHTML = mine.map(m => modCard(m)).join('') + `<button class="sc sc-bot" data-bot="1"><span class="sc-ic">🤖</span><b>Chatbot</b><i class="sc-tag">Testing Phase</i><svg class="sc-go" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>`;
   $('#h-more-wrap').hidden = !rest.length;
   $('#h-more').innerHTML = rest.map(m => modCard(m)).join('');
   const demo = !!ctx.business.demo;
@@ -216,6 +216,7 @@ function renderHome() {
   if (pendingModule) { const b = $(`#v-home [data-mod="${pendingModule}"]`); pendingModule = null; if (b) { b.scrollIntoView({ block: 'center' }); b.classList.add('sel'); b.click(); } }
 }
 $('#v-home').addEventListener('click', e => {
+  if (e.target.closest('[data-bot]')) return toast('Chatbot is in testing phase. Coming soon!');
   const b = e.target.closest('[data-mod]'); if (!b) return;
   const m = ctx.modules.find(x => x.code === b.dataset.mod);
   if (m.status === 'active') { if (m.app_url) location.href = m.app_url; else toast('Is module ke features jald yahan lag rahe hain.'); }

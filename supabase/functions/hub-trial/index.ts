@@ -1,4 +1,4 @@
-// Qureshi Software Hub: website se aane wale ka 7 din ka apna demo (naam, shop, mobile, password)
+// Qureshi Software Hub: website se aane wale ka 7 din ka apna demo (naam, shop, mobile, email, password)
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const cors = {
@@ -29,11 +29,13 @@ Deno.serve(async (req) => {
   const shop = String(body.shop || "").trim().slice(0, 60);
   const phone = String(body.phone || "").replace(/[^0-9]/g, "").replace(/^92/, "0");
   const password = String(body.password || "");
+  const email = String(body.email || "").trim().toLowerCase().slice(0, 120);
 
   if (name.length < 2) return json({ error: "Please write your name" }, 400);
   if (shop.length < 2) return json({ error: "Please write your shop / business name" }, 400);
   if (!/^03\d{9}$/.test(phone)) return json({ error: "Please write mobile number like 03001234567 (11 digits)" }, 400);
   if (password.length < 6) return json({ error: "Password must be at least 6 characters" }, 400);
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return json({ error: "Please write a correct email (e.g. name@gmail.com). Password reset link comes here." }, 400);
 
   // Ek number se ek hi demo
   const { data: taken } = await admin.from("hub_members").select("user_id").eq("username", phone).maybeSingle();
@@ -49,13 +51,13 @@ Deno.serve(async (req) => {
 
   const { data: created, error: uErr } = await admin.auth.admin.createUser({
     email: `${phone}@${EMAIL_DOMAIN}`, password, email_confirm: true,
-    user_metadata: { full_name: name, username: phone, hub: true, trial: true },
+    user_metadata: { full_name: name, username: phone, hub: true, trial: true, contact_email: email },
   });
   if (uErr || !created.user) {
     await admin.from("hub_businesses").delete().eq("id", biz.id);
     return json({ error: /already/i.test(uErr?.message || "") ? "An account already exists with this number. Please log in." : (uErr?.message || "Could not create account") }, 400);
   }
-  const { error: mErr } = await admin.from("hub_members").insert({ user_id: created.user.id, business_id: biz.id, role: "owner", full_name: name, username: phone });
+  const { error: mErr } = await admin.from("hub_members").insert({ user_id: created.user.id, business_id: biz.id, role: "owner", full_name: name, username: phone, email: email || null });
   const { data: mods } = await admin.from("hub_modules").select("code").eq("is_available", true);
   const exp = karachiDate(TRIAL_DAYS);
   const { error: lErr } = await admin.from("hub_licenses").insert((mods || []).map((m) => ({ business_id: biz.id, module_code: m.code, plan: "monthly", fee_amount: 0, expires_on: exp })));

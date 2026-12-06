@@ -174,3 +174,5 @@ html:has(#v-login:not([hidden])){background:#016c91}
 .lg-fg{background:none;border:0;padding:2px 4px;color:#0b47c9;font:600 12.5px Poppins,sans-serif;text-decoration:underline;cursor:pointer}
 .lg-fgmsg{margin:0;text-align:center;font:500 11px/1.3 Poppins,sans-serif;color:#081c59}.lg-fgmsg a{color:#0b47c9;font-weight:700}
 #v-login .lg-form h1{font-size:clamp(19px,6vw,25px)}
+.tr-note.left{text-align:left;margin-top:-2px}
+.lg-fg:disabled{opacity:.6}

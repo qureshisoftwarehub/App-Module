@@ -1,6 +1,6 @@
 /* Qureshi Software Hub: Core app (login, client home, license lock, super admin) */
 {
-const VERSION = 'Version 1.9';
+const VERSION = 'Version 1.10';
 const EMAIL_DOMAIN = 'users.qureshibrothers.digital';
 const CFG_KEY = 'qsh_cfg_v1';
 const MOD_ICON = { jw:'JW', ms:'MS', kh:'MA', sc:'SC', ws:'WS', pt:'PT', ss:'SS', dc:'DC', qn:'QN' };
@@ -62,6 +62,13 @@ async function boot() {
   cfg = await loadConfig();
   if (!cfg?.core?.url || !cfg?.core?.key || !window.supabase) { show('v-lock'); $('#lock-title').textContent = 'Check your internet'; $('#lock-msg').textContent = 'Could not load the app. Please turn on internet and open again.'; return; }
   sb = supabase.createClient(cfg.core.url, cfg.core.key, { auth: { persistSession: true, autoRefreshToken: true } });
+  const rt = (location.hash.match(/^#reset=([^&]+)/) || [])[1];
+  if (rt) {
+    history.replaceState(null, '', location.pathname + location.search);
+    const { data: v, error: ve } = await sb.auth.verifyOtp({ token_hash: decodeURIComponent(rt), type: 'recovery' });
+    if (!ve && v?.session) { $('#rs-user').textContent = 'Account: ' + String(v.user?.email || '').split('@')[0]; show('v-reset'); return; }
+    closeDemo(); show('v-login'); $('#forgot-msg').textContent = 'This reset link has expired or was already used. Tap "Forgot password?" again.'; $('#forgot-msg').hidden = false; return;
+  }
   const { data } = await sb.auth.getSession();
   if (data.session) await enter(); else { let has = false; try { has = !!localStorage.getItem('qsh_has_account'); } catch {} closeDemo(); show('v-login'); }
 }
@@ -120,12 +127,35 @@ $('#login-chips').addEventListener('click', e => {
   $('#trial-form').scrollIntoView({ block: 'start', behavior: 'smooth' }); setTimeout(() => $('#tr-name').focus(), 300);
 });
 $('#sc-list').addEventListener('click', e => { const t = e.target.closest('[data-try]'); if (!t) return; if (t.dataset.try === 'bot') return toast('Chatbot is in testing phase. Coming soon!'); openDemo(t.dataset.try); });
-$('#forgot-btn').addEventListener('click', () => { $('#forgot-msg').hidden = !$('#forgot-msg').hidden; });
+$('#forgot-btn').addEventListener('click', async () => {
+  const msg = $('#forgot-msg'), b = $('#forgot-btn'), u = $('#li-user').value.trim();
+  msg.hidden = false;
+  if (!u) { msg.textContent = 'Please write your mobile number or username above, then tap "Forgot password?" again.'; $('#li-user').focus(); return; }
+  busy(b, true); msg.textContent = 'Please wait…';
+  try {
+    const { data, error } = await sb.functions.invoke('hub-forgot-password', { body: { username: u } });
+    let e = data?.error; if (error) { e = 'x'; try { e = (await error.context.json()).error || e; } catch {} }
+    msg.textContent = !e ? 'If this account has an email, we have sent a reset link to it. Please check your email (also the Spam folder).'
+      : e === 'not_ready' ? 'Password reset by email is starting soon. Please try again later.'
+      : e === 'x' ? 'Could not send. Please check your internet and try again.' : e;
+  } catch { msg.textContent = 'Could not send. Please check your internet and try again.'; }
+  busy(b, false);
+});
+$('#reset-form').addEventListener('submit', async e => {
+  e.preventDefault(); const b = $('#rs-btn'), err = $('#rs-err'); err.hidden = true;
+  const p1 = $('#rs-p1').value, p2 = $('#rs-p2').value;
+  if (p1.length < 6) { err.textContent = 'Password must be at least 6 characters.'; err.hidden = false; return; }
+  if (p1 !== p2) { err.textContent = 'Both passwords are not the same.'; err.hidden = false; return; }
+  busy(b, true); const { error } = await sb.auth.updateUser({ password: p1 }); busy(b, false);
+  if (error) { err.textContent = 'Could not save: ' + error.message; err.hidden = false; return; }
+  try { localStorage.setItem('qsh_has_account', '1'); } catch {}
+  e.target.reset(); toast('New password saved.'); await enter();
+});
 $('#trial-form').addEventListener('submit', async e => {
   e.preventDefault(); const b = $('#tr-btn'), err = $('#tr-err'); err.hidden = true; busy(b, true);
   const phone = $('#tr-phone').value.replace(/[^0-9]/g, '').replace(/^92/, '0'), password = $('#tr-pass').value;
   try {
-    const { data, error } = await sb.functions.invoke('hub-trial', { body: { name: $('#tr-name').value, shop: $('#tr-shop').value, phone, password } });
+    const { data, error } = await sb.functions.invoke('hub-trial', { body: { name: $('#tr-name').value, shop: $('#tr-shop').value, phone, email: $('#tr-email').value.trim(), password } });
     let msg = data?.error;
     if (error) { msg = error.message; try { msg = (await error.context.json()).error || msg; } catch {} }
     if (msg) throw new Error(msg);

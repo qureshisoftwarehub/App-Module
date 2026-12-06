@@ -38,7 +38,7 @@
         <button class="lg-btn" id="li-btn"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/></svg> Log in</button>
         <p class="err" id="li-err" hidden></p>
         <p class="lg-forgot"><button type="button" class="lg-fg" id="forgot-btn">Forgot password?</button></p>
-        <p class="lg-fgmsg" id="forgot-msg" hidden>Call or WhatsApp <a href="https://wa.me/923151088246">0315-1088246</a> to reset your password.</p>
+        <p class="lg-fgmsg" id="forgot-msg" hidden></p>
       </form>
     </div>
 
@@ -56,6 +56,8 @@
         <label for="tr-name">Your name</label><input id="tr-name" required maxlength="60" autocomplete="name" placeholder="e.g. Ali Raza">
         <label for="tr-shop">Shop / business name</label><input id="tr-shop" required maxlength="60" placeholder="e.g. Ali Mobiles">
         <label for="tr-phone">Mobile number</label><input id="tr-phone" required inputmode="tel" maxlength="14" autocomplete="tel" placeholder="03001234567">
+        <label for="tr-email">Your email (Gmail)</label><input id="tr-email" type="email" required maxlength="120" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" placeholder="e.g. alimobiles@gmail.com">
+        <p class="tr-note left">If you forget your password, a reset link will come to this email.</p>
         <label for="tr-pass">Create a password (min 6 characters)</label><input id="tr-pass" type="password" required minlength="6" autocomplete="new-password">
         <button class="lg-btn" id="tr-btn">Start free demo</button>
         <p class="err" id="tr-err" hidden></p>
@@ -67,6 +69,19 @@
     <div id="sc-list" class="sc-list"></div>
 
     <p class="lg-foot"><span>★</span>Qureshi Software Hub &nbsp;•&nbsp; <a href="tel:03151088246">0315-1088246</a> &nbsp;•&nbsp; <span class="ver"></span></p>
+  </section>
+
+  <!-- Naya password (email ke link se) -->
+  <section id="v-reset" class="view center" hidden>
+    <div class="brand big"><img src="icon.svg" alt=""><div><b>QURESHI<br>SOFTWARE HUB</b><small>Business Management</small></div></div>
+    <form id="reset-form" class="card login" style="width:100%;text-align:left">
+      <h1>Set a new password</h1>
+      <p class="muted small" id="rs-user"></p>
+      <label for="rs-p1">New password (min 6 characters)</label><input id="rs-p1" type="password" required minlength="6" autocomplete="new-password">
+      <label for="rs-p2">Write it again</label><input id="rs-p2" type="password" required minlength="6" autocomplete="new-password">
+      <button class="btn primary" id="rs-btn">Save new password</button>
+      <p class="err" id="rs-err" hidden></p>
+    </form>
   </section>
 
   <!-- Lock -->

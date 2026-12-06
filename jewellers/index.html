@@ -247,6 +247,7 @@ const TX={
  demoRestored:["Demo data restored","ڈیمو ڈیٹا واپس آ گیا"], billBal:["Balance of bill #{0}","بل نمبر {0} کا بقایا"]
 };
 const CATS={Ring:["Ring","انگوٹھی"],Chain:["Chain","چین"],Bangle:["Bangle","چوڑی"],Earring:["Earrings","جھمکے / بالیاں"],Set:["Set","سیٹ"],Pendant:["Pendant","لاکٹ"],Other:["Other","دیگر"]};
+try{if(localStorage.getItem('sarafa_en_default')!=='1'){localStorage.setItem('sarafa_lang','en');localStorage.setItem('sarafa_en_default','1')}}catch(e){}
 let LANG="en"; try{LANG=localStorage.getItem(LANG_KEY)||"en"}catch(e){}
 const LI=()=>LANG=="ur"?1:0;
 function t(k,...a){let s=(TX[k]||[k,k])[LI()];a.forEach((v,i)=>s=s.replace("{"+i+"}",v));return s}

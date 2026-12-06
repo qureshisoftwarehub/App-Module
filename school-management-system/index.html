@@ -439,9 +439,11 @@ function drawQR(el,size){try{new QRCode(el,{text:mem.settings.qr,width:size,heig
 function printQR(){const p=$("#printArea");p.innerHTML=`<div style="text-align:center;padding-top:60px;font-family:sans-serif"><h1>${esc(mem.settings.school)}</h1><h2>Teacher Haazri</h2><div id="pq" style="display:inline-block"></div><p style="font-size:20px">${esc(mem.settings.qr)}</p><p>App kholein → Check-in → Ye QR scan karein</p></div>`;drawQR($("#pq"),320);setTimeout(()=>{try{window.print()}catch(e){toast("Print yahan nahi chalta, asal link par chalega")}},300)}
 
 /* ============ LANGUAGE (Roman Urdu / اردو / English) ============ */
-let LANG="ru";try{LANG=localStorage.getItem("school_lang")||"ru"}catch(e){}
+try{if(localStorage.getItem('school_en_default')!=='1'){localStorage.setItem('school_lang','en');localStorage.setItem('school_en_default','1')}}catch(e){}
+let LANG="en";try{LANG=localStorage.getItem("school_lang")||"en"}catch(e){}
 // EXACT: poora text match ho to
 const TX_EXACT={
+"Gharane (families)":["گھرانے","Families"],"Aaj haazir teachers":["آج حاضر ٹیچرز","Teachers present today"],"Aaj late":["آج لیٹ","Late today"],"Aaj ghair-haazir":["آج غیر حاضر","Absent today"],"Aaj fee wusool":["آج فیس وصول","Fee received today"],
 "School":["اسکول","School"],"Demo":["ڈیمو","Demo"],"Teacher":["ٹیچر","Teacher"],"Haazri":["حاضری","Attendance"],"Home":["ہوم","Home"],"Settings":["سیٹنگز","Settings"],
 "Detail":["تفصیل","Details"],"Save":["محفوظ کریں","Save"],"Delete":["حذف کریں","Delete"],"Login":["لاگ ان","Login"],"Logout":["لاگ آؤٹ","Logout"],"User":["یوزر","User"],"PIN":["پن","PIN"],
 "ON":["آن","ON"],"OFF":["آف","OFF"],"Check":["چیک کریں","Check"],"Haan":["ہاں","Yes"],"Nahi":["نہیں","No"],"Band":["بند کریں","Close"],"Wapas":["واپس","Back"],"Card":["کارڈ","Card"],

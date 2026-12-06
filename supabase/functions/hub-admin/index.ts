@@ -21,7 +21,7 @@ Deno.serve(async (req) => {
 
   const token = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
   const { data: who, error: whoErr } = await admin.auth.getUser(token);
-  if (whoErr || !who?.user) return json({ error: "Login zaroori hai" }, 401);
+  if (whoErr || !who?.user) return json({ error: "Please log in first" }, 401);
   const me = who.user.id;
 
   const { data: sa } = await admin.from("hub_super_admins").select("user_id").eq("user_id", me).maybeSingle();
@@ -30,7 +30,7 @@ Deno.serve(async (req) => {
   const isOwner = !!myMem && myMem.role === "owner" && myMem.is_active;
 
   let body: Record<string, unknown>;
-  try { body = await req.json(); } catch { return json({ error: "Ghalat request" }, 400); }
+  try { body = await req.json(); } catch { return json({ error: "Bad request" }, 400); }
   const action = String(body.action || "");
 
   // Malik sirf apne business ke staff par kaam kar sakta hai
@@ -48,17 +48,17 @@ Deno.serve(async (req) => {
     let role = String(body.role || "staff");
     let businessId = String(body.business_id || "");
     if (!isSuper) {
-      if (!isOwner) return json({ error: "Ijazat nahi" }, 403);
+      if (!isOwner) return json({ error: "Not allowed" }, 403);
       role = "staff";
       businessId = myMem!.business_id;
     }
-    if (!["owner", "staff"].includes(role)) return json({ error: "Role ghalat" }, 400);
-    if (!USERNAME_RE.test(username)) return json({ error: "Username 3-30 harf: chhote angrezi harf, number, . _ -" }, 400);
-    if (password.length < 6) return json({ error: "Password kam az kam 6 harf" }, 400);
+    if (!["owner", "staff"].includes(role)) return json({ error: "Wrong role" }, 400);
+    if (!USERNAME_RE.test(username)) return json({ error: "Username 3-30 characters: small English letters, numbers, . _ -" }, 400);
+    if (password.length < 6) return json({ error: "Password must be at least 6 characters" }, 400);
     const { data: biz } = await admin.from("hub_businesses").select("id").eq("id", businessId).maybeSingle();
-    if (!biz) return json({ error: "Business nahi mila" }, 400);
+    if (!biz) return json({ error: "Business not found" }, 400);
     const { data: taken } = await admin.from("hub_members").select("user_id").eq("username", username).maybeSingle();
-    if (taken) return json({ error: "Ye username pehle se hai" }, 409);
+    if (taken) return json({ error: "This username is already taken" }, 409);
 
     const { data: created, error } = await admin.auth.admin.createUser({
       email: `${username}@${EMAIL_DOMAIN}`, password, email_confirm: true,
@@ -78,8 +78,8 @@ Deno.serve(async (req) => {
   if (action === "reset_password") {
     const userId = String(body.user_id || "");
     const password = String(body.password || "");
-    if (password.length < 6) return json({ error: "Password kam az kam 6 harf" }, 400);
-    if (!(await canManage(userId))) return json({ error: "Ijazat nahi" }, 403);
+    if (password.length < 6) return json({ error: "Password must be at least 6 characters" }, 400);
+    if (!(await canManage(userId))) return json({ error: "Not allowed" }, 403);
     const { error } = await admin.auth.admin.updateUserById(userId, { password });
     if (error) return json({ error: error.message }, 400);
     return json({ ok: true });
@@ -88,14 +88,14 @@ Deno.serve(async (req) => {
   if (action === "set_active") {
     const userId = String(body.user_id || "");
     const active = !!body.active;
-    if (!(await canManage(userId))) return json({ error: "Ijazat nahi" }, 403);
+    if (!(await canManage(userId))) return json({ error: "Not allowed" }, 403);
     const { error } = await admin.from("hub_members").update({ is_active: active }).eq("user_id", userId);
     if (error) return json({ error: error.message }, 400);
     return json({ ok: true });
   }
 
   if (action === "list_staff") {
-    if (!isOwner && !isSuper) return json({ error: "Ijazat nahi" }, 403);
+    if (!isOwner && !isSuper) return json({ error: "Not allowed" }, 403);
     const bid = isSuper ? String(body.business_id || "") : myMem!.business_id;
     const { data, error } = await admin.from("hub_members")
       .select("user_id, username, full_name, role, is_active, last_seen_at").eq("business_id", bid).order("created_at");
@@ -105,26 +105,26 @@ Deno.serve(async (req) => {
 
   if (action === "change_username") {
     // Super admin apna ya kisi ka bhi username badal sakta hai
-    if (!isSuper) return json({ error: "Ijazat nahi" }, 403);
+    if (!isSuper) return json({ error: "Not allowed" }, 403);
     const userId = String(body.user_id || me);
     const username = String(body.username || "").trim().toLowerCase();
-    if (!USERNAME_RE.test(username)) return json({ error: "Username 3-30 harf: chhote angrezi harf, number, . _ -" }, 400);
+    if (!USERNAME_RE.test(username)) return json({ error: "Username 3-30 characters: small English letters, numbers, . _ -" }, 400);
     const email = `${username}@${EMAIL_DOMAIN}`;
     const { data: taken } = await admin.from("hub_members").select("user_id").eq("username", username).maybeSingle();
-    if (taken && taken.user_id !== userId) return json({ error: "Ye username pehle se hai" }, 409);
+    if (taken && taken.user_id !== userId) return json({ error: "This username is already taken" }, 409);
     const { error } = await admin.auth.admin.updateUserById(userId, { email, email_confirm: true });
-    if (error) return json({ error: /already/i.test(error.message) ? "Ye username pehle se hai" : error.message }, 400);
+    if (error) return json({ error: /already/i.test(error.message) ? "This username is already taken" : error.message }, 400);
     await admin.from("hub_members").update({ username }).eq("user_id", userId);
     return json({ ok: true, username });
   }
 
   if (action === "delete_trial") {
     // Sirf demo (is_trial) business ka saara data aur us ke logins mitao
-    if (!isSuper) return json({ error: "Ijazat nahi" }, 403);
+    if (!isSuper) return json({ error: "Not allowed" }, 403);
     const bid = String(body.business_id || "");
     const { data: b } = await admin.from("hub_businesses").select("id, is_trial").eq("id", bid).maybeSingle();
-    if (!b) return json({ error: "Business nahi mila" }, 400);
-    if (!b.is_trial) return json({ error: "Ye demo nahi, asli client hai. Isay yahan se nahi mitaya ja sakta." }, 400);
+    if (!b) return json({ error: "Business not found" }, 400);
+    if (!b.is_trial) return json({ error: "This is a real client, not a demo. It cannot be deleted from here." }, 400);
     const { data: mem } = await admin.from("hub_members").select("user_id").eq("business_id", bid);
     for (const m of mem || []) await admin.auth.admin.deleteUser(m.user_id);
     const { error } = await admin.from("hub_businesses").delete().eq("id", bid);
@@ -132,5 +132,5 @@ Deno.serve(async (req) => {
     return json({ ok: true });
   }
 
-  return json({ error: "Action nahi pehchana" }, 400);
+  return json({ error: "Unknown action" }, 400);
 });

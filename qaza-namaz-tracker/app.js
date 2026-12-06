@@ -3,6 +3,10 @@
 // Platform login: is page par alag login nahi. Har login ka hisaab alag (user_id) aur private.
 // Offline: data phone par (localStorage), nayi entries line (queue) mein, internet par online.
 import { PRAYERS, ITEMS, nameOf, parseDate, computeTotals, balances, dateKey, fmt, startOfDay } from "./calc.js";
+// Zubaan: default English. Client chahe to Roman Urdu (button). L(english, roman)
+const LANG = (() => { try { return localStorage.getItem("qaza_lang") || "en"; } catch { return "en"; } })();
+const L = (en, ro) => (LANG === "ro" ? ro : en);
+{ const r = ITEMS.find((i) => i.id === "roza"); if (r) r.name = L("Fasts", "Rozay"); }
 
 const $ = (id) => document.getElementById(id);
 const APP_VIEWS = ["setup", "review", "dashboard", "add", "history", "settings"];
@@ -32,7 +36,7 @@ function hubMsg(title, text, buttons) {
   $("msg-title").textContent = title;
   $("msg-text").textContent = text;
   const b = $("msg-btns"); b.replaceChildren();
-  for (const [label, fn] of buttons || [["Home page par jayein", () => location.href = "../"]]) {
+  for (const [label, fn] of buttons || [[L("Go to Home page", "Home page par jayein"), () => location.href = "../"]]) {
     const x = el("button", "btn", label); x.type = "button"; x.addEventListener("click", fn); b.append(x);
   }
   show("msg");
@@ -40,9 +44,9 @@ function hubMsg(title, text, buttons) {
 
 function friendly(err) {
   const m = (err && err.message) || String(err);
-  if (/network|fetch/i.test(m)) return "Internet se rabta nahi ho saka. Connection check karein.";
-  if (/row-level security|permission denied/i.test(m)) return "Ye kaam abhi nahi ho saka (license band ya khatam). Qureshi Software Hub se rabta karein.";
-  return "Masla aa gaya: " + m;
+  if (/network|fetch/i.test(m)) return L("Could not connect to the internet. Please check your connection.", "Internet se rabta nahi ho saka. Connection check karein.");
+  if (/row-level security|permission denied/i.test(m)) return L("This could not be done right now (license off or ended). Please contact Qureshi Software Hub.", "Ye kaam abhi nahi ho saka (license band ya khatam). Qureshi Software Hub se rabta karein.");
+  return L("Something went wrong: ", "Masla aa gaya: ") + m;
 }
 
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
@@ -51,8 +55,8 @@ const timeOf = (iso) => new Date(iso).toLocaleTimeString("en-US", { hour: "numer
 const dateLabel = (key) => {
   const today = dateKey(new Date());
   const y = new Date(); y.setDate(y.getDate() - 1);
-  if (key === today) return "Aaj";
-  if (key === dateKey(y)) return "Kal";
+  if (key === today) return L("Today", "Aaj");
+  if (key === dateKey(y)) return L("Yesterday", "Kal");
   const [yy, mm, dd] = key.split("-").map(Number);
   return new Date(yy, mm - 1, dd).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
 };
@@ -88,8 +92,8 @@ const todayStatus = (prayer) => state.daily[dKey(dateKey(new Date()), prayer)];
 function syncBadge() {
   const s = $("sync");
   if (HUB.demo) { s.textContent = "Demo"; s.className = "sync off"; return; }
-  if (!navigator.onLine) { s.textContent = "Offline" + (queue.length ? ` · ${queue.length} baqi` : ""); s.className = "sync off"; return; }
-  s.textContent = queue.length ? `${queue.length} save ho rahi…` : "✓ Online save";
+  if (!navigator.onLine) { s.textContent = "Offline" + (queue.length ? ` · ${queue.length} ${L("pending", "baqi")}` : ""); s.className = "sync off"; return; }
+  s.textContent = queue.length ? `${queue.length} ${L("saving…", "save ho rahi…")}` : L("✓ Saved online", "✓ Online save");
   s.className = "sync" + (queue.length ? " off" : "");
 }
 
@@ -116,7 +120,7 @@ async function flush() {
       }
       return true;
     } catch (err) {
-      if (!/network|fetch/i.test(err.message || "")) say("Online save nahi hua: " + friendly(err), "error");
+      if (!/network|fetch/i.test(err.message || "")) say(L("Could not save online: ", "Online save nahi hua: ") + friendly(err), "error");
       return false;
     } finally { flushing = null; syncBadge(); }
   })();
@@ -173,7 +177,7 @@ function fillMissedDemo() {
     const k = dateKey(d);
     for (const p of PRAYERS) if (!state.daily[dKey(k, p.id)]) {
       state.daily[dKey(k, p.id)] = "missed";
-      rows.push({ item: p.id, kind: "missed", delta: 1, for_day: k, note: "Ada nahi ki (khud)", device_id: "auto" }); n++;
+      rows.push({ item: p.id, kind: "missed", delta: 1, for_day: k, note: L("Not prayed (auto)", "Ada nahi ki (khud)"), device_id: "auto" }); n++;
     }
   }
   if (rows.length) addEntries(rows);
@@ -203,21 +207,21 @@ async function start() {
   try { const r = await fetch("../config.json?" + Date.now(), { cache: "no-store" }); if (r.ok) { cfg = await r.json(); lsSet(CFG_KEY, cfg); } } catch { /* offline */ }
   if (!cfg) cfg = lsGet(CFG_KEY, null);
   const mc = cfg && ((cfg.modules && cfg.modules.qn && cfg.modules.qn.url && cfg.modules.qn) || cfg.core);
-  if (!mc || !mc.url || !mc.key || !window.supabase) return hubMsg("Internet check karein", "App ki setting load nahi hui. Internet on kar ke dobara kholein.", [["Dobara koshish", () => location.reload()]]);
+  if (!mc || !mc.url || !mc.key || !window.supabase) return hubMsg(L("Check internet", "Internet check karein"), L("App settings did not load. Turn on the internet and open again.", "App ki setting load nahi hui. Internet on kar ke dobara kholein."), [[L("Try again", "Dobara koshish"), () => location.reload()]]);
   sb = window.supabase.createClient(mc.url, mc.key, { auth: { persistSession: true, autoRefreshToken: true } });
   const { data: ss } = await sb.auth.getSession();
   if (!ss || !ss.session) return location.replace("../");
   let ctx = null;
   if (navigator.onLine) { const { data, error } = await sb.rpc("hub_my_context"); if (!error && data) { ctx = data; lsSet(CTX_KEY, ctx); } }
   if (!ctx) ctx = lsGet(CTX_KEY, null);
-  if (!ctx) return hubMsg("Internet check karein", "Pehli dafa kholne ke liye internet zaroori hai.", [["Dobara koshish", () => location.reload()]]);
-  if (ctx.super_admin) return hubMsg("Super Admin", "Ye module client ke account se khulta hai. Apni Qaza Namaz ke liye apne Qaza Namaz wale login (irum) se kholein.");
+  if (!ctx) return hubMsg(L("Check internet", "Internet check karein"), L("Internet is needed to open the app the first time.", "Pehli dafa kholne ke liye internet zaroori hai."), [[L("Try again", "Dobara koshish"), () => location.reload()]]);
+  if (ctx.super_admin) return hubMsg("Super Admin", L("This module opens from a client account. For your own Qaza Namaz, open it with your Qaza Namaz login (irum).", "Ye module client ke account se khulta hai. Apni Qaza Namaz ke liye apne Qaza Namaz wale login (irum) se kholein."));
   if (ctx.no_account || !ctx.business) return location.replace("../");
   const m = (ctx.modules || []).find((x) => x.code === "qn");
-  if (!ctx.business.active || ctx.member_active === false) return hubMsg("Account band hai", "Aap ka account abhi band hai. Qureshi Software Hub se rabta karein.");
-  if (!m || m.status === "none") return hubMsg("Module nahi mila", "Ye module lene ke liye Qureshi Software Hub se rabta karein.");
-  if (m.status === "off") return hubMsg("Module band hai", "Ye module abhi band hai. Qureshi Software Hub se rabta karein.");
-  if (m.status === "expired" || (m.expires_on && m.expires_on < dateKey(new Date()))) return hubMsg("License khatam", "License khatam, renew karwayein. Apni fee jama karwa kar license renew karwayein.");
+  if (!ctx.business.active || ctx.member_active === false) return hubMsg(L("Account is off", "Account band hai"), L("Your account is off right now. Please contact Qureshi Software Hub.", "Aap ka account abhi band hai. Qureshi Software Hub se rabta karein."));
+  if (!m || m.status === "none") return hubMsg(L("Module not found", "Module nahi mila"), L("To get this module, please contact Qureshi Software Hub.", "Ye module lene ke liye Qureshi Software Hub se rabta karein."));
+  if (m.status === "off") return hubMsg(L("Module is off", "Module band hai"), L("This module is off right now. Please contact Qureshi Software Hub.", "Ye module abhi band hai. Qureshi Software Hub se rabta karein."));
+  if (m.status === "expired" || (m.expires_on && m.expires_on < dateKey(new Date()))) return hubMsg(L("License ended", "License khatam"), L("Your license has ended. Please pay your fee and renew the license.", "License khatam, renew karwayein. Apni fee jama karwa kar license renew karwayein."));
 
   HUB.ctx = ctx; HUB.bid = ctx.business.id; HUB.uid = ss.session.user.id; HUB.demo = !!ctx.business.demo;
   $("demo-bar").hidden = !HUB.demo;
@@ -239,7 +243,7 @@ async function start() {
   if (!hadLocal && !HUB.demo) {
     show("loading");
     try { await flush(); await pull(); }
-    catch (err) { return hubMsg("Data load nahi hua", "Internet check kar ke dobara kholein. (" + friendly(err) + ")", [["Dobara koshish", () => location.reload()]]); }
+    catch (err) { return hubMsg(L("Data did not load", "Data load nahi hua"), L("Check the internet and open again. (", "Internet check kar ke dobara kholein. (") + friendly(err) + ")", [[L("Try again", "Dobara koshish"), () => location.reload()]]); }
   }
   enterApp(hadLocal);
 }
@@ -263,7 +267,7 @@ async function enterApp(background) {
     }
   } catch { /* agli dafa */ }
   refresh();
-  if (added) say(`Pichle dinon ki ${fmt(added)} namazein jin ka haal darj nahi tha, qaza mein shamil kar di gayi hain.`);
+  if (added) say(L(`${fmt(added)} prayers from past days that were not marked have been added to qaza.`, `Pichle dinon ki ${fmt(added)} namazein jin ka haal darj nahi tha, qaza mein shamil kar di gayi hain.`));
 }
 
 function refresh() {
@@ -298,21 +302,21 @@ setupForm.addEventListener("submit", (e) => {
   const startAge = parseInt(setupForm.startAge.value, 10);
   const gender = setupForm.gender.value;
   const haizDays = parseInt(setupForm.haizDays.value, 10) || 0;
-  if (!dob) return say("Date of Birth chunein.", "error");
-  if (dob > new Date()) return say("Date of Birth aaj ke baad ki nahi ho sakti.", "error");
-  if (!(startAge >= 1 && startAge <= 30)) return say("Start age 1 se 30 ke darmiyan likhein.", "error");
-  if (gender === "female" && (haizDays < 0 || haizDays > 15)) return say("Haiz ke din 0 se 15 ke darmiyan likhein.", "error");
+  if (!dob) return say(L("Please choose Date of Birth.", "Date of Birth chunein."), "error");
+  if (dob > new Date()) return say(L("Date of Birth cannot be after today.", "Date of Birth aaj ke baad ki nahi ho sakti."), "error");
+  if (!(startAge >= 1 && startAge <= 30)) return say(L("Start age must be between 1 and 30.", "Start age 1 se 30 ke darmiyan likhein."), "error");
+  if (gender === "female" && (haizDays < 0 || haizDays > 15)) return say(L("Haiz days must be between 0 and 15.", "Haiz ke din 0 se 15 ke darmiyan likhein."), "error");
   const t = computeTotals({ dob, startAge, gender, haizDays });
-  if (t.days <= 0) return say("Is start age ke hisaab se ginti abhi shuru nahi hui.", "error");
+  if (t.days <= 0) return say(L("By this start age, counting has not started yet.", "Is start age ke hisaab se ginti abhi shuru nahi hui."), "error");
   lsSet(setupKey(), { ...(lsGet(setupKey(), null) || {}), dob: setupForm.dob.value, gender, startAge, haizDays });
   if (!HUB.demo && navigator.onLine) {
     sb.from("qaza_namaz_profiles").upsert({ user_id: HUB.uid, business_id: HUB.bid, start_age: startAge, updated_at: new Date().toISOString() }, { onConflict: "user_id" }).then(() => {});
   }
   const startStr = t.start.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
-  let info = `Ginti ${startStr} (${startAge} saal) se aaj tak: ${fmt(t.days)} din.`;
-  if (gender === "female") info += ` Haiz ke takreeban ${fmt(t.haizTotal)} din minus kiye.`;
-  info += ` Ramzan: ${t.ramadanCount} (${fmt(t.ramadanDays)} din${t.ramadanEstimated ? ", andaza" : ""}).`;
-  if (gender === "female" && t.ramadanHaiz) info += ` In mein haiz ke takreeban ${fmt(t.ramadanHaiz)} din ke rozay bhi shamil hain.`;
+  let info = L(`Counting from ${startStr} (age ${startAge}) to today: ${fmt(t.days)} days.`, `Ginti ${startStr} (${startAge} saal) se aaj tak: ${fmt(t.days)} din.`);
+  if (gender === "female") info += L(` About ${fmt(t.haizTotal)} haiz days subtracted.`, ` Haiz ke takreeban ${fmt(t.haizTotal)} din minus kiye.`);
+  info += ` Ramzan: ${t.ramadanCount} (${fmt(t.ramadanDays)} ${L("days", "din")}${t.ramadanEstimated ? L(", estimate", ", andaza") : ""}).`;
+  if (gender === "female" && t.ramadanHaiz) info += L(` This includes fasts of about ${fmt(t.ramadanHaiz)} haiz days.`, ` In mein haiz ke takreeban ${fmt(t.ramadanHaiz)} din ke rozay bhi shamil hain.`);
   const totals = {};
   for (const p of PRAYERS) totals[p.id] = t.prayerTotal;
   totals.roza = t.ramadanDays;
@@ -322,7 +326,7 @@ setupForm.addEventListener("submit", (e) => {
 $("btn-manual").addEventListener("click", () => {
   const totals = {};
   for (const it of ITEMS) totals[it.id] = state.bal ? state.bal.items[it.id].initial : 0;
-  openReview(totals, "Har namaz aur rozon ka apna andaza \"Total\" mein likhein.");
+  openReview(totals, L("Write your own estimate for each prayer and fasts in \"Total\".", "Har namaz aur rozon ka apna andaza \"Total\" mein likhein."));
 });
 
 // ================= REVIEW =================
@@ -338,7 +342,7 @@ function openReview(totals, info) {
     const tot = el("input"); tot.type = "number"; tot.inputMode = "numeric"; tot.min = "0"; tot.value = totals[it.id] || 0;
     tot.setAttribute("aria-label", it.name + " total");
     const ada = el("input"); ada.type = "number"; ada.inputMode = "numeric"; ada.min = "0"; ada.value = savedAda[it.id] || 0;
-    ada.setAttribute("aria-label", it.name + " pehle ada");
+    ada.setAttribute("aria-label", it.name + L(" already prayed", " pehle ada"));
     const res = el("span", "num", "0");
     const recalc = () => {
       const v = Math.max(0, (parseInt(tot.value, 10) || 0) - (parseInt(ada.value, 10) || 0));
@@ -355,7 +359,7 @@ const initialEntries = () => state.entries.filter((e) => e.kind === "initial");
 $("btn-save-initial").addEventListener("click", (e) => busy(e.currentTarget, async () => {
   const target = state.review || {};
   const totalAll = Object.values(target).reduce((a, b) => a + b, 0);
-  if (totalAll <= 0) return say("Kam az kam ek item ka number likhein.", "error");
+  if (totalAll <= 0) return say(L("Write a number for at least one item.", "Kam az kam ek item ka number likhein."), "error");
   const rows = [];
   const inits = initialEntries();
   for (const it of ITEMS) {
@@ -364,13 +368,13 @@ $("btn-save-initial").addEventListener("click", (e) => busy(e.currentTarget, asy
     const diff = want - current;
     if (diff === 0) continue;
     const first = inits.find((x) => x.item === it.id);
-    if (first) rows.push({ item: it.id, kind: "correction", delta: diff, related_entry_id: first.id, note: "Shuru ka hisaab badla" });
+    if (first) rows.push({ item: it.id, kind: "correction", delta: diff, related_entry_id: first.id, note: L("Starting count changed", "Shuru ka hisaab badla") });
     else if (want > 0) rows.push({ item: it.id, kind: "initial", delta: want });
   }
   if (rows.length) await insertEntries(rows);
   lsSet(setupKey(), { ...(lsGet(setupKey(), null) || {}), ada: state.reviewAda });
   renderDashboard(); show("dashboard");
-  say(inits.length ? "Hisaab update ho gaya ✓ (farq history mein likha gaya)" : "Hisaab save ho gaya ✓");
+  say(inits.length ? L("Count updated ✓ (difference written in history)", "Hisaab update ho gaya ✓ (farq history mein likha gaya)") : L("Count saved ✓", "Hisaab save ho gaya ✓"));
 }));
 
 // ================= DASHBOARD =================
@@ -388,7 +392,7 @@ function flushPending(id) {
   addEntries([{ item: id, kind: "completed", delta: -n }]);
   flush();
   if (!$("view-dashboard").hidden) renderDashboard();
-  say(`${nameOf(id)} +${n} Ada save ho gaya ✓ Baqi: ${fmt(state.bal.items[id].remaining)}`);
+  say(L(`${nameOf(id)} +${n} prayed, saved ✓ Remaining: ${fmt(state.bal.items[id].remaining)}`, `${nameOf(id)} +${n} Ada save ho gaya ✓ Baqi: ${fmt(state.bal.items[id].remaining)}`));
 }
 function flushAll() { Object.keys(state.pending).forEach(flushPending); flush(); }
 
@@ -417,13 +421,13 @@ function renderDashboard() {
     const row = el("div", "item-row");
     row.append(el("b", null, it.name));
     const right = el("span");
-    right.append(el("b", null, fmt(r.remaining)), document.createTextNode(" Baqi · "), el("b", null, fmt(r.done)), document.createTextNode(" Ada"));
+    right.append(el("b", null, fmt(r.remaining)), document.createTextNode(L(" Left · ", " Baqi · ")), el("b", null, fmt(r.done)), document.createTextNode(L(" Done", " Ada")));
     row.append(right);
     const bar = el("div", "bar"); const fill = el("div");
     fill.style.width = (r.initial > 0 ? Math.min(100, (r.done / r.initial) * 100) : 0) + "%";
     bar.append(fill); grow.append(row, bar);
     const plus = el("button", "plus", "+"); plus.type = "button";
-    plus.setAttribute("aria-label", it.name + " ki 1 qaza ada karein");
+    plus.setAttribute("aria-label", L("Pray 1 qaza of " + it.name, it.name + " ki 1 qaza ada karein"));
     plus.disabled = r.remaining <= 0;
     if (state.pending[it.id]) plus.textContent = "+" + state.pending[it.id];
     plus.addEventListener("click", () => {
@@ -432,13 +436,13 @@ function renderDashboard() {
       clearTimeout(pendingTimers[it.id]);
       pendingTimers[it.id] = setTimeout(() => flushPending(it.id), 1500);
       renderDashboard();
-      say(`${it.name} +${state.pending[it.id]} … (rukte hi save ho jayega)`);
+      say(L(`${it.name} +${state.pending[it.id]} … (will save when you stop)`, `${it.name} +${state.pending[it.id]} … (rukte hi save ho jayega)`));
     });
     top.append(grow, plus); card.append(top); list.append(card);
   }
   const recent = $("d-recent"); recent.replaceChildren();
   const rec = state.entries.filter((e) => e.kind !== "initial" && !isHiddenUndo(e)).slice(0, 5);
-  if (!rec.length) recent.append(el("p", "muted small-left", "Abhi koi entry nahi. Neeche \"Add\" dabayein."));
+  if (!rec.length) recent.append(el("p", "muted small-left", L("No entries yet. Tap \"Add\" below.", "Abhi koi entry nahi. Neeche \"Add\" dabayein.")));
   rec.forEach((e) => recent.append(entryCard(e, true, true)));
 }
 
@@ -450,11 +454,11 @@ function renderToday() {
     const st = todayStatus(p.id);
     const row = el("div", "today-row");
     const nm = el("div", "nm"); nm.append(document.createTextNode(p.name + " "));
-    nm.append(el("span", "st", st === "prayed" ? "✓ Ada" : st === "missed" ? "✗ Qaza Mein" : "Baqi"));
-    const ok = el("button", "pill ok" + (st === "prayed" ? " on" : ""), "Ada"); ok.type = "button";
-    ok.setAttribute("aria-pressed", st === "prayed"); ok.setAttribute("aria-label", p.name + " ada ki");
-    const no = el("button", "pill no" + (st === "missed" ? " on" : ""), "Qaza"); no.type = "button";
-    no.setAttribute("aria-pressed", st === "missed"); no.setAttribute("aria-label", p.name + " ada nahi ki");
+    nm.append(el("span", "st", st === "prayed" ? L("✓ Prayed", "✓ Ada") : st === "missed" ? L("✗ Missed", "✗ Qaza Mein") : L("Pending", "Baqi")));
+    const ok = el("button", "pill ok" + (st === "prayed" ? " on" : ""), L("Prayed", "Ada")); ok.type = "button";
+    ok.setAttribute("aria-pressed", st === "prayed"); ok.setAttribute("aria-label", p.name + L(" prayed", " ada ki"));
+    const no = el("button", "pill no" + (st === "missed" ? " on" : ""), L("Missed", "Qaza")); no.type = "button";
+    no.setAttribute("aria-pressed", st === "missed"); no.setAttribute("aria-label", p.name + L(" missed", " ada nahi ki"));
     ok.addEventListener("click", () => busy(ok, () => markToday(p.id, "prayed")));
     no.addEventListener("click", () => busy(no, () => markToday(p.id, "missed")));
     row.append(nm, ok, no); list.append(row);
@@ -466,12 +470,12 @@ async function markToday(prayer, status) {
   const today = dateKey(new Date());
   setDaily(today, prayer, status);
   if (status === "missed") {
-    addEntries([{ item: prayer, kind: "missed", delta: 1, for_day: today, note: "Aaj ada nahi ki" }]);
-    say(`${nameOf(prayer)} qaza mein shamil ho gayi.`);
+    addEntries([{ item: prayer, kind: "missed", delta: 1, for_day: today, note: L("Missed today", "Aaj ada nahi ki") }]);
+    say(L(`${nameOf(prayer)} added to qaza.`, `${nameOf(prayer)} qaza mein shamil ho gayi.`));
   } else {
     const m = state.entries.find((e) => e.kind === "missed" && e.item === prayer && e.for_day === today && !state.bal.undone.has(e.id));
-    if (m) addEntries([{ item: prayer, kind: "undo", delta: -m.delta, related_entry_id: m.id, note: "Aaj ada ki" }]);
-    say(`${nameOf(prayer)} Ada ✓ Masha'Allah`);
+    if (m) addEntries([{ item: prayer, kind: "undo", delta: -m.delta, related_entry_id: m.id, note: L("Prayed today", "Aaj ada ki") }]);
+    say(L(`${nameOf(prayer)} prayed ✓ Masha'Allah`, `${nameOf(prayer)} Ada ✓ Masha'Allah`));
   }
   flush();
   renderDashboard();
@@ -495,7 +499,7 @@ function updateAddNumbers() {
   const inp = $("add-count");
   let n = parseInt(inp.value, 10) || 0;
   if (n > r.remaining) { n = r.remaining; inp.value = n; }
-  $("add-q").textContent = state.addItem === "roza" ? "Kitne Rozay Rakhe?" : `Kitni ${nameOf(state.addItem)} Ada Ki?`;
+  $("add-q").textContent = state.addItem === "roza" ? L("How many fasts kept?", "Kitne Rozay Rakhe?") : L(`How many ${nameOf(state.addItem)} prayed?`, `Kitni ${nameOf(state.addItem)} Ada Ki?`);
   $("add-before").textContent = fmt(r.remaining);
   $("add-after").textContent = fmt(Math.max(0, r.remaining - Math.max(0, n)));
 }
@@ -507,25 +511,25 @@ $("add-count").addEventListener("input", updateAddNumbers);
 $("btn-add").addEventListener("click", (e) => busy(e.currentTarget, async () => {
   const n = parseInt($("add-count").value, 10) || 0;
   const r = state.bal.items[state.addItem];
-  if (n < 1) return say("Kam az kam 1 likhein.", "error");
-  if (n > r.remaining) return say(`${nameOf(state.addItem)} mein sirf ${fmt(r.remaining)} baqi hain.`, "error");
+  if (n < 1) return say(L("Write at least 1.", "Kam az kam 1 likhein."), "error");
+  if (n > r.remaining) return say(L(`Only ${fmt(r.remaining)} ${nameOf(state.addItem)} are left.`, `${nameOf(state.addItem)} mein sirf ${fmt(r.remaining)} baqi hain.`), "error");
   await insertEntries([{ item: state.addItem, kind: "completed", delta: -n }]);
   $("add-count").value = 1;
   updateAddNumbers();
-  say(`${nameOf(state.addItem)} +${n} save ho gaya ✓ Baqi: ${fmt(state.bal.items[state.addItem].remaining)}`);
+  say(L(`${nameOf(state.addItem)} +${n} saved ✓ Remaining: ${fmt(state.bal.items[state.addItem].remaining)}`, `${nameOf(state.addItem)} +${n} save ho gaya ✓ Baqi: ${fmt(state.bal.items[state.addItem].remaining)}`));
 }));
 
 // ================= HISTORY =================
 function entryText(e) {
   const rel = e.related_entry_id ? state.entries.find((x) => x.id === e.related_entry_id) : null;
   const nm = nameOf(e.item);
-  if (e.kind === "initial") return { t: `Shuru ka hisaab: ${nm} ${fmt(e.delta)}`, fix: false };
+  if (e.kind === "initial") return { t: L(`Starting count: ${nm} ${fmt(e.delta)}`, `Shuru ka hisaab: ${nm} ${fmt(e.delta)}`), fix: false };
   if (e.kind === "completed") return { t: `${nm} +${fmt(-e.delta)}`, fix: false };
-  if (e.kind === "missed") return { t: `${nm} qaza mein shamil (${e.for_day ? dateLabel(e.for_day) : ""} ada nahi hui)`, fix: true };
-  if (e.kind === "undo" && rel && rel.kind === "missed") return { t: `Undo: ${nm} (${rel.for_day ? dateLabel(rel.for_day) : ""}) ada ki, qaza se nikali`, fix: true };
-  if (e.kind === "undo") return { t: `Undo: ${nm} ${rel && rel.kind === "completed" ? "+" + fmt(-rel.delta) : ""} wapas baqi mein`, fix: true };
-  if (rel && rel.kind === "initial") return { t: `Correction: ${nm} shuru ka hisaab ${e.delta > 0 ? "+" : ""}${fmt(e.delta)}`, fix: true };
-  if (rel && rel.kind === "completed" && e.delta > 0) return { t: `Ghalti theek: ${nm} ${fmt(e.delta)} ada wapas`, fix: true };
+  if (e.kind === "missed") return { t: L(`${nm} added to qaza (missed ${e.for_day ? dateLabel(e.for_day) : ""})`, `${nm} qaza mein shamil (${e.for_day ? dateLabel(e.for_day) : ""} ada nahi hui)`), fix: true };
+  if (e.kind === "undo" && rel && rel.kind === "missed") return { t: L(`Undo: ${nm} (${rel.for_day ? dateLabel(rel.for_day) : ""}) prayed, removed from qaza`, `Undo: ${nm} (${rel.for_day ? dateLabel(rel.for_day) : ""}) ada ki, qaza se nikali`), fix: true };
+  if (e.kind === "undo") return { t: `Undo: ${nm} ${rel && rel.kind === "completed" ? "+" + fmt(-rel.delta) : ""} ${L("back to remaining", "wapas baqi mein")}`, fix: true };
+  if (rel && rel.kind === "initial") return { t: `Correction: ${nm} ${L("starting count", "shuru ka hisaab")} ${e.delta > 0 ? "+" : ""}${fmt(e.delta)}`, fix: true };
+  if (rel && rel.kind === "completed" && e.delta > 0) return { t: L(`Mistake fixed: ${nm} ${fmt(e.delta)} back`, `Ghalti theek: ${nm} ${fmt(e.delta)} ada wapas`), fix: true };
   return { t: `Correction: ${nm} ${e.delta > 0 ? "+" : ""}${fmt(e.delta)}`, fix: true };
 }
 
@@ -537,9 +541,9 @@ function entryCard(e, withUndo, showDate) {
   const left = el("div", "grow");
   left.append(el("b", "t", t));
   let meta = timeOf(e.recorded_at) + (withUndo && !showDate ? "" : " · " + dateLabel(dateKey(e.recorded_at)));
-  if (e.kind === "completed") meta += ` · baqi par asar: −${fmt(-e.delta)}`;
-  if (e.kind === "undo" || e.kind === "correction" || e.kind === "missed") meta += ` · baqi par asar: ${e.delta > 0 ? "+" : ""}${fmt(e.delta)}`;
-  if (undone) meta += " · undo ho chuka";
+  if (e.kind === "completed") meta += ` · ${L("effect on remaining", "baqi par asar")}: −${fmt(-e.delta)}`;
+  if (e.kind === "undo" || e.kind === "correction" || e.kind === "missed") meta += ` · ${L("effect on remaining", "baqi par asar")}: ${e.delta > 0 ? "+" : ""}${fmt(e.delta)}`;
+  if (undone) meta += L(" · undone", " · undo ho chuka");
   left.append(el("span", "muted", meta));
   row.append(left);
   if (withUndo && (e.kind === "completed" || e.kind === "missed") && !undone) {
@@ -551,7 +555,7 @@ function entryCard(e, withUndo, showDate) {
       if (e.kind === "missed" && e.for_day) setDaily(e.for_day, e.item, "prayed");
       await insertEntries([{ item: e.item, kind: "undo", delta: e.kind === "completed" ? amt : -e.delta, related_entry_id: e.id, note: "Undo" }]);
       refresh();
-      say(e.kind === "missed" ? "Undo ho gaya ✓ " + nameOf(e.item) + " qaza se nikal di gayi." : "Undo ho gaya ✓ " + nameOf(e.item) + " " + fmt(amt) + " wapas baqi mein.");
+      say(e.kind === "missed" ? L("Undone ✓ " + nameOf(e.item) + " removed from qaza.", "Undo ho gaya ✓ " + nameOf(e.item) + " qaza se nikal di gayi.") : L("Undone ✓ " + nameOf(e.item) + " " + fmt(amt) + " back to remaining.", "Undo ho gaya ✓ " + nameOf(e.item) + " " + fmt(amt) + " wapas baqi mein."));
     }));
     row.append(u);
   }
@@ -600,10 +604,10 @@ function renderHistory() {
     const rel = e.related_entry_id ? state.entries.find((x) => x.id === e.related_entry_id) : null;
     if (rel && rel.kind === "completed" && new Date(rel.recorded_at) >= from) done += -e.delta;
   }
-  const label = { day: "Aaj", week: "Pichle 7 din", month: "Pichle 30 din", all: "Ab tak" }[state.range];
-  $("h-summary").textContent = `${label}: ${fmt(done)} ada (undo ke baad), ${list.length} entries.`;
+  const label = (LANG === "ro" ? { day: "Aaj", week: "Pichle 7 din", month: "Pichle 30 din", all: "Ab tak" } : { day: "Today", week: "Last 7 days", month: "Last 30 days", all: "All time" })[state.range];
+  $("h-summary").textContent = L(`${label}: ${fmt(done)} prayed (after undo), ${list.length} entries.`, `${label}: ${fmt(done)} ada (undo ke baad), ${list.length} entries.`);
   const wrap = $("h-list"); wrap.replaceChildren();
-  if (!list.length) { wrap.append(el("p", "muted small-left", "Is muddat mein koi entry nahi.")); return; }
+  if (!list.length) { wrap.append(el("p", "muted small-left", L("No entries in this period.", "Is muddat mein koi entry nahi."))); return; }
   let lastKey = null;
   for (const e of list) {
     const k = dateKey(e.recorded_at);
@@ -616,9 +620,9 @@ function renderHistory() {
 function renderSettings() {
   $("s-name").textContent = (HUB.ctx && (HUB.ctx.full_name || HUB.ctx.business.name)) || "";
   $("s-user").textContent = (HUB.ctx && HUB.ctx.username) || "";
-  $("s-db").textContent = HUB.demo ? "Demo: data sirf is phone par hai."
-    : !navigator.onLine ? `Offline: ${queue.length} tabdeeliyan internet aane par online jayengi.`
-    : queue.length ? `${queue.length} tabdeeliyan online ja rahi hain…` : "Saara hisaab online mehfooz ✓";
+  $("s-db").textContent = HUB.demo ? L("Demo: data is only on this phone.", "Demo: data sirf is phone par hai.")
+    : !navigator.onLine ? L(`Offline: ${queue.length} changes will go online when internet is back.`, `Offline: ${queue.length} tabdeeliyan internet aane par online jayengi.`)
+    : queue.length ? L(`${queue.length} changes are going online…`, `${queue.length} tabdeeliyan online ja rahi hain…`) : L("All records safe online ✓", "Saara hisaab online mehfooz ✓");
 }
 
 $("btn-hub").addEventListener("click", () => { flushAll(); location.href = "../"; });
@@ -626,11 +630,27 @@ $("btn-home").addEventListener("click", () => { flushAll(); location.href = "../
 $("btn-logout").addEventListener("click", async () => {
   Object.keys(state.pending).forEach(flushPending);
   await flush();
-  if (queue.length && !confirm("Kuch tabdeeliyan abhi online nahi gayin. Logout karne se wo mit jayengi. Phir bhi logout?")) return;
+  if (queue.length && !confirm(L("Some changes have not gone online yet. Logging out will delete them. Logout anyway?", "Kuch tabdeeliyan abhi online nahi gayin. Logout karne se wo mit jayengi. Phir bhi logout?"))) return;
   [K("entries"), K("daily"), K("queue"), CTX_KEY].forEach((k) => lsSet(k, null));
   await sb.auth.signOut({ scope: "local" }).catch(() => {});
   location.replace("../");
 });
+
+
+// Roman Urdu chuni ho to page ki likhai (HTML) Roman mein
+const RO_TEXT = {"Keep count of your qaza prayers, the easy way": "Apni qaza namazon ka hisaab, aasaan tareeqe se", "Demo: data is only on this phone, nothing is saved online.": "Demo: data sirf is phone par hai, online kuch save nahi hota.", "Loading…": "Load ho raha hai…", "Step 1 / 2": "Qadam 1 / 2", "Your Details": "Apni Maloomat", "The app uses these to estimate your qaza. DOB, gender and haiz details stay only on this device.": "In se app aapki qaza ka andaza lagayegi. DOB, gender aur haiz ki maloomat sirf aapke is device par rehti hai.", "Male": "Mard (Male)", "Female": "Aurat (Female)", "Start Counting From Which Age?": "Kis Umar Se Ginti Shuru Ho?", "(Default 10 Years)": "(Default 10 Saal)", "Prayers of these days will be subtracted from qaza. Fasts of these days in Ramzan stay in qaza fasts.": "In dinon ki namazein qaza se minus hongi. Ramzan ke in dinon ke rozay qaza rozon mein shamil rahenge.", "Calculate": "Hisaab Lagayein", "Write Numbers Myself (Without DOB)": "DOB Ke Baghair, Khud Number Likhna Hai", "Step 2 / 2": "Qadam 2 / 2", "Check Your Count": "Apna Hisaab Check Karein", "Prayed −": "Ada −", "In \"Prayed\", write the prayers/fasts you have already made up. Every number can be changed later from Settings. This is only an estimate, not a fatwa.": "\"Ada\" mein woh namazein/rozay likhein jo aap pehle hi parh/rakh chuke hain. Har number baad mein Settings se badla ja sakta hai. Yeh sirf andaza hai, fatwa nahi.", "OK, Save": "Theek Hai, Save Karein", "Back": "Wapas", "Qaza Prayers Left": "Baqi Qaza Namazein", "Prayed:": "Ada Ho Chuki:", "Complete": "Mukammal", "Today's Prayers": "Aaj Ki Namazein", "If you prayed on time today, tap": "Jo namaz aaj waqt par parhi, us par", "Prayed": "Ada", ". If you missed it, tap": " dabayein. Jo reh gayi, us par", "Missed": "Qaza", "Haiz: About How Many Days a Month?": "Haiz: Mahine Mein Andazan Kitne Din?", ". Prayers not marked by the end of the day are added to qaza automatically.": ". Jin ka haal din khatam hone tak darj na ho, woh khud qaza mein shamil ho jayengi.", "Prayed Today": "Aaj Ada Ki", "Qaza Fasts Left": "Qaza Rozay Baqi", "Qaza of Each Prayer": "Har Namaz Ki Qaza", "(Tap + = 1 Qaza Prayed)": "(+ Dabayein = 1 Qaza Ada)", "Recent": "Haal Hi Mein", "Made Up a Qaza? Add It": "Qaza Ada Ki? Darj Karein", "What Did You Pray?": "Kya Ada Kiya?", "How Many Prayed?": "Kitni Ada Ki?", "Decrease": "Kam karein", "Count": "Hisaab", "Increase": "Zyada karein", "Left Now": "Abhi Baqi", "After Save": "Save Ke Baad", "Save": "Save Karein", "If you make a mistake, you can Undo it from History.": "Ghalti ho jaye to History se Undo kar sakte hain.", "Day": "Din", "Week": "Hafta", "Month": "Mahina", "All": "Sab", "Also Show Undone Entries": "Undo Ki Hui Entries Bhi Dikhayein", "Name:": "Naam:", "Only you can see your count. Other people on this account keep their own separate count.": "Aap ka hisaab sirf aap dekh sakte hain. Isi account ke doosre log bhi apna alag hisaab rakhte hain.", "If the starting numbers look wrong, calculate again. Old records will not be deleted; the difference is written in history as a \"correction\".": "Shuru ke numbers ghalat lagein to dobara hisaab lagayein. Purana record mitega nahi; farq \"correction\" ke taur par history mein likha jayega.", "Change Starting Count": "Shuru Ka Hisaab Badlein", "Only you can see your data. This app is a way to keep count, not a fatwa.": "Aapka data sirf aap dekh sakte hain. Yeh app hisaab rakhne ka zariya hai, fatwa nahi."};
+if (LANG === "ro") {
+  document.documentElement.lang = "ur-Latn";
+  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n;
+  while ((n = w.nextNode())) { const t = n.nodeValue.trim(); if (t && RO_TEXT[t]) n.nodeValue = n.nodeValue.replace(t, RO_TEXT[t]); }
+  document.querySelectorAll("[aria-label]").forEach((e) => { const t = e.getAttribute("aria-label"); if (RO_TEXT[t]) e.setAttribute("aria-label", RO_TEXT[t]); });
+}
+const langText = () => (LANG === "ro" ? "English" : "Roman Urdu");
+$("btn-lang").textContent = langText();
+$("btn-lang2").textContent = L("Language: English", "Zubaan: Roman Urdu");
+const flipLang = () => { flushAll(); try { localStorage.setItem("qaza_lang", LANG === "ro" ? "en" : "ro"); } catch { /* */ } location.reload(); };
+$("btn-lang").addEventListener("click", flipLang);
+$("btn-lang2").addEventListener("click", flipLang);
 
 // ================= NAVIGATION =================
 function go(v) {
@@ -648,4 +668,4 @@ document.querySelectorAll("[data-go-app]").forEach((b) => b.addEventListener("cl
 
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("../sw.js", { scope: "../" }).catch(() => {});
 
-start().catch((err) => hubMsg("Masla aa gaya", friendly(err), [["Dobara koshish", () => location.reload()]]));
+start().catch((err) => hubMsg(L("Something went wrong", "Masla aa gaya"), friendly(err), [[L("Try again", "Dobara koshish"), () => location.reload()]]));

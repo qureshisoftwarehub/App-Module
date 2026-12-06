@@ -432,7 +432,9 @@ const D={
 const MN={ro:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
  en:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
  ur:['جنوری','فروری','مارچ','اپریل','مئی','جون','جولائی','اگست','ستمبر','اکتوبر','نومبر','دسمبر']};
-let LANG=localStorage.getItem('dc_lang')||'ro';
+// Default English (Irum, 6 Dec): purani chuni hui zubaan ek dafa English par
+try{if(localStorage.getItem('dc_en_default')!=='1'){localStorage.setItem('dc_lang','en');localStorage.setItem('dc_en_default','1')}}catch(e){}
+let LANG=localStorage.getItem('dc_lang')||'en';
 const COL=t=>String(t).replace(/\bChande\b/g,'Collections').replace(/\bchande\b/g,'collections').replace(/\bChanda\b/g,'Collection').replace(/\bchanda\b/g,'collection');
 function L(s){if(LANG==='ro')return COL(s);const d=D[s];return d?(LANG==='ur'?d[0]:d[1]):s}
 const LN={ro:'Roman Urdu',ur:'اردو',en:'English'};

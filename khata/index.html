@@ -1386,7 +1386,8 @@ function stmtWA(){const p=D.people.find(x=>x.id===stmtPid);const L=D.led.filter(
   waOpen(p.phone,`*Hisaab Statement — ${p.name}*\n\n${lines.join('\n')}\n\n*${run>0?'Aap ki taraf baqi':run<0?'Meri taraf baqi':'Hisaab barabar'}: ${rs(run)}*`)}
 
 /* ================= LANGUAGE ================= */
-const LANG=(()=>{try{return localStorage.getItem('khata_lang')||'ru'}catch(e){return 'ru'}})();
+try{if(localStorage.getItem('khata_en_default')!=='1'){localStorage.setItem('khata_lang','en');localStorage.setItem('khata_en_default','1')}}catch(e){}
+const LANG=(()=>{try{return localStorage.getItem('khata_lang')||'en'}catch(e){return 'en'}})();
 const DICT=`My Account|میرا اکاؤنٹ|My Account
 Mera Khata|میرا کھاتہ|My Khata
 Language|زبان|Language
@@ -1824,6 +1825,8 @@ Cheez badlein|چیز تبدیل کریں|Edit asset
 Nayi cheez|نئی چیز|New asset
 Sona (tola)|سونا (تولہ)|Gold (tola)
 Plot / Ghar|پلاٹ / گھر|Plot / House
+🏠 Ghar ka Khata|🏠 گھر کا کھاتہ|🏠 Home Account
+Ghar ka Khata|گھر کا کھاتہ|Home Account
 Gaari / Bike|گاڑی / بائیک|Car / Bike
 Investment / Shares|سرمایہ کاری / شیئرز|Investment / Shares
 Doosri cheez|دوسری چیز|Other

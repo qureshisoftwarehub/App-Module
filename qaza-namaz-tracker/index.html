@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ur-Latn" translate="no">
+<html lang="en" translate="no">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -16,21 +16,22 @@
     <div class="topbar" id="topbar" hidden>
       <button type="button" class="home" id="btn-home">&#8962; Home</button>
       <span class="sync" id="sync"></span>
+      <button type="button" class="home" id="btn-lang">Roman Urdu</button>
     </div>
     <header class="brand" id="brand">
       <div class="logo" aria-hidden="true">
         <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>
       </div>
       <h1>Qaza Namaz Tracker</h1>
-      <p class="muted">Apni qaza namazon ka hisaab, aasaan tareeqe se</p>
+      <p class="muted">Keep count of your qaza prayers, the easy way</p>
     </header>
 
-    <div id="demo-bar" class="demo-bar" hidden>Demo: data sirf is phone par hai, online kuch save nahi hota.</div>
+    <div id="demo-bar" class="demo-bar" hidden>Demo: data is only on this phone, nothing is saved online.</div>
     <div id="message" class="notice" role="status" aria-live="polite" hidden></div>
 
     <!-- ============ LOADING ============ -->
     <section id="view-loading" class="card center">
-      <p class="muted">Load ho raha hai…</p>
+      <p class="muted">Loading…</p>
     </section>
 
     <!-- ============ PAIGHAM (license, internet waghera) ============ -->
@@ -42,98 +43,98 @@
 
     <!-- ============ SETUP ============ -->
     <section id="view-setup" class="card" hidden>
-      <span class="step">Qadam 1 / 2</span>
-      <h2>Apni Maloomat</h2>
-      <p class="muted small-left">In se app aapki qaza ka andaza lagayegi. DOB, gender aur haiz ki maloomat sirf aapke is device par rehti hai.</p>
+      <span class="step">Step 1 / 2</span>
+      <h2>Your Details</h2>
+      <p class="muted small-left">The app uses these to estimate your qaza. DOB, gender and haiz details stay only on this device.</p>
       <form id="form-setup" novalidate>
         <label>Date of Birth
           <input name="dob" type="date" required>
         </label>
         <fieldset class="seg">
           <legend>Gender</legend>
-          <label class="seg-opt"><input type="radio" name="gender" value="male" checked><span>Mard (Male)</span></label>
-          <label class="seg-opt"><input type="radio" name="gender" value="female"><span>Aurat (Female)</span></label>
+          <label class="seg-opt"><input type="radio" name="gender" value="male" checked><span>Male</span></label>
+          <label class="seg-opt"><input type="radio" name="gender" value="female"><span>Female</span></label>
         </fieldset>
-        <label>Kis Umar Se Ginti Shuru Ho? <span class="hint">(Default 10 Saal)</span>
+        <label>Start Counting From Which Age? <span class="hint">(Default 10 Years)</span>
           <input name="startAge" type="number" inputmode="numeric" min="1" max="30" value="10" required>
         </label>
         <div id="haiz-box" class="subcard" hidden>
-          <label>Haiz: Mahine Mein Andazan Kitne Din?
+          <label>Haiz: About How Many Days a Month?
             <input name="haizDays" type="number" inputmode="numeric" min="0" max="15" value="7">
           </label>
-          <p class="muted small-left">In dinon ki namazein qaza se minus hongi. Ramzan ke in dinon ke rozay qaza rozon mein shamil rahenge.</p>
+          <p class="muted small-left">Prayers of these days will be subtracted from qaza. Fasts of these days in Ramzan stay in qaza fasts.</p>
         </div>
-        <button type="submit" class="btn">Hisaab Lagayein</button>
+        <button type="submit" class="btn">Calculate</button>
       </form>
-      <p class="switch"><button type="button" class="link" id="btn-manual">DOB Ke Baghair, Khud Number Likhna Hai</button></p>
+      <p class="switch"><button type="button" class="link" id="btn-manual">Write Numbers Myself (Without DOB)</button></p>
     </section>
 
     <!-- ============ REVIEW ============ -->
     <section id="view-review" class="card" hidden>
-      <span class="step">Qadam 2 / 2</span>
-      <h2>Apna Hisaab Check Karein</h2>
+      <span class="step">Step 2 / 2</span>
+      <h2>Check Your Count</h2>
       <div id="review-info" class="notice"></div>
-      <div class="rev-head"><span>Item</span><span>Total</span><span>Ada −</span><span>Qaza</span></div>
+      <div class="rev-head"><span>Item</span><span>Total</span><span>Prayed −</span><span>Qaza</span></div>
       <div id="review-rows" class="rev-rows"></div>
-      <p class="muted small-left">"Ada" mein woh namazein/rozay likhein jo aap pehle hi parh/rakh chuke hain. Har number baad mein Settings se badla ja sakta hai. Yeh sirf andaza hai, fatwa nahi.</p>
-      <button type="button" class="btn" id="btn-save-initial">Theek Hai, Save Karein</button>
-      <button type="button" class="btn secondary" data-go-app="setup">Wapas</button>
+      <p class="muted small-left">In "Prayed", write the prayers/fasts you have already made up. Every number can be changed later from Settings. This is only an estimate, not a fatwa.</p>
+      <button type="button" class="btn" id="btn-save-initial">OK, Save</button>
+      <button type="button" class="btn secondary" data-go-app="setup">Back</button>
     </section>
 
     <!-- ============ DASHBOARD ============ -->
     <section id="view-dashboard" hidden>
       <div class="hero">
-        <span class="hero-label">Baqi Qaza Namazein</span>
+        <span class="hero-label">Qaza Prayers Left</span>
         <span class="hero-num" id="d-remaining">0</span>
         <div class="bar light"><div id="d-bar"></div></div>
-        <div class="hero-row"><span>Ada Ho Chuki: <b id="d-done">0</b></span><span><b id="d-pct">0%</b> Mukammal</span></div>
+        <div class="hero-row"><span>Prayed: <b id="d-done">0</b></span><span><b id="d-pct">0%</b> Complete</span></div>
       </div>
       <div class="card today-card">
-        <h3>Aaj Ki Namazein <span class="muted" id="t-date"></span></h3>
-        <p class="muted small-left">Jo namaz aaj waqt par parhi, us par <b>Ada</b> dabayein. Jo reh gayi, us par <b>Qaza</b>. Jin ka haal din khatam hone tak darj na ho, woh khud qaza mein shamil ho jayengi.</p>
+        <h3>Today's Prayers <span class="muted" id="t-date"></span></h3>
+        <p class="muted small-left">If you prayed on time today, tap <b>Prayed</b>. If you missed it, tap <b>Missed</b>. Prayers not marked by the end of the day are added to qaza automatically.</p>
         <div id="t-list" class="list"></div>
       </div>
       <div class="grid2">
-        <div class="stat"><span class="muted">Aaj Ada Ki</span><b id="d-today">0</b></div>
-        <div class="stat"><span class="muted">Qaza Rozay Baqi</span><b id="d-roza">0</b></div>
+        <div class="stat"><span class="muted">Prayed Today</span><b id="d-today">0</b></div>
+        <div class="stat"><span class="muted">Qaza Fasts Left</span><b id="d-roza">0</b></div>
       </div>
-      <h3>Har Namaz Ki Qaza <span class="muted small-left">(+ Dabayein = 1 Qaza Ada)</span></h3>
+      <h3>Qaza of Each Prayer <span class="muted small-left">(Tap + = 1 Qaza Prayed)</span></h3>
       <div id="d-list" class="list"></div>
-      <h3>Haal Hi Mein</h3>
+      <h3>Recent</h3>
       <div id="d-recent" class="list"></div>
     </section>
 
     <!-- ============ ADD ============ -->
     <section id="view-add" class="card" hidden>
-      <h2>Qaza Ada Ki? Darj Karein</h2>
-      <p class="label">Kya Ada Kiya?</p>
+      <h2>Made Up a Qaza? Add It</h2>
+      <p class="label">What Did You Pray?</p>
       <div id="add-items" class="chips"></div>
       <div class="counter">
-        <p class="muted" id="add-q">Kitni Ada Ki?</p>
+        <p class="muted" id="add-q">How Many Prayed?</p>
         <div class="counter-row">
-          <button type="button" class="round" id="add-dec" aria-label="Kam karein">−</button>
-          <input id="add-count" type="number" inputmode="numeric" min="1" value="1" aria-label="Tadaad">
-          <button type="button" class="round primary" id="add-inc" aria-label="Zyada karein">+</button>
+          <button type="button" class="round" id="add-dec" aria-label="Decrease">−</button>
+          <input id="add-count" type="number" inputmode="numeric" min="1" value="1" aria-label="Count">
+          <button type="button" class="round primary" id="add-inc" aria-label="Increase">+</button>
         </div>
         <div class="grid2">
-          <div class="stat soft"><span class="muted">Abhi Baqi</span><b id="add-before">0</b></div>
-          <div class="stat tint"><span class="muted">Save Ke Baad</span><b id="add-after">0</b></div>
+          <div class="stat soft"><span class="muted">Left Now</span><b id="add-before">0</b></div>
+          <div class="stat tint"><span class="muted">After Save</span><b id="add-after">0</b></div>
         </div>
       </div>
-      <button type="button" class="btn" id="btn-add">Save Karein</button>
-      <p class="muted small">Ghalti ho jaye to History se Undo kar sakte hain.</p>
+      <button type="button" class="btn" id="btn-add">Save</button>
+      <p class="muted small">If you make a mistake, you can Undo it from History.</p>
     </section>
 
     <!-- ============ HISTORY ============ -->
     <section id="view-history" hidden>
       <h2 class="page-title">History</h2>
       <div class="tabs" role="tablist">
-        <button type="button" class="tab active" data-range="day">Din</button>
-        <button type="button" class="tab" data-range="week">Hafta</button>
-        <button type="button" class="tab" data-range="month">Mahina</button>
-        <button type="button" class="tab" data-range="all">Sab</button>
+        <button type="button" class="tab active" data-range="day">Day</button>
+        <button type="button" class="tab" data-range="week">Week</button>
+        <button type="button" class="tab" data-range="month">Month</button>
+        <button type="button" class="tab" data-range="all">All</button>
       </div>
-      <label class="check"><input type="checkbox" id="h-show-undone"> Undo Ki Hui Entries Bhi Dikhayein</label>
+      <label class="check"><input type="checkbox" id="h-show-undone"> Also Show Undone Entries</label>
       <div id="h-summary" class="notice"></div>
       <div id="h-list" class="list"></div>
     </section>
@@ -142,23 +143,24 @@
     <section id="view-settings" hidden>
       <h2 class="page-title">Settings</h2>
       <div class="card">
-        <p><b>Naam:</b> <span id="s-name"></span></p>
+        <p><b>Name:</b> <span id="s-name"></span></p>
         <p><b>Username:</b> <span id="s-user"></span></p>
         <p class="muted small-left" id="s-db"></p>
-        <p class="muted small-left">Aap ka hisaab sirf aap dekh sakte hain. Isi account ke doosre log bhi apna alag hisaab rakhte hain.</p>
+        <p class="muted small-left">Only you can see your count. Other people on this account keep their own separate count.</p>
       </div>
       <div class="card">
-        <h3>Hisaab</h3>
-        <p class="muted small-left">Shuru ke numbers ghalat lagein to dobara hisaab lagayein. Purana record mitega nahi; farq "correction" ke taur par history mein likha jayega.</p>
-        <button type="button" class="btn secondary" data-go-app="setup">Shuru Ka Hisaab Badlein</button>
+        <h3>Count</h3>
+        <p class="muted small-left">If the starting numbers look wrong, calculate again. Old records will not be deleted; the difference is written in history as a "correction".</p>
+        <button type="button" class="btn secondary" data-go-app="setup">Change Starting Count</button>
       </div>
       <div class="card">
+        <button type="button" class="btn secondary" id="btn-lang2">Language: English</button>
         <button type="button" class="btn secondary" id="btn-hub">Qureshi Software Hub Home</button>
         <button type="button" class="btn secondary" id="btn-logout">Logout</button>
       </div>
     </section>
 
-    <footer class="muted small">Aapka data sirf aap dekh sakte hain. Yeh app hisaab rakhne ka zariya hai, fatwa nahi.</footer>
+    <footer class="muted small">Only you can see your data. This app is a way to keep count, not a fatwa.</footer>
   </main>
 
   <nav id="nav" class="nav" hidden>

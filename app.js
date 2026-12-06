@@ -1,6 +1,6 @@
 /* Qureshi Software Hub: Core app (login, client home, license lock, super admin) */
 {
-const VERSION = 'Version 1.17';
+const VERSION = 'Version 1.18';
 const EMAIL_DOMAIN = 'users.qureshibrothers.digital';
 const CFG_KEY = 'qsh_cfg_v1';
 const MOD_ICON = { jw:'JW', ms:'MS', kh:'MA', sc:'SC', ws:'WS', pt:'PT', ss:'SS', dc:'DC', qn:'QN' };
@@ -31,7 +31,7 @@ function show(id) { $$('.view').forEach(v => v.hidden = v.id !== id); window.scr
 function busy(btn, on) { if (btn) btn.disabled = on; }
 
 // Dialog (alert/confirm ki jagah)
-function ask(title, html, okText = 'Theek') {
+function ask(title, html, okText = 'OK') {
   return new Promise(res => {
     const d = $('#dlg'); $('#dlg-t').textContent = title; $('#dlg-b').innerHTML = html; $('#dlg-ok').textContent = okText;
     d.onclose = () => res(d.returnValue === 'ok' ? Object.fromEntries($$('#dlg-b [id]').map(e => [e.id, e.type === 'checkbox' ? e.checked : e.value])) : null);
@@ -180,22 +180,22 @@ $('#lock-back').addEventListener('click', () => show('v-home'));
 async function enter() {
   show('v-loading');
   const { data, error } = await sb.rpc('hub_my_context');
-  if (error) { lock('Masla aa gaya', 'Dobara koshish karein. (' + error.message + ')'); return; }
+  if (error) { lock('Something went wrong', 'Please try again. (' + error.message + ')'); return; }
   ctx = data;
   if (ctx.super_admin) return openAdmin();
-  if (ctx.no_account) return lock('Account nahi mila', 'Ye login kisi business se juda nahi. Qureshi Software Hub se rabta karein.');
-  if (!ctx.business.active || !ctx.member_active) return lock('Account band hai', 'Aap ka account abhi band hai. Qureshi Software Hub se rabta karein.');
+  if (ctx.no_account) return lock('Account not found', 'This login is not linked to any business. Please contact Qureshi Software Hub.');
+  if (!ctx.business.active || !ctx.member_active) return lock('Account is off', 'Your account is off right now. Please contact Qureshi Software Hub.');
   const mine = ctx.modules.filter(m => m.licensed);
-  if (!mine.length) return lock('Koi module nahi', 'Aap ke account mein abhi koi module nahi diya gaya.');
+  if (!mine.length) return lock('No modules', 'No module has been given to your account yet.');
   if (!mine.some(m => m.status === 'active')) return ctx.business.trial
-    ? lock('Demo ke 7 din poore', 'Umeed hai software pasand aaya! Isay apni shop ke liye lene ke liye Qureshi Software Hub se rabta karein: softwarehub.qureshibrothers.digital')
-    : lock('License khatam', 'Apni fee jama karwa kar license renew karwayein.');
+    ? lock('Your 7-day demo is over', 'We hope you liked the software! To get it for your shop, please contact Qureshi Software Hub: softwarehub.qureshibrothers.digital')
+    : lock('License ended', 'Please pay your fee and renew your license.');
   renderHome();
 }
 
 // ---------- Client home ----------
 function modCard(m, extra = '') {
-  const st = { active: '', expired: 'License khatam', off: 'Band hai', none: 'License nahi' }[m.status];
+  const st = { active: '', expired: 'License ended', off: 'Off', none: 'No license' }[m.status];
   const c = m.code, ic = (MOD_SHOW.find(x => x[0] === c) || [])[1];
   const long = !SHOW_NAME[c] && String(m.name).length > 16;
   return `<button class="sc sc-${esc(c)}${long ? ' two' : ''}${m.status === 'active' ? '' : ' dim'}" data-mod="${esc(c)}"><span class="sc-ic">${ic ? `<img src="login-icons/${ic}" alt="">` : (SHOW_EMOJI[c] || '📦')}</span><b>${SHOW_NAME[c] || esc(m.name)}${st ? `<small>${esc(st)}</small>` : ''}${extra}</b><svg class="sc-go" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>`;
@@ -219,9 +219,9 @@ $('#v-home').addEventListener('click', e => {
   if (e.target.closest('[data-bot]')) return toast('Chatbot is in testing phase. Coming soon!');
   const b = e.target.closest('[data-mod]'); if (!b) return;
   const m = ctx.modules.find(x => x.code === b.dataset.mod);
-  if (m.status === 'active') { if (m.app_url) location.href = m.app_url; else toast('Is module ke features jald yahan lag rahe hain.'); }
-  else if (m.status === 'none') toast('Ye module lene ke liye Qureshi Software Hub se rabta karein.');
-  else lock(m.status === 'off' ? 'Module band hai' : 'License khatam', m.status === 'off' ? 'Ye module abhi band hai. Qureshi Software Hub se rabta karein.' : 'Apni fee jama karwa kar license renew karwayein.', true);
+  if (m.status === 'active') { if (m.app_url) location.href = m.app_url; else toast('This module is coming here soon.'); }
+  else if (m.status === 'none') toast('To get this module, please contact Qureshi Software Hub.');
+  else lock(m.status === 'off' ? 'Module is off' : 'License ended', m.status === 'off' ? 'This module is off right now. Please contact Qureshi Software Hub.' : 'Please pay your fee and renew your license.', true);
 });
 
 async function fn(body) {
@@ -246,8 +246,8 @@ $('#st-form').addEventListener('submit', async e => {
 });
 async function memberActions(e, reload) {
   const p = e.target.closest('[data-pw]'), a = e.target.closest('[data-act]');
-  if (p) { const r = await ask('Naya password', '<label for="np">Naya password (6+ harf)</label><input id="np" type="password" minlength="6" required>', 'Badlo'); if (!r) return;
-    try { await fn({ action: 'reset_password', user_id: p.dataset.pw, password: r.np }); toast('Password badal gaya'); } catch (x) { toast(x.message); } }
+  if (p) { const r = await ask('New password', '<label for="np">New password (6+ characters)</label><input id="np" type="password" minlength="6" required>', 'Change'); if (!r) return;
+    try { await fn({ action: 'reset_password', user_id: p.dataset.pw, password: r.np }); toast('Password changed'); } catch (x) { toast(x.message); } }
   if (a) { try { await fn({ action: 'set_active', user_id: a.dataset.act, active: !a.classList.contains('on') }); reload(); } catch (x) { toast(x.message); } }
 }
 $('#st-list').addEventListener('click', e => memberActions(e, loadStaff));
@@ -496,7 +496,7 @@ window.addEventListener('popstate', () => {
   if (vis('v-lock') && !$('#lock-back').hidden) { show('v-home'); backGuard(); return; }
   if (vis('v-admin') && !$('#cd-back').closest('[data-pane]')?.hidden) { $('#cd-back').click(); backGuard(); return; }
   if (exitArm) { history.back(); return; }
-  exitArm = true; backGuard(); toast(vis('v-login') ? 'Press Back again to exit' : 'Bahar jane ke liye dobara Back dabayein');
+  exitArm = true; backGuard(); toast('Press Back again to exit');
   setTimeout(() => { exitArm = false; }, 2500);
 });
 backGuard();

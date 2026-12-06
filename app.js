@@ -1,6 +1,6 @@
 /* Qureshi Software Hub: Core app (login, client home, license lock, super admin) */
 {
-const VERSION = 'Version 1.14';
+const VERSION = 'Version 1.15';
 const EMAIL_DOMAIN = 'users.qureshibrothers.digital';
 const CFG_KEY = 'qsh_cfg_v1';
 const MOD_ICON = { jw:'JW', ms:'MS', kh:'MA', sc:'SC', ws:'WS', pt:'PT', ss:'SS', dc:'DC', qn:'QN' };
@@ -22,6 +22,7 @@ const fmtD = s => { const d = parseD(s); return d ? d.toLocaleDateString('en-GB'
 const isoD = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const addMonths = (d, n) => { const x = new Date(d); x.setMonth(x.getMonth() + n); return x; };
 const daysLeft = s => Math.round((parseD(s) - today()) / 864e5);
+const agoEn = t => { if (!t) return 'never'; const m = (Date.now() - new Date(t)) / 6e4; if (m < 60) return 'just now'; if (m < 1440) return Math.floor(m/60) + ' hours ago'; const d = Math.floor(m/1440); return d === 1 ? 'yesterday' : d + ' days ago'; };
 const money = n => 'Rs ' + Number(n || 0).toLocaleString('en-PK');
 const ago = t => { if (!t) return 'kabhi nahi'; const m = (Date.now() - new Date(t)) / 6e4; if (m < 60) return 'abhi'; if (m < 1440) return Math.floor(m/60) + ' ghante pehle'; const d = Math.floor(m/1440); return d === 1 ? 'kal' : d + ' din pehle'; };
 
@@ -92,12 +93,12 @@ function addEyes(root = document) {
   $$('input[type=password]', root).forEach(i => {
     if (i.parentElement.classList.contains('pw')) return;
     const w = document.createElement('div'); w.className = 'pw'; i.before(w); w.append(i);
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'eye'; b.dataset.eye = i.id; b.textContent = i.closest('#v-login') ? 'Show' : 'Dikhao'; w.append(b);
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'eye'; b.dataset.eye = i.id; b.textContent = i.closest('#v-login,#v-home') ? 'Show' : 'Dikhao'; w.append(b);
   });
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-eye]'); if (!b) return;
-  const i = $('#' + b.dataset.eye), en = !!b.closest('#v-login'); i.type = i.type === 'password' ? 'text' : 'password'; b.textContent = i.type === 'password' ? (en ? 'Show' : 'Dikhao') : (en ? 'Hide' : 'Chhupao');
+  const i = $('#' + b.dataset.eye), en = !!b.closest('#v-login,#v-home'); i.type = i.type === 'password' ? 'text' : 'password'; b.textContent = i.type === 'password' ? (en ? 'Show' : 'Dikhao') : (en ? 'Hide' : 'Chhupao');
 });
 addEyes();
 // Login page ke module button: demo account se seedha wo module
@@ -208,8 +209,7 @@ function renderHome() {
   $('#h-more-wrap').hidden = !rest.length;
   $('#h-more').innerHTML = rest.map(m => modCard(m)).join('');
   const demo = !!ctx.business.demo;
-  $('#h-demo').hidden = !demo && !ctx.business.trial; $('#h-pw').hidden = demo;
-  if (ctx.business.trial) { const d = daysLeft(ctx.business.trial_ends_on); $('#h-demo').textContent = `Muft demo: ${d <= 0 ? 'aaj aakhri din' : d + ' din baaqi'}. Software lene ke liye Qureshi Software Hub se rabta karein.`; }
+  $('#h-pw').hidden = demo;
   $('#h-staff').hidden = ctx.role !== 'owner' || demo;
   if (ctx.role === 'owner' && !demo) loadStaff();
   show('v-home');
@@ -233,14 +233,14 @@ async function fn(body) {
 async function loadStaff() {
   try {
     const { members } = await fn({ action: 'list_staff' });
-    $('#st-list').innerHTML = `<div class="list">${members.map(u => `<div class="li"><div>${esc(u.full_name || u.username)} ${u.role === 'owner' ? '<span class="tag mute">Malik</span>' : ''}<small>${esc(u.username)} · aakhri login: ${esc(ago(u.last_seen_at))}</small></div>
+    $('#st-list').innerHTML = `<div class="list">${members.map(u => `<div class="li"><div>${esc(u.full_name || u.username)} ${u.role === 'owner' ? '<span class="tag mute">Owner</span>' : ''}<small>${esc(u.username)} · last login: ${esc(agoEn(u.last_seen_at))}</small></div>
       ${u.role === 'staff' ? `<div class="acts"><button class="btn sm ghost" data-pw="${esc(u.user_id)}">Password</button><button class="sw ${u.is_active ? 'on' : ''}" data-act="${esc(u.user_id)}" aria-label="On/Off"></button></div>` : '<span></span>'}</div>`).join('')}</div>`;
   } catch (e) { $('#st-list').innerHTML = `<p class="err">${esc(e.message)}</p>`; }
 }
 $('#st-add-btn').addEventListener('click', () => $('#st-form').hidden = !$('#st-form').hidden);
 $('#st-form').addEventListener('submit', async e => {
   e.preventDefault(); const b = e.submitter; busy(b, true);
-  try { await fn({ action: 'create_user', full_name: $('#st-name').value, username: $('#st-user').value, password: $('#st-pass').value }); e.target.reset(); e.target.hidden = true; toast('Staff ban gaya'); loadStaff(); }
+  try { await fn({ action: 'create_user', full_name: $('#st-name').value, username: $('#st-user').value, password: $('#st-pass').value }); e.target.reset(); e.target.hidden = true; toast('Staff created'); loadStaff(); }
   catch (x) { toast(x.message); } busy(b, false);
 });
 async function memberActions(e, reload) {
@@ -254,7 +254,7 @@ $('#st-list').addEventListener('click', e => memberActions(e, loadStaff));
 async function changePw(e, inputSel) {
   e.preventDefault(); const b = e.submitter; busy(b, true);
   const { error } = await sb.auth.updateUser({ password: $(inputSel).value });
-  busy(b, false); toast(error ? 'Nahi badla: ' + error.message : 'Password badal gaya'); if (!error) e.target.reset();
+  busy(b, false); toast(error ? 'Not changed: ' + error.message : 'Password changed'); if (!error) e.target.reset();
 }
 $('#pw-form').addEventListener('submit', e => changePw(e, '#pw-new'));
 $('#apw-form').addEventListener('submit', e => changePw(e, '#apw-new'));

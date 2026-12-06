@@ -207,3 +207,17 @@ html:has(#v-home:not([hidden])){background:#016c91}
 .hm-grid .sc.two b,.hm-grid .sc-ms b,.hm-grid .sc-sc b{font-size:clamp(11px,3.1vw,13px)!important;text-align:left}
 .hm-grid .sc-sc b{white-space:normal!important}
 .hm-grid .sc.dim{opacity:.85;filter:none}
+
+/* v1.15: home ke neeche wale box rangeen */
+#h-staff{background:linear-gradient(160deg,#7b3cff,#4a17c4);border:2px solid rgba(255,255,255,.35);box-shadow:0 10px 22px -12px rgba(0,0,0,.6)}
+#h-pw{background:linear-gradient(160deg,#ff9a1a,#e2560a);border:2px solid rgba(255,255,255,.35);box-shadow:0 10px 22px -12px rgba(0,0,0,.6)}
+#h-staff h3,#h-pw h3{color:#fff;font-family:Poppins,Montserrat,sans-serif}
+#h-staff label,#h-pw label{color:#fff}
+#h-staff input,#h-pw input{background:rgba(255,255,255,.95);color:#14213d;border-color:rgba(255,255,255,.6)}
+#h-pw .eye{color:#c2410c}
+#h-staff .li{border-bottom-color:rgba(255,255,255,.25)}
+#h-staff .li small{color:#ece4ff}
+#h-staff .btn,#h-pw .btn{background:#fff;color:#2b1470;border-color:#fff}
+#h-pw .btn{color:#b4420a}
+#h-staff .btn.primary{background:#ffc928;color:#2b1470;border-color:#ffc928}
+#h-staff .tag.mute{background:rgba(255,255,255,.22);color:#fff}

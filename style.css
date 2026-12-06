@@ -225,3 +225,11 @@ html:has(#v-home:not([hidden])){background:#016c91}
 .sc{position:relative}
 .sc-tag{position:absolute;top:3px;right:8px;font:600 9px/1 Poppins,sans-serif;font-style:normal;letter-spacing:.02em;color:#1b2333;background:#ffd23f;padding:2px 6px 3px;border-radius:8px;opacity:.95;box-shadow:0 1px 3px rgba(0,0,0,.3)}
 .sc-bot b{padding-top:6px}
+
+/* v1.17: loading/splash screen rangeen (login jaisa) */
+body:has(#v-loading:not([hidden])){background:#016c91 linear-gradient(180deg,#03afc3 0%,#05819f 55%,#016c91 100%) no-repeat;min-height:100svh}
+html:has(#v-loading:not([hidden])){background:#016c91}
+#v-loading .brand img{border:3px solid #ffc928;box-shadow:0 8px 20px -6px rgba(0,0,0,.5)}
+#v-loading .brand b{color:#fff;font-family:Poppins,Montserrat,sans-serif}
+#v-loading .brand small{color:#ffd23f;font-weight:700}
+#v-loading .muted{color:#e8fbff}

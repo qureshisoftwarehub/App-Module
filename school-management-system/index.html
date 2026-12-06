@@ -102,6 +102,31 @@ td,th{padding:7px 6px;border-bottom:1px solid var(--bd);text-align:left}
 .idc .bcw{text-align:center;padding:0 3mm .6mm;flex:none}.idc .bcw svg{height:8.5mm;max-width:100%}
 .idc .ft{flex:none;font-size:2.1mm;text-align:center;background:#f1f3f5;padding:.6mm}
 .cardgrid{display:grid;grid-template-columns:repeat(2,85.6mm);gap:3mm;justify-content:center}
+/* Home tiles + menu (Qureshi Software Hub) */
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:12px}
+@media(min-width:620px){.tiles{grid-template-columns:repeat(4,1fr)}}
+.tile{border-radius:14px;padding:11px 10px;color:#fff;cursor:pointer;min-height:84px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+.tile .ti{font-size:20px}.tile .tn{font-size:18px;font-weight:800;line-height:1.15;word-break:break-word}.tile .tl{font-size:11.5px;opacity:.92}
+.c1{background:linear-gradient(135deg,#1b5e9b,#2f86d6)}.c2{background:linear-gradient(135deg,#1e8e4e,#34b36b)}.c3{background:linear-gradient(135deg,#c0392b,#e2604f)}
+.c4{background:linear-gradient(135deg,#7b3fb8,#a066dc)}.c5{background:linear-gradient(135deg,#b7791f,#e0a53a)}.c6{background:linear-gradient(135deg,#0f8b8d,#25b5b0)}
+.c7{background:linear-gradient(135deg,#d63384,#ef6aa8)}.c8{background:linear-gradient(135deg,#37474f,#607d8b)}
+.qa{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.qa button{border:1px solid var(--bd);background:#fff;border-radius:12px;padding:10px 4px;font-size:11.5px;color:var(--tx);cursor:pointer}
+.qa button b{display:block;font-size:22px;margin-bottom:3px}
+.ccount{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:7px}
+.ccount div{background:var(--p2);border-radius:10px;padding:8px;text-align:center;cursor:pointer}.ccount b{display:block;font-size:17px;color:var(--p)}.ccount small{font-size:11px;color:var(--mut)}
+.menu-b{background:rgba(255,255,255,.18);border:0;color:#fff;font-size:22px;width:38px;height:38px;border-radius:10px;cursor:pointer;margin-right:10px;line-height:1}
+[dir=rtl] .menu-b{margin-right:0;margin-left:10px}
+#dOver{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:30;display:none}#dOver.on{display:block}
+#drawer{position:fixed;top:0;bottom:0;left:0;width:80%;max-width:300px;background:#fff;z-index:31;transform:translateX(-105%);transition:transform .25s;overflow:auto;display:flex;flex-direction:column}
+[dir=rtl] #drawer{left:auto;right:0;transform:translateX(105%)}
+#drawer.on{transform:none}
+#drawer .dh{background:linear-gradient(135deg,#1b5e9b,#0d3c66);color:#fff;padding:22px 16px}#drawer .dh b{font-size:17px;display:block}#drawer .dh small{opacity:.85}
+#drawer a{display:flex;align-items:center;gap:12px;padding:12px 18px;color:var(--tx);text-decoration:none;cursor:pointer;font-size:15px}
+#drawer a span{width:24px;text-align:center}
+#drawer a.on{background:var(--p2);color:var(--p);font-weight:600}
+#drawer .sep{height:1px;background:#eef1f4;margin:6px 0}
+#drawer a.out{color:var(--bad);margin-top:auto;border-top:1px solid #eef1f4}
 @page{size:A4;margin:8mm}
 @media print{
  body{background:#fff !important}
@@ -116,6 +141,7 @@ td,th{padding:7px 6px;border-bottom:1px solid var(--bd);text-align:left}
 <body>
 <div id="app"></div>
 <div id="printArea"></div>
+<div id="dOver" onclick="drawer(0)"></div><aside id="drawer"></aside>
 <script>
 /* ============ DATA (Qureshi Software Hub: phone par + online school_records; platform.js) ============ */
 const CLASSES=["Play Group","Nursery","Prep (KG)","Class 1","Class 2","Class 3","Class 4","Class 5","Class 6","Class 7","Class 8","Class 9","Class 10"];
@@ -176,25 +202,65 @@ function doLogin_old(k){const u=$("#lu").value.trim(),p=$("#lp").value.trim();
 
 /* ============ DASHBOARD ============ */
 function viewDash(){
-  const m=ym(),fs=mem.fees.filter(f=>f.month===m);
-  const exp=fs.reduce((a,f)=>a+f.total,0),got=fs.filter(f=>f.status==="paid").reduce((a,f)=>a+f.total,0);
-  const td=today(),att=mem.tatt.filter(a=>a.date===td);
-  const pres=att.length,late=att.filter(a=>a.late).length,abs=mem.teachers.length-pres;
-  const unpaid=fs.filter(f=>f.status!=="paid").slice(0,6);
-  return `<h2>Assalam o Alaikum 👋</h2>
-  <div class="grid">
-   <div class="stat"><div class="n">${mem.students.length}</div><div class="l">Kul students</div></div>
-   <div class="stat"><div class="n">${mem.teachers.length}</div><div class="l">Teachers</div></div>
-   <div class="stat"><div class="n" style="color:var(--ok)">${rs(got)}</div><div class="l">${monthName(m)} fee mili</div></div>
-   <div class="stat"><div class="n" style="color:var(--bad)">${rs(exp-got)}</div><div class="l">Baqaya</div></div>
-  </div><br>
-  <div class="card"><h3>Aaj teachers ki haazri</h3><div class="row">
-   <span class="tag t-ok">Haazir ${pres-late}</span><span class="tag t-warn">Late ${late}</span><span class="tag t-bad">Ghair-haazir ${abs}</span><span class="sp"></span>
-   <button class="btn sm sec" onclick="go('teach')">Detail</button></div></div>
+  const m=ym(),fs=mem.fees.filter(f=>f.month===m),td=today();
+  const exp=fs.reduce((a,f)=>a+f.total,0),paidL=fs.filter(f=>f.status==="paid"),got=paidL.reduce((a,f)=>a+f.total+(f.fine||0),0);
+  const due=fs.filter(f=>f.status==="unpaid").reduce((a,f)=>a+f.total,0);
+  const att=mem.tatt.filter(a=>a.date===td),pres=att.length,late=att.filter(a=>a.late).length,abs=Math.max(0,mem.teachers.length-pres);
+  const monthly=mem.students.reduce((a,s)=>a+netFee(s),0),disc=mem.students.reduce((a,s)=>a+(+s.discount||0),0);
+  const sal=mem.teachers.reduce((a,t)=>a+(+t.salary||0),0);
+  const newAdm=mem.students.filter(s=>String(s.adm||"").startsWith(m)).length;
+  const todayGot=mem.fees.filter(f=>f.status==="paid"&&f.paidOn===td).reduce((a,f)=>a+f.total+(f.fine||0),0);
+  const fam=new Set(mem.students.map(s=>s.phone).filter(Boolean)).size;
+  const T=(c,ic,n,l,go_)=>`<div class="tile ${c}" onclick="${go_}"><div class="ti">${ic}</div><div><div class="tn">${n}</div><div class="tl">${l}</div></div></div>`;
+  const unpaid=fs.filter(f=>f.status==="unpaid").slice(0,6);
+  const byCls=CLASSES.map(c=>[c,mem.students.filter(s=>s.cls===c).length]).filter(x=>x[1]);
+  return `<h2>Assalam o Alaikum 👋 <span class="mut" style="font-size:13px;font-weight:400">${new Date().toLocaleDateString("en-PK",{weekday:"long",day:"numeric",month:"short"})}</span></h2>
+  <div class="tiles">
+   ${T("c1","🎒",mem.students.length,"Kul students","go('stu')")}
+   ${T("c4","👩‍🏫",mem.teachers.length,"Teachers","go('teach')")}
+   ${T("c6","👨‍👩‍👧",fam,"Gharane (families)","go('stu')")}
+   ${T("c2","💰",rs(got),monthName(m)+" fee mili","go('fees')")}
+   ${T("c3","⏳",rs(due),"Fee baqaya","go('fees')")}
+   ${T("c5","🧾",paidL.length+"/"+fs.length,"Voucher paid","go('fees')")}
+   ${T("c2","✅",pres-late,"Aaj haazir teachers","go('teach')")}
+   ${T("c5","⏰",late,"Aaj late","go('teach')")}
+   ${T("c3","❌",abs,"Aaj ghair-haazir","go('teach')")}
+   ${T("c1","📅",rs(monthly),"Mahana fee (kul)","go('stu')")}
+   ${T("c7","🎁",rs(disc),"Riayat (mahana)","go('stu')")}
+   ${T("c8","💼",rs(sal),"Tankhwah (mahana)","go('teach')")}
+   ${T("c6","🆕",newAdm,"Is mahine admission","go('stu')")}
+   ${T("c2","💵",rs(todayGot),"Aaj fee wusool","go('fees')")}
+   ${T("c4","🏫",byCls.length,"Classes","go('stu')")}
+  </div>
+  <div class="qa">
+   <button onclick="go('stu');setTimeout(()=>editStu(),50)"><b>➕</b>Naya admission</button>
+   <button onclick="go('fees');setTimeout(genVouchers,50)"><b>⚙️</b>Voucher banayein</button>
+   <button onclick="go('fees')"><b>💵</b>Fee wusool</button>
+   <button onclick="go('teach');setTimeout(()=>editT(),50)"><b>👩‍🏫</b>Naya teacher</button>
+   <button onclick="showCards('s',mem.students.map(s=>s.id))"><b>🪪</b>Student cards</button>
+   <button onclick="showCards('t',mem.teachers.map(t=>t.id))"><b>🪪</b>Teacher cards</button>
+   <button onclick="printQR()"><b>🔳</b>Haazri QR</button>
+   <button onclick="go('set')"><b>⚙️</b>Settings</button>
+  </div>
+  ${byCls.length?`<div class="card"><h3>Class wise students</h3><div class="ccount">${byCls.map(([c,n])=>`<div onclick="S.cls='${c}';go('stu')"><b>${n}</b><small>${c}</small></div>`).join("")}</div></div>`:""}
   <div class="card"><h3>Fee baqaya (${monthName(m)})</h3>
    ${!fs.length?'<p class="mut">Is mahine ke voucher abhi nahi bane.</p><button class="btn" onclick="go(\'fees\')">Voucher banayein</button>':
    unpaid.length?'<div class="list">'+unpaid.map(f=>{const st=stu(f.sid);return st?`<div class="it">${avatar(st)}<div class="sp"><b>${esc(st.name)}</b><div class="mut">${esc(st.cls)}</div></div><b>${rs(f.total)}</b></div>`:""}).join("")+'</div>':'<p class="mut">Sab ne fee de di ✅</p>'}
   </div>`;
+}
+
+/* ============ MENU (teen dots) ============ */
+function drawer(o){if(o)drawDrawer();$("#drawer").classList.toggle("on",!!o);$("#dOver").classList.toggle("on",!!o)}
+function drawDrawer(){
+  const it=[["dash","🏠","Home"],["stu","🎒","Students"],["#go('stu');setTimeout(()=>editStu(),50)","➕","Naya admission"],0,
+   ["fees","🧾","Fee Vouchers"],["#go('fees');setTimeout(genVouchers,50)","⚙️","Voucher banayein"],0,
+   ["teach","👩‍🏫","Teachers aur haazri"],["#go('teach');setTimeout(()=>editT(),50)","➕","Naya teacher"],0,
+   ["#showCards('s',mem.students.map(s=>s.id))","🪪","Student cards"],["#showCards('t',mem.teachers.map(t=>t.id))","🪪","Teacher cards"],["#printQR()","🔳","Haazri QR print"],0,
+   ["set","⚙️","Settings"]];
+  $("#drawer").innerHTML=`<div class="dh"><b>🏫 ${esc(mem.settings.school)}</b><small>${esc(HUB.me&&HUB.me.name||"")}</small></div>`+
+   it.map(x=>!x?'<div class="sep"></div>':`<a class="${x[0]===S.tab?"on":""}" onclick="drawer(0);${x[0][0]==="#"?x[0].slice(1):`go('${x[0]}')`}"><span>${x[1]}</span>${x[2]}</a>`).join("")+
+   `<div class="sep"></div><a onclick="location.href='../'"><span>🏠</span>Qureshi Software Hub home</a><a class="out" onclick="drawer(0);logout()"><span>🚪</span>Logout</a>`;
+  translateNode($("#drawer"));
 }
 
 /* ============ STUDENTS ============ */
@@ -454,7 +520,7 @@ function render(){
   const admin=S.user.role==="admin";
   const tabs=admin?[["dash","🏠","Home"],["stu","🎒","Students"],["fees","🧾","Fee"],["teach","👩‍🏫","Teachers"],["set","⚙️","Settings"]]:[["tcheck","✅","Haazri"]];
   const v={dash:viewDash,stu:viewStudents,fees:viewFees,teach:viewTeach,set:viewSet,tcheck:viewTCheck}[S.tab]||viewDash;
-  app.innerHTML=`<header><div><h1 class="notr">🏫 ${esc(mem.settings.school)}</h1><small>${admin?"Office":"Teacher"}${HUB.demo?" · Demo":""} <span id="cloudSt" class="notr"></span></small></div><div class="row" style="flex-wrap:nowrap">${langSel()}<button class="btn sec sm" onclick="location.href='../'" title="Home">🏠</button>${!admin?'<button class="btn sec sm" onclick="logout()">Logout</button>':''}</div></header><main>${v()}</main>
+  app.innerHTML=`<header><div style="display:flex;align-items:center">${admin?'<button class="menu-b" onclick="drawer(1)" aria-label="Menu">⋮</button>':''}<div><h1 class="notr">🏫 ${esc(mem.settings.school)}</h1><small>${admin?"Office":"Teacher"}${HUB.demo?" · Demo":""} <span id="cloudSt" class="notr"></span></small></div></div><div class="row" style="flex-wrap:nowrap">${langSel()}<button class="btn sec sm" onclick="location.href='../'" title="Home">🏠</button>${!admin?'<button class="btn sec sm" onclick="logout()">Logout</button>':''}</div></header><main>${v()}</main>
   ${tabs.length>1?`<nav>${tabs.map(t=>`<button class="${S.tab===t[0]?"on":""}" onclick="go('${t[0]}')"><b>${t[1]}</b>${t[2]}</button>`).join("")}</nav>`:""}`;
   if(S.tab==="teach")repT();
   if(S.tab==="set")drawQR($("#qrBox"),180);

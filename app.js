@@ -1,11 +1,14 @@
 /* Qureshi Software Hub: Core app (login, client home, license lock, super admin) */
 {
-const VERSION = 'Version 1.7';
+const VERSION = 'Version 1.9';
 const EMAIL_DOMAIN = 'users.qureshibrothers.digital';
 const CFG_KEY = 'qsh_cfg_v1';
 const MOD_ICON = { jw:'JW', ms:'MS', kh:'MA', sc:'SC', ws:'WS', pt:'PT', ss:'SS', dc:'DC', qn:'QN' };
 const MOD_SHOW = [
-  ['jw','💎'],['ss','🥈'],['sc','🏫'],['ms','🏪'],['ws','💧'],['pt','📈'],['dc','🕊️'],['kh','📒'],['qn','🕌']];
+  ['jw','gold-bar.svg'],['ss','silver-store.png'],['sc','school.png'],['ms','mobile-shop.png'],['ws','water-supply.png'],['pt','profit-tracker.png'],
+  ['dc','death-committee.png'],['kh',''],['bot',''],['qn','qaza-namaz.png']];
+const SHOW_NAME = { ms: 'Mobile Shop &<br>Installment', bot: 'Chatbot' };
+const SHOW_EMOJI = { kh: '📒', bot: '🤖' };
 const DEFAULT_MODULES = [
   ['jw','Jewellers'],['ms','Mobile Shop & Installment'],['kh','My Account (Khata)'],['sc','School Management System'],
   ['ws','Water Supply Application'],['pt','Profit Tracker (Easy Paisa)'],['ss','Silver Store'],['dc','Death Committee'],['qn','Qaza Namaz Tracker']];
@@ -54,7 +57,7 @@ let sb, cfg, ctx = null, A = null;
 async function boot() {
   $$('.ver').forEach(e => e.textContent = VERSION);
   const MN = Object.fromEntries(DEFAULT_MODULES);
-  $('#sc-list').innerHTML = MOD_SHOW.map(([c, ic]) => `<button type="button" class="sc sc-${c}" data-try="${c}"><span class="sc-ic">${ic}</span><b>${esc(MN[c])}</b><span class="sc-go">›</span></button>`).join('');
+  $('#sc-list').innerHTML = MOD_SHOW.map(([c, ic]) => `<button type="button" class="sc sc-${c}${(MN[c] || '').length > 16 ? ' two' : ''}" data-try="${c}"><span class="sc-ic">${ic ? `<img src="login-icons/${ic}" alt="">` : SHOW_EMOJI[c]}</span><b>${SHOW_NAME[c] || esc(MN[c])}</b><svg class="sc-go" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>`).join('');
   $('#login-chips').innerHTML = DEFAULT_MODULES.map(([c, n]) => `<button type="button" class="chip" data-chip="${c}"><i>${MOD_ICON[c]}</i>${esc(n)}</button>`).join('');
   cfg = await loadConfig();
   if (!cfg?.core?.url || !cfg?.core?.key || !window.supabase) { show('v-lock'); $('#lock-title').textContent = 'Check your internet'; $('#lock-msg').textContent = 'Could not load the app. Please turn on internet and open again.'; return; }
@@ -116,7 +119,8 @@ $('#login-chips').addEventListener('click', e => {
   pendingModule = on ? null : c.dataset.chip; if (!on) c.classList.add('on');
   $('#trial-form').scrollIntoView({ block: 'start', behavior: 'smooth' }); setTimeout(() => $('#tr-name').focus(), 300);
 });
-$('#sc-list').addEventListener('click', e => { const t = e.target.closest('[data-try]'); if (t) openDemo(t.dataset.try); });
+$('#sc-list').addEventListener('click', e => { const t = e.target.closest('[data-try]'); if (!t) return; if (t.dataset.try === 'bot') return toast('Chatbot is in testing phase. Coming soon!'); openDemo(t.dataset.try); });
+$('#forgot-btn').addEventListener('click', () => { $('#forgot-msg').hidden = !$('#forgot-msg').hidden; });
 $('#trial-form').addEventListener('submit', async e => {
   e.preventDefault(); const b = $('#tr-btn'), err = $('#tr-err'); err.hidden = true; busy(b, true);
   const phone = $('#tr-phone').value.replace(/[^0-9]/g, '').replace(/^92/, '0'), password = $('#tr-pass').value;

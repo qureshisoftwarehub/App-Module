@@ -1297,7 +1297,7 @@ async function hubBoot(){
   CL.member={role:r,name:ctx.full_name||ctx.username||(r==='owner'?'Malik':'Staff'),shop_id:HUB.demo?null:bid,shop_name:ctx.business.name,shop_code:''};
   role=r;tab='home';
   if(HUB.demo){
-    if(!db||!db.settings){db={settings:{shop:'Demo Mobile Shop',phone:'0321-2802606',address:'Lahore',defaultPercent:20,defaultFine:0},staff:[],dealers:[],dealerTx:[],accessories:[],mobiles:[],models:{},customers:[],plans:[],sales:[]};
+    if(!db||!db.settings){db={settings:{shop:'Demo Mobile Shop',phone:'0315-1088246',address:'Lahore',defaultPercent:20,defaultFine:0},staff:[],dealers:[],dealerTx:[],accessories:[],mobiles:[],models:{},customers:[],plans:[],sales:[]};
       const c=window.confirm;window.confirm=()=>true;try{loadDemo()}finally{window.confirm=c}}
     return;
   }

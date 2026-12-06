@@ -1,6 +1,6 @@
 // Network pehle, internet na ho to aakhri copy
-const C = 'qsh-v13';
-const FILES = ['./', 'index.html', 'style.css', 'app.js', 'supabase.min.js', 'icon.svg', 'login-picture.jpg', 'manifest.json'];
+const C = 'qsh-v14';
+const FILES = ['./', 'index.html', 'style.css', 'app.js', 'supabase.min.js', 'icon.svg', 'login-picture.jpg', 'fonts/poppins-latin-600-normal.woff2', 'fonts/poppins-latin-700-normal.woff2', 'fonts/poppins-latin-800-normal.woff2', 'manifest.json'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== C).map(x => caches.delete(x)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {

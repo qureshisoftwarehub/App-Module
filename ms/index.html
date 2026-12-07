@@ -55,6 +55,12 @@ input,select,textarea{width:100%;padding:10px;border:1px solid #cbd5e1;border-ra
 .btn.sec{background:#e2e8f0;color:#0f172a}.btn.red{background:#dc2626}.btn.wa{background:#16a34a}.btn.sm{padding:6px 10px;font-size:13px}
 .full{width:100%}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pcard{background:linear-gradient(135deg,#0f172a,#1e3a8a);color:#fff;border:0}.pcard .muted{color:#cbd5e1}
+.pch{display:flex;justify-content:space-between;align-items:center;gap:10px}.pch small{display:block;color:#93c5fd;font-size:12px}.pch b{font-size:18px}
+.pbig{font-size:28px;font-weight:800;background:#fff;border-radius:12px;padding:6px 12px}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.pgrid>div{background:#ffffff14;border-radius:10px;padding:10px}.pgrid span{display:block;font-size:12px;color:#bfdbfe}.pgrid b{font-size:17px}
+.plist{margin-top:10px;display:flex;flex-direction:column;gap:6px}.plist>div{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#fff;color:#0f172a;border-radius:10px;padding:8px 10px}.plist i{font-style:normal;font-size:11px;background:#e0e7ff;color:#3730a3;border-radius:6px;padding:1px 6px}.plist small{color:#64748b}
+.pmonth{margin-top:10px;border-top:1px solid #ffffff33;padding-top:8px;font-size:14px}.pmonth span{color:#93c5fd;margin-right:6px}.pmonth em{font-style:normal;background:#fff;border-radius:6px;padding:0 6px}
 .stat{background:#f8fafc;border-radius:10px;padding:10px}
 .stat span{display:block;font-size:12px;color:#64748b}.stat b{font-size:18px}
 .statbtn{background:#4f46e5;border:0;text-align:left;font:inherit;color:inherit;cursor:pointer;box-shadow:0 1px 2px #0001}.statbtn:active{background:#4338ca}.statbtn span{color:#e0e7ff!important}.statbtn b{color:#fff!important;font-size:22px}.statbtn i{display:block;font-style:normal;font-size:12px;color:#e0e7ff;margin-top:2px}.stats .statbtn{padding:14px 12px}.statbtn.light{background:#eef2ff;border:1px solid #c7d2fe}.statbtn.light:active{background:#d6e5f8}.statbtn.light span{color:#312e81!important;font-weight:600}.statbtn.light b{color:#4f46e5!important;font-size:19px}.statbtn.light i{color:#4f46e5}.statbtn small.sub{display:block;font-size:12px;color:#312e81;margin-top:2px;line-height:1.4}
@@ -1247,6 +1253,20 @@ const _bottomNav=bottomNav;bottomNav=function(){if(!isStaff())return _bottomNav(
 const _QA=QA;QA=function(){const a=_QA();return isStaff()?a.filter(x=>/wasooli|sale/.test(x.go)):a};
 const _sideMenu=sideMenu;sideMenu=function(){if(!isStaff())return _sideMenu();const it=(t,ic,l)=>`<button class="mitem ${tab===t?'on':''}" onclick="sheetGo('${t}')"><span>${ic}</span>${l}</button>`;
  $('sheet').innerHTML=`<h2>☰ Menu</h2><p class="muted">${esc(db.settings.shop)} · ${esc(whoName())} (Staff)</p><div class="mlist">${it('home','👤','My Account')}${it('wasooli','💰','Receive Instalment')}${it('sale','🛒','Cash Sale')}${it('stock','📦','Stock')}<a class="mitem" href="../" style="text-decoration:none"><span>🏠</span>Qureshi Software Hub</a><button class="mitem" onclick="closeM();logout()"><span>🚪</span>Logout</button></div><button class="btn sec full" onclick="closeM()">Close</button>`;$('modal').classList.add('show')};
+// ---------- Malik ka "Aaj ka munafa" card (Irum, 7 Dec) ----------
+function profitData(from,to){const inR=d=>d&&d>=from&&d<=to;const rows=[];let sale=0,cost=0,mob=0,acc=0;
+ db.sales.filter(x=>inR(x.date)).forEach(x=>{const sub=(x.items||[]).reduce((a,i)=>a+i.qty*i.price,0)||1;(x.items||[]).forEach(i=>{const v=i.qty*i.price*(x.total/sub),c=i.qty*(i.cost||0);sale+=v;cost+=c;if(i.mobId)mob+=i.qty;else acc+=i.qty;rows.push({n:String(i.name).replace(/\s*\(\d{15}\)$/,''),t:'Cash',q:i.qty,c,v})})});
+ let qs=0,qc=0,qn=0,adv=0;db.plans.filter(p=>inR(p.date)&&!p.old).forEach(p=>{qn++;qs+=+p.total||0;qc+=+p.cost||0;adv+=+p.advance||0;rows.push({n:p.item,t:'Qist',q:1,c:+p.cost||0,v:+p.total||0})});
+ let coll=0;db.plans.forEach(p=>(p.payments||[]).forEach(x=>{if(inR(x.date))coll+=x.amount+(x.fine||0)}));
+ return{sale,cost,profit:sale-cost,mob,acc,qn,qs,qc,qprofit:qs-qc,adv,coll,rows}}
+function profitCard(){if(!isOwner())return'';const t=today(),m=t.slice(0,7)+'-01',D=profitData(t,t),M=profitData(m,t);
+ const pc=v=>v>=0?'#16a34a':'#dc2626';
+ return`<div class="card pcard"><div class="pch"><div><small>Aaj ka hisaab</small><b>Aaj ka munafa</b></div><div class="pbig" style="color:${pc(D.profit+D.qprofit)}">${rs(D.profit+D.qprofit)}</div></div>
+ <div class="pgrid"><div><span>Bike</span><b>${D.mob+D.qn} mobile${D.acc?' · '+D.acc+' cheezein':''}</b></div><div><span>Khareed (kitne ke aaye)</span><b>${rs(D.cost+D.qc)}</b></div><div><span>Bikri (kitne ke gaye)</span><b>${rs(D.sale+D.qs)}</b></div><div><span>Munafa</span><b style="color:${pc(D.profit+D.qprofit)}">${rs(D.profit+D.qprofit)}</b></div></div>
+ ${D.qn?`<p class="muted" style="margin:6px 0 0">Qist par ${D.qn} mobile: advance mila ${rs(D.adv)}, munafa qiston ke saath aayega.</p>`:''}${D.coll?`<p class="muted" style="margin:4px 0 0">Aaj qist wasooli: <b>${rs(D.coll)}</b></p>`:''}
+ ${D.rows.length?`<div class="plist">${D.rows.map(r=>`<div><span><b>${esc(r.n)}</b>${r.q>1?' ×'+r.q:''} <i>${r.t}</i><br><small>${rs(r.c)} → ${rs(r.v)}</small></span><b style="color:${pc(r.v-r.c)}">${r.v-r.c>=0?'+':''}${rs(r.v-r.c)}</b></div>`).join('')}</div>`:'<p class="muted" style="margin:8px 0 0">Aaj abhi koi sale nahi hui.</p>'}
+ <div class="pmonth"><span>Is mahine</span><b>${M.mob+M.qn} mobile · bikri ${rs(M.sale+M.qs)} · munafa <em style="color:${pc(M.profit+M.qprofit)}">${rs(M.profit+M.qprofit)}</em></b></div></div>`}
+{const _hp=views.home;views.home=()=>{_hp();if(!isOwner())return;const q=document.querySelector('#main .quick');const h=profitCard();if(q)q.insertAdjacentHTML('afterend',h);else $('main').insertAdjacentHTML('afterbegin',h)}}
 const _home2=views.home;views.home=()=>{if(!isStaff())return _home2();
  const me=whoName(),t=today(),mo=t.slice(0,7);const P=[];db.plans.forEach(p=>(p.payments||[]).forEach(x=>{if(x.by===me)P.push({p,x})}));const S=db.sales.filter(s=>s.by===me);
  const sum=a=>a.reduce((s,o)=>s+(o.x?o.x.amount+(o.x.fine||0):o.total),0);const pt=P.filter(o=>o.x.date===t),pm=P.filter(o=>(o.x.date||'').startsWith(mo)),st=S.filter(s=>s.date===t),sm=S.filter(s=>(s.date||'').startsWith(mo));

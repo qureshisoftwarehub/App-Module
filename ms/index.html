@@ -313,7 +313,7 @@ views.sale=()=>{
   $('main').innerHTML=`<div class="card"><h2>🛒 Cash sale</h2>
    <div class="steps"><span>1</span> Cheez dhoondein &nbsp; <span>2</span> Tadaad / qeemat theek karein &nbsp; <span>3</span> Mukammal dabayein</div>
    <label>Kya bechna hai? Naam, model ya IMEI likhein</label>
-   ${pickerHtml('cs','Jaise: charger, cover, Spark 20 ...',`<button class="btn sec" onclick="scan(v=>{const m=db.mobiles.find(x=>x.status==='stock'&&x.imei===v.replace(/\\D/g,''));if(m)saleAdd({m});else alert('Ye IMEI stock mein nahi mila: '+v)})">📷</button>`)}
+   ${pickerHtml('cs','Jaise: charger, cover, Spark 20 ...',`<button class="btn sec" onclick="scan(v=>{const m=db.mobiles.find(x=>x.status==='stock'&&x.imei===v.replace(/\\D/g,''));if(m)saleAdd({m});else alert('Ye IMEI stock mein nahi mila: '+v+tacHint(v))})">📷</button>`)}
    <div id="cartbox"></div></div>
    <div class="card"><h2>Aaj ki sales</h2>${db.sales.filter(s=>s.date===today()).reverse().map(s=>`<div class="item"><div>${s.items.map(i=>esc(i.name)).join(', ')}<br><span class="muted">${esc(s.by)}</span></div><div><b>${rs(s.total)}</b> <button class="btn sec sm" onclick="saleReceipt('${s.id}')">Receipt</button></div></div>`).join('')||'<p class="muted">Koi nahi</p>'}</div>`;
   PK.cs={source:q=>!q?[]:[...(HIDE_ACC?[]:db.accessories).filter(a=>a.qty>0&&a.name.toLowerCase().includes(q)).map(a=>({label:a.name,sub:'Stock: '+a.qty+' · '+rs(a.price),a})),...mobSource(q)],
@@ -440,7 +440,7 @@ views.stock=()=>{
   <label>Dabbe ka barcode (EAN) — scan karein</label><div class="scanrow"><input id="m_e" inputmode="numeric" value="${esc(mf.e)}" onchange="eanLookup()" onkeydown="if(event.key==='Enter'){eanLookup();$('m_i').focus()}"><button class="btn sec" onclick="scan(v=>{$('m_e').value=v;eanLookup()})">📷 Scan</button></div>
   <p class="muted" id="m_info"></p>
   <label>Model (RAM/storage/colour ke saath)</label><input id="m_m" value="${esc(mf.m)}" placeholder="Jaise: Tecno Spark 10 8/128 Black">
-  <label>IMEI — scan karein</label><div class="scanrow"><input id="m_i" inputmode="numeric" onkeydown="if(event.key==='Enter')addMob()"><button class="btn sec" onclick="scan(v=>{$('m_i').value=v},true)">📷 Scan</button></div>
+  <label>IMEI — scan karein</label><div class="scanrow"><input id="m_i" inputmode="numeric" oninput="tacLookup()" onkeydown="if(event.key==='Enter')addMob()"><button class="btn sec" onclick="scan(v=>{$('m_i').value=v;tacLookup()},true)">📷 Scan</button></div>
   <div class="row"><div><label>Khareed qeemat</label><input id="m_c" type="number" value="${mf.c||''}"></div><div><label>Cash qeemat</label><input id="m_p" type="number" value="${mf.p||''}"></div></div>${dealerFields('m',mf.dl,mf.pm)}
   <button class="btn" onclick="addMob()">Add</button> <button class="btn sec" onclick="mf={};views.stock()">Form saaf</button>
   <p class="muted">Ek hi model ke kai mobile: Add ke baad sirf agla IMEI scan karte jayein.</p></div>`:''}<div class="card"><h2>Mobiles (stock mein)</h2>${db.mobiles.filter(m=>m.status==='stock').map(m=>`<div class="item"><div><b>${esc(m.model)}</b><br><span class="muted">IMEI ${esc(m.imei)} · ${rs(m.price)}${o?' · khareed '+rs(m.cost):''}</span></div>${o?`<div><button class="btn sec sm" onclick="editMob('${m.id}')">Edit</button><button class="btn red sm" onclick="delMob('${m.id}')">x</button></div>`:''}</div>`).join('')||'<p class="muted">Khali</p>'}
@@ -462,14 +462,22 @@ function editMob(id){const m=db.mobiles.find(x=>x.id===id);
  <button class="btn full" onclick="saveMobEdit('${id}')">Save karein</button><button class="btn sec full" onclick="closeM()">Wapas</button>`;$('modal').classList.add('show')}
 function saveMobEdit(id){const m=db.mobiles.find(x=>x.id===id);const imei=val('em_i').replace(/\D/g,''),model=val('em_m'),ean=val('em_e');if(!model||!imei)return alert('Model aur IMEI zaroori hain');
  if(db.mobiles.some(x=>x.id!==id&&x.imei===imei))return alert('Ye IMEI pehle se stock mein hai');if(imei.length!==15&&!confirm('IMEI 15 number ka hota hai, ye '+imei.length+' ka hai. Phir bhi save karein?'))return;
- m.model=model;m.imei=imei;m.ean=ean;m.cost=num('em_c');m.price=num('em_p');if(ean)db.models[ean]={name:model,cost:m.cost,price:m.price};save();closeM();toast('Save ho gaya');views.stock()}
+ m.model=model;m.imei=imei;m.ean=ean;m.cost=num('em_c');m.price=num('em_p');if(ean)db.models[ean]={name:model,cost:m.cost,price:m.price};tacSave(imei,model,m.cost,m.price);save();closeM();toast('Save ho gaya');views.stock()}
 function delAcc(id){if(confirm('Delete karein?')){db.accessories=db.accessories.filter(a=>a.id!==id);save();views.stock()}}
+// IMEI ke pehle 8 hindse (TAC) = model ki pehchaan. App har naye mobile se seekhti hai.
+function tacKey(imei){const d=String(imei||'').replace(/\D/g,'');return d.length>=8?'tac:'+d.slice(0,8):null}
+function tacFind(imei){const k=tacKey(imei);if(!k)return null;if(db.models[k]&&db.models[k].name)return db.models[k];const p=k.slice(4);const m=[...db.mobiles].reverse().find(x=>x.model&&String(x.imei||'').startsWith(p));return m?{name:m.model,cost:m.cost,price:m.price}:null}
+function tacSave(imei,name,cost,price){const k=tacKey(imei);if(k&&name)db.models[k]={name,cost:cost||0,price:price||0}}
+function tacLookup(){const v=val('m_i').replace(/\D/g,'');if(v.length<8)return;const f=tacFind(v);if(!f)return;
+ if(!val('m_m')){$('m_m').value=f.name;if(f.cost&&!val('m_c'))$('m_c').value=f.cost;if(f.price&&!val('m_p'))$('m_p').value=f.price;$('m_info').textContent='✔ IMEI se pehchana gaya: '+f.name}
+ else if(val('m_m')!==f.name)$('m_info').textContent='IMEI ke hisaab se ye model lagta hai: '+f.name}
+function tacHint(v){const f=tacFind(v);return f?'\n(IMEI ke hisaab se ye model hai: '+f.name+')':''}
 function eanLookup(){const e=val('m_e');const m=db.models[e];if(e&&m){$('m_m').value=m.name;if(m.cost)$('m_c').value=m.cost;if(m.price)$('m_p').value=m.price;$('m_info').textContent='✔ Pehchana gaya: '+m.name}else if(e){$('m_info').textContent='Naya barcode — model ka naam likhein, agli dafa khud aa jaye ga';$('m_m').focus()}}
 function addMob(){const imei=val('m_i').replace(/\D/g,''),model=val('m_m'),ean=val('m_e');if(!model||!imei)return alert('Model aur IMEI zaroori hain');if(imei.length!==15&&!confirm('IMEI 15 number ka hota hai, ye '+imei.length+' ka hai. Phir bhi save karein?'))return;if(db.mobiles.some(m=>m.imei===imei))return alert('Ye IMEI pehle se stock mein hai');
- db.mobiles.push({id:uid(),model,imei,ean,cost:num('m_c'),price:num('m_p'),status:'stock',added:today()});if(ean)db.models[ean]={name:model,cost:num('m_c'),price:num('m_p')};
+ db.mobiles.push({id:uid(),model,imei,ean,cost:num('m_c'),price:num('m_p'),status:'stock',added:today()});if(ean)db.models[ean]={name:model,cost:num('m_c'),price:num('m_p')};tacSave(imei,model,num('m_c'),num('m_p'));
  dealerBuy(val('m_dl'),num('m_c'),val('m_pm'),model+' · '+imei);
  mf={e:ean,m:model,c:num('m_c'),p:num('m_p'),dl:val('m_dl'),pm:val('m_pm')};save();toast('Add ho gaya: '+imei);views.stock();setTimeout(()=>$('m_i')?.focus(),50)}
-function pickImei(sel,v){v=(v||'').replace(/\D/g,'');const m=db.mobiles.find(x=>x.status==='stock'&&x.imei===v);if(!m)return alert('Ye IMEI stock mein nahi mila: '+v);if(PK[sel])pkChoose(sel,{id:m.id,label:m.model,sub:'IMEI '+m.imei+' · '+rs(m.price),m});else $(sel).value=m.id;toast(m.model)}
+function pickImei(sel,v){v=(v||'').replace(/\D/g,'');const m=db.mobiles.find(x=>x.status==='stock'&&x.imei===v);if(!m)return alert('Ye IMEI stock mein nahi mila: '+v+tacHint(v));if(PK[sel])pkChoose(sel,{id:m.id,label:m.model,sub:'IMEI '+m.imei+' · '+rs(m.price),m});else $(sel).value=m.id;toast(m.model)}
 function delMob(id){if(confirm('Delete karein?')){db.mobiles=db.mobiles.filter(m=>m.id!==id);save();views.stock()}}
 
 // Reports (owner)
@@ -594,7 +602,8 @@ function loadDemo(){
  const T=today(),D=k=>{const d=pd(T);d.setDate(d.getDate()+k);return ymd(d)};
  db.accessories=[['Type-C fast charger',25,450,800],['iPhone charger 20W',8,1200,2000],['Handsfree (wired)',40,150,350],['Bluetooth earbuds',12,1800,3200],['Back cover (mix)',60,120,350],['Tempered glass',80,60,250],['Power bank 10000mAh',6,2500,4000],['Data cable (Type-C)',3,120,300]].map(([name,qty,cost,price])=>({id:uid(),name,qty,cost,price}));
  const im=n=>'3567'+String(80000000000+n*7919).slice(0,11);
- const mk=(model,n,cost,price,ean)=>({id:uid(),model,imei:im(n),ean,cost,price,status:'stock',added:D(-20)});
+ const imT=(model,n)=>{const t={Tecno:'35123401',Infinix:'35234502',Samsung:'35345603',Redmi:'86456704',Vivo:'86567805'}[model.split(' ')[0]]||'35999900';const b=t+String(1000000+n*7919).slice(-6);let x=0;for(let i=0;i<14;i++){let d=+b[13-i];if(i%2===0){d*=2;if(d>9)d-=9}x+=d}return b+((10-x%10)%10)};
+ const mk=(model,n,cost,price,ean)=>({id:uid(),model,imei:imT(model,n),ean,cost,price,status:'stock',added:D(-20)});
  db.models={'6941059600011':{name:'Tecno Spark 20 8/128 Black',cost:31000,price:35500},'6941059600028':{name:'Infinix Hot 40i 8/128 Blue',cost:28500,price:32500},'8806095000034':{name:'Samsung Galaxy A15 6/128 Black',cost:44000,price:49000},'6934177700041':{name:'Redmi 13C 6/128 Green',cost:30000,price:34000},'6932169300058':{name:'Vivo Y03 4/64 Gold',cost:23500,price:27000}};
  const st=[['Tecno Spark 20 8/128 Black',1,31000,35500,'6941059600011'],['Tecno Spark 20 8/128 Black',2,31000,35500,'6941059600011'],['Infinix Hot 40i 8/128 Blue',3,28500,32500,'6941059600028'],['Samsung Galaxy A15 6/128 Black',4,44000,49000,'8806095000034'],['Redmi 13C 6/128 Green',5,30000,34000,'6934177700041'],['Vivo Y03 4/64 Gold',6,23500,27000,'6932169300058']];
  db.mobiles=st.map(a=>mk(...a));

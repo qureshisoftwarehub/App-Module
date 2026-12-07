@@ -1,7 +1,8 @@
 <!DOCTYPE html>
-<html lang="ur">
+<html lang="en" translate="no" class="notranslate">
 <head>
 <meta charset="UTF-8">
+<meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mobile Shop &amp; Installment · Qureshi Software Hub</title>
 <meta name="theme-color" content="#4f46e5">
@@ -66,12 +67,12 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 4px;b
 .modal{position:fixed;inset:0;background:#0007;display:none;align-items:flex-end;justify-content:center;z-index:20}
 .modal.show{display:flex}
 .sheet{background:#fff;width:100%;max-width:760px;max-height:92vh;overflow:auto;border-radius:16px 16px 0 0;padding:16px}
-#receipt{font-family:monospace;font-size:14px;border:1px dashed #94a3b8;padding:12px;border-radius:8px;white-space:pre-wrap}
+#receipt{border:1px dashed #94a3b8;padding:8px;border-radius:8px;background:#fff;text-align:center}#receipt img{display:block;width:100%;max-width:384px;margin:0 auto;image-rendering:auto}
 .login{max-width:380px;margin:60px auto}
 .scanrow{display:flex;gap:6px;align-items:center}.scanrow input,.scanrow select{flex:1}.scanrow .btn{margin:0;flex:0 0 auto}
 #scanbox video,#scanbox>div#sr{width:100%;border-radius:10px;background:#000}.scanframe{position:absolute;left:5%;right:5%;top:30%;bottom:30%;border:3px solid #22c55e;border-radius:10px;box-shadow:0 0 0 9999px #0007;pointer-events:none}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:10px 16px;border-radius:20px;display:none;z-index:30}
-@media print{body *{visibility:hidden}#receipt,#receipt *{visibility:visible}#receipt{position:absolute;left:0;top:0;border:0;width:80mm}}
+@media print{body *{visibility:hidden}#receipt,#receipt *{visibility:visible}#receipt{position:absolute;left:0;top:0;border:0;width:72mm;padding:0}#receipt img{max-width:none;width:100%}}
 
 
 header{background:linear-gradient(120deg,#4f46e5,#7c3aed)!important;box-shadow:0 2px 10px #4f46e544}
@@ -330,20 +331,23 @@ function cartPrice(i,v){cart[i].price=parseFloat(v)||0;renderTotals()}
 function renderTotals(){const sub=cart.reduce((a,c)=>a+c.price*c.qty,0),d=num('c_disc');const e=$('c_tot');if(e)e.textContent=rs(sub-d)}
 function renderCart(focusLast){const b=$('cartbox');if(!b)return;
   if(!cart.length){b.innerHTML='<div class="empty">Bill abhi khali hai. Upar likh kar cheez chunein.</div>';return}
-  const disc=$('c_disc')?.value||0,ph=$('c_ph')?.value||'';
+  const disc=$('c_disc')?.value||0,ph=$('c_ph')?.value||'',nm=$('c_nm')?.value||'';
   b.innerHTML=`<h3>Bill</h3>${cart.map((c,i)=>`<div class="cartrow"><div class="cn"><b>${esc(c.name)}</b>${c.manual?' <span class="tag">haath se</span>':''}<button class="x" onclick="cart.splice(${i},1);renderCart()">✕</button></div>
    <div class="cq">${c.mobId?'<span class="muted">1 mobile</span>':`<button onclick="cartQty(${i},-1)">−</button><b>${c.qty}</b><button onclick="cartQty(${i},1)">+</button>`}
    <span class="muted">x</span><input type="number" id="cp_${i}" value="${c.price||''}" placeholder="Qeemat" oninput="cartPrice(${i},this.value)"></div></div>`).join('')}
-   <div class="row"><div><label>Discount (Rs)</label><input id="c_disc" type="number" value="${disc}" oninput="renderTotals()"></div><div><label>Customer phone (WhatsApp ke liye)</label><input id="c_ph" inputmode="tel" value="${esc(ph)}"></div></div>
+   <div class="row"><div><label>Discount (Rs)</label><input id="c_disc" type="number" value="${disc}" oninput="renderTotals()"></div><div><label>Customer phone (WhatsApp ke liye)</label><input id="c_ph" inputmode="tel" value="${esc(ph)}"></div></div><label>Customer ka naam (bill par, zaroori nahi)</label><input id="c_nm" value="${esc(nm)}">
    <div class="totbar"><span>Total</span><b id="c_tot"></b></div><button class="btn full big" onclick="finishSale()">✔ Sale mukammal karein</button>`;
   renderTotals();if(focusLast)setTimeout(()=>$('cp_'+(cart.length-1))?.focus(),50)}
 function finishSale(){
   if(!cart.length)return alert('Bill khali hai');if(cart.some(c=>!(c.price>0)))return alert('Har cheez ki qeemat likhein');
   const disc=num('c_disc');const sub=cart.reduce((a,c)=>a+c.price*c.qty,0);
-  const s={id:uid(),date:today(),items:cart,total:sub-disc,discount:disc,cost:cart.reduce((a,c)=>a+c.cost*c.qty,0),by:whoName(),phone:val('c_ph')};
-  cart.forEach(c=>{if(c.accId){db.accessories.find(a=>a.id===c.accId).qty-=c.qty}if(c.mobId){const m=db.mobiles.find(x=>x.id===c.mobId);m.status='sold';m.soldTo='Cash sale'}});
-  db.sales.push(s);cart=[];save();views.sale();saleReceipt(s.id);
-}
+  const s={id:uid(),date:today(),items:cart.map(c=>({...c})),total:sub-disc,discount:disc,cost:cart.reduce((a,c)=>a+c.cost*c.qty,0),by:whoName(),phone:val('c_ph'),cname:val('c_nm'),time:new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})};
+  window._pendSale=s;showReceipt(saleText(s),s.phone);}
+function saleSave(){const s=window._pendSale;if(!s)return;
+  for(const c of s.items){if(c.accId){const a=db.accessories.find(x=>x.id===c.accId);if(!a||a.qty<c.qty)return alert('Stock kam hai: '+c.name)}if(c.mobId){const m=db.mobiles.find(x=>x.id===c.mobId);if(!m||m.status!=='stock')return alert('Ye mobile ab stock mein nahi: '+c.name)}}
+  s.items.forEach(c=>{if(c.accId){db.accessories.find(a=>a.id===c.accId).qty-=c.qty}if(c.mobId){const m=db.mobiles.find(x=>x.id===c.mobId);m.status='sold';m.soldTo=s.cname||'Cash sale'}});
+  db.sales.push(s);cart=[];window._pendSale=null;save();closeM();toast('Sale save ho gayi ✔');views.sale();}
+function saleBack(){window._pendSale=null;closeM();}
 
 // Instalment sale
 views.qist=()=>{
@@ -679,6 +683,8 @@ function drawReceipt(text){
   for(let raw of lines){
     const t=raw.replace(/\s+$/,'');
     if(/^-{5,}$/.test(t)){L.push({sep:1});headerDone=true;continue}
+    if(/^={5,}$/.test(t)){L.push({sep:2});headerDone=true;continue}
+    if(/^\* /.test(t)){L.push({t:t.slice(2),b:1});continue}
     if(!t){L.push({t:''});continue}
     if(first){L.push({t,c:1,b:1,big:1});first=false;continue}
     if(!headerDone){L.push({t,c:1});continue}
@@ -697,7 +703,7 @@ function drawReceipt(text){
   const lh=34,H=out.length*lh+pad*2+20,cv=document.createElement('canvas');cv.width=W;cv.height=H;
   const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,W,H);g.fillStyle='#000';g.textBaseline='middle';
   out.forEach((l,i)=>{const y=pad+i*lh+lh/2;
-    if(l.sep){g.fillRect(pad,y-1,W-pad*2,2);return}
+    if(l.sep===2){g.fillRect(pad,y-3,W-pad*2,2);g.fillRect(pad,y+1,W-pad*2,2);return}if(l.sep){for(let x=pad;x<W-pad;x+=10)g.fillRect(x,y-1,6,2);return}
     g.font=fontOf(l);
     if(l.c){g.textAlign='center';g.fillText(l.t,W/2,y,W-pad*2)}
     else{g.textAlign='left';g.fillText(l.t,pad,y,l.r?W*0.5:W-pad*2);if(l.r){g.textAlign='right';g.fillText(l.r,W-pad,y,W*0.5-pad)}}});
@@ -714,21 +720,27 @@ function toRaster(cv){
 }
 const BT_SVC=["000018f0-0000-1000-8000-00805f9b34fb","0000ff00-0000-1000-8000-00805f9b34fb","e7810a71-73ae-499d-8c15-faa9aef0c3f2","49535343-fe7d-4ae5-8fa9-9fafd205e455","0000ffe0-0000-1000-8000-00805f9b34fb","0000fee7-0000-1000-8000-00805f9b34fb"];
 let btDev=null,btChar=null;const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-async function connectPrinter(){
+async function connectPrinter(fresh){
+  if(fresh){try{btDev&&btDev.gatt.connected&&btDev.gatt.disconnect()}catch(e){}btDev=null;btChar=null}
   if(btChar&&btDev&&btDev.gatt.connected)return;
   if(!navigator.bluetooth)throw new Error(tr('Is browser mein Bluetooth nahi chalta. Android par Chrome use karein.'));
-  if(!btDev)btDev=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:BT_SVC});
-  const s=await btDev.gatt.connect();
+  if(!btDev){btDev=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:BT_SVC});btDev.addEventListener('gattserverdisconnected',()=>{btChar=null})}
+  let s=null;for(let k=0;k<3&&!s;k++){try{s=await btDev.gatt.connect()}catch(e){if(k===2)throw e;await sleep(600)}}
   for(const svc of await s.getPrimaryServices())for(const c of await svc.getCharacteristics())if(c.properties.write||c.properties.writeWithoutResponse){btChar=c;return}
   throw new Error(tr('Printer ka write port nahi mila'));
 }
 async function btSend(d){for(let i=0;i<d.length;i+=100){const c=d.slice(i,i+100);if(btChar.properties.writeWithoutResponse)await btChar.writeValueWithoutResponse(c);else await btChar.writeValue(c);await sleep(25)}}
-async function thermalPrint(){
-  try{toast('Printer se jud raha hai...');await connectPrinter();await btSend(new Uint8Array([0x1b,0x40]));
-    for(const part of toRaster(drawReceipt(window._rt)))await btSend(part);
-    await btSend(new Uint8Array([0x1b,0x64,5]));toast('Print ho gaya ✔');
-  }catch(e){btChar=null;alert(e&&e.name==='NotFoundError'?tr('Printer chuna nahi gaya'):tr('Print nahi hua:')+' '+(e.message||e))}
+function escposBytes(){const parts=[new Uint8Array([0x1b,0x40]),...toRaster(drawReceipt(window._rt)),new Uint8Array([0x1b,0x64,5])];let n=0;parts.forEach(p=>n+=p.length);const a=new Uint8Array(n);let o=0;parts.forEach(p=>{a.set(p,o);o+=p.length});return a}
+function rawbtPrint(){const a=escposBytes();let b='';for(let i=0;i<a.length;i+=8192)b+=String.fromCharCode.apply(null,a.subarray(i,i+8192));closeM();location.href='rawbt:base64,'+btoa(b)}
+function printFail(msg){$('sheet').innerHTML=`<h2>🖨️ Print nahi hua</h2><p class="muted">${esc(msg)}</p>
+ <p><b>Ye karein:</b><br>1. Printer ON ho aur phone ka Bluetooth aur Location ON ho<br>2. "Dobara printer chunein" dabayein aur list se printer chunein<br>3. Printer list mein na aaye to wo purane qisam ka (Classic Bluetooth) hai: Play Store se <b>RawBT</b> app install kar ke usay printer se jor lein, phir "RawBT se print" dabayein</p>
+ <button class="btn" onclick="thermalPrint(true)">🔄 Dobara printer chunein</button><button class="btn sec" onclick="rawbtPrint()">RawBT se print</button><button class="btn sec" onclick="showReceipt(window._rt,window._pendSale?window._pendSale.phone:'')">Wapas bill</button>`;$('modal').classList.add('show')}
+async function thermalPrint(fresh){
+  try{toast('Printer se jud raha hai...');await connectPrinter(fresh);
+    await btSend(escposBytes());toast('Print ho gaya ✔');if(window._pendSale)saleSave();
+  }catch(e){btChar=null;if(e&&e.name==='NotFoundError'){toast(tr('Printer chuna nahi gaya'));return}btDev=null;printFail(tr('Printer se rabta nahi hua:')+' '+(e&&e.message||e))}
 }
+
 
 
 // ---------- Photos (IndexedDB) ----------
@@ -805,15 +817,18 @@ async function iqrarnama(pid){const p=db.plans.find(x=>x.id===pid),c=cust(p.cust
  const w=window.open('','_blank');if(!w)return alert('Popup band hai. Browser mein popup allow karein.');w.document.write(html);w.document.close()}
 
 // ---------- Receipts ----------
-function head(){const s=db.settings;return`${s.shop}\n${s.address||''}${s.phone?'\nPh: '+s.phone:''}\n--------------------------------\n`}
+function head(){const s=db.settings;return`${s.shop}${s.address?'\n'+s.address:''}${s.phone?'\nPh: '+s.phone:''}\n================================\n`}
 function payReceipt(p,x){const c=cust(p.customerId);return head()+`QIST RECEIPT\nTareekh: ${fmtD(x.date)}\nCustomer: ${c.name}\nPhone: ${c.phone}\nCheez: ${p.item}\n--------------------------------\nQist ada: ${rs(x.amount)}${x.fine?'\nLate jurmana: '+rs(x.fine):''}\nKul ada (is dafa): ${rs(x.amount+(x.fine||0))}\n--------------------------------\nAb tak ada: ${rs(paidTotal(p))}\nBaqi: ${rs(remaining(p))}${nextDue(p)?'\nAgli qist: '+fmtD(nextDue(p).due)+' - '+rs(nextDue(p).amount-nextDue(p).paid):'\nAccount MUKAMMAL'}\n\nShukriya!`}
 function planReceipt(p,title){const c=cust(p.customerId);return head()+`${title.toUpperCase()}\nTareekh: ${fmtD(today())}\nCustomer: ${c.name}\nPhone: ${c.phone}\nCheez: ${p.item}\n--------------------------------\nKul qeemat: ${rs(p.total)}\n${p.old?'Pehle ada: '+rs(p.openingPaid):'Advance: '+rs(p.advance)}\nAb tak ada: ${rs(paidTotal(p))}\nBaqi: ${rs(remaining(p))}\n--------------------------------\n${p.schedule.map(s=>`${String(s.no).padStart(2)}. ${fmtD(s.due)}  ${rs(s.amount)}  ${s.paid>=s.amount?'ADA':''}`).join('\n')}\n\nShukriya!`}
-function saleReceipt(id){const s=db.sales.find(x=>x.id===id);showReceipt(head()+`CASH BILL\nTareekh: ${fmtD(s.date)}\n--------------------------------\n${s.items.map(i=>`${i.name}\n  ${i.qty} x ${rs(i.price)} = ${rs(i.qty*i.price)}`).join('\n')}\n--------------------------------${s.discount?'\nDiscount: '+rs(s.discount):''}\nKUL: ${rs(s.total)}\n\nShukriya!`,s.phone)}
+function saleReceipt(id){const s=db.sales.find(x=>x.id===id);showReceipt(saleText(s),s.phone)}
+function saleText(s){const it=i=>{const m=String(i.name).match(/^(.*?)\s*\((\d{15})\)$/);return`* ${m?m[1]:i.name}${m?'\nIMEI: '+m[2]:''}\n${i.qty} x ${rs(i.price)}: ${rs(i.qty*i.price)}`};
+ return head()+`CASH BILL\nDate: ${fmtD(s.date)}${s.time?'  '+s.time:''}${s.cname?'\nCustomer: '+s.cname:''}${s.phone?'\nPhone: '+s.phone:''}\n--------------------------------\n${s.items.map(it).join('\n\n')}\n--------------------------------${s.discount?'\nSub total: '+rs(s.total+s.discount)+'\nDiscount: -'+rs(s.discount):''}\nTOTAL: ${rs(s.total)}\n--------------------------------\nShukriya! Dobara tashreef layein`}
 function waNum(p){p=(p||'').replace(/\D/g,'');if(p.startsWith('0'))p='92'+p.slice(1);return p}
 function showReceipt(text,phone){
-  text=tr(text);$('sheet').innerHTML=`<div id="receipt">${esc(text)}</div>
+  text=tr(text);let img='';try{img=drawReceipt(text).toDataURL('image/png')}catch(e){}
+  $('sheet').innerHTML=`<div id="receipt" class="notranslate" translate="no">${img?`<img src="${img}" alt="Bill">`:`<pre style="text-align:left;white-space:pre-wrap;font-family:monospace">${esc(text)}</pre>`}</div>
   <label>WhatsApp number</label><input id="wa_n" inputmode="tel" value="${esc(phone||'')}">
-  <button class="btn" onclick="thermalPrint()">🖨️ Thermal</button><button class="btn sec" onclick="window.print()">Print</button><button class="btn wa" onclick="sendWa()">WhatsApp</button><button class="btn sec" onclick="closeM()">Band karein</button>`;
+  <button class="btn" onclick="thermalPrint()">🖨️ Thermal</button><button class="btn sec" onclick="thermalPrint(true)" title="Naya printer chunein ya dobara jodein">🔄 Printer badlein</button><button class="btn sec" onclick="window.print();if(window._pendSale)saleSave()">Print</button><button class="btn wa" onclick="sendWa()">WhatsApp</button>${window._pendSale?`<button class="btn full big" style="background:#16a34a" onclick="saleSave()">✔ Save karein</button><button class="btn sec full" onclick="saleBack()">← Wapas (bill badlein)</button><p class="muted" style="text-align:center">Bill abhi save nahi hua. WhatsApp se save nahi hota. Print karne par ya "Save karein" dabane par sale save hogi aur stock se mobile kam hoga.</p>`:`<button class="btn sec" onclick="closeM()">Band karein</button>`}`;
   window._rt=text;$('modal').classList.add('show');
 }
 function sendWa(){const n=waNum(val('wa_n'));window.open('https://wa.me/'+n+'?text='+encodeURIComponent(window._rt),'_blank')}
@@ -867,7 +882,7 @@ function scanCaps(tr){scanTrack=tr;scanZ=1;if(!tr||!tr.getCapabilities)return;le
 async function scanTorch(){if(!scanTrack)return;scanTrack._t=!scanTrack._t;try{await scanTrack.applyConstraints({advanced:[{torch:scanTrack._t}]})}catch(e){}}
 async function scanZoom(){if(!scanTrack)return;const c=scanTrack.getCapabilities().zoom;scanZ=scanZ>=Math.min(3,c.max)?1:scanZ+1;try{await scanTrack.applyConstraints({advanced:[{zoom:Math.max(c.min,Math.min(scanZ,c.max))}]});$('sc_zoom').textContent='🔍 Zoom '+scanZ+'x'}catch(e){}}
 function stopScan(){clearTimeout(scanTimer);if(scanStream){scanStream.getTracks().forEach(t=>t.stop());scanStream=null}if(scanLib){scanLib.stop().catch(()=>{});scanLib=null}scanTrack=null;closeM()}
-function closeM(){$('modal').classList.remove('show')}
+function closeM(){if(window._pendSale&&$('sheet').querySelector('#receipt'))return toast('Pehle bill Save karein, ya "Wapas" dabayein');$('modal').classList.remove('show')}
 $('modal').addEventListener('click',e=>{if(e.target.id==='modal'){if(scanStream||scanLib)stopScan();else closeM()}});
 function cloudOn(){return !!(window.CL&&CL.cfg)}
 

@@ -690,6 +690,27 @@ function go(v) {
 document.querySelectorAll("[data-nav]").forEach((b) => b.addEventListener("click", () => go(b.dataset.nav)));
 document.querySelectorAll("[data-go-app]").forEach((b) => b.addEventListener("click", () => go(b.dataset.goApp)));
 
+// Back button (Irum, 7 Dec): app se bahar na nikle. Menu band, phir Home (dashboard), phir Qureshi Software Hub home
+{
+  const step = () => {
+    if ($("qdr").classList.contains("on")) { qDrawer(0); return true; }
+    const cur = ALL_VIEWS.find((v) => !$("view-" + v).hidden);
+    if (["add", "history", "settings"].includes(cur)) { go("dashboard"); return true; }
+    if ((cur === "setup" || cur === "review") && state.entries.some((e) => e.kind === "initial")) { go("dashboard"); return true; }
+    return false;
+  };
+  const guard = () => { try { history.pushState({ qshBack: 1 }, ""); } catch { /* */ } };
+  guard();
+  window.addEventListener("popstate", () => {
+    let done = false; try { done = step(); } catch { /* */ }
+    if (done) { guard(); return; }
+    let r = null; try { r = document.referrer ? new URL(document.referrer) : null; } catch { /* */ }
+    flushAll();
+    if (r && r.origin === location.origin && (r.pathname === "/" || r.pathname === "/index.html")) history.back();
+    else location.replace("../");
+  });
+}
+
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("../sw.js", { scope: "../" }).catch(() => {});
 
 start().catch((err) => hubMsg(L("Something went wrong", "Masla aa gaya"), friendly(err), [[L("Try again", "Dobara koshish"), () => location.reload()]]));

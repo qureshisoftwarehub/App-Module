@@ -1081,5 +1081,25 @@ render();
 hubBoot().catch(e=>{console.error(e);hubMsg("Masla aa gaya",String(e.message||e),'<button class="btn" onclick="location.reload()">Dobara koshish</button>')});
 </script>
 
+<script>
+/* Back button (Irum, 7 Dec): app se bahar na nikle. Pehle khula popup/menu band, phir pichhla/Home page, aakhir mein Qureshi Software Hub home */
+(function(){
+  function step(){
+    var ov=document.querySelectorAll(".overlay");if(ov.length){ov[ov.length-1].remove();return true}
+    var d=$("#qdr");if(d&&d.classList.contains("on")){qDrawer(0);return true}
+    if(loggedIn&&screen!=="home"){go("home");return true}
+    return false;
+  }
+  function guard(){try{history.pushState({qshBack:1},"")}catch(e){}}
+  guard();
+  addEventListener("popstate",function(){
+    var done=false;try{done=step()}catch(e){}
+    if(done){guard();return}
+    var r="";try{r=document.referrer?new URL(document.referrer):""}catch(e){}
+    if(r&&r.origin===location.origin&&(r.pathname==="/"||r.pathname==="/index.html"))history.back();
+    else location.replace("../");
+  });
+})();
+</script>
 </body>
 </html>

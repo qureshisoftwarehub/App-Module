@@ -1940,5 +1940,27 @@ function lockScreen(){try{if(sessionStorage.getItem('khata_unlocked')==='1')retu
 </script>
 <script src="platform.js"></script>
 <script>start();</script>
+<script>
+/* Back button (Irum, 7 Dec): app se bahar na nikle. Pehle khula popup/menu band, phir pichhla/Home page, aakhir mein Qureshi Software Hub home */
+(function(){
+  function step(){
+    var m=$("modal");if(m&&m.innerHTML.trim()){closeM();return true}
+    if($("drw")){closeDrawer();return true}
+    if(stack.length){back();return true}
+    var h=D.set.mode==="biz"?"bhome":"home";
+    if(tab!==h){tab=h;window.scrollTo(0,0);render();return true}
+    return false;
+  }
+  function guard(){try{history.pushState({qshBack:1},"")}catch(e){}}
+  guard();
+  addEventListener("popstate",function(){
+    var done=false;try{done=step()}catch(e){}
+    if(done){guard();return}
+    var r="";try{r=document.referrer?new URL(document.referrer):""}catch(e){}
+    if(r&&r.origin===location.origin&&(r.pathname==="/"||r.pathname==="/index.html"))history.back();
+    else location.replace("../");
+  });
+})();
+</script>
 </body>
 </html>

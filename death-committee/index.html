@@ -1401,5 +1401,25 @@ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();window._ins
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{});
 start();
 </script>
+<script>
+/* Back button (Irum, 7 Dec): app se bahar na nikle. Pehle khula popup/menu band, phir pichhla/Home page, aakhir mein Qureshi Software Hub home */
+(function(){
+  function step(){
+    var m=$("#modal");if(m&&m.classList.contains("on")&&localStorage.getItem("dc_lang")){closeM();return true}
+    var d=$("#drawer");if(d&&d.classList.contains("on")){drawer(0);return true}
+    if(CUR!=="home"){go("home");return true}
+    return false;
+  }
+  function guard(){try{history.pushState({qshBack:1},"")}catch(e){}}
+  guard();
+  addEventListener("popstate",function(){
+    var done=false;try{done=step()}catch(e){}
+    if(done){guard();return}
+    var r="";try{r=document.referrer?new URL(document.referrer):""}catch(e){}
+    if(r&&r.origin===location.origin&&(r.pathname==="/"||r.pathname==="/index.html"))history.back();
+    else location.replace("../");
+  });
+})();
+</script>
 </body>
 </html>

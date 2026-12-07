@@ -69,7 +69,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 4px;b
 #receipt{font-family:monospace;font-size:14px;border:1px dashed #94a3b8;padding:12px;border-radius:8px;white-space:pre-wrap}
 .login{max-width:380px;margin:60px auto}
 .scanrow{display:flex;gap:6px;align-items:center}.scanrow input,.scanrow select{flex:1}.scanrow .btn{margin:0;flex:0 0 auto}
-#scanbox video,#scanbox>div{width:100%;border-radius:10px;background:#000}
+#scanbox video,#scanbox>div#sr{width:100%;border-radius:10px;background:#000}.scanframe{position:absolute;left:5%;right:5%;top:30%;bottom:30%;border:3px solid #22c55e;border-radius:10px;box-shadow:0 0 0 9999px #0007;pointer-events:none}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:10px 16px;border-radius:20px;display:none;z-index:30}
 @media print{body *{visibility:hidden}#receipt,#receipt *{visibility:visible}#receipt{position:absolute;left:0;top:0;border:0;width:80mm}}
 
@@ -801,25 +801,55 @@ function showReceipt(text,phone){
   window._rt=text;$('modal').classList.add('show');
 }
 function sendWa(){const n=waNum(val('wa_n'));window.open('https://wa.me/'+n+'?text='+encodeURIComponent(window._rt),'_blank')}
-// ---------- Barcode scan ----------
-let scanStream=null,scanLib=null;
+// ---------- Barcode scan (v2: tez, sahi number, IMEI bhi) ----------
+// - Sirf beech wale dabbe (frame) ke andar ka barcode parhta hai, taake dabbe par lage doosre barcode na uthaye
+// - EAN: sirf EAN-13/EAN-8/UPC + check digit sahi ho. IMEI: 15 hindsay + Luhn check sahi ho
+// - Ek hi number 2 dafa lagataar mile tab qubool (ghalat parhai se bachao)
+// - Camera HD + auto focus, torch (light) aur zoom button jahan phone allow kare
+let scanStream=null,scanLib=null,scanTimer=null;
+function luhnOk(d){let s=0;for(let i=0;i<d.length;i++){let n=+d[d.length-1-i];if(i%2){n*=2;if(n>9)n-=9}s+=n}return s%10===0}
+function gtinOk(d){if(!/^\d{8}$|^\d{12,14}$/.test(d))return false;let s=0;const L=d.length;for(let i=0;i<L-1;i++){const n=+d[L-2-i];s+=n*(i%2?1:3)}return (10-s%10)%10===+d[L-1]}
+function scanPick(raw,imeiOnly){const v=String(raw||'').trim();
+  if(imeiOnly){const m=v.match(/\d{15,17}/g)||[];for(const x of m){const c=x.slice(0,15);if(x.length===15&&luhnOk(c))return c;if(luhnOk(c))return c}return null}
+  const d=v.replace(/\s/g,'');if(/^\d+$/.test(d)&&gtinOk(d))return d.length===12?'0'+d:d;return null}
 async function scan(cb,imeiOnly){
-  $('sheet').innerHTML=`<h2>Barcode scan</h2><p class="muted">Barcode ko camera ke saamne seedha rakhein</p><div id="scanbox"><video id="sv" playsinline muted></video></div><button class="btn sec full" onclick="stopScan()">Band karein</button>`;
+  $('sheet').innerHTML=`<h2>${imeiOnly?'IMEI scan':'Barcode (EAN) scan'}</h2><p class="muted">${imeiOnly?'IMEI wala barcode':'Dabbe ka EAN barcode'} hare dabbe ke andar seedha rakhein. Phone 10-15 cm door rakhein.</p>
+  <div id="scanbox" style="position:relative;overflow:hidden;border-radius:10px;background:#000"><video id="sv" playsinline muted style="display:block;width:100%"></video><div class="scanframe"></div></div>
+  <p class="muted" id="scanst" style="text-align:center;margin:8px 0">Camera khul raha hai...</p>
+  <div class="row" id="scantools" style="display:none"><button class="btn sec" id="sc_torch" style="display:none" onclick="scanTorch()">🔦 Light</button><button class="btn sec" id="sc_zoom" style="display:none" onclick="scanZoom()">🔍 Zoom</button></div>
+  <button class="btn sec full" onclick="stopScan()">Band karein</button>`;
   $('modal').classList.add('show');
-  const done=v=>{if(!scanStream&&!scanLib&&!('BarcodeDetector' in window&&$('sv')))return true;v=String(v).trim();if(imeiOnly){const d=v.replace(/\D/g,'');if(d.length!==15)return false;v=d}stopScan();if(navigator.vibrate)navigator.vibrate(80);cb(v);return true};
+  let last=null,hits=0;
+  const done=raw=>{if(!scanStream&&!scanLib)return true;const v=scanPick(raw,imeiOnly);if(!v)return false;
+    if(v===last)hits++;else{last=v;hits=1}if(hits<2){const s=$('scanst');if(s)s.textContent='Parh raha hoon: '+v+' ...';return false}
+    stopScan();if(navigator.vibrate)navigator.vibrate(80);cb(v);return true};
   try{
-    if('BarcodeDetector' in window){
-      const det=new BarcodeDetector();scanStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
-      const v=$('sv');v.srcObject=scanStream;await v.play();
-      const loop=async()=>{if(!scanStream)return;try{const r=await det.detect(v);for(const b of r){if(done(b.rawValue))return}}catch(e){}requestAnimationFrame(loop)};loop();
-    }else{
-      $('scanbox').innerHTML='<div id="sr"></div>';
+    let fmts=imeiOnly?['code_128','code_39','code_93','itf']:['ean_13','ean_8','upc_a','upc_e'];
+    let det=null;
+    if('BarcodeDetector' in window){try{const sup=await BarcodeDetector.getSupportedFormats();const f=fmts.filter(x=>sup.includes(x));if(f.length)det=new BarcodeDetector({formats:f})}catch(e){}}
+    if(!det){ // iPhone waghera: ZXing (html5-qrcode) se, lekin poori camera quality par
       if(!window.Html5Qrcode)await new Promise((ok,no)=>{const t=document.createElement('script');t.src='https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js';t.onload=ok;t.onerror=no;document.head.appendChild(t)});
-      scanLib=new Html5Qrcode('sr');await scanLib.start({facingMode:'environment'},{fps:10,qrbox:{width:280,height:120}},t=>done(t));
+      if(!$('sr_h')){const d=document.createElement('div');d.id='sr_h';d.style.display='none';document.body.appendChild(d)}
+      const F=Html5QrcodeSupportedFormats,zx=new Html5Qrcode('sr_h',{formatsToSupport:imeiOnly?[F.CODE_128,F.CODE_39,F.CODE_93,F.ITF]:[F.EAN_13,F.EAN_8,F.UPC_A,F.UPC_E],verbose:false});
+      det={detect:cv=>new Promise(ok=>cv.toBlob(async bl=>{try{ok([{rawValue:await zx.scanFile(new File([bl],'f.png',{type:'image/png'}),false)}])}catch(e){ok([])}},'image/png'))};
     }
-  }catch(e){$('scanbox').innerHTML='<p class="muted">Camera nahi khula. Camera ki permission dein, ya number haath se / scanner machine se likhein.</p>'}
+    scanStream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}}});
+    const tr=scanStream.getVideoTracks()[0];try{await tr.applyConstraints({advanced:[{focusMode:'continuous'}]})}catch(e){}
+    scanCaps(tr);
+    const v=$('sv');v.srcObject=scanStream;await v.play();
+    $('scanst').textContent='Barcode ko hare dabbe mein layein';
+    const cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true});
+    const loop=async()=>{if(!scanStream)return;try{const W=v.videoWidth,H=v.videoHeight;if(W&&H){const cw=Math.round(W*.9),ch=Math.round(H*.4),x=Math.round((W-cw)/2),y=Math.round((H-ch)/2);cv.width=cw;cv.height=ch;cx.drawImage(v,x,y,cw,ch,0,0,cw,ch);
+      const r=await det.detect(cv);for(const b of r){if(done(b.rawValue))return}}}catch(e){}scanTimer=setTimeout(loop,60)};loop();
+  }catch(e){$('scanbox').innerHTML='<p class="muted" style="padding:14px;color:#fff">Camera nahi khula. Camera ki permission dein, ya number haath se / scanner machine se likhein.</p>';const s=$('scanst');if(s)s.textContent=''}
 }
-function stopScan(){if(scanStream){scanStream.getTracks().forEach(t=>t.stop());scanStream=null}if(scanLib){scanLib.stop().catch(()=>{});scanLib=null}closeM()}
+let scanTrack=null,scanZ=1;
+function scanCaps(tr){scanTrack=tr;scanZ=1;if(!tr||!tr.getCapabilities)return;let c={};try{c=tr.getCapabilities()}catch(e){}
+  if(c.torch){$('sc_torch').style.display='';$('scantools').style.display=''}
+  if(c.zoom&&c.zoom.max>1){$('sc_zoom').style.display='';$('scantools').style.display=''}}
+async function scanTorch(){if(!scanTrack)return;scanTrack._t=!scanTrack._t;try{await scanTrack.applyConstraints({advanced:[{torch:scanTrack._t}]})}catch(e){}}
+async function scanZoom(){if(!scanTrack)return;const c=scanTrack.getCapabilities().zoom;scanZ=scanZ>=Math.min(3,c.max)?1:scanZ+1;try{await scanTrack.applyConstraints({advanced:[{zoom:Math.max(c.min,Math.min(scanZ,c.max))}]});$('sc_zoom').textContent='🔍 Zoom '+scanZ+'x'}catch(e){}}
+function stopScan(){clearTimeout(scanTimer);if(scanStream){scanStream.getTracks().forEach(t=>t.stop());scanStream=null}if(scanLib){scanLib.stop().catch(()=>{});scanLib=null}scanTrack=null;closeM()}
 function closeM(){$('modal').classList.remove('show')}
 $('modal').addEventListener('click',e=>{if(e.target.id==='modal'){if(scanStream||scanLib)stopScan();else closeM()}});
 function cloudOn(){return !!(window.CL&&CL.cfg)}

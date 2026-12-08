@@ -119,3 +119,12 @@ index.html, style.css, app.js, config.json, sw.js, manifest.json, supabase.min.j
 4 Dec 2026: Core v1.0 (login, client home, license lock, super admin, fee, staff).
 5 Dec 2026: v1.3 muft demo 7 din (naam, shop, mobile, password; hub-trial function; hub_businesses.is_trial), Users page, Demo log page; purana saanjha demo band.
 4 Dec 2026: v1.1 demo account (demo / 12345, login page par), har password par Dikhao button, admin ka username badalna.
+
+### pt: Profit Tracker (Easy Paisa) (folder `easy-paisa/`, table `easy_paisa_records`)
+- Irum ki haan (8 Dec): folder `easy-paisa/`, table `easy_paisa_records` (hub code `pt`, table_prefix `easy_paisa_`).
+- Page: `easy-paisa/index.html` (purani qureshisoftwarehub/easy-paisa index.html se port, hisaab wahi). APK-only rok, PIN lock, apna login/admin hataye; platform login. Default English, ☰ left, Language + Logout right, Back guard.
+- Table: (business_id, kind, id) primary key; kind = tx / mv / bal / cash / setting; data jsonb; deleted; updated_at server (trigger). SQL: supabase/011_easy_paisa_module.sql.
+- Data poore business ka saanjha (malik + staff, kai phone). RLS `easy_paisa_ok`. Staff: Settings/Investors nahi; sirf apni tx/mv badal sakta.
+- Offline: phone par `qsh_easy_paisa_data_<business>`, internet par sync (har 60 sec, online/visible par).
+- Purani app ka data: purani app se Backup file bana kar naye mein "Wapas layein" (Restore) se jor sakte hain.
+- Demo: sample data sirf phone par.

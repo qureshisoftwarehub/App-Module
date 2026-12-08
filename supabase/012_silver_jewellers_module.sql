@@ -1,0 +1,177 @@
+-- 012: Silver Jewellers module (hub code ss, table silver_jewellers_records, photos bucket silver-jewellery-photos). 8 Dec 2026.
+-- Purani app (qureshisoftwarehub/silver-store) sirf demo online store thi (data browser mein). Us ko haath nahi lagaya.
+-- Har cheez ek row: kind = product | order | setting (dukaan ki setting + public store link ka tok).
+-- Access: apna business + ss license chalu. Staff: products aur orders; setting sirf malik badle.
+-- Grahak ka online store (bina login): silver_jewellers_shop(tok), silver_jewellers_order(tok, order), silver_jewellers_track(tok, no, phone).
+
+update public.hub_modules set name = 'Silver Jewellers', table_prefix = 'silver_jewellers_', app_url = 'silver-jewellers/' where code = 'ss';
+
+create or replace function public.silver_jewellers_ok(b uuid) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select b is not null and b = public.hub_my_business_id() and public.hub_has_module('ss');
+$$;
+create or replace function public.silver_jewellers_owner(b uuid) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select public.silver_jewellers_ok(b) and public.hub_my_role() = 'owner';
+$$;
+revoke execute on function public.silver_jewellers_ok(uuid), public.silver_jewellers_owner(uuid) from public, anon;
+grant execute on function public.silver_jewellers_ok(uuid), public.silver_jewellers_owner(uuid) to authenticated;
+
+create table public.silver_jewellers_records (
+  id          uuid primary key default gen_random_uuid(),
+  business_id uuid not null references public.hub_businesses(id) on delete cascade,
+  kind        text not null check (kind in ('product','order','setting')),
+  data        jsonb not null default '{}'::jsonb,
+  created_by  uuid default auth.uid(),
+  created_at  timestamptz not null default now(),
+  updated_at  timestamptz not null default now(),
+  deleted_at  timestamptz,
+  constraint silver_jewellers_records_size check (pg_column_size(data) < 100000)
+);
+create index silver_jewellers_records_business_idx on public.silver_jewellers_records (business_id, kind, created_at);
+create unique index silver_jewellers_records_setting_one on public.silver_jewellers_records (business_id) where kind = 'setting';
+create index silver_jewellers_records_tok_idx on public.silver_jewellers_records ((data->>'tok')) where kind = 'setting';
+
+alter table public.silver_jewellers_records enable row level security;
+
+create policy silver_jewellers_select on public.silver_jewellers_records for select to authenticated
+  using ((select public.silver_jewellers_ok(business_id)));
+create policy silver_jewellers_insert on public.silver_jewellers_records for insert to authenticated
+  with check ((select public.silver_jewellers_ok(business_id))
+              and ((select public.silver_jewellers_owner(business_id)) or kind in ('product','order')));
+create policy silver_jewellers_update on public.silver_jewellers_records for update to authenticated
+  using ((select public.silver_jewellers_ok(business_id))
+         and ((select public.silver_jewellers_owner(business_id)) or kind in ('product','order')))
+  with check ((select public.silver_jewellers_ok(business_id))
+              and ((select public.silver_jewellers_owner(business_id)) or kind in ('product','order')));
+-- DELETE policy nahi: mitana = deleted_at (update)
+
+revoke all on public.silver_jewellers_records from anon;
+grant select, insert, update on public.silver_jewellers_records to authenticated;
+
+create or replace function public.silver_jewellers_touch() returns trigger language plpgsql set search_path = '' as $$
+begin new.updated_at := now(); return new; end $$;
+create trigger silver_jewellers_touch before update on public.silver_jewellers_records for each row execute function public.silver_jewellers_touch();
+
+-- Store ka link chalu? (business + ss license chalu, aur malik ne store band na kiya ho)
+create or replace function public.silver_jewellers_live(b uuid) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select exists (select 1 from public.hub_businesses x join public.hub_licenses l on l.business_id = x.id and l.module_code = 'ss'
+                 where x.id = b and x.is_active and l.is_enabled and l.expires_on >= (now() at time zone 'Asia/Karachi')::date);
+$$;
+revoke execute on function public.silver_jewellers_live(uuid) from public, anon, authenticated;
+
+-- Public store: setting (sirf dikhane wali cheezein) + products
+create or replace function public.silver_jewellers_shop(tok text) returns jsonb
+language plpgsql stable security definer set search_path = '' as $$
+declare s public.silver_jewellers_records; bname text; prods jsonb;
+begin
+  if tok is null or length(tok) < 16 then return null; end if;
+  select * into s from public.silver_jewellers_records where kind = 'setting' and data->>'tok' = tok limit 1;
+  if s.id is null or not public.silver_jewellers_live(s.business_id) then return null; end if;
+  if coalesce((s.data->>'closed')::boolean, false) then return jsonb_build_object('closed', true, 'name', s.data->>'name', 'wa', s.data->>'wa'); end if;
+  select name into bname from public.hub_businesses where id = s.business_id;
+  select coalesce(jsonb_agg(p.data || jsonb_build_object('id', p.id) order by coalesce((p.data->>'pos')::numeric, 0), p.created_at desc), '[]'::jsonb) into prods
+    from public.silver_jewellers_records p
+   where p.business_id = s.business_id and p.kind = 'product' and p.deleted_at is null and not coalesce((p.data->>'hidden')::boolean, false);
+  return (s.data - 'tok' - 'seq') || jsonb_build_object('name', coalesce(nullif(s.data->>'name',''), bname), 'products', prods);
+end $$;
+
+-- Order: qeemat server par dobara banti hai (grahak ki bheji qeemat par bharosa nahi)
+create or replace function public.silver_jewellers_order(tok text, o jsonb) returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare s public.silver_jewellers_records; st jsonb; p public.silver_jewellers_records; l jsonb; items jsonb := '[]'::jsonb;
+  rate numeric; perg numeric; base numeric; price numeric; fin numeric; eng numeric; qty int; sub numeric := 0; disc numeric := 0;
+  del numeric := 0; gift numeric := 0; tot numeric; stock numeric; seq int; no text; phone text; n int; code text; fins jsonb;
+begin
+  if tok is null or length(tok) < 16 then return jsonb_build_object('ok', false, 'err', 'link'); end if;
+  select * into s from public.silver_jewellers_records where kind = 'setting' and data->>'tok' = tok limit 1 for update;
+  if s.id is null or not public.silver_jewellers_live(s.business_id) or coalesce((s.data->>'closed')::boolean, false) then
+    return jsonb_build_object('ok', false, 'err', 'link'); end if;
+  st := s.data;
+  phone := regexp_replace(coalesce(o->>'phone',''), '\D', '', 'g');
+  if length(coalesce(trim(o->>'name'),'')) < 2 or length(phone) < 10 or length(coalesce(trim(o->>'addr'),'')) < 3 then
+    return jsonb_build_object('ok', false, 'err', 'form'); end if;
+  if jsonb_typeof(o->'items') <> 'array' or jsonb_array_length(o->'items') = 0 or jsonb_array_length(o->'items') > 30 then
+    return jsonb_build_object('ok', false, 'err', 'cart'); end if;
+  select count(*) into n from public.silver_jewellers_records where business_id = s.business_id and kind = 'order'
+     and data->>'phone' = phone and created_at > now() - interval '30 minutes';
+  if n >= 3 then return jsonb_build_object('ok', false, 'err', 'many'); end if;
+  rate := greatest(coalesce((st->>'rate')::numeric, 0), 0); perg := rate / 11.664;
+  eng := coalesce((st->>'eng')::numeric, 0);
+  fins := coalesce(st->'fins', '[]'::jsonb);
+  for l in select * from jsonb_array_elements(o->'items') loop
+    begin select * into p from public.silver_jewellers_records where id = (l->>'id')::uuid and business_id = s.business_id and kind = 'product' and deleted_at is null for update;
+    exception when others then p := null; end;
+    if p.id is null or coalesce((p.data->>'hidden')::boolean, false) then return jsonb_build_object('ok', false, 'err', 'gone'); end if;
+    qty := least(greatest(coalesce((l->>'qty')::int, 1), 1), 50);
+    stock := coalesce((p.data->>'st')::numeric, 0);
+    if stock < qty then return jsonb_build_object('ok', false, 'err', 'stock', 'name', p.data->>'n'); end if;
+    if coalesce((p.data->>'fixed')::numeric, 0) > 0 then base := (p.data->>'fixed')::numeric;
+    else base := round((coalesce((p.data->>'g')::numeric,0) * perg + coalesce((p.data->>'mk')::numeric,0)) / 10) * 10; end if;
+    price := case when coalesce((p.data->>'sale')::numeric,0) > 0 then round(base * (1 - (p.data->>'sale')::numeric / 100) / 10) * 10 else base end;
+    select coalesce((f->>'c')::numeric, 0) into fin from jsonb_array_elements(fins) f where f->>'n' = l->>'fin' limit 1;
+    fin := coalesce(fin, 0);
+    price := price + fin + case when coalesce(trim(l->>'txt'),'') <> '' and coalesce((p.data->>'pz')::boolean,false) then eng else 0 end;
+    sub := sub + price * qty;
+    items := items || jsonb_build_object('id', p.id, 'n', p.data->>'n', 'qty', qty, 'price', price, 'size', left(coalesce(l->>'size',''),20),
+                                         'fin', left(coalesce(l->>'fin',''),40), 'txt', left(coalesce(l->>'txt',''),20), 'g', p.data->'g');
+    update public.silver_jewellers_records set data = jsonb_set(data, '{st}', to_jsonb(stock - qty)) where id = p.id;
+  end loop;
+  code := upper(trim(coalesce(o->>'code','')));
+  if code <> '' and code = upper(coalesce(st->>'code','')) and sub >= coalesce((st->>'min')::numeric,0) then
+    disc := round(sub * coalesce((st->>'off')::numeric,0) / 100); else code := ''; end if;
+  if sub < coalesce(nullif(st->>'free','')::numeric, 1e12) then del := coalesce((st->>'del')::numeric, 0); end if;
+  if coalesce((o->>'gift')::boolean, false) then gift := coalesce((st->>'gift')::numeric, 0); end if;
+  tot := sub - disc + del + gift;
+  seq := coalesce((st->>'seq')::int, 1000) + 1;
+  update public.silver_jewellers_records set data = jsonb_set(data, '{seq}', to_jsonb(seq)) where id = s.id;
+  no := 'SJ-' || seq;
+  insert into public.silver_jewellers_records (business_id, kind, data, created_by)
+  values (s.business_id, 'order', jsonb_build_object('no', no, 'st', 0, 'items', items, 'sub', sub, 'disc', disc, 'code', code, 'del', del,
+     'gift', gift, 'gmsg', left(coalesce(o->>'gmsg',''),200), 'total', tot, 'name', left(trim(o->>'name'),60), 'phone', phone,
+     'city', left(coalesce(o->>'city',''),60), 'addr', left(trim(o->>'addr'),200), 'pay', left(coalesce(o->>'pay',''),30),
+     'note', left(coalesce(o->>'note',''),300), 'web', true, 'at', now()), null);
+  return jsonb_build_object('ok', true, 'no', no, 'items', items, 'sub', sub, 'disc', disc, 'del', del, 'gift', gift, 'total', tot);
+end $$;
+
+-- Order track: order number + phone dono milne chahiye
+create or replace function public.silver_jewellers_track(tok text, no text, phone text) returns jsonb
+language plpgsql stable security definer set search_path = '' as $$
+declare s public.silver_jewellers_records; r public.silver_jewellers_records; ph text;
+begin
+  if tok is null or length(tok) < 16 then return null; end if;
+  select * into s from public.silver_jewellers_records where kind = 'setting' and data->>'tok' = tok limit 1;
+  if s.id is null or not public.silver_jewellers_live(s.business_id) then return null; end if;
+  ph := right(regexp_replace(coalesce(phone,''), '\D', '', 'g'), 10);
+  if length(ph) < 10 then return jsonb_build_object('found', false); end if;
+  select * into r from public.silver_jewellers_records where business_id = s.business_id and kind = 'order' and deleted_at is null
+     and upper(data->>'no') = upper(trim(no)) and right(data->>'phone', 10) = ph limit 1;
+  if r.id is null then return jsonb_build_object('found', false); end if;
+  return jsonb_build_object('found', true, 'no', r.data->>'no', 'st', r.data->'st', 'total', r.data->'total', 'at', r.created_at);
+end $$;
+
+revoke execute on function public.silver_jewellers_shop(text), public.silver_jewellers_order(text, jsonb), public.silver_jewellers_track(text, text, text) from public;
+grant execute on function public.silver_jewellers_shop(text), public.silver_jewellers_order(text, jsonb), public.silver_jewellers_track(text, text, text) to anon, authenticated;
+
+-- ============ Photos: public bucket "silver-jewellery-photos" (store mein sab dekh sakein), rasta <business_id>/<file>.jpg ============
+create or replace function public.silver_jewellers_path_ok(path text) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select public.hub_has_module('ss') and split_part(path, '/', 1) = public.hub_my_business_id()::text;
+$$;
+revoke execute on function public.silver_jewellers_path_ok(text) from public, anon;
+grant execute on function public.silver_jewellers_path_ok(text) to authenticated;
+
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('silver-jewellery-photos', 'silver-jewellery-photos', true, 1048576, array['image/jpeg','image/png','image/webp'])
+on conflict (id) do nothing;
+
+create policy silver_jewellers_photos_ins on storage.objects for insert to authenticated
+  with check (bucket_id = 'silver-jewellery-photos' and public.silver_jewellers_path_ok(name));
+create policy silver_jewellers_photos_upd on storage.objects for update to authenticated
+  using (bucket_id = 'silver-jewellery-photos' and public.silver_jewellers_path_ok(name))
+  with check (bucket_id = 'silver-jewellery-photos' and public.silver_jewellers_path_ok(name));
+create policy silver_jewellers_photos_del on storage.objects for delete to authenticated
+  using (bucket_id = 'silver-jewellery-photos' and public.silver_jewellers_path_ok(name));
+create policy silver_jewellers_photos_sel on storage.objects for select to authenticated
+  using (bucket_id = 'silver-jewellery-photos' and public.silver_jewellers_path_ok(name));

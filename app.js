@@ -11,7 +11,7 @@ const SHOW_NAME = { ms: 'Mobile Shop &<br>Installment', sc: 'School Management<b
 const SHOW_EMOJI = { kh: '📒', bot: '🤖' };
 const DEFAULT_MODULES = [
   ['jw','Jewellers'],['ms','Mobile Shop & Installment'],['kh','My Account (Khata)'],['sc','School Management System'],
-  ['ws','Water Supply Application'],['pt','Profit Tracker (Easy Paisa)'],['ss','Silver Store'],['dc','Death Committee'],['qn','Qaza Namaz Tracker']];
+  ['ws','Water Supply Application'],['pt','Profit Tracker (Easy Paisa)'],['ss','Silver Jewellers'],['dc','Death Committee'],['qn','Qaza Namaz Tracker']];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];

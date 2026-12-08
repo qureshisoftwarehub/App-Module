@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1e293b">
+<title>Silver Jewellers</title>
+<link rel="icon" href="../icon.svg">
+<link rel="manifest" href="../manifest.json">
+<script src="../supabase.min.js"></script>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Nastaliq Urdu",sans-serif;background:#f4f5f7;color:#1f2937;font-size:15px;-webkit-tap-highlight-color:transparent}
+[dir=rtl] body{font-size:16px}
+button,input,select,textarea{font:inherit;color:inherit}
+.hide{display:none!important}
+.inp{width:100%;padding:11px 12px;border:1px solid #d6d9e0;border-radius:10px;background:#fff;font-size:15px}
+.inp:focus{outline:2px solid #94a3b8;border-color:#94a3b8}
+textarea.inp{min-height:76px;resize:vertical}
+label.f{display:block;font-size:13px;font-weight:600;color:#475569;margin:10px 0 4px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:11px;padding:12px 16px;font-weight:700;background:#1e293b;color:#fff;cursor:pointer;text-decoration:none;font-size:15px}
+.btn.g{background:#fff;color:#1e293b;border:1px solid #cbd5e1}
+.btn.wa{background:#16a34a}
+.btn.red{background:#dc2626}
+.btn.sm{padding:7px 11px;font-size:13px;border-radius:9px}
+.btn.w{width:100%}
+.btn:disabled{opacity:.5}
+.row{display:flex;gap:8px;align-items:center}
+.row>*{flex:1}
+.muted{color:#64748b;font-size:13px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:200;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;text-align:center}
+.toast.show{opacity:1}
+.block{position:fixed;inset:0;background:linear-gradient(160deg,#334155,#0f172a);color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;z-index:150;padding:30px;text-align:center}
+.block.show{display:flex}
+.block .logo{width:64px;height:64px;border-radius:18px;background:linear-gradient(135deg,#f8fafc,#94a3b8);color:#0f172a;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:22px;margin-bottom:14px}
+.ovl{position:fixed;inset:0;background:rgba(15,23,42,.55);display:none;align-items:flex-end;justify-content:center;z-index:60}
+.ovl.show{display:flex}
+.sheet{background:#fff;width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px 16px 26px}
+@media(min-width:700px){.ovl{align-items:center}.sheet{border-radius:18px}}
+.sheet h2{margin:0 0 6px;font-size:19px}
+.x{float:right;border:0;background:#f1f5f9;border-radius:50%;width:34px;height:34px;font-size:18px;cursor:pointer}
+.ph{background:#eef0f3;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph svg{width:62%;height:62%}
+
+/* ===== Panel (malik / staff) ===== */
+.hero{background:linear-gradient(135deg,#475569,#1e293b);color:#fff;padding:12px 14px 16px;padding-top:max(12px,env(safe-area-inset-top))}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand h1{margin:0;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand small{opacity:.85;font-size:12px}
+.wrap{max-width:820px;margin:0 auto;padding:14px}
+.page{display:none}.page.show{display:block}
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media(min-width:640px){.cards{grid-template-columns:repeat(4,1fr)}}
+.card{background:#fff;border-radius:14px;padding:13px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.card b{display:block;font-size:20px;margin-top:3px}
+.card span{font-size:12.5px;color:#64748b;font-weight:600}
+button.card{border:0;text-align:start;cursor:pointer;width:100%}
+.box{background:#fff;border-radius:14px;padding:14px;box-shadow:0 1px 3px rgba(0,0,0,.06);margin-top:12px}
+.box h3{margin:0 0 8px;font-size:16px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.chips button{flex:none;border:1px solid #cbd5e1;background:#fff;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;cursor:pointer}
+.chips button.on{background:#1e293b;color:#fff;border-color:#1e293b}
+.list>div{background:#fff;border-radius:14px;padding:12px;margin-top:10px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.pr{display:flex;gap:12px;align-items:center;cursor:pointer}
+.pr .ph{width:62px;height:62px;border-radius:10px;flex:none}
+.pr .t{flex:1;min-width:0}
+.pr .t b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill{display:inline-block;font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 8px;background:#e2e8f0;color:#334155}
+.s0{background:#fef3c7;color:#92400e}.s1{background:#dbeafe;color:#1e40af}.s2{background:#ede9fe;color:#5b21b6}.s3{background:#dcfce7;color:#166534}.s4{background:#fee2e2;color:#991b1b}
+.oi{font-size:13.5px;color:#334155;margin:6px 0;padding-inline-start:16px}
+.fab{position:fixed;right:18px;bottom:22px;z-index:40;border-radius:999px;padding:14px 18px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+[dir=rtl] .fab{right:auto;left:18px}
+.drawer{position:fixed;top:0;bottom:0;left:0;width:280px;max-width:84vw;background:#fff;z-index:90;transform:translateX(-105%);transition:transform .22s;padding:18px 12px;overflow:auto;box-shadow:2px 0 18px rgba(0,0,0,.2)}
+[dir=rtl] .drawer{left:auto;right:0;transform:translateX(105%)}
+.drawer.show{transform:none!important}
+.dim{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:80;display:none}.dim.show{display:block}
+.drawer h3{margin:4px 8px 12px;font-size:17px}
+.drawer button{display:flex;width:100%;align-items:center;gap:10px;border:0;background:none;padding:12px 10px;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer;text-align:start}
+.drawer button:hover{background:#f1f5f9}
+.lopt{display:block;width:100%;margin-top:8px;padding:13px;border-radius:12px;border:1px solid #cbd5e1;background:#fff;font-weight:700;cursor:pointer}
+.lopt.on{background:#1e293b;color:#fff}
+.link{word-break:break-all;background:#f1f5f9;border-radius:10px;padding:10px;font-size:13px;margin:8px 0}
+.pic{width:110px;height:110px;border-radius:12px;cursor:pointer}
+.chk{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:14px}
+.chk input{width:18px;height:18px}
+.warn{background:#fff7ed;color:#9a3412;border-radius:12px;padding:10px 12px;font-size:13.5px;font-weight:600;margin-top:12px}
+
+</style>
+<style id="qsh-menu">
+/* Saare modules: upar left achha ☰ button, upar right Language + Logout (ek ke neeche ek) */
+.qb{width:42px;height:38px;border:0;border-radius:11px;background:#fff;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(0,0,0,.18);cursor:pointer;flex:none;padding:0;margin:0}
+.qb i{display:block;width:18px;height:2.5px;border-radius:2px;background:#1f2937;box-shadow:0 -6px 0 #1f2937,0 6px 0 #1f2937}
+.qb:active{transform:scale(.95)}
+.qrt{display:flex;flex-direction:column;gap:5px;align-items:stretch;flex:none}
+.qrt>button{background:#fff!important;color:#1f2937!important;border:0!important;border-radius:9px!important;padding:5px 10px!important;font-size:12.5px!important;font-weight:600!important;line-height:1.25!important;box-shadow:0 1px 4px rgba(0,0,0,.18)!important;cursor:pointer;white-space:nowrap;min-width:92px;margin:0!important;text-align:center;font-family:inherit}
+</style>
+<style>
+/* ===== Online store (grahak) ===== */
+body.store{background:#fff}
+.sh{position:sticky;top:0;z-index:30;background:#fff;border-bottom:1px solid #eceef1}
+.shin{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:10px 14px}
+.slogo{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#f8fafc,#94a3b8);display:flex;align-items:center;justify-content:center;font-weight:800;color:#0f172a;flex:none}
+.sname{flex:1;min-width:0;font-weight:800;font-size:18px;letter-spacing:.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{border:1px solid #e2e8f0;background:#fff;border-radius:10px;height:38px;min-width:38px;padding:0 10px;cursor:pointer;font-weight:700;display:inline-flex;align-items:center;gap:5px}
+.ib .n{background:#1e293b;color:#fff;border-radius:999px;font-size:11px;padding:1px 6px}
+.ratebar{background:#1e293b;color:#fff;text-align:center;font-size:13px;padding:7px 10px;font-weight:600}
+.sin{max-width:1180px;margin:0 auto;padding:0 14px}
+.shero{padding:26px 0 8px;text-align:center}
+.shero h1{font-size:26px;margin:0 0 8px;font-weight:800}
+.shero p{color:#64748b;margin:0 auto;max-width:560px}
+.tools{display:flex;gap:8px;margin:16px 0 10px;flex-wrap:wrap}
+.tools .inp{flex:1;min-width:160px}
+.tools select{flex:none;width:auto}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:12px}
+@media(min-width:700px){.grid{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:1000px){.grid{grid-template-columns:repeat(4,1fr)}}
+.pc{position:relative;border:1px solid #eef0f3;border-radius:14px;overflow:hidden;background:#fff;display:flex;flex-direction:column}
+.pc .ph{aspect-ratio:1/1;cursor:pointer;border:0;padding:0;width:100%}
+.pc .tag{position:absolute;top:8px;left:8px;background:#1e293b;color:#fff;font-size:11px;font-weight:700;border-radius:999px;padding:3px 8px}
+.pc .tag.sale{background:#dc2626}
+.pc .in{padding:10px;display:flex;flex-direction:column;gap:4px;flex:1}
+.pc .nm{font-weight:600;font-size:14px;line-height:1.3}
+.pc .pr2{font-weight:800}
+.pc .was{text-decoration:line-through;color:#94a3b8;font-weight:500;font-size:12.5px;margin-inline-end:4px}
+.pc .btn{margin-top:auto}
+.pc.sold{opacity:.6}
+.trust{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:26px 0;text-align:center;font-size:13px;color:#475569}
+@media(min-width:700px){.trust{grid-template-columns:repeat(4,1fr)}}
+.trust div{background:#f8fafc;border-radius:12px;padding:12px}
+.sec{margin:26px 0}
+.sec h2{font-size:20px;margin:0 0 10px}
+.foot{background:#0f172a;color:#cbd5e1;margin-top:30px;padding:24px 14px 90px;font-size:14px}
+.foot a{color:#fff}
+.foot h3{color:#fff;margin:0 0 6px;font-size:16px}
+.fgrid{max-width:1180px;margin:0 auto;display:grid;gap:18px}
+@media(min-width:700px){.fgrid{grid-template-columns:repeat(3,1fr)}}
+.wafab{position:fixed;right:16px;bottom:18px;z-index:35;background:#16a34a;color:#fff;border-radius:999px;width:56px;height:56px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.25);text-decoration:none;font-size:26px}
+[dir=rtl] .wafab{right:auto;left:16px}
+.brk{background:#f8fafc;border-radius:10px;padding:8px 10px;font-size:13.5px;margin:8px 0}
+.brk div,.sum div{display:flex;justify-content:space-between;padding:3px 0}
+.sum .tot{font-weight:800;font-size:16px;border-top:1px solid #e2e8f0;margin-top:4px;padding-top:7px}
+.line{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #f1f5f9}
+.line .ph{width:56px;height:56px;border-radius:10px;flex:none}
+.qty{display:flex;align-items:center;gap:8px}
+.qty button{width:30px;height:30px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;font-weight:800;cursor:pointer}
+.status{display:flex;gap:4px;margin-top:8px}
+.status span{flex:1;text-align:center;font-size:11.5px;padding:5px 2px;border-radius:7px;background:#f1f5f9;color:#94a3b8;font-weight:700}
+.status span.on{background:#dcfce7;color:#166534}
+.msg{white-space:pre-wrap;background:#f8fafc;border-radius:10px;padding:10px;font-size:13px;max-height:180px;overflow:auto}
+.big{width:100%;aspect-ratio:1/1;border-radius:14px}
+.closed{max-width:460px;margin:80px auto;text-align:center;padding:20px}
+</style>
+</head>
+<body>
+
+<!-- ============ PANEL ============ -->
+<div id="panel" class="hide">
+<div class="hero">
+  <div class="topbar">
+    <div class="brand"><button class="qb" id="menuBtn" aria-label="Menu"><i></i></button><div style="min-width:0"><h1 id="pName">Silver Jewellers</h1><small id="pRate"></small></div></div>
+    <div class="qrt"><button id="langBtn">🌐 Language</button><button id="topLogout" data-t="Logout">Logout</button></div>
+  </div>
+</div>
+<div class="wrap">
+  <!-- Home -->
+  <section class="page show" id="p-home">
+    <div class="warn hide" id="noRate" data-t="Set today's silver rate in Settings, then prices will show in your store."></div>
+    <div class="cards">
+      <button class="card" data-go="p-orders" data-f="0"><span data-t="New orders">New orders</span><b id="cNew">0</b></button>
+      <div class="card"><span data-t="Today's orders">Today's orders</span><b id="cToday">0</b></div>
+      <div class="card"><span data-t="This month's sale">This month's sale</span><b id="cMonth">Rs 0</b></div>
+      <button class="card" data-go="p-products"><span data-t="Products">Products</span><b id="cProd">0</b></button>
+    </div>
+    <div class="box ownerOnly" id="rateBox">
+      <h3 data-t="Today's silver rate">Today's silver rate</h3>
+      <div class="row"><input class="inp" id="qRate" type="number" inputmode="decimal" placeholder="Rs per tola"><button class="btn" id="qRateSave" style="flex:none" data-t="Save">Save</button></div>
+      <p class="muted" id="qRateG" style="margin:6px 0 0"></p>
+    </div>
+    <div class="box" id="linkBox">
+      <h3 data-t="Your online store">Your online store</h3>
+      <p class="muted" style="margin:0" data-t="Send this link to customers. They can see your products and place orders. Orders come here.">Send this link to customers. They can see your products and place orders. Orders come here.</p>
+      <div class="link" id="storeLink">...</div>
+      <div class="row"><button class="btn g sm" id="lCopy" data-t="Copy link">Copy link</button><button class="btn wa sm" id="lWa" data-t="Share on WhatsApp">Share on WhatsApp</button><button class="btn g sm" id="lOpen" data-t="Open store">Open store</button></div>
+    </div>
+    <div class="box" id="lowBox"><h3 data-t="Low stock">Low stock</h3><div id="lowList" class="muted"></div></div>
+  </section>
+
+  <!-- Orders -->
+  <section class="page" id="p-orders">
+    <div class="chips" id="oChips"></div>
+    <input class="inp" id="oQ" placeholder="Search name, phone or order number" data-tp="Search name, phone or order number" style="margin-top:10px">
+    <div class="list" id="oList"></div>
+  </section>
+
+  <!-- Products -->
+  <section class="page" id="p-products">
+    <div class="row"><input class="inp" id="pQ" placeholder="Search products" data-tp="Search products"><button class="btn" id="pAdd" style="flex:none" data-t="+ New product">+ New product</button></div>
+    <div class="list" id="pList"></div>
+  </section>
+
+  <!-- Settings -->
+  <section class="page" id="p-set">
+    <div class="box"><h3 data-t="Store">Store</h3>
+      <label class="f" data-t="Store name">Store name</label><input class="inp" id="sName">
+      <label class="f" data-t="WhatsApp number (orders come here)">WhatsApp number (orders come here)</label><input class="inp" id="sWa" type="tel" placeholder="03xx xxxxxxx">
+      <label class="f" data-t="Address">Address</label><input class="inp" id="sAddr">
+      <label class="f" data-t="Opening hours">Opening hours</label><input class="inp" id="sHours" placeholder="Mon–Sat, 11 am – 9 pm">
+      <label class="f" data-t="About your shop (shows in store)">About your shop (shows in store)</label><textarea class="inp" id="sAbout"></textarea>
+      <label class="chk"><input type="checkbox" id="sClosed"> <span data-t="Store closed for now (customers cannot order)">Store closed for now (customers cannot order)</span></label>
+    </div>
+    <div class="box"><h3 data-t="Prices">Prices</h3>
+      <label class="f" data-t="Silver rate (Rs per tola)">Silver rate (Rs per tola)</label><input class="inp" id="sRate" type="number" inputmode="decimal">
+      <div class="row"><div><label class="f" data-t="Delivery charge">Delivery charge</label><input class="inp" id="sDel" type="number"></div><div><label class="f" data-t="Free delivery above">Free delivery above</label><input class="inp" id="sFree" type="number"></div></div>
+      <div class="row"><div><label class="f" data-t="Gift box price">Gift box price</label><input class="inp" id="sGift" type="number"></div><div><label class="f" data-t="Name engraving charge">Name engraving charge</label><input class="inp" id="sEng" type="number"></div></div>
+      <label class="f" data-t="Finish options (one per line: name = extra charge)">Finish options (one per line: name = extra charge)</label><textarea class="inp" id="sFins" placeholder="Plain silver = 0&#10;Rhodium plated = 400"></textarea>
+      <label class="f" data-t="Payment methods (comma)">Payment methods (comma)</label><input class="inp" id="sPay">
+    </div>
+    <div class="box"><h3 data-t="Discount code">Discount code</h3>
+      <div class="row"><div><label class="f" data-t="Code">Code</label><input class="inp" id="sCode" style="text-transform:uppercase"></div><div><label class="f" data-t="% off">% off</label><input class="inp" id="sOff" type="number"></div><div><label class="f" data-t="Minimum order">Minimum order</label><input class="inp" id="sMin" type="number"></div></div>
+    </div>
+    <div class="box"><h3 data-t="Delivery & return policy (shows in store)">Delivery &amp; return policy (shows in store)</h3><textarea class="inp" id="sPolicy" style="min-height:110px"></textarea></div>
+    <button class="btn w" id="sSave" style="margin-top:14px" data-t="Save settings">Save settings</button>
+    <div class="box"><h3 data-t="Store link">Store link</h3><p class="muted" style="margin:0 0 8px" data-t="Make a new link if the old one went to the wrong people. The old link will stop working.">Make a new link if the old one went to the wrong people. The old link will stop working.</p><button class="btn g sm" id="sNewTok" data-t="Make new link">Make new link</button></div>
+  </section>
+</div>
+<button class="btn fab hide" id="fabAdd" data-t="+ New product">+ New product</button>
+
+<div class="dim" id="dimmer"></div>
+<div class="drawer" id="drawer">
+  <h3 id="dName">Silver Jewellers</h3>
+  <button data-m="p-home">🏠 <span data-t="Home">Home</span></button>
+  <button data-m="p-orders">🧾 <span data-t="Orders">Orders</span></button>
+  <button data-m="p-products">💍 <span data-t="Products">Products</span></button>
+  <button data-m="p-set" class="ownerOnly">⚙️ <span data-t="Settings">Settings</span></button>
+  <button data-m="open">🛍️ <span data-t="Open my store">Open my store</span></button>
+  <button data-m="lang">🌐 <span data-t="Language">Language</span></button>
+  <button data-m="logout">🚪 <span data-t="Logout">Logout</span></button>
+</div>
+</div>
+
+<!-- Product form (panel) -->
+<div class="ovl" id="pForm"><div class="sheet">
+  <button class="x" data-close>×</button><h2 id="pfT" data-t="New product">New product</h2>
+  <div class="row" style="align-items:flex-start;margin-top:8px"><div class="ph pic" id="pfPic" style="flex:none"></div><div class="muted" data-t="Tap the photo box to add a photo. Square photos look best.">Tap the photo box to add a photo. Square photos look best.</div></div>
+  <input type="file" id="pfFile" accept="image/*" class="hide">
+  <label class="f" data-t="Name">Name</label><input class="inp" id="pfN" maxlength="80">
+  <label class="f" data-t="Category">Category</label><input class="inp" id="pfC" list="catList" maxlength="40"><datalist id="catList"></datalist>
+  <div class="row"><div><label class="f" data-t="Weight (grams)">Weight (grams)</label><input class="inp" id="pfG" type="number" inputmode="decimal" step="0.01"></div><div><label class="f" data-t="Making charge">Making charge</label><input class="inp" id="pfMk" type="number"></div></div>
+  <label class="f" data-t="Fixed price (leave empty to use silver rate)">Fixed price (leave empty to use silver rate)</label><input class="inp" id="pfFix" type="number">
+  <div class="row"><div><label class="f" data-t="Sale % off">Sale % off</label><input class="inp" id="pfSale" type="number"></div><div><label class="f" data-t="Stock (pieces)">Stock (pieces)</label><input class="inp" id="pfSt" type="number"></div></div>
+  <label class="f" data-t="Sizes (comma, optional)">Sizes (comma, optional)</label><input class="inp" id="pfSz" placeholder="6, 7, 8, 9">
+  <label class="f" data-t="Description">Description</label><textarea class="inp" id="pfD" maxlength="600"></textarea>
+  <label class="chk"><input type="checkbox" id="pfNew"> <span data-t="New arrival">New arrival</span></label>
+  <label class="chk"><input type="checkbox" id="pfPz"> <span data-t="Name engraving allowed">Name engraving allowed</span></label>
+  <label class="chk"><input type="checkbox" id="pfHid"> <span data-t="Hide from store">Hide from store</span></label>
+  <p class="muted" id="pfPrice"></p>
+  <button class="btn w" id="pfSave" data-t="Save">Save</button>
+  <button class="btn red w hide" id="pfDel" style="margin-top:8px" data-t="Delete product">Delete product</button>
+</div></div>
+
+<!-- Language -->
+<div class="ovl" id="langPop"><div class="sheet">
+  <button class="x" data-close>×</button><h2>🌐 Language</h2>
+  <button class="lopt" data-l="en">English</button><button class="lopt" data-l="ru">Roman Urdu</button><button class="lopt" data-l="ur">اردو</button>
+</div></div>
+
+<!-- ============ STORE ============ -->
+<div id="store" class="hide">
+  <header class="sh"><div class="shin">
+    <div class="slogo" id="sLogo">S</div><div class="sname" id="stName">Silver Jewellers</div>
+    <button class="ib" id="stLang">🌐</button>
+    <button class="ib" id="stTrack" title="Track order">📦</button>
+    <button class="ib" id="stCart">🛒 <span class="n" id="stCount">0</span></button>
+  </div></header>
+  <div class="ratebar" id="stRate"></div>
+  <main class="sin">
+    <div class="shero"><h1 data-t="Pure silver jewellery, priced by today's rate">Pure silver jewellery, priced by today's rate</h1><p data-t="Every price comes from the item's weight and today's silver rate. Order online, pay on delivery.">Every price comes from the item's weight and today's silver rate. Order online, pay on delivery.</p></div>
+    <div class="tools"><input class="inp" id="stQ" placeholder="Search" data-tp="Search"><select class="inp" id="stSort"><option value="" data-t="Featured">Featured</option><option value="lo" data-t="Price: low to high">Price: low to high</option><option value="hi" data-t="Price: high to low">Price: high to low</option><option value="new" data-t="Newest">Newest</option></select></div>
+    <div class="chips" id="stChips"></div>
+    <div class="grid" id="stGrid"></div>
+    <p class="muted" id="stEmpty" style="text-align:center;margin:30px 0"></p>
+    <div class="trust"><div>✅ <span data-t="Real silver">Real silver</span></div><div>🚚 <span data-t="Cash on delivery">Cash on delivery</span></div><div>⚖️ <span data-t="Fair price by weight">Fair price by weight</span></div><div>💬 <span data-t="WhatsApp support">WhatsApp support</span></div></div>
+    <div class="sec hide" id="stPolSec"><h2 data-t="Delivery & return">Delivery &amp; return</h2><p id="stPol" style="white-space:pre-wrap;color:#475569"></p></div>
+  </main>
+  <footer class="foot"><div class="fgrid">
+    <div><h3 id="fName"></h3><p id="fAbout" style="white-space:pre-wrap;margin:0"></p></div>
+    <div><h3 data-t="Contact us">Contact us</h3><p id="fContact" style="margin:0;line-height:1.7"></p></div>
+    <div><h3 data-t="Payment">Payment</h3><p id="fPay" style="margin:0"></p></div>
+  </div></footer>
+  <a class="wafab" id="stWaFab" target="_blank" rel="noopener" aria-label="WhatsApp">💬</a>
+</div>
+<div class="ovl" id="stModal"><div class="sheet" id="stBox"></div></div>
+<div id="stClosed" class="closed hide"></div>
+
+<div class="block show" id="wait"><div class="logo">Ag</div><p data-t="Loading...">Loading...</p></div>
+<div class="block" id="msgBlock"><div class="logo">Ag</div><h2 id="mbT"></h2><p id="mbM"></p>
+  <div class="row" style="gap:10px;margin-top:10px"><button class="btn g" id="mbRetry" data-t="Try again">Try again</button><button class="btn g" id="mbHome" data-t="Home">Home</button></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const rs=n=>'Rs '+Math.round(+n||0).toLocaleString('en-PK');
+const TOLA=11.664, BUCKET='silver-jewellery-photos';
+const STEPS=['Pending','Confirmed','Dispatched','Delivered','Cancelled'];
+const lsJ=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
+const lsS=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+function toast(t){const e=$('toast');e.textContent=T(t);e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),2600)}
+
+/* ---------- Zubaan: English (default), Roman Urdu, Urdu ---------- */
+let LANG=localStorage.getItem('qsh_silver_jewellers_lang')||'en';
+const D={
+'Logout':['Logout','لاگ آؤٹ'],'Language':['Zubaan','زبان'],'Home':['Home','ہوم'],'Orders':['Orders','آرڈر'],'Products':['Products','چیزیں'],'Settings':['Settings','سیٹنگ'],
+'Open my store':['Apna store kholein','اپنا اسٹور کھولیں'],'New orders':['Naye order','نئے آرڈر'],"Today's orders":['Aaj ke order','آج کے آرڈر'],"This month's sale":['Is mahine ki sale','اس مہینے کی سیل'],
+"Today's silver rate":['Aaj ka chandi ka rate','آج کا چاندی کا ریٹ'],'Save':['Save karein','محفوظ کریں'],'Your online store':['Aap ka online store','آپ کا آن لائن اسٹور'],
+'Send this link to customers. They can see your products and place orders. Orders come here.':['Ye link grahakon ko bhejein. Woh aap ki cheezein dekh kar order kar sakenge. Order yahan aayenge.','یہ لنک گاہکوں کو بھیجیں۔ وہ آپ کی چیزیں دیکھ کر آرڈر کر سکیں گے۔ آرڈر یہاں آئیں گے۔'],
+'Copy link':['Link copy','لنک کاپی'],'Share on WhatsApp':['WhatsApp par bhejein','واٹس ایپ پر بھیجیں'],'Open store':['Store kholein','اسٹور کھولیں'],'Low stock':['Kam stock','کم اسٹاک'],
+'Search name, phone or order number':['Naam, phone ya order number','نام، فون یا آرڈر نمبر'],'Search products':['Cheez dhoondein','چیز ڈھونڈیں'],'+ New product':['+ Nayi cheez','+ نئی چیز'],
+'Store':['Store','اسٹور'],'Store name':['Store ka naam','اسٹور کا نام'],'WhatsApp number (orders come here)':['WhatsApp number (order yahan aayenge)','واٹس ایپ نمبر (آرڈر یہاں آئیں گے)'],'Address':['Pata','پتہ'],
+'Opening hours':['Khulne ka waqt','کھلنے کا وقت'],'About your shop (shows in store)':['Dukaan ke baare mein (store mein dikhega)','دکان کے بارے میں (اسٹور میں دکھے گا)'],
+'Store closed for now (customers cannot order)':['Store abhi band (grahak order nahi kar sakenge)','اسٹور ابھی بند (گاہک آرڈر نہیں کر سکیں گے)'],'Prices':['Qeematein','قیمتیں'],
+'Silver rate (Rs per tola)':['Chandi ka rate (Rs fi tola)','چاندی کا ریٹ (روپے فی تولہ)'],'Delivery charge':['Delivery charge','ڈیلیوری چارج'],'Free delivery above':['Is se oopar delivery free','اس سے اوپر ڈیلیوری مفت'],
+'Gift box price':['Gift box ki qeemat','گفٹ باکس کی قیمت'],'Name engraving charge':['Naam likhwane ka charge','نام لکھوانے کا چارج'],
+'Finish options (one per line: name = extra charge)':['Finish (har line mein: naam = izafi charge)','فنش (ہر لائن میں: نام = اضافی چارج)'],'Payment methods (comma)':['Payment ke tareeqe (comma)','ادائیگی کے طریقے (کوما)'],
+'Discount code':['Discount code','ڈسکاؤنٹ کوڈ'],'Code':['Code','کوڈ'],'% off':['% kam','% کم'],'Minimum order':['Kam az kam order','کم از کم آرڈر'],
+'Delivery & return policy (shows in store)':['Delivery aur wapsi ki policy (store mein dikhegi)','ڈیلیوری اور واپسی کی پالیسی (اسٹور میں دکھے گی)'],'Save settings':['Settings save karein','سیٹنگ محفوظ کریں'],
+'Store link':['Store link','اسٹور لنک'],'Make new link':['Naya link banayein','نیا لنک بنائیں'],
+'Make a new link if the old one went to the wrong people. The old link will stop working.':['Purana link ghalat logon tak gaya ho to naya banayein. Purana link band ho jayega.','پرانا لنک غلط لوگوں تک گیا ہو تو نیا بنائیں۔ پرانا لنک بند ہو جائے گا۔'],
+'New product':['Nayi cheez','نئی چیز'],'Edit product':['Cheez badlein','چیز بدلیں'],'Tap the photo box to add a photo. Square photos look best.':['Photo lagane ke liye dabbe ko dabayein. Chakor photo achhi lagti hai.','تصویر لگانے کے لیے ڈبے کو دبائیں۔ چوکور تصویر اچھی لگتی ہے۔'],
+'Name':['Naam','نام'],'Category':['Qism','قسم'],'Weight (grams)':['Wazan (gram)','وزن (گرام)'],'Making charge':['Banwai','بنوائی'],
+'Fixed price (leave empty to use silver rate)':['Pakki qeemat (khaali chhorein to chandi ke rate se)','پکی قیمت (خالی چھوڑیں تو چاندی کے ریٹ سے)'],'Sale % off':['Sale % kam','سیل % کم'],
+'Stock (pieces)':['Stock (adad)','اسٹاک (عدد)'],'Sizes (comma, optional)':['Size (comma, zaroori nahi)','سائز (کوما، ضروری نہیں)'],'Description':['Tafseel','تفصیل'],'New arrival':['Nayi aamad','نئی آمد'],
+'Name engraving allowed':['Naam likhwa sakte hain','نام لکھوا سکتے ہیں'],'Hide from store':['Store mein na dikhayein','اسٹور میں نہ دکھائیں'],'Delete product':['Cheez mitayein','چیز مٹائیں'],
+'Loading...':['Khul raha hai...','کھل رہا ہے...'],'Try again':['Dobara','دوبارہ'],'All':['Sab','سب'],'Pending':['Naya','نیا'],'Confirmed':['Pakka','پکا'],'Dispatched':['Bhej diya','بھیج دیا'],'Delivered':['Pohanch gaya','پہنچ گیا'],'Cancelled':['Cancel','منسوخ'],
+'No orders yet.':['Abhi koi order nahi.','ابھی کوئی آرڈر نہیں۔'],'No products yet. Add your first product.':['Abhi koi cheez nahi. Pehli cheez daalein.','ابھی کوئی چیز نہیں۔ پہلی چیز ڈالیں۔'],'All good.':['Sab theek hai.','سب ٹھیک ہے۔'],
+'left':['baqi','باقی'],'Hidden':['Chhupi','چھپی'],'Sold out':['Khatam','ختم'],'Call':['Call','کال'],'Delete':['Mitayein','مٹائیں'],'Saved':['Save ho gaya','محفوظ ہو گیا'],'Deleted':['Mit gaya','مٹ گیا'],
+'Link copied':['Link copy ho gaya','لنک کاپی ہو گیا'],'Write the name':['Naam likhein','نام لکھیں'],'Write the weight or a fixed price':['Wazan ya pakki qeemat likhein','وزن یا پکی قیمت لکھیں'],
+'Internet problem, try again':['Internet ka masla, dobara karein','انٹرنیٹ کا مسئلہ، دوبارہ کریں'],'Photo upload failed':['Photo upload nahi hui','تصویر اپ لوڈ نہیں ہوئی'],'Press again to confirm':['Pakka? Dobara dabayein','پکا؟ دوبارہ دبائیں'],
+'New link made':['Naya link ban gaya','نیا لنک بن گیا'],"Set today's silver rate in Settings, then prices will show in your store.":['Settings mein aaj ka chandi ka rate likhein, phir store mein qeematein dikhengi.','سیٹنگ میں آج کا چاندی کا ریٹ لکھیں، پھر اسٹور میں قیمتیں دکھیں گی۔'],
+'per gram':['fi gram','فی گرام'],'per tola':['fi tola','فی تولہ'],'Price now':['Abhi qeemat','ابھی قیمت'],'Stock put back':['Stock wapas jama','اسٹاک واپس جمع'],
+'Only the owner can open Settings.':['Settings sirf malik khol sakta hai.','سیٹنگ صرف مالک کھول سکتا ہے۔'],
+/* store */
+'Track':['Track','ٹریک'],'Search':['Dhoondein','ڈھونڈیں'],'Featured':['Pehle wali','نمایاں'],'Price: low to high':['Qeemat: kam se zyada','قیمت: کم سے زیادہ'],'Price: high to low':['Qeemat: zyada se kam','قیمت: زیادہ سے کم'],'Newest':['Nayi pehle','نئی پہلے'],
+"Pure silver jewellery, priced by today's rate":['Khalis chandi ke zewar, aaj ke rate par','خالص چاندی کے زیورات، آج کے ریٹ پر'],
+"Every price comes from the item's weight and today's silver rate. Order online, pay on delivery.":['Har qeemat wazan aur aaj ke chandi ke rate se banti hai. Online order karein, cheez milne par paise dein.','ہر قیمت وزن اور آج کے چاندی کے ریٹ سے بنتی ہے۔ آن لائن آرڈر کریں، چیز ملنے پر پیسے دیں۔'],
+'Real silver':['Asli chandi','اصلی چاندی'],'Cash on delivery':['Cash on delivery','کیش آن ڈیلیوری'],'Fair price by weight':['Wazan se sahi qeemat','وزن سے صحیح قیمت'],'WhatsApp support':['WhatsApp par madad','واٹس ایپ پر مدد'],
+'Delivery & return':['Delivery aur wapsi','ڈیلیوری اور واپسی'],'Contact us':['Rabta','رابطہ'],'Payment':['Payment','ادائیگی'],'New':['Naya','نیا'],'Sale':['Sale','سیل'],'Add':['Daalein','ڈالیں'],
+'Add to cart':['Tokri mein daalein','ٹوکری میں ڈالیں'],'Size':['Size','سائز'],'Finish':['Finish','فنش'],'Name to engrave':['Likhwane wala naam','لکھوانے والا نام'],'Ask on WhatsApp':['WhatsApp par poochein','واٹس ایپ پر پوچھیں'],
+'Your cart':['Aap ki tokri','آپ کی ٹوکری'],'Your cart is empty.':['Tokri khaali hai.','ٹوکری خالی ہے۔'],'Subtotal':['Jor','جوڑ'],'Discount':['Discount','ڈسکاؤنٹ'],'Delivery':['Delivery','ڈیلیوری'],'Gift box':['Gift box','گفٹ باکس'],'Total':['Kul','کل'],'Free':['Free','مفت'],
+'Checkout':['Order karein','آرڈر کریں'],'Full name':['Poora naam','پورا نام'],'Phone':['Phone','فون'],'City':['Shehar','شہر'],'Note (optional)':['Note (zaroori nahi)','نوٹ (ضروری نہیں)'],'Add a gift box':['Gift box sath','گفٹ باکس ساتھ'],
+'Gift message':['Gift ka paigham','گفٹ کا پیغام'],'Place order':['Order bhejein','آرڈر بھیجیں'],'Back to cart':['Wapas tokri','واپس ٹوکری'],'Order placed':['Order ho gaya','آرڈر ہو گیا'],
+'Your order number is':['Aap ka order number','آپ کا آرڈر نمبر'],'Keep it to track your order. Also send it to the shop on WhatsApp.':['Ise sambhal kar rakhein. Dukaan ko WhatsApp par bhi bhej dein.','اسے سنبھال کر رکھیں۔ دکان کو واٹس ایپ پر بھی بھیج دیں۔'],
+'Send on WhatsApp':['WhatsApp par bhejein','واٹس ایپ پر بھیجیں'],'Done':['Theek hai','ٹھیک ہے'],'Close':['Band karein','بند کریں'],'Track your order':['Apna order dekhein','اپنا آرڈر دیکھیں'],'Order number':['Order number','آرڈر نمبر'],
+'Phone you ordered with':['Jis phone se order kiya','جس فون سے آرڈر کیا'],'No order found.':['Order nahi mila.','آرڈر نہیں ملا۔'],'Nothing found.':['Kuch nahi mila.','کچھ نہیں ملا۔'],
+'Please fill name, phone and address':['Naam, phone aur pata likhein','نام، فون اور پتہ لکھیں'],'Too many orders, please wait a little':['Bohat order ho gaye, thora ruk jayein','بہت آرڈر ہو گئے، تھوڑا رک جائیں'],
+'Not enough stock':['Itna stock nahi','اتنا اسٹاک نہیں'],'Some item is no longer available':['Koi cheez ab nahi rahi','کوئی چیز اب نہیں رہی'],'This store link is not working':['Ye store link nahi chal raha','یہ اسٹور لنک نہیں چل رہا'],
+'Please ask the shop for a new link.':['Dukaan se naya link mangwa lein.','دکان سے نیا لنک منگوا لیں۔'],'This store is closed for now.':['Ye store abhi band hai.','یہ اسٹور ابھی بند ہے۔'],
+'Making charge':['Banwai','بنوائی'],'Code applied':['Code lag gaya','کوڈ لگ گیا'],'Code not valid':['Code theek nahi','کوڈ ٹھیک نہیں'],'Apply':['Lagayein','لگائیں'],'Weight':['Wazan','وزن'],
+'Only':['Sirf','صرف'],'Price on request':['Qeemat poochein','قیمت پوچھیں'],'Silver rate today':['Aaj chandi ka rate','آج چاندی کا ریٹ']
+};
+const T=k=>{if(LANG==='en')return k;const v=D[k];return v?(LANG==='ru'?v[0]:v[1]):k};
+function applyLang(root){
+  document.documentElement.lang=LANG==='ur'?'ur':'en';document.documentElement.dir=LANG==='ur'?'rtl':'ltr';
+  (root||document).querySelectorAll('[data-t]').forEach(e=>{e.textContent=T(e.dataset.t)});
+  (root||document).querySelectorAll('[data-tp]').forEach(e=>{e.placeholder=T(e.dataset.tp)});
+}
+function setLang(l){LANG=l;localStorage.setItem('qsh_silver_jewellers_lang',l);$('langPop').classList.remove('show');applyLang();if(MODE==='panel')renderAll();else renderStore()}
+function openLang(){document.querySelectorAll('.lopt').forEach(b=>b.classList.toggle('on',b.dataset.l===LANG));$('langPop').classList.add('show')}
+document.querySelectorAll('.lopt').forEach(b=>b.onclick=()=>setLang(b.dataset.l));
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('.ovl').classList.remove('show'));
+document.querySelectorAll('.ovl').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('show')}));
+
+/* ---------- Qeemat (server par bhi isi tarah) ---------- */
+const basePrice=(p,rate)=>(+p.fixed>0)?+p.fixed:Math.round(((+p.g||0)*(+rate||0)/TOLA+(+p.mk||0))/10)*10;
+const salePrice=(p,rate)=>{const b=basePrice(p,rate);return +p.sale>0?Math.round(b*(1-p.sale/100)/10)*10:b};
+const ART='<svg viewBox="0 0 200 200"><defs><linearGradient id="sv" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f8fafc"/><stop offset=".5" stop-color="#94a3b8"/><stop offset="1" stop-color="#e2e8f0"/></linearGradient></defs><ellipse cx="100" cy="112" rx="56" ry="40" fill="none" stroke="url(#sv)" stroke-width="13"/><path d="M86 60 L100 36 L114 60 L100 74Z" fill="#cbd5e1"/></svg>';
+let SBURL='';
+const photoUrl=p=>p&&p.im?SBURL+'/storage/v1/object/public/'+BUCKET+'/'+p.im:'';
+const pic=p=>{const u=photoUrl(p);return u?`<img src="${esc(u)}" alt="" loading="lazy" onerror="this.replaceWith(document.createRange().createContextualFragment(ART))">`:ART};
+
+let sb=null,MODE='panel';
+async function initSb(){
+  let cfg=null;
+  try{const r=await fetch('../config.json?'+Date.now(),{cache:'no-store'});if(r.ok){cfg=await r.json();lsS('qsh_cfg',cfg)}}catch(e){}
+  if(!cfg)cfg=lsJ('qsh_cfg',null);
+  const mc=cfg&&((cfg.modules&&cfg.modules.ss&&cfg.modules.ss.url&&cfg.modules.ss)||cfg.core);
+  if(!mc||!mc.url||!mc.key||!window.supabase)return false;
+  SBURL=mc.url.replace(/\/$/,'');
+  sb=window.supabase.createClient(mc.url,mc.key,{auth:{persistSession:MODE==='panel',autoRefreshToken:MODE==='panel'}});
+  return true}
+function showMsg(title,text,retry,home){$('wait').classList.remove('show');$('mbT').textContent=T(title);$('mbM').textContent=T(text);$('mbRetry').style.display=retry?'':'none';$('mbHome').style.display=home===false?'none':'';$('msgBlock').classList.add('show')}
+$('mbRetry').onclick=()=>location.reload();$('mbHome').onclick=()=>location.replace('../');
+
+/* =====================================================================
+   PANEL
+   ===================================================================== */
+const HUB={bid:null,uid:null,role:'owner',bname:''};
+let SET=null,PRODS=[],ORDS=[],oFilter='all',editId=null,newPhoto=null,delArm=null;
+const isOwner=()=>HUB.role==='owner';
+const S=()=>SET?SET.data:{};
+const todayK=()=>new Date(Date.now()+5*3600e3).toISOString().slice(0,10);
+const dayOf=ts=>new Date(new Date(ts).getTime()+5*3600e3).toISOString().slice(0,10);
+const niceDate=ts=>new Date(ts).toLocaleString('en-PK',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
+const randTok=()=>{const a=new Uint8Array(18);crypto.getRandomValues(a);return Array.from(a,b=>'abcdefghijkmnpqrstuvwxyz23456789'[b%32]).join('')};
+const storeUrl=()=>SET&&SET.data.tok?location.origin+location.pathname+'?s='+SET.data.tok:'';
+const DEF={rate:0,del:250,free:10000,gift:300,eng:800,fins:[{n:'Plain silver',c:0},{n:'Rhodium plated',c:400},{n:'Oxidised',c:0},{n:'Gold plated',c:900}],pay:'Cash on delivery, JazzCash, Easypaisa',code:'',off:0,min:0,
+  policy:'We deliver all over Pakistan by courier. You can exchange a piece within 7 days if it is unused and in its box.',about:'',addr:'',hours:'',wa:'',closed:false,seq:1000};
+
+async function hubBoot(){
+  if(!(await initSb()))return showMsg('Check your internet','App settings did not load. Turn on internet and open again.',true);
+  const {data:ss}=await sb.auth.getSession();
+  if(!ss||!ss.session)return location.replace('../');
+  const uid=ss.session.user.id,ck='qsh_silver_jewellers_ctx_'+uid;
+  let ctx=null;
+  try{const {data,error}=await sb.rpc('hub_my_context');if(!error&&data){ctx=data;lsS(ck,data)}}catch(e){}
+  if(!ctx)ctx=lsJ(ck,null);
+  if(!ctx)return showMsg('Check your internet','Internet is needed the first time.',true);
+  if(ctx.super_admin)return showMsg('Super Admin','This module opens from a client account.');
+  if(ctx.no_account||!ctx.business)return location.replace('../');
+  const m=(ctx.modules||[]).find(x=>x.code==='ss');
+  if(!ctx.business.active||ctx.member_active===false)return showMsg('Account is off','Your account is off. Please contact Qureshi Software Hub.');
+  if(!m||m.status==='none')return showMsg('Module not available','Contact Qureshi Software Hub to get this module.');
+  if(m.status!=='active')return showMsg('Module is off','Please contact Qureshi Software Hub.');
+  HUB.bid=ctx.business.id;HUB.uid=uid;HUB.role=ctx.role||'owner';HUB.bname=ctx.business.name||'';
+  $('panel').classList.remove('hide');
+  if(!isOwner())document.querySelectorAll('.ownerOnly').forEach(e=>e.classList.add('hide'));
+  applyLang();
+  await load();
+  $('wait').classList.remove('show');armBack();
+  setInterval(()=>{if(!document.hidden)load()},60000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
+}
+async function load(){
+  const {data,error}=await sb.from('silver_jewellers_records').select('id,kind,data,created_at,updated_at').eq('business_id',HUB.bid).is('deleted_at',null).order('created_at',{ascending:false}).limit(5000);
+  if(error){toast('Internet problem, try again');return}
+  SET=data.find(r=>r.kind==='setting')||null;
+  PRODS=data.filter(r=>r.kind==='product');ORDS=data.filter(r=>r.kind==='order');
+  if(!SET&&isOwner()){
+    const d=Object.assign({},DEF,{name:HUB.bname,tok:randTok()});
+    const r=await sb.from('silver_jewellers_records').insert({business_id:HUB.bid,kind:'setting',data:d}).select('id,kind,data,created_at,updated_at').single();
+    if(!r.error)SET=r.data;
+  }
+  renderAll();
+}
+function renderAll(){
+  const s=S(),name=s.name||HUB.bname||'Silver Jewellers';
+  $('pName').textContent=name;$('dName').textContent=name;
+  $('pRate').textContent=+s.rate?T('Silver rate today')+': '+rs(s.rate)+' '+T('per tola'):'';
+  $('noRate').classList.toggle('hide',!!+s.rate||!isOwner());
+  renderHome();renderOrders();renderProducts();if(isOwner())fillSettings();applyLang($('panel'));
+}
+function renderHome(){
+  const t=todayK(),mo=t.slice(0,7),live=ORDS.filter(o=>o.data.st!==4);
+  $('cNew').textContent=ORDS.filter(o=>!o.data.st).length;
+  $('cToday').textContent=ORDS.filter(o=>dayOf(o.created_at)===t).length;
+  $('cMonth').textContent=rs(live.filter(o=>dayOf(o.created_at).slice(0,7)===mo).reduce((a,o)=>a+(+o.data.total||0),0));
+  $('cProd').textContent=PRODS.length;
+  const s=S();$('qRate').value=+s.rate||'';$('qRateG').textContent=+s.rate?rs(s.rate/TOLA)+' '+T('per gram'):'';
+  const u=storeUrl();$('storeLink').textContent=u||'...';$('linkBox').classList.toggle('hide',!u);
+  const low=PRODS.filter(p=>(+p.data.st||0)<=2).sort((a,b)=>(+a.data.st||0)-(+b.data.st||0));
+  $('lowList').innerHTML=low.length?low.map(p=>`<div style="padding:4px 0">${esc(p.data.n)} · <b>${+p.data.st||0}</b> ${T('left')}</div>`).join(''):T('All good.');
+}
+$('qRateSave').onclick=async()=>{const v=Math.max(0,+$('qRate').value||0);await saveSet({rate:v})};
+async function saveSet(patch){
+  if(!SET)return;const d=Object.assign({},SET.data,patch);
+  const {error}=await sb.from('silver_jewellers_records').update({data:d}).eq('id',SET.id);
+  if(error){toast('Internet problem, try again');return false}
+  SET.data=d;renderAll();toast('Saved');return true}
+async function copy(t){try{await navigator.clipboard.writeText(t);toast('Link copied')}catch(e){prompt('',t)}}
+$('lCopy').onclick=()=>copy(storeUrl());
+$('lWa').onclick=()=>open('https://wa.me/?text='+encodeURIComponent((S().name||'')+' – '+T('Your online store').replace(/^Your /,'')+'\n'+storeUrl()),'_blank');
+$('lOpen').onclick=()=>{const u=storeUrl();if(u)open(u,'_blank')};
+
+/* Orders */
+function renderOrders(){
+  $('oChips').innerHTML=['all',0,1,2,3,4].map(f=>{const n=f==='all'?ORDS.length:ORDS.filter(o=>(o.data.st||0)===f).length;return `<button data-f="${f}" class="${String(f)===String(oFilter)?'on':''}">${T(f==='all'?'All':STEPS[f])} (${n})</button>`}).join('');
+  const q=$('oQ').value.trim().toLowerCase();
+  const list=ORDS.filter(o=>(oFilter==='all'||(o.data.st||0)===+oFilter)&&(!q||[o.data.no,o.data.name,o.data.phone,o.data.city].join(' ').toLowerCase().includes(q)));
+  $('oList').innerHTML=list.length?list.map(o=>{const d=o.data,st=d.st||0,ph=String(d.phone||'');const wa=ph.replace(/^0/,'92');
+    return `<div><div class="row" style="justify-content:space-between"><b style="flex:none">${esc(d.no||'')}</b><span class="pill s${st}" style="flex:none">${T(STEPS[st])}</span></div>
+    <div class="muted">${niceDate(o.created_at)}</div>
+    <div style="margin-top:6px"><b>${esc(d.name)}</b> · ${esc(ph)}${d.city?' · '+esc(d.city):''}</div><div class="muted">${esc(d.addr||'')}</div>
+    <ul class="oi">${(d.items||[]).map(i=>`<li>${esc(i.n)}${i.size?' · '+T('Size')+' '+esc(i.size):''}${i.fin?' · '+esc(i.fin):''}${i.txt?' · "'+esc(i.txt)+'"':''} × ${i.qty} = ${rs(i.price*i.qty)}</li>`).join('')}</ul>
+    <div class="muted">${d.disc?T('Discount')+' '+esc(d.code)+': −'+rs(d.disc)+' · ':''}${T('Delivery')}: ${d.del?rs(d.del):T('Free')}${d.gift?' · '+T('Gift box')+': '+rs(d.gift):''}${d.pay?' · '+esc(d.pay):''}</div>
+    ${d.gmsg?`<div class="muted">🎁 ${esc(d.gmsg)}</div>`:''}${d.note?`<div class="muted">📝 ${esc(d.note)}</div>`:''}
+    <div style="font-weight:800;margin:6px 0">${T('Total')}: ${rs(d.total)}</div>
+    <div class="row" style="flex-wrap:wrap"><select class="inp" data-ost="${o.id}" style="flex:2">${STEPS.map((s,j)=>`<option value="${j}" ${j===st?'selected':''}>${T(s)}</option>`).join('')}</select>
+    <a class="btn wa sm" style="flex:none" target="_blank" rel="noopener" href="https://wa.me/${esc(wa)}?text=${encodeURIComponent('Assalam o Alaikum '+(d.name||'')+', '+(S().name||'')+': order '+(d.no||'')+' – '+STEPS[st]+'. Total '+rs(d.total))}">WhatsApp</a>
+    <a class="btn g sm" style="flex:none" href="tel:${esc(ph)}">${T('Call')}</a>${isOwner()?`<button class="btn g sm" style="flex:none" data-odel="${o.id}">${T('Delete')}</button>`:''}</div></div>`}).join(''):`<div class="muted">${T('No orders yet.')}</div>`;
+}
+$('oChips').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;oFilter=b.dataset.f==='all'?'all':+b.dataset.f;renderOrders()};
+$('oQ').oninput=renderOrders;
+document.querySelectorAll('.card[data-f]').forEach(c=>c.addEventListener('click',()=>{oFilter=+c.dataset.f;renderOrders()}));
+$('oList').onchange=async e=>{const s=e.target.closest('[data-ost]');if(!s)return;const o=ORDS.find(x=>x.id===s.dataset.ost);if(!o)return;
+  const was=o.data.st||0,now=+s.value;const d=Object.assign({},o.data,{st:now});
+  const {error}=await sb.from('silver_jewellers_records').update({data:d}).eq('id',o.id);
+  if(error){toast('Internet problem, try again');s.value=was;return}
+  o.data=d;
+  if((was===4)!==(now===4)){ // cancel: stock wapas / un-cancel: stock kam
+    for(const i of o.data.items||[]){const p=PRODS.find(x=>x.id===i.id);if(!p)continue;const nd=Object.assign({},p.data,{st:Math.max(0,(+p.data.st||0)+(now===4?i.qty:-i.qty))});
+      const r=await sb.from('silver_jewellers_records').update({data:nd}).eq('id',p.id);if(!r.error)p.data=nd}
+    if(now===4)toast('Stock put back')}else toast('Saved');
+  renderAll()};
+$('oList').onclick=async e=>{const b=e.target.closest('[data-odel]');if(!b)return;
+  if(delArm!==b.dataset.odel){delArm=b.dataset.odel;toast('Press again to confirm');return}delArm=null;
+  const {error}=await sb.from('silver_jewellers_records').update({deleted_at:new Date().toISOString()}).eq('id',b.dataset.odel);
+  if(error)return toast('Internet problem, try again');ORDS=ORDS.filter(o=>o.id!==b.dataset.odel);toast('Deleted');renderAll()};
+
+/* Products */
+function renderProducts(){
+  const q=$('pQ').value.trim().toLowerCase(),rate=S().rate;
+  const list=PRODS.filter(p=>!q||((p.data.n||'')+' '+(p.data.c||'')).toLowerCase().includes(q));
+  $('pList').innerHTML=list.length?list.map(p=>{const d=p.data,st=+d.st||0;return `<div class="pr" data-pid="${p.id}"><div class="ph">${pic(d)}</div><div class="t"><b>${esc(d.n)}</b>
+    <div class="muted">${esc(d.c||'')}${+d.g?' · '+d.g+' g':''}</div><div><b>${(+rate||+d.fixed)?rs(salePrice(d,rate)):'—'}</b> ${+d.sale?`<span class="pill s4">−${d.sale}%</span>`:''} ${d.hidden?`<span class="pill">${T('Hidden')}</span>`:''}</div></div>
+    <div style="text-align:center;flex:none"><b style="font-size:18px">${st}</b><div class="muted">${st<=0?T('Sold out'):T('left')}</div></div></div>`}).join(''):`<div class="muted">${T('No products yet. Add your first product.')}</div>`;
+  $('catList').innerHTML=[...new Set(['Rings','Earrings','Necklaces','Bracelets','Payal','Sets','Islamic','Aqeeq & Stones','Men',...PRODS.map(p=>p.data.c).filter(Boolean)])].map(c=>`<option value="${esc(c)}">`).join('');
+}
+$('pQ').oninput=renderProducts;
+$('pList').onclick=e=>{const r=e.target.closest('[data-pid]');if(r)openForm(r.dataset.pid)};
+$('pAdd').onclick=$('fabAdd').onclick=()=>openForm(null);
+function openForm(id){
+  editId=id;newPhoto=null;delArm=null;const d=id?(PRODS.find(p=>p.id===id)||{}).data||{}:{st:1};
+  $('pfT').dataset.t=id?'Edit product':'New product';
+  $('pfN').value=d.n||'';$('pfC').value=d.c||'';$('pfG').value=d.g||'';$('pfMk').value=d.mk||'';$('pfFix').value=d.fixed||'';$('pfSale').value=d.sale||'';$('pfSt').value=d.st==null?'':d.st;
+  $('pfSz').value=(d.sz||[]).join(', ');$('pfD').value=d.d||'';$('pfNew').checked=!!d.nw;$('pfPz').checked=!!d.pz;$('pfHid').checked=!!d.hidden;
+  $('pfPic').innerHTML=pic(d);$('pfDel').classList.toggle('hide',!id);$('pfDel').dataset.t='Delete product';
+  applyLang($('pForm'));calcForm();$('pForm').classList.add('show')}
+function formData(){return{n:$('pfN').value.trim(),c:$('pfC').value.trim(),g:+$('pfG').value||0,mk:+$('pfMk').value||0,fixed:+$('pfFix').value||0,sale:Math.min(90,Math.max(0,+$('pfSale').value||0)),
+  st:Math.max(0,Math.round(+$('pfSt').value||0)),sz:$('pfSz').value.split(',').map(x=>x.trim()).filter(Boolean).slice(0,20),d:$('pfD').value.trim(),nw:$('pfNew').checked,pz:$('pfPz').checked,hidden:$('pfHid').checked}}
+function calcForm(){const d=formData(),r=S().rate;$('pfPrice').textContent=(+r||d.fixed)?T('Price now')+': '+rs(salePrice(d,r)):''}
+['pfG','pfMk','pfFix','pfSale'].forEach(i=>$(i).oninput=calcForm);
+$('pfPic').onclick=()=>$('pfFile').click();
+$('pfFile').onchange=async()=>{const f=$('pfFile').files[0];$('pfFile').value='';if(!f)return;
+  try{newPhoto=await shrink(f,900);$('pfPic').innerHTML=`<img src="${URL.createObjectURL(newPhoto)}" alt="">`}catch(e){toast('Photo upload failed')}};
+function shrink(file,max){return new Promise((ok,bad)=>{const img=new Image();img.onload=()=>{const s=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);
+  c.getContext('2d').drawImage(img,0,0,c.width,c.height);c.toBlob(b=>b?ok(b):bad(),'image/jpeg',.82);URL.revokeObjectURL(img.src)};img.onerror=bad;img.src=URL.createObjectURL(file)})}
+$('pfSave').onclick=async()=>{
+  const d=formData();if(!d.n)return toast('Write the name');if(!d.g&&!d.fixed)return toast('Write the weight or a fixed price');
+  const old=editId?PRODS.find(p=>p.id===editId):null;d.im=old?old.data.im||'':'';if(old&&old.data.pos!=null)d.pos=old.data.pos;
+  $('pfSave').disabled=true;
+  try{
+    if(newPhoto){const path=HUB.bid+'/'+(crypto.randomUUID?crypto.randomUUID():randTok())+'.jpg';
+      const up=await sb.storage.from(BUCKET).upload(path,newPhoto,{contentType:'image/jpeg',upsert:false});
+      if(up.error){toast('Photo upload failed')}else{if(d.im)sb.storage.from(BUCKET).remove([d.im]).catch(()=>{});d.im=path}}
+    const r=old?await sb.from('silver_jewellers_records').update({data:d}).eq('id',old.id):await sb.from('silver_jewellers_records').insert({business_id:HUB.bid,kind:'product',data:d});
+    if(r.error)toast('Internet problem, try again');else{toast('Saved');$('pForm').classList.remove('show');await load()}
+  }finally{$('pfSave').disabled=false}};
+$('pfDel').onclick=async()=>{if(!editId)return;if(delArm!==editId){delArm=editId;$('pfDel').textContent=T('Press again to confirm');return}
+  const p=PRODS.find(x=>x.id===editId);const {error}=await sb.from('silver_jewellers_records').update({deleted_at:new Date().toISOString()}).eq('id',editId);
+  if(error)return toast('Internet problem, try again');if(p&&p.data.im)sb.storage.from(BUCKET).remove([p.data.im]).catch(()=>{});
+  $('pForm').classList.remove('show');toast('Deleted');await load()};
+
+/* Settings */
+function fillSettings(){if(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#p-set'))return;const s=S();
+  $('sName').value=s.name||'';$('sWa').value=s.wa||'';$('sAddr').value=s.addr||'';$('sHours').value=s.hours||'';$('sAbout').value=s.about||'';$('sClosed').checked=!!s.closed;
+  $('sRate').value=+s.rate||'';$('sDel').value=s.del??'';$('sFree').value=s.free??'';$('sGift').value=s.gift??'';$('sEng').value=s.eng??'';
+  $('sFins').value=(s.fins||[]).map(f=>f.n+' = '+(+f.c||0)).join('\n');$('sPay').value=s.pay||'';$('sCode').value=s.code||'';$('sOff').value=s.off||'';$('sMin').value=s.min||'';$('sPolicy').value=s.policy||''}
+$('sSave').onclick=()=>{const n=v=>Math.max(0,+v||0);
+  const fins=$('sFins').value.split('\n').map(l=>{const m=l.split('=');return{n:m[0].trim().slice(0,40),c:n(m[1])}}).filter(f=>f.n).slice(0,12);
+  saveSet({name:$('sName').value.trim(),wa:$('sWa').value.trim(),addr:$('sAddr').value.trim(),hours:$('sHours').value.trim(),about:$('sAbout').value.trim(),closed:$('sClosed').checked,
+    rate:n($('sRate').value),del:n($('sDel').value),free:$('sFree').value===''?'':n($('sFree').value),gift:n($('sGift').value),eng:n($('sEng').value),fins:fins.length?fins:[{n:'Plain silver',c:0}],
+    pay:$('sPay').value.trim(),code:$('sCode').value.trim().toUpperCase(),off:Math.min(90,n($('sOff').value)),min:n($('sMin').value),policy:$('sPolicy').value.trim()})};
+$('sNewTok').onclick=async()=>{if(delArm!=='tok'){delArm='tok';toast('Press again to confirm');return}delArm=null;if(await saveSet({tok:randTok()}))toast('New link made')};
+
+/* Menu, navigation, back */
+function go(p){if(p==='p-set'&&!isOwner())return toast('Only the owner can open Settings.');
+  document.querySelectorAll('.page').forEach(s=>s.classList.toggle('show',s.id===p));$('fabAdd').classList.toggle('hide',p!=='p-products');scrollTo(0,0)}
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)));
+function menu(o){$('drawer').classList.toggle('show',o);$('dimmer').classList.toggle('show',o)}
+$('menuBtn').onclick=()=>menu(true);$('dimmer').onclick=()=>menu(false);
+document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{menu(false);const m=b.dataset.m;if(m==='lang')openLang();else if(m==='logout')hubLogout();else if(m==='open'){const u=storeUrl();if(u)open(u,'_blank')}else go(m)});
+$('langBtn').onclick=openLang;$('topLogout').onclick=hubLogout;
+async function hubLogout(){menu(false);try{await sb.auth.signOut({scope:'local'})}catch(e){}location.replace('../')}
+function armBack(){try{if(!(history.state&&history.state.qshBack))history.pushState({qshBack:1},'')}catch(e){}}
+addEventListener('popstate',()=>{
+  if(MODE!=='panel'){const op=document.querySelector('.ovl.show');if(op){op.classList.remove('show');history.pushState({st:1},'')}return}
+  const op=document.querySelector('.ovl.show');if(op){op.classList.remove('show');armBack();return}
+  if($('drawer').classList.contains('show')){menu(false);armBack();return}
+  const cur=document.querySelector('.page.show');if(cur&&cur.id!=='p-home'){go('p-home');armBack();return}
+  let r='';try{r=document.referrer?new URL(document.referrer):''}catch(e){}
+  if(r&&r.origin===location.origin&&(r.pathname==='/'||r.pathname==='/index.html'))history.back();else location.replace('../')});
+
+/* =====================================================================
+   STORE (grahak, bina login)
+   ===================================================================== */
+const TOK=new URLSearchParams(location.search).get('s');
+let SH=null,cart=[],cat='All',sq='',ssort='',applied='';
+const sp=p=>salePrice(p,SH.rate);
+const waNum=()=>{let n=String(SH&&SH.wa||'').replace(/\D/g,'');if(n.startsWith('0'))n='92'+n.slice(1);return n};
+const finC=f=>{const x=(SH.fins||[]).find(z=>z.n===f);return x?+x.c||0:0};
+const lineP=l=>{const p=SH.products.find(x=>x.id===l.id);return p?sp(p)+finC(l.fin)+(l.txt&&p.pz?+SH.eng||0:0):0};
+const saveCart=()=>{lsS('qsh_silver_jewellers_cart_'+TOK,cart);$('stCount').textContent=cart.reduce((a,l)=>a+l.qty,0)};
+async function storeBoot(){
+  MODE='store';document.body.classList.add('store');
+  if(!(await initSb()))return showMsg('Check your internet','Turn on internet and open again.',true,false);
+  const {data,error}=await sb.rpc('silver_jewellers_shop',{tok:TOK});
+  if(error)return showMsg('Check your internet','Turn on internet and open again.',true,false);
+  if(!data)return showMsg('This store link is not working','Please ask the shop for a new link.',false,false);
+  SH=data;document.title=SH.name||'Silver Jewellers';$('wait').classList.remove('show');
+  if(SH.closed){$('stClosed').classList.remove('hide');$('stClosed').innerHTML=`<div class="slogo" style="margin:0 auto 14px;width:64px;height:64px;font-size:26px">${esc((SH.name||'S')[0])}</div><h2>${esc(SH.name||'')}</h2><p>${T('This store is closed for now.')}</p>${waNum()?`<a class="btn wa" href="https://wa.me/${waNum()}" target="_blank" rel="noopener">WhatsApp</a>`:''}`;return}
+  cart=lsJ('qsh_silver_jewellers_cart_'+TOK,[]).filter(l=>SH.products.some(p=>p.id===l.id));
+  $('store').classList.remove('hide');history.pushState({st:1},'');renderStore()}
+function renderStore(){
+  if(!SH||SH.closed)return;applyLang($('store'));
+  $('stName').textContent=SH.name||'';$('sLogo').textContent=(SH.name||'S').trim()[0]||'S';$('fName').textContent=SH.name||'';$('fAbout').textContent=SH.about||'';
+  $('stRate').textContent=+SH.rate?`${T('Silver rate today')}: ${rs(SH.rate)} ${T('per tola')} · ${rs(SH.rate/TOLA)} ${T('per gram')}`:'';$('stRate').classList.toggle('hide',!+SH.rate);
+  $('stLang').textContent='🌐 '+(LANG==='en'?'EN':LANG==='ru'?'RU':'اردو');
+  $('fContact').innerHTML=[SH.addr&&'📍 '+esc(SH.addr),SH.hours&&'🕘 '+esc(SH.hours),waNum()&&`💬 <a href="https://wa.me/${waNum()}" target="_blank" rel="noopener">+${waNum()}</a>`].filter(Boolean).join('<br>');
+  $('fPay').textContent=SH.pay||'';$('stPol').textContent=SH.policy||'';$('stPolSec').classList.toggle('hide',!SH.policy);
+  $('stWaFab').href='https://wa.me/'+waNum();$('stWaFab').classList.toggle('hide',!waNum());
+  const cats=['All','New','Sale',...new Set(SH.products.map(p=>p.c).filter(Boolean))];
+  $('stChips').innerHTML=cats.map(c=>`<button data-c="${esc(c)}" class="${c===cat?'on':''}">${esc(T(c))}</button>`).join('');
+  let list=SH.products.filter(p=>(cat==='All'||(cat==='New'&&p.nw)||(cat==='Sale'&&+p.sale)||p.c===cat)&&(!sq||((p.n||'')+' '+(p.c||'')).toLowerCase().includes(sq)));
+  if(ssort==='lo')list.sort((a,b)=>sp(a)-sp(b));if(ssort==='hi')list.sort((a,b)=>sp(b)-sp(a));
+  if(ssort==='new')list=list.slice();// server already newest first
+  if(!ssort)list.sort((a,b)=>(b.nw?1:0)-(a.nw?1:0));
+  const priced=p=>+SH.rate||+p.fixed;
+  $('stGrid').innerHTML=list.map(p=>{const so=(+p.st||0)<=0;return `<article class="pc${so?' sold':''}"><button class="ph" data-open="${p.id}">${pic(p)}</button>${+p.sale?`<span class="tag sale">−${p.sale}%</span>`:p.nw?`<span class="tag">${T('New')}</span>`:''}
+    <div class="in"><div class="nm">${esc(p.n)}</div><div class="pr2">${priced(p)?(+p.sale?`<span class="was">${rs(basePrice(p,SH.rate))}</span>`:'')+rs(sp(p)):T('Price on request')}</div>
+    ${so?`<button class="btn g sm" disabled>${T('Sold out')}</button>`:(+p.st<=3?`<div class="muted">${T('Only')} ${+p.st} ${T('left')}</div>`:'')+`<button class="btn sm" data-add="${p.id}" ${priced(p)?'':'disabled'}>${T('Add')}</button>`}</div></article>`}).join('');
+  $('stEmpty').textContent=list.length?'':T('Nothing found.');saveCart()}
+$('stChips').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;cat=b.dataset.c;renderStore()};
+$('stQ').oninput=e=>{sq=e.target.value.trim().toLowerCase();renderStore()};
+$('stSort').onchange=e=>{ssort=e.target.value;renderStore()};
+$('stLang').onclick=openLang;
+$('stGrid').onclick=e=>{const a=e.target.closest('[data-add]');if(a){const p=SH.products.find(x=>x.id===a.dataset.add);if(p.sz&&p.sz.length||p.pz)openProduct(p.id);else{addCart(p.id,'',(SH.fins||[])[0]?.n||'','');openCart()}return}
+  const o=e.target.closest('[data-open]');if(o)openProduct(o.dataset.open)};
+function modal(h){$('stBox').innerHTML='<button class="x" data-x>×</button>'+h;$('stModal').classList.add('show');$('stBox').querySelector('[data-x]').onclick=closeM}
+function closeM(){$('stModal').classList.remove('show')}
+function openProduct(id){const p=SH.products.find(x=>x.id===id),r=+SH.rate,so=(+p.st||0)<=0,priced=r||+p.fixed;
+  modal(`<div class="ph big">${pic(p)}</div><div class="muted" style="margin-top:10px">${esc(p.c||'')}</div><h2>${esc(p.n)}</h2>
+  <div style="font-size:22px;font-weight:800" id="mP">${priced?rs(sp(p)):T('Price on request')}</div>
+  ${priced&&!+p.fixed?`<div class="brk"><div><span>${T('Weight')}: ${p.g} g × ${rs(r/TOLA)}</span><span>${rs(p.g*r/TOLA)}</span></div><div><span>${T('Making charge')}</span><span>${rs(p.mk)}</span></div>${+p.sale?`<div><span>${T('Sale')} −${p.sale}%</span><span>− ${rs(basePrice(p,r)-sp(p))}</span></div>`:''}</div>`:''}
+  ${(SH.fins||[]).length>1?`<label class="f">${T('Finish')}</label><select class="inp" id="mFin">${SH.fins.map(f=>`<option value="${esc(f.n)}">${esc(f.n)}${+f.c?' (+'+rs(f.c)+')':''}</option>`).join('')}</select>`:''}
+  ${p.sz&&p.sz.length?`<label class="f">${T('Size')}</label><select class="inp" id="mSz">${p.sz.map(s=>`<option>${esc(s)}</option>`).join('')}</select>`:''}
+  ${p.pz?`<label class="f">${T('Name to engrave')}${+SH.eng?' (+'+rs(SH.eng)+')':''}</label><input class="inp" id="mTxt" maxlength="12">`:''}
+  ${p.d?`<p style="white-space:pre-wrap">${esc(p.d)}</p>`:''}${!so&&+p.st<=3?`<p class="muted">${T('Only')} ${+p.st} ${T('left')}</p>`:''}
+  <button class="btn w" id="mAdd" ${so||!priced?'disabled':''} style="margin-top:12px">${so?T('Sold out'):T('Add to cart')}</button>
+  ${waNum()?`<a class="btn g w" style="margin-top:8px" target="_blank" rel="noopener" href="https://wa.me/${waNum()}?text=${encodeURIComponent('Assalam o Alaikum, I want to ask about: '+p.n)}">${T('Ask on WhatsApp')}</a>`:''}`);
+  const upd=()=>{if(!priced)return;const f=$('mFin')?$('mFin').value:'';const t=$('mTxt')?$('mTxt').value.trim():'';$('mP').textContent=rs(sp(p)+finC(f)+(t?+SH.eng||0:0))};
+  if($('mFin'))$('mFin').onchange=upd;if($('mTxt'))$('mTxt').oninput=upd;
+  $('mAdd').onclick=()=>{addCart(p.id,$('mSz')?$('mSz').value:'',$('mFin')?$('mFin').value:((SH.fins||[])[0]?.n||''),$('mTxt')?$('mTxt').value.trim():'');openCart()}}
+function addCart(id,size,fin,txt){const p=SH.products.find(x=>x.id===id);const inCart=cart.filter(l=>l.id===id).reduce((a,l)=>a+l.qty,0);if(inCart>=(+p.st||0))return toast('Not enough stock');
+  const l=cart.find(x=>x.id===id&&x.size===size&&x.fin===fin&&x.txt===txt);l?l.qty++:cart.push({id,size,fin,txt,qty:1});saveCart()}
+function totals(gift){const sub=cart.reduce((a,l)=>a+lineP(l)*l.qty,0);const code=applied&&applied===String(SH.code||'').toUpperCase()&&sub>=(+SH.min||0)?applied:'';
+  const disc=code?Math.round(sub*(+SH.off||0)/100):0;const del=sub>=(SH.free===''||SH.free==null?1e12:+SH.free)?0:+SH.del||0;const g=gift?+SH.gift||0:0;return{sub,disc,del,g,tot:sub-disc+del+g,code}}
+function sumHtml(t){return `<div class="sum"><div><span>${T('Subtotal')}</span><span>${rs(t.sub)}</span></div>${t.disc?`<div><span>${T('Discount')} (${esc(t.code)})</span><span>− ${rs(t.disc)}</span></div>`:''}<div><span>${T('Delivery')}</span><span>${t.del?rs(t.del):T('Free')}</span></div>${t.g?`<div><span>${T('Gift box')}</span><span>${rs(t.g)}</span></div>`:''}<div class="tot"><span>${T('Total')}</span><span>${rs(t.tot)}</span></div></div>`}
+function openCart(){
+  if(!cart.length)return modal(`<h2>${T('Your cart')}</h2><p class="muted">${T('Your cart is empty.')}</p>`);
+  modal(`<h2>${T('Your cart')}</h2>${cart.map((l,i)=>{const p=SH.products.find(x=>x.id===l.id);return `<div class="line"><div class="ph">${pic(p)}</div><div style="flex:1;min-width:0"><b>${esc(p.n)}</b><div class="muted">${l.size?T('Size')+' '+esc(l.size)+' · ':''}${l.fin&&finC(l.fin)?esc(l.fin)+' · ':''}${l.txt?'"'+esc(l.txt)+'" · ':''}${rs(lineP(l))}</div></div>
+    <div class="qty"><button data-q="${i}" data-d="-1">−</button><span>${l.qty}</span><button data-q="${i}" data-d="1">+</button></div></div>`}).join('')}${sumHtml(totals())}<button class="btn w" id="goCo" style="margin-top:12px">${T('Checkout')}</button>`);
+  $('stBox').onclick=e=>{const b=e.target.closest('[data-q]');if(!b)return;const l=cart[+b.dataset.q];const p=SH.products.find(x=>x.id===l.id);
+    if(+b.dataset.d>0&&cart.filter(x=>x.id===l.id).reduce((a,x)=>a+x.qty,0)>=(+p.st||0))return toast('Not enough stock');
+    l.qty+=+b.dataset.d;if(l.qty<1)cart.splice(+b.dataset.q,1);saveCart();openCart()};
+  $('goCo').onclick=checkout}
+function checkout(){$('stBox').onclick=null;const pays=String(SH.pay||'Cash on delivery').split(',').map(x=>x.trim()).filter(Boolean);
+  modal(`<h2>${T('Checkout')}</h2><form id="coF">
+  <label class="f">${T('Full name')}</label><input class="inp" name="name" required maxlength="60" autocomplete="name">
+  <label class="f">${T('Phone')}</label><input class="inp" name="phone" type="tel" required placeholder="03xx xxxxxxx" autocomplete="tel">
+  <label class="f">${T('City')}</label><input class="inp" name="city" maxlength="60">
+  <label class="f">${T('Address')}</label><input class="inp" name="addr" required maxlength="200" autocomplete="street-address">
+  <label class="f">${T('Payment')}</label><select class="inp" name="pay">${pays.map(p=>`<option>${esc(p)}</option>`).join('')}</select>
+  ${+SH.gift?`<label class="chk"><input type="checkbox" name="gift" id="coG"> ${T('Add a gift box')} (${rs(SH.gift)})</label><input class="inp hide" name="gmsg" id="coGm" maxlength="200" placeholder="${esc(T('Gift message'))}" style="margin-top:6px">`:''}
+  ${SH.code?`<label class="f">${T('Discount code')}</label><div class="row"><input class="inp" id="coC" value="${esc(applied)}" style="text-transform:uppercase"><button type="button" class="btn g" id="coCb" style="flex:none">${T('Apply')}</button></div><div id="coCm" class="muted"></div>`:''}
+  <label class="f">${T('Note (optional)')}</label><input class="inp" name="note" maxlength="300">
+  <div id="coSum" style="margin-top:12px"></div>
+  <button class="btn w" id="coGo" style="margin-top:12px">${T('Place order')}</button><button type="button" class="btn g w" id="coBack" style="margin-top:8px">${T('Back to cart')}</button></form>`);
+  const g=()=>$('coG')&&$('coG').checked;const upd=()=>{$('coSum').innerHTML=sumHtml(totals(g()))};upd();
+  if($('coG'))$('coG').onchange=()=>{$('coGm').classList.toggle('hide',!g());upd()};
+  if($('coCb'))$('coCb').onclick=()=>{applied=$('coC').value.trim().toUpperCase();const t=totals(g());$('coCm').textContent=t.code?T('Code applied'):T('Code not valid');upd()};
+  $('coBack').onclick=openCart;
+  $('coF').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);const o={name:f.get('name'),phone:f.get('phone'),city:f.get('city'),addr:f.get('addr'),pay:f.get('pay'),gift:g(),gmsg:f.get('gmsg')||'',note:f.get('note'),code:applied,
+    items:cart.map(l=>({id:l.id,qty:l.qty,size:l.size,fin:l.fin,txt:l.txt}))};
+    if(String(o.phone).replace(/\D/g,'').length<10||!String(o.name).trim()||!String(o.addr).trim())return toast('Please fill name, phone and address');
+    $('coGo').disabled=true;
+    const {data,error}=await sb.rpc('silver_jewellers_order',{tok:TOK,o});
+    $('coGo').disabled=false;
+    if(error||!data)return toast('Internet problem, try again');
+    if(!data.ok){const m={form:'Please fill name, phone and address',many:'Too many orders, please wait a little',stock:'Not enough stock',gone:'Some item is no longer available',cart:'Your cart is empty.',link:'This store link is not working'}[data.err]||'Internet problem, try again';
+      toast(m);if(data.err==='stock'||data.err==='gone')reloadShop();return}
+    done(data,o)}}
+async function reloadShop(){const {data}=await sb.rpc('silver_jewellers_shop',{tok:TOK});if(data&&!data.closed){SH=data;cart=cart.filter(l=>SH.products.some(p=>p.id===l.id));renderStore()}}
+function done(r,o){
+  const msg=`New order ${r.no} – ${SH.name||''}\n\n`+r.items.map(i=>`• ${i.n}${i.size?' (size '+i.size+')':''}${i.fin&&finC(i.fin)?' – '+i.fin:''}${i.txt?' – "'+i.txt+'"':''} × ${i.qty} = ${rs(i.price*i.qty)}`).join('\n')+
+    `\n\nSubtotal: ${rs(r.sub)}${r.disc?'\nDiscount: -'+rs(r.disc):''}\nDelivery: ${r.del?rs(r.del):'Free'}${r.gift?'\nGift box: '+rs(r.gift):''}\nTotal: ${rs(r.total)}\n\nName: ${o.name}\nPhone: ${o.phone}\nCity: ${o.city||''}\nAddress: ${o.addr}\nPayment: ${o.pay||''}${o.note?'\nNote: '+o.note:''}`;
+  cart=[];applied='';saveCart();reloadShop();
+  modal(`<h2>✅ ${T('Order placed')}</h2><p>${T('Your order number is')} <b style="font-size:18px">${esc(r.no)}</b>. ${T('Keep it to track your order. Also send it to the shop on WhatsApp.')}</p><div class="msg" id="dMsg"></div>
+  ${waNum()?`<a class="btn wa w" style="margin-top:12px" target="_blank" rel="noopener" href="https://wa.me/${waNum()}?text=${encodeURIComponent(msg)}">${T('Send on WhatsApp')}</a>`:''}<button class="btn g w" style="margin-top:8px" data-x2>${T('Done')}</button>`);
+  $('dMsg').textContent=msg;$('stBox').querySelector('[data-x2]').onclick=closeM}
+$('stCart').onclick=openCart;
+$('stTrack').onclick=()=>{modal(`<h2>${T('Track your order')}</h2><form id="trF"><label class="f">${T('Order number')}</label><input class="inp" name="no" placeholder="SJ-1001" required style="text-transform:uppercase"><label class="f">${T('Phone you ordered with')}</label><input class="inp" name="ph" type="tel" required><button class="btn w" style="margin-top:12px">${T('Track')}</button></form><div id="trR"></div>`);
+  $('trF').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);const {data,error}=await sb.rpc('silver_jewellers_track',{tok:TOK,no:f.get('no'),phone:f.get('ph')});
+    if(error)return toast('Internet problem, try again');
+    $('trR').innerHTML=data&&data.found?`<div class="box"><b>${esc(data.no)}</b> · ${rs(data.total)}<div class="status">${(data.st===4?['Cancelled']:STEPS.slice(0,4)).map((s,i)=>`<span class="${data.st===4||i<=data.st?'on':''}">${T(s)}</span>`).join('')}</div></div>`:`<p class="muted">${T('No order found.')}</p>`}};
+
+/* ---------- Shuru ---------- */
+applyLang();
+if(TOK){storeBoot()}else{hubBoot()}
+</script>
+</body>
+</html>

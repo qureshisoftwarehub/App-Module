@@ -23,7 +23,7 @@ Ek app (PWA), ek login. Account sirf admin banata hai. Client ko sirf wo module 
 - `hub_payments`: fee jama; jama karne par license ki date khud aage (trigger)
 
 ## Module codes aur table prefix
-jw Jewellers · ms Mobile Shop & Installment ("Mobile Shop Module") · kh My Account (Khata) · sc School Management System · ws Water Supply Application · pt Profit Tracker (Easy Paisa) · ss Silver Store · dc Death Committee · qn Qaza Namaz Tracker
+jw Jewellers · ms Mobile Shop & Installment ("Mobile Shop Module") · kh My Account (Khata) · sc School Management System · ws Water Supply Application · pt Profit Tracker (Easy Paisa) · ss Silver Jewellers · dc Death Committee · qn Qaza Namaz Tracker
 
 ## Naya module jodne ka tareeqa (har module apni thread mein)
 1. Module ki tables `<code>_` prefix ke saath, har table mein `business_id uuid not null references hub_businesses(id)`.
@@ -128,3 +128,9 @@ index.html, style.css, app.js, config.json, sw.js, manifest.json, supabase.min.j
 - Offline: phone par `qsh_easy_paisa_data_<business>`, internet par sync (har 60 sec, online/visible par).
 - Purani app ka data: purani app se Backup file bana kar naye mein "Wapas layein" (Restore) se jor sakte hain.
 - Demo: sample data sirf phone par.
+
+### ss: Silver Jewellers (folder `silver-jewellers/`, table `silver_jewellers_records`)
+- Irum (8 Dec): module ka naam "Silver Jewellers" (pehle "Silver Store"). hub code `ss`; table_prefix 'silver_jewellers_', app_url 'silver-jewellers/'.
+- Page: `silver-jewellers/index.html`. Purani qureshisoftwarehub/silver-store sirf demo online store thi (Chandni Silver, data browser mein); us ka store design aur hisaab (wazan × rate/tola + banwai, sale %, finish, naam likhwana, gift box, discount code, delivery) yahan.
+- Do hisse: (1) malik/staff panel (login): Home (naye order, aaj, mahine ki sale, rate, store link, kam stock), Orders (status Pending/Confirmed/Dispatched/Delivered/Cancelled; cancel par stock wapas), Products (photo, wazan, banwai, pakki qeemat, sale, stock, size), Settings (sirf malik). (2) Grahak ka online store bina login: `silver-jewellers/?s=<tok>` -> RPC silver_jewellers_shop / _order (qeemat server par dobara, stock kam, order no SJ-1001...) / _track (order no + phone).
+- Table: `silver_jewellers_records` (business_id, kind product/order/setting, data jsonb, deleted_at). Photos: public bucket `silver-jewellery-photos`, rasta `<business_id>/<uuid>.jpg`. SQL: supabase/012_silver_jewellers_module.sql. Default English (localStorage `qsh_silver_jewellers_lang`), ☰ left, Language + Logout right, Back guard.

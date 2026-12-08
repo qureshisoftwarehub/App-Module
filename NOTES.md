@@ -90,6 +90,17 @@ jw Jewellers · ms Mobile Shop & Installment ("Mobile Shop Module") · kh My Acc
 - Sync: phone par `qsh_sc_data_<business>`, line `qsh_sc_queue_`, har 60 sec. Pehli dafa naye phone par internet zaroori.
 - Naya asli school khaali shuru (naam = business ka naam); demo/7 din trial mein namoona data. Purani app sirf demo thi: koi client data nahi.
 
+### ws: Water Supply Application (folder `water-supply/`, table `water_supply_records`)
+- Irum ki haan (8 Dec): poore naam. hub module code `ws`; hub_modules.table_prefix = 'water_supply_', app_url = 'water-supply/'.
+- Page: `water-supply/index.html` (purani qureshisoftwarehub/water-supply index.html, logic wahi: botal, Suzuki, RO plant, udhaar, route, raseed print, Excel backup, 3 zabanein). Purana email login, Admin panel, APK lock hataye; platform login. Default English (localStorage `qsh_ws_lang`).
+- Table: `water_supply_records` (id uuid, business_id, kind, day, data jsonb, created_by, deleted_at). kind: customer, delivery, payment, expense, plant, sale, load, handover, order, setting (PIN, botal stock, backup; sirf malik), shop (raseed ka phone/pata + kaam `modules` {bottle,tank,plant}; sab parhte, malik likhta). SQL: supabase/010_water_supply_module.sql.
+- RLS: `water_supply_ok` (business + ws license), `water_supply_owner`. Staff (delivery wala) expense/plant/sale/setting/handover nahi dekhta; sirf customer/delivery/payment/load likhta; customer/order badalta. Mitana = RPC `water_supply_delete` (malik sab, staff apni aaj ki delivery/wasooli/load).
+- Grahak ka order link bina login: `water-supply/?o=<tok>` -> RPC `water_supply_portal`, `water_supply_order` (anon; business + license chalu ho to).
+- Staff login: module ke andar Staff se (hub-admin create_user, username), ya Home page Staff se.
+- PIN bhool gaye: malik apna login password likh kar PIN hata sakta hai.
+- Online-only (purani app jaisi). Demo (business.demo) mein namoona data sirf phone par.
+- Purani live app digitalwatersupply.qureshibrothers.digital (Supabase doosre account par) ko haath nahi lagaya; data abhi nahi laya.
+
 ## Accounts
 - Edge function `hub-admin`: create_user, reset_password, set_active, list_staff. Super admin sab; malik sirf apna staff.
 - Supabase Auth: naye sign up BAND (sirf admin account banata hai). "Confirm email" ON theek hai, kyunke admin wale accounts pehle se confirmed bante hain.
@@ -99,6 +110,7 @@ jw Jewellers · ms Mobile Shop & Installment ("Mobile Shop Module") · kh My Acc
 index.html, style.css, app.js, config.json, sw.js, manifest.json, supabase.min.js (supabase-js 2.45.4), supabase/001_hub_core.sql, supabase/functions/hub-admin/index.ts
 
 ## Aakhri update
+8 Dec 2026: Water Supply Application module v1 (water-supply/).
 6 Dec 2026: School Management System module v1 (school-management-system/).
 5 Dec 2026: Qaza Namaz Tracker module v1 (qaza-namaz-tracker/).
 4 Dec 2026: Death Committee module v1 (death-committee/).

@@ -23,7 +23,7 @@ Ek app (PWA), ek login. Account sirf admin banata hai. Client ko sirf wo module 
 - `hub_payments`: fee jama; jama karne par license ki date khud aage (trigger)
 
 ## Module codes aur table prefix
-jw Jewellers · ms Mobile Shop & Installment ("Mobile Shop Module") · kh My Account (Khata) · sc School Management System · ws Water Supply Application · pt Profit Tracker (Easy Paisa) · ss Silver Jewellers · dc Death Committee · qn Qaza Namaz Tracker
+jw Jewellers · ms Mobile Shop & Installment ("Mobile Shop Module") · kh My Account (Khata) · sc School Management System · ws Water Supply Application · pt Profit Tracker (Easy Paisa) · ss Silver Jewellers · dc Death Committee · qn Qaza Namaz Tracker · bk Bike-Workshop
 
 ## Naya module jodne ka tareeqa (har module apni thread mein)
 1. Module ki tables `<code>_` prefix ke saath, har table mein `business_id uuid not null references hub_businesses(id)`.
@@ -110,6 +110,7 @@ jw Jewellers · ms Mobile Shop & Installment ("Mobile Shop Module") · kh My Acc
 index.html, style.css, app.js, config.json, sw.js, manifest.json, supabase.min.js (supabase-js 2.45.4), supabase/001_hub_core.sql, supabase/functions/hub-admin/index.ts
 
 ## Aakhri update
+9 Dec 2026: Bike-Workshop module v1 (bike-workshop/, tables bk_*, edge fn bk-ai). Platform v1.21.
 8 Dec 2026: Water Supply Application module v1 (water-supply/).
 6 Dec 2026: School Management System module v1 (school-management-system/).
 5 Dec 2026: Qaza Namaz Tracker module v1 (qaza-namaz-tracker/).
@@ -134,3 +135,16 @@ index.html, style.css, app.js, config.json, sw.js, manifest.json, supabase.min.j
 - Page: `silver-jewellers/index.html`. Purani qureshisoftwarehub/silver-store sirf demo online store thi (Chandni Silver, data browser mein); us ka store design aur hisaab (wazan × rate/tola + banwai, sale %, finish, naam likhwana, gift box, discount code, delivery) yahan.
 - Do hisse: (1) malik/staff panel (login): Home (naye order, aaj, mahine ki sale, rate, store link, kam stock), Orders (status Pending/Confirmed/Dispatched/Delivered/Cancelled; cancel par stock wapas), Products (photo, wazan, banwai, pakki qeemat, sale, stock, size), Settings (sirf malik). (2) Grahak ka online store bina login: `silver-jewellers/?s=<tok>` -> RPC silver_jewellers_shop / _order (qeemat server par dobara, stock kam, order no SJ-1001...) / _track (order no + phone).
 - Table: `silver_jewellers_records` (business_id, kind product/order/setting, data jsonb, deleted_at). Photos: public bucket `silver-jewellery-photos`, rasta `<business_id>/<uuid>.jpg`. SQL: supabase/012_silver_jewellers_module.sql. Default English (localStorage `qsh_silver_jewellers_lang`), ☰ left, Language + Logout right, Back guard.
+
+### bk: Bike-Workshop (folder `bike-workshop/`, tables `bk_*`)
+- Irum (9 Dec): naam "Bike-Workshop", code `bk`, prefix `bk_` (Irum ne khud chuna). app_url 'bike-workshop/', sort 10.
+- Page: `bike-workshop/` (index.html, platform.js, app.js, owner.js). Purani qureshisoftwarehub/Bike-Workshop (Shehbaz Autos client, apna Supabase) se port; screens wahi. Us ka email login, Admin: Clients, PIN hataye. Purani repo/Supabase ko haath NAHI lagaya.
+- Tables: bk_bills (bill_no har dukaan ka apna, trigger; edit par wahi number, edited_at/edit_count), bk_payments (udhaar wapsi), bk_stock (PK business_id+name+brand), bk_stock_log, bk_outside, bk_settings (naam, phone, pata, wa_number). business_id khud bharta hai (trigger bk_fill_business). SQL: supabase/013_bike_workshop_module.sql.
+- RLS `bk_ok` (business + bk license), `bk_owner`. Malik-only: settings likhna, bill/stock/wapsi mitana. "Maalik ka hissa" (stock, udhaar, hisaab, Excel, settings) sirf owner login ko nazar aata hai (PIN nahi).
+- Switches `hub_licenses.features`: `voice` (true = awaaz), `tts` (bill sunayen), `scan_cam`, `scan_dev` (machine scan), `label_print` (false = label button chhupe). Default sab band, label_print chalu.
+- Awaaz: edge fn `bk-ai` (secret OPENAI_API_KEY; sirf voice=true wale business; models ki pabandi). Key client ko kabhi nahi milti.
+- Bill masla (client ki shikayat) theek: har tab likhte hi phone mein (`qsh_bk_jobs_<business>`), doosri khidki se bhi sync; Edit hamesha naye tab mein khulta hai (likha hua tab nahi mitta) aur wahi bill update hota hai (kabhi naya nahi); naya bill ki id phone par banti hai (retry par doosra bill nahi); Save + Print pehle save karta hai, fail ho to tab rehta hai.
+- Offline: naye bill phone mein line (`pending`) mein, net par khud online. Edit ke liye net zaroori (tab mehfooz rehta hai).
+- Zaban: English default, Roman Urdu (localStorage `qsh_bk_lang`). ☰ left, Language + Logout right, Back guard.
+- Demo (business.demo): namoona data sirf phone par (localStorage `qsh_bk_demo_db`). Trial asli online.
+- Baaqi: Shehbaz Autos ka purana data laana (purane Supabase ki sirf parhne ki rasai chahiye).

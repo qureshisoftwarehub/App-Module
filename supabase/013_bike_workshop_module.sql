@@ -176,3 +176,6 @@ grant select, insert, update, delete on public.bk_bills, public.bk_stock to auth
 grant select, insert, delete on public.bk_payments, public.bk_outside to authenticated;
 grant select, insert on public.bk_stock_log to authenticated;
 grant select, insert, update on public.bk_settings to authenticated;
+
+-- 9 Dec (Irum): Maalik ka hissa phir PIN se (purani app ki tarah). PIN ka hash yahan; sirf malik badal sakta hai.
+alter table public.bk_settings add column if not exists pin text not null default '';

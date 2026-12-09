@@ -50,11 +50,10 @@ function menuOpen(){
 function menuClose(){drw.classList.remove("open");drw.setAttribute("aria-hidden","true");drBg.hidden=true;outReset()}
 $("menuBtn").onclick=menuOpen;drBg.onclick=menuClose;
 const goTo=el=>{if(el)setTimeout(()=>el.scrollIntoView({behavior:"smooth",block:"start"}),60)};
-/* maalik ka hissa: PIN ki jagah platform ka malik login (staff ko nazar nahi aata) */
+/* maalik ka hissa: PIN se khulta hai (purani app ki tarah). Pehli dafa malik naya PIN banata hai. */
 function needPin(fn){
-  if(!IS_OWNER){say("Only the shop owner can open this");return}
-  if(!unlocked){unlocked=true;openOwn()}
-  setTimeout(fn,350);
+  if(unlocked){fn();return}
+  afterUnlock=fn;goTo($("own"));setTimeout(()=>{try{$("pin").focus()}catch(e){}},400);say("First write the PIN and press Open");
 }
 const NAV={
   home:()=>window.scrollTo({top:0,behavior:"smooth"}),
@@ -68,7 +67,7 @@ const NAV={
   set:()=>needPin(()=>goTo($("setH"))),
   lang:()=>openLang()
 };
-document.querySelectorAll(".drItem[data-go]").forEach(b=>b.onclick=()=>{menuClose();(NAV[b.dataset.go]||(()=>{}))()});
+document.querySelectorAll("#drawer [data-go]").forEach(b=>b.onclick=()=>{menuClose();(NAV[b.dataset.go]||(()=>{}))()});
 let outT=0;const drOut=$("drLogout");
 function outReset(){clearTimeout(outT);drOut.classList.remove("sure");drOut.innerHTML="<i>🚪</i>Logout"}
 drOut.onclick=()=>{
@@ -134,6 +133,7 @@ async function start(me){
     if(sv&&sv.list&&sv.list.length){jobs=sv.list.map(j=>({...newJob(),...j}));ji=Math.min(sv.ji||0,jobs.length-1)}}catch(e){}
   cj=jobs[ji];writeFields();
   document.querySelectorAll(".ownOnly").forEach(e=>e.hidden=!IS_OWNER);
+  pinHint();
   applyFlags();
   try{await loadBills()}catch(e){say(TX("History did not load: ")+e.message)}
 }

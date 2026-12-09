@@ -31,6 +31,8 @@ jw Jewellers · ms Mobile Shop & Installment ("Mobile Shop Module") · kh My Acc
 3. Kisi doosre module ki table se join NAHI. Sirf hub_* core tables shared.
 4. Module ka page bana kar `hub_modules.app_url` bharein. Storage folder: `<code>/<business_id>/...`
 5. Feature switch: `hub_licenses.features` (jaise `{"sms": true}`), app `hub_my_context()` se parhti hai.
+6. Super Admin (qureshi) module kholay to module ka **Admin** page khule: module ke boot mein `if(ctx.super_admin)return import('../module-admin.js').then(m=>m.show(sb,'<code>'));`. Data RPC `hub_module_admin('<code>')` khud `<prefix>*` tables (business_id + created_at/updated_at/edited_at/recorded_at/synced_at) se ginti aur aakhri entry nikalta hai. Is liye naye module ki tables mein `business_id` aur `created_at`/`updated_at` zaroor hon.
+7. **Demo account (demo / 12345)**: Irum clients ko isi se app dikhati hai (apna admin nahi). Naya module banao to: (a) demo business ko us module ka license do (`insert into hub_licenses ... where is_demo`, 2099), (b) `ctx.business.demo` par module mein asli jaisa namoona (farzi naam/number) data dikhe aur demo ki tabdeeli online client data mein na jaye (sirf phone par), (c) koi asli client data demo mein na aaye.
 
 ## Modules jo ban chuke
 ### ms: Mobile Shop & Installment ("Mobile Shop Module")
@@ -101,6 +103,14 @@ jw Jewellers · ms Mobile Shop & Installment ("Mobile Shop Module") · kh My Acc
 - Online-only (purani app jaisi). Demo (business.demo) mein namoona data sirf phone par.
 - Purani live app digitalwatersupply.qureshibrothers.digital (Supabase doosre account par) ko haath nahi lagaya; data abhi nahi laya.
 
+## Demo account aur App Admin (9 Dec 2026, Irum)
+- Login **demo / 12345** (business "Demo", `is_demo`, role owner, saare 10 modules 2099 tak, fee 0). Har module mein namoona data sirf phone par; dobara kholne par wapas namoona. Silver Jewellers: namoona store online (link `silver-jewellers/?s=demochandnisilver2026`), panel ki tabdeeli sirf phone par. Khata: demo mein namoona khata (khDemoSeed).
+- hub-admin: demo account se staff banana / password badalna band.
+- Website ke 7 din wale demo (username = mobile) waise hi.
+- Module kholne ka waqt: Hub Home se module kholne par RPC `hub_module_opened` -> table `hub_module_usage` (login + module, last_open_at, open_count).
+- `module-admin.js`: Super Admin jab koi module khole to: Clients, aaj/hafte istemal, 7 din demo; har client: aakhri dafa app kholi, aakhri entry, kul entries, logins. Client ka asal data nahi dikhta. Super Admin panel > Modules mein "App ka Admin kholo" button.
+- SQL: supabase/014_module_admin_and_demo.sql.
+
 ## Accounts
 - Edge function `hub-admin`: create_user, reset_password, set_active, list_staff. Super admin sab; malik sirf apna staff.
 - Supabase Auth: naye sign up BAND (sirf admin account banata hai). "Confirm email" ON theek hai, kyunke admin wale accounts pehle se confirmed bante hain.
@@ -110,6 +120,7 @@ jw Jewellers · ms Mobile Shop & Installment ("Mobile Shop Module") · kh My Acc
 index.html, style.css, app.js, config.json, sw.js, manifest.json, supabase.min.js (supabase-js 2.45.4), supabase/001_hub_core.sql, supabase/functions/hub-admin/index.ts
 
 ## Aakhri update
+9 Dec 2026: Demo account demo/12345 dobara (saare modules, namoona data) + har module mein Super Admin ka Admin page (module-admin.js, hub_module_admin).
 9 Dec 2026: Bike-Workshop module v1 (bike-workshop/, tables bk_*, edge fn bk-ai). Platform v1.21.
 8 Dec 2026: Water Supply Application module v1 (water-supply/).
 6 Dec 2026: School Management System module v1 (school-management-system/).

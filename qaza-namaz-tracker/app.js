@@ -215,7 +215,7 @@ async function start() {
   if (navigator.onLine) { const { data, error } = await sb.rpc("hub_my_context"); if (!error && data) { ctx = data; lsSet(CTX_KEY, ctx); } }
   if (!ctx) ctx = lsGet(CTX_KEY, null);
   if (!ctx) return hubMsg(L("Check internet", "Internet check karein"), L("Internet is needed to open the app the first time.", "Pehli dafa kholne ke liye internet zaroori hai."), [[L("Try again", "Dobara koshish"), () => location.reload()]]);
-  if (ctx.super_admin) return hubMsg("Super Admin", L("This module opens from a client account. For your own Qaza Namaz, open it with your Qaza Namaz login (irum).", "Ye module client ke account se khulta hai. Apni Qaza Namaz ke liye apne Qaza Namaz wale login (irum) se kholein."));
+  if(ctx.super_admin)return import('../module-admin.js').then(m=>m.show(sb,'qn')).catch(e=>alert('Admin page did not open: '+e.message));
   if (ctx.no_account || !ctx.business) return location.replace("../");
   const m = (ctx.modules || []).find((x) => x.code === "qn");
   if (!ctx.business.active || ctx.member_active === false) return hubMsg(L("Account is off", "Account band hai"), L("Your account is off right now. Please contact Qureshi Software Hub.", "Aap ka account abhi band hai. Qureshi Software Hub se rabta karein."));

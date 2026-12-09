@@ -228,7 +228,7 @@ async function start() {
   if (navigator.onLine) { const { data, error } = await sb.rpc('hub_my_context'); if (!error && data) { ctx = data; lsS('qsh_kh_ctx', ctx); } }
   if (!ctx) ctx = lsJ('qsh_kh_ctx', null);
   if (!ctx) return hubMsg('Internet check karein', 'Pehli dafa kholne ke liye internet zaroori hai.', [['Dobara koshish', 'location.reload()']]);
-  if (ctx.super_admin) return hubMsg('Super Admin', 'Ye module client ke account se khulta hai.');
+  if(ctx.super_admin)return import('../module-admin.js').then(m=>m.show(sb,'kh')).catch(e=>alert('Admin page did not open: '+e.message));
   if (ctx.no_account || !ctx.business) return location.replace('../');
   const m = (ctx.modules || []).find((x) => x.code === 'kh');
   if (!ctx.business.active || ctx.member_active === false) return hubMsg('Account band hai', 'Aap ka account abhi band hai. Qureshi Software Hub se rabta karein.');
@@ -259,6 +259,7 @@ async function start() {
       KS.cursor = cursor || new Date(0).toISOString(); saveSync();
     } catch (e) { return hubMsg('Internet check karein', 'Khata online se load nahi ho saka. Dobara koshish karein.', [['Dobara koshish', 'location.reload()']]); }
   } else { D = load(); }
+  if (HUB.demo && !(D.tx || []).length) khDemoSeed();
 
   ss_('khata_uid', 'me');
   enterUser('me');
@@ -274,3 +275,25 @@ async function start() {
   checkImport();
 }
 function ss_(k, v) { try { sessionStorage.setItem(k, v); } catch (e) { } }
+
+// Demo account (demo / 12345): namoona (farzi) khata, sirf is phone par (Irum, 9 Dec)
+function khDemoSeed() {
+  const day = (n) => { const d = new Date(Date.now() - n * 864e5); return d.toISOString().slice(0, 10); };
+  const T = [
+    ['in', 'Salary', 85000, 30, 'bank', 'November salary'], ['in', 'Salary', 85000, 0, 'bank', 'December salary'],
+    ['in', 'Kiraya Aamdani', 25000, 6, 'cash', 'Upar wala portion'], ['in', 'Business', 18000, 12, 'wallet', 'Online order profit'],
+    ['out', 'Ration', 14500, 1, 'cash', 'Mahana sauda'], ['out', 'Ration', 3200, 4, 'cash', 'Doodh, sabzi'], ['out', 'Ration', 2800, 9, 'cash', 'Atta, chawal'],
+    ['out', 'Bijli', 9800, 8, 'wallet', 'K-Electric bill'], ['out', 'Gas', 2100, 8, 'wallet', 'Sui gas bill'], ['out', 'Pani', 900, 8, 'cash', ''],
+    ['out', 'Internet/Mobile', 3500, 5, 'wallet', 'PTCL + load'], ['out', 'School Fees', 12000, 7, 'bank', 'Bachon ki fees'],
+    ['out', 'Petrol', 4500, 2, 'cash', 'Bike + car'], ['out', 'Petrol', 3000, 10, 'cash', ''], ['out', 'Dawai', 1850, 3, 'cash', 'Ammi ki dawai'],
+    ['out', 'Bahar Khana', 2600, 6, 'cash', 'Family dinner'], ['out', 'Kapre', 7500, 15, 'bank', 'Shaadi ke kapre'],
+    ['out', 'Committee Qist', 10000, 11, 'cash', 'Mohalla committee'], ['out', 'Zakat/Sadqa', 2000, 13, 'cash', ''], ['out', 'Miscellaneous', 1200, 2, 'cash', ''],
+  ];
+  D.tx = T.map(([type, cat, amount, ago, acc, note]) => ({ id: uid(), ts: Date.now() - ago * 864e5, type, cat, amount, date: day(ago), note, acc }));
+  (D.accs || []).forEach((a) => { if (a.id === 'cash') a.open = 15000; if (a.id === 'bank') a.open = 120000; if (a.id === 'wallet') a.open = 8000; });
+  const P = [['Ahmed Raza', '0300-1234567', 'gave', 15000, 'Udhaar diya'], ['Kashif Bhai', '0321-7654321', 'took', 8000, 'Udhaar liya'], ['Nadia Baji', '0333-1122334', 'gave', 5000, 'Committee']];
+  D.people = []; D.led = [];
+  P.forEach(([name, phone, kind, amount, note], i) => { const id = uid(); D.people.push({ id, name, phone }); D.led.push({ id: uid(), ts: Date.now() - (i + 3) * 864e5, pid: id, kind, amount, date: day(i + 3), note, acc: 'cash', due: '' }); });
+  (D.bills || []).forEach((b) => { if (b.cat === 'Bijli') b.amount = 9800; if (b.cat === 'Gas') b.amount = 2100; if (b.cat === 'Pani') b.amount = 900; });
+  try { save(); } catch (e) { }
+}

@@ -163,7 +163,7 @@ async function start() {
   if (navigator.onLine) { const { data, error } = await sb.rpc('hub_my_context'); if (!error && data) { ctx = data; lsS('qsh_sc_ctx', ctx); } }
   if (!ctx) ctx = lsJ('qsh_sc_ctx', null);
   if (!ctx) return hubMsg('Internet check karein', 'Pehli dafa kholne ke liye internet zaroori hai.', [['Dobara koshish', 'location.reload()']]);
-  if (ctx.super_admin) return hubMsg('Super Admin', 'Ye module client ke account se khulta hai.');
+  if(ctx.super_admin)return import('../module-admin.js').then(m=>m.show(sb,'sc')).catch(e=>alert('Admin page did not open: '+e.message));
   if (ctx.no_account || !ctx.business) return location.replace('../');
   const m = (ctx.modules || []).find((x) => x.code === 'sc');
   if (!ctx.business.active || ctx.member_active === false) return hubMsg('Account band hai', 'Aap ka account abhi band hai. Qureshi Software Hub se rabta karein.');

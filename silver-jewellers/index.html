@@ -379,7 +379,8 @@ const basePrice=(p,rate)=>(+p.fixed>0)?+p.fixed:Math.round(((+p.g||0)*(+rate||0)
 const salePrice=(p,rate)=>{const b=basePrice(p,rate);return +p.sale>0?Math.round(b*(1-p.sale/100)/10)*10:b};
 const ART='<svg viewBox="0 0 200 200"><defs><linearGradient id="sv" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f8fafc"/><stop offset=".5" stop-color="#94a3b8"/><stop offset="1" stop-color="#e2e8f0"/></linearGradient></defs><ellipse cx="100" cy="112" rx="56" ry="40" fill="none" stroke="url(#sv)" stroke-width="13"/><path d="M86 60 L100 36 L114 60 L100 74Z" fill="#cbd5e1"/></svg>';
 let SBURL='';
-const photoUrl=p=>p&&p.im?SBURL+'/storage/v1/object/public/'+BUCKET+'/'+p.im:'';
+const DEMO_IMG={};
+const photoUrl=p=>p&&p.im?DEMO_IMG[p.im]||SBURL+'/storage/v1/object/public/'+BUCKET+'/'+p.im:'';
 const pic=p=>{const u=photoUrl(p);return u?`<img src="${esc(u)}" alt="" loading="lazy" onerror="this.replaceWith(document.createRange().createContextualFragment(ART))">`:ART};
 
 let sb=null,MODE='panel';
@@ -419,13 +420,14 @@ async function hubBoot(){
   try{const {data,error}=await sb.rpc('hub_my_context');if(!error&&data){ctx=data;lsS(ck,data)}}catch(e){}
   if(!ctx)ctx=lsJ(ck,null);
   if(!ctx)return showMsg('Check your internet','Internet is needed the first time.',true);
-  if(ctx.super_admin)return showMsg('Super Admin','This module opens from a client account.');
+  if(ctx.super_admin)return import('../module-admin.js').then(m=>m.show(sb,'ss')).catch(e=>alert('Admin page did not open: '+e.message));
   if(ctx.no_account||!ctx.business)return location.replace('../');
   const m=(ctx.modules||[]).find(x=>x.code==='ss');
   if(!ctx.business.active||ctx.member_active===false)return showMsg('Account is off','Your account is off. Please contact Qureshi Software Hub.');
   if(!m||m.status==='none')return showMsg('Module not available','Contact Qureshi Software Hub to get this module.');
   if(m.status!=='active')return showMsg('Module is off','Please contact Qureshi Software Hub.');
   HUB.bid=ctx.business.id;HUB.uid=uid;HUB.role=ctx.role||'owner';HUB.bname=ctx.business.name||'';
+  if(ctx.business.demo)sjDemo();
   $('panel').classList.remove('hide');
   if(!isOwner())document.querySelectorAll('.ownerOnly').forEach(e=>e.classList.add('hide'));
   applyLang();
@@ -433,6 +435,22 @@ async function hubBoot(){
   $('wait').classList.remove('show');armBack();
   setInterval(()=>{if(!document.hidden)load()},60000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
+}
+/* Demo account (demo / 12345): dukaan ka namoona data online (store link chalta hai),
+   lekin panel mein jo badlo wo sirf is phone par (online kuch nahi badalta). Page dobara kholo to wapas namoona. */
+function sjDemo(){
+  const real=sb.from.bind(sb),T='silver_jewellers_records',ch={},add=[];
+  const merge=x=>Object.assign({},x,ch[x.id]||{});
+  sb.from=t=>t!==T?real(t):{
+    select(c){let q=real(t).select(c);const w={eq:(...a)=>(q=q.eq(...a),w),is:(...a)=>(q=q.is(...a),w),order:(...a)=>(q=q.order(...a),w),limit:(...a)=>(q=q.limit(...a),w),
+      then:(ok,bad)=>q.then(r=>{if(r.error||!r.data)return r;return{data:add.map(merge).concat(r.data.map(merge)).filter(x=>!x.del),error:null}}).then(ok,bad)};return w},
+    insert(o){const now=new Date().toISOString(),row={id:'demo-'+randTok(),kind:o.kind,data:o.data,created_at:now,updated_at:now};add.unshift(row);
+      const res=Promise.resolve({data:row,error:null});return{select:()=>({single:()=>res}),then:(ok,bad)=>res.then(ok,bad)}},
+    update(p){return{eq:(k,id)=>{const c=ch[id]=ch[id]||{};if('data' in p)c.data=p.data;if(p.deleted_at)c.del=true;return Promise.resolve({data:null,error:null})}}}
+  };
+  const st={from:()=>({upload:(path,blob)=>new Promise(ok=>{const f=new FileReader();f.onload=()=>{DEMO_IMG[path]=f.result;ok({data:{path},error:null})};f.onerror=()=>ok({data:null,error:{message:'photo'}});f.readAsDataURL(blob)}),remove:()=>Promise.resolve({error:null})})};
+  try{Object.defineProperty(sb,'storage',{value:st,configurable:true})}catch(e){}
+  document.body.insertAdjacentHTML('afterbegin','<div style="background:#e8a33d;color:#fff;text-align:center;font-weight:800;font-size:13px;padding:5px 10px;position:relative;z-index:5">DEMO: sample data. Your changes stay only on this phone.</div>');
 }
 async function load(){
   const {data,error}=await sb.from('silver_jewellers_records').select('id,kind,data,created_at,updated_at').eq('business_id',HUB.bid).is('deleted_at',null).order('created_at',{ascending:false}).limit(5000);

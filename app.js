@@ -219,10 +219,16 @@ $('#v-home').addEventListener('click', e => {
   if (e.target.closest('[data-bot]')) return toast('Chatbot is in testing phase. Coming soon!');
   const b = e.target.closest('[data-mod]'); if (!b) return;
   const m = ctx.modules.find(x => x.code === b.dataset.mod);
-  if (m.status === 'active') { if (m.app_url) location.href = m.app_url; else toast('This module is coming here soon.'); }
+  if (m.status === 'active') { if (m.app_url) openModule(m); else toast('This module is coming here soon.'); }
   else if (m.status === 'none') toast('To get this module, please contact Qureshi Software Hub.');
   else lock(m.status === 'off' ? 'Module is off' : 'License ended', m.status === 'off' ? 'This module is off right now. Please contact Qureshi Software Hub.' : 'Please pay your fee and renew your license.', true);
 });
+
+// Super Admin ke liye: kis login ne kaun sa module kab khola (zyada se zyada 1.5 sec intezar)
+async function openModule(m) {
+  try { await Promise.race([sb.rpc('hub_module_opened', { p_code: m.code }), new Promise(r => setTimeout(r, 1500))]); } catch {}
+  location.href = m.app_url;
+}
 
 async function fn(body) {
   const { data, error } = await sb.functions.invoke('hub-admin', { body });
@@ -481,7 +487,8 @@ function renderModules() {
   }).join('');
   if (!curMod) { $('#m-detail').innerHTML = ''; return; }
   const ls = A.realLic.filter(l => l.module_code === curMod);
-  $('#m-detail').innerHTML = `<div class="card"><div class="card-h"><h3>${esc(A.modName[curMod])}: clients</h3></div>${ls.length ? `<div class="list">${ls.map(l => licRow(l, true)).join('')}</div>` : '<p class="muted">Is module ka abhi koi client nahi.</p>'}</div>`;
+  const mo = A.mods.find(x => x.code === curMod);
+  $('#m-detail').innerHTML = `<div class="card"><div class="card-h"><h3>${esc(A.modName[curMod])}: clients</h3>${mo?.app_url ? `<a class="btn sm" href="${esc(mo.app_url)}">📊 App ka Admin kholo</a>` : ''}</div><p class="muted" style="margin:0 0 8px">App ke Admin mein: kitne client, kis ne aakhri dafa kab app kholi, aakhri entry kab.</p>${ls.length ? `<div class="list">${ls.map(l => licRow(l, true)).join('')}</div>` : '<p class="muted">Is module ka abhi koi client nahi.</p>'}</div>`;
 }
 
 boot();

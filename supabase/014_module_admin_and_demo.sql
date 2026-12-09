@@ -33,57 +33,48 @@ grant execute on function public.hub_module_opened(text) to authenticated;
 create or replace function public.hub_module_admin(p_code text)
 returns jsonb language plpgsql security definer set search_path = '' as $$
 declare
-  pre text; t record; ts text; q text;
+  pre text; t record; ts text; parts text[] := '{}'; src text; res jsonb;
 begin
   if not public.hub_is_super_admin() then raise exception 'Not allowed'; end if;
   select table_prefix into pre from public.hub_modules where code = p_code;
   if pre is null then raise exception 'Module not found'; end if;
-
-  create temp table if not exists pg_temp._hma (business_id uuid, n bigint, last_at timestamptz) on commit drop;
-  truncate pg_temp._hma;
   for t in
     select c.table_name from information_schema.columns c
     join information_schema.tables tb on tb.table_schema = 'public' and tb.table_name = c.table_name and tb.table_type = 'BASE TABLE'
-    where c.table_schema = 'public' and c.column_name = 'business_id'
-      and left(c.table_name, length(pre)) = pre
+    where c.table_schema = 'public' and c.column_name = 'business_id' and left(c.table_name, length(pre)) = pre
   loop
     select string_agg(format('%I', column_name), ', ') into ts from information_schema.columns
      where table_schema = 'public' and table_name = t.table_name and data_type like 'timestamp%'
        and column_name in ('created_at', 'updated_at', 'edited_at', 'recorded_at', 'synced_at');
-    q := format('insert into pg_temp._hma select business_id, count(*), max(%s) from public.%I group by business_id',
-                case when ts is null then 'null::timestamptz' when ts like '%,%' then 'greatest(' || ts || ')' else ts end, t.table_name);
-    execute q;
+    parts := parts || format('select business_id, count(*)::bigint n, max(%s)::timestamptz last_at from public.%I group by business_id',
+      case when ts is null then 'null::timestamptz' when ts like '%,%' then 'greatest(' || ts || ')' else ts end, t.table_name);
   end loop;
-
-  return jsonb_build_object(
-    'code', p_code,
-    'name', (select name from public.hub_modules where code = p_code),
-    'clients', coalesce((
-      select jsonb_agg(x order by x->>'last_any' desc nulls last) from (
-        select jsonb_build_object(
-          'id', b.id, 'name', b.name, 'owner_name', b.owner_name, 'phone', b.phone, 'city', b.city,
-          'trial', b.is_trial, 'demo', b.is_demo, 'active', b.is_active,
-          'lic_on', l.is_enabled, 'expires_on', l.expires_on, 'fee', l.fee_amount, 'plan', l.plan,
-          'entries', coalesce(h.n, 0), 'last_entry', h.last_at,
-          'last_open', u.last_open, 'opens', coalesce(u.opens, 0),
-          'last_login', mm.last_login, 'logins', coalesce(mm.logins, '[]'::jsonb),
-          'last_any', greatest(h.last_at, u.last_open)
-        ) x
-        from public.hub_licenses l
-        join public.hub_businesses b on b.id = l.business_id
-        left join (select business_id, sum(n) n, max(last_at) last_at from pg_temp._hma group by business_id) h on h.business_id = b.id
-        left join (select business_id, max(last_open_at) last_open, sum(open_count) opens from public.hub_module_usage where module_code = p_code group by business_id) u on u.business_id = b.id
-        left join lateral (
-          select max(m.last_seen_at) last_login,
-                 jsonb_agg(jsonb_build_object('username', m.username, 'name', m.full_name, 'role', m.role, 'active', m.is_active,
-                   'last_seen', m.last_seen_at, 'last_open', mu.last_open_at) order by m.role, m.created_at) logins
-          from public.hub_members m
-          left join public.hub_module_usage mu on mu.user_id = m.user_id and mu.module_code = p_code
-          where m.business_id = b.id
-        ) mm on true
-        where l.module_code = p_code
-      ) s), '[]'::jsonb)
-  );
+  src := case when cardinality(parts) = 0 then 'select null::uuid business_id, 0::bigint n, null::timestamptz last_at where false'
+              else array_to_string(parts, ' union all ') end;
+  execute format($q$
+    select coalesce(jsonb_agg(x order by x->>'last_any' desc nulls last), '[]'::jsonb) from (
+      select jsonb_build_object(
+        'id', b.id, 'name', b.name, 'owner_name', b.owner_name, 'phone', b.phone, 'city', b.city,
+        'trial', b.is_trial, 'demo', b.is_demo, 'active', b.is_active,
+        'lic_on', l.is_enabled, 'expires_on', l.expires_on, 'fee', l.fee_amount, 'plan', l.plan,
+        'entries', coalesce(h.n, 0), 'last_entry', h.last_at,
+        'last_open', u.last_open, 'opens', coalesce(u.opens, 0),
+        'last_login', mm.last_login, 'logins', coalesce(mm.logins, '[]'::jsonb),
+        'last_any', greatest(h.last_at, u.last_open)) x
+      from public.hub_licenses l
+      join public.hub_businesses b on b.id = l.business_id
+      left join (select business_id, sum(n) n, max(last_at) last_at from (%s) z group by business_id) h on h.business_id = b.id
+      left join (select business_id, max(last_open_at) last_open, sum(open_count) opens from public.hub_module_usage where module_code = $1 group by business_id) u on u.business_id = b.id
+      left join lateral (
+        select max(m.last_seen_at) last_login,
+               jsonb_agg(jsonb_build_object('username', m.username, 'name', m.full_name, 'role', m.role, 'active', m.is_active,
+                 'last_seen', m.last_seen_at, 'last_open', mu.last_open_at) order by m.role, m.created_at) logins
+        from public.hub_members m
+        left join public.hub_module_usage mu on mu.user_id = m.user_id and mu.module_code = $1
+        where m.business_id = b.id) mm on true
+      where l.module_code = $1) s
+  $q$, src) into res using p_code;
+  return jsonb_build_object('code', p_code, 'name', (select name from public.hub_modules where code = p_code), 'clients', res);
 end $$;
 revoke all on function public.hub_module_admin(text) from public, anon;
 grant execute on function public.hub_module_admin(text) to authenticated;
@@ -93,8 +84,7 @@ grant execute on function public.hub_module_admin(text) to authenticated;
 update public.hub_members set is_active = true, role = 'owner'
  where username = 'demo';
 update public.hub_businesses set is_active = true where is_demo;
-update auth.users set encrypted_password = extensions.crypt('12345', extensions.gen_salt('bf')), updated_at = now()
- where id = (select user_id from public.hub_members where username = 'demo');
+-- (password pehle se 12345 tha, check kiya)
 insert into public.hub_licenses (business_id, module_code, plan, fee_amount, expires_on)
 select b.id, m.code, 'yearly', 0, '2099-12-31' from public.hub_businesses b cross join public.hub_modules m
  where b.is_demo on conflict (business_id, module_code) do update set is_enabled = true, expires_on = '2099-12-31';

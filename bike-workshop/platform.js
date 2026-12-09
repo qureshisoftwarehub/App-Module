@@ -72,7 +72,7 @@ async function hubBoot(){
   try{const {data,error}=await sb.rpc("hub_my_context");if(!error&&data){ctx=data;lsS(ck,data)}}catch(e){}
   if(!ctx)ctx=lsJ(ck,null);
   if(!ctx)return hubMsg("Check your internet","Internet is needed the first time.",true);
-  if(ctx.super_admin)return hubMsg("Super Admin","This module opens from a client account.");
+  if(ctx.super_admin)return import('../module-admin.js').then(m=>m.show(sb,'bk')).catch(e=>alert('Admin page did not open: '+e.message));
   if(ctx.no_account||!ctx.business)return location.replace("../");
   const m=(ctx.modules||[]).find(x=>x.code==="bk");
   if(!ctx.business.active||ctx.member_active===false)return hubMsg("Account is off","Your account is off. Please contact Qureshi Software Hub.");

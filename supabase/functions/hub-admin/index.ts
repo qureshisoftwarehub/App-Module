@@ -33,6 +33,12 @@ Deno.serve(async (req) => {
   try { body = await req.json(); } catch { return json({ error: "Bad request" }, 400); }
   const action = String(body.action || "");
 
+  // Demo account (demo / 12345): Irum clients ko dikhati hai, is se logins/password nahi badalte
+  if (!isSuper && myMem && ["create_user", "reset_password", "set_active"].includes(action)) {
+    const { data: myBiz } = await admin.from("hub_businesses").select("is_demo").eq("id", myMem.business_id).maybeSingle();
+    if (myBiz?.is_demo) return json({ error: "This is a demo account. Logins and passwords cannot be changed in the demo." }, 403);
+  }
+
   // Malik sirf apne business ke staff par kaam kar sakta hai
   async function canManage(userId: string): Promise<boolean> {
     if (isSuper) return true;

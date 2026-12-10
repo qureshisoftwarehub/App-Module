@@ -661,6 +661,14 @@ Object.assign(D,{
  'Collection kis mahine se ada':['چندہ کس مہینے سے ادا','Paid from month'],'Kis mahine tak ada':['کس مہینے تک ادا','Paid up to month'],
  'Khali chhorein = abhi koi collection ada nahi':['خالی چھوڑیں = ابھی کوئی چندہ ادا نہیں','Leave empty = nothing paid yet'],
  'Koi member nahi mila':['کوئی ممبر نہیں ملا','No member found'],
+ 'Grant':['امداد','Grant'],'Loan':['قرض','Loan'],'Ye raqam kis tarah di?':['یہ رقم کس طرح دی؟','How was this amount given?'],
+ 'Grant (madad, wapas nahi aayegi)':['امداد (واپس نہیں آئے گی)','Grant (not returned)'],'Loan (wapas aayega)':['قرض (واپس آئے گا)','Loan (will be returned)'],
+ 'Loan ho to ye raqam committee ke paise se sirf ek dafa (Loan khaate se) kam hogi.':['قرض ہو تو یہ رقم کمیٹی کے پیسوں سے صرف ایک بار (قرض کھاتے سے) کم ہوگی۔','For a loan, this amount is deducted only once (from the loan account).'],
+ 'Loan khaate mein entry bani hui hai':['قرض کھاتے میں اندراج موجود ہے','Loan entry exists'],'Loan khaate mein bhi entry bana dein':['قرض کھاتے میں بھی اندراج کر دیں','Also add to loan account'],
+ 'Mahana qist Rs':['ماہانہ قسط روپے','Monthly installment Rs'],'Agar Loan khaate mein pehle se entry kar chuke hain to ye nishaan hata dein.':['اگر قرض کھاتے میں پہلے سے اندراج کر چکے ہیں تو یہ نشان ہٹا دیں۔','Untick if you already added it in the loan account.'],
+ 'Loan ki shakal mein diya':['قرض کی صورت میں دیا','Given as loan'],'Loan ki qistein':['قرض کی قسطیں','Loan installments'],'Loan qist':['قرض قسط','Loan installment'],
+ 'Kul loan baqi':['کل قرض باقی','Total loan left'],'Mahana chanda':['ماہانہ چندہ','Monthly collection'],'Grant / Loan':['امداد / قرض','Grant / Loan'],
+ 'alag':['الگ','separate'],
  'Home page par jayein':['ہوم پیج پر جائیں','Go to home page'],'Dobara koshish':['دوبارہ کوشش','Try again'],
  'Qureshi Software Hub home':['قریشی سافٹ ویئر ہب ہوم','Qureshi Software Hub home'],
  'Demo: data sirf is phone par hai, online kuch save nahi hota.':['ڈیمو: ڈیٹا صرف اس فون پر ہے، آن لائن کچھ محفوظ نہیں ہوتا۔','Demo: data stays on this phone only, nothing is saved online.']
@@ -745,10 +753,18 @@ const MSG={
 };
 
 /* ================= CALCULATIONS ================= */
+/* Wafat ki raqam: Grant (madad) kharch hai; Loan ho to sirf Loan khaate se kam hoti hai (do dafa nahi) */
+const isDLoan=d=>d.pay==='loan';
+const deathCost=d=>isDLoan(d)?0:(+d.amount||0);
+const payTag=d=>isDLoan(d)?`<span class="badge o">${L('Loan')}</span>`:`<span class="badge">${L('Grant')}</span>`;
+/* Loan ki mahana qist: is mahine kitni baqi */
+function loanDue(month){return list('loan').filter(l=>+l.inst>0&&loanLeft(l)>0&&(l.date||'').slice(0,7)<month).map(l=>{
+  const paid=list('loanpay').filter(p=>p.loan===l.id&&(p.date||'').slice(0,7)===month).reduce((a,p)=>a+(+p.amount||0),0);
+  const want=Math.min(+l.inst,loanLeft(l)+paid);return {l,name:l.member?memName(l.member):l.person,phone:l.phone||(l.member&&(get(l.member)||{}).phone)||'',inst:+l.inst,paid,left:Math.max(0,want-paid)}}).filter(x=>x.left>0)}
 function totals(from,to){
   const inR=d=>(!from||d>=from)&&(!to||d<=to);
   const sum=k=>list(k).filter(p=>inR(p.date)).reduce((a,p)=>a+(+p.amount||0),0);
-  const pay=sum('payment'),inc=sum('income'),lr=sum('loanpay'),dth=sum('death'),ln=sum('loan'),exp=sum('expense'),spay=sum('spay');
+  const pay=sum('payment'),inc=sum('income'),lr=sum('loanpay'),dth=list('death').filter(p=>inR(p.date)).reduce((a,d)=>a+deathCost(d),0),ln=sum('loan'),exp=sum('expense'),spay=sum('spay');
   const fine=list('payment').filter(p=>inR(p.date)).reduce((a,p)=>a+(+p.fine||0),0);
   const open=from?0:S().openCash+S().openBank;
   const IN=pay+fine+spay+inc+lr,OUT=dth+ln+exp;
@@ -758,7 +774,7 @@ function accBal(){
   const s=S(),b={cash:s.openCash,bank:s.openBank};
   const add=(k,sign,f)=>list(k).forEach(x=>{b[acctOf(x)]+=sign*(f?f(x):(+x.amount||0))});
   add('payment',1,x=>(+x.amount||0)+(+x.fine||0));add('spay',1);add('income',1);add('loanpay',1);
-  add('death',-1);add('loan',-1);add('expense',-1);
+  add('death',-1,deathCost);add('loan',-1);add('expense',-1);
   list('transfer').forEach(t=>{const a=+t.amount||0;if(t.dir==='c2b'){b.cash-=a;b.bank+=a}else{b.bank-=a;b.cash+=a}});
   return b;
 }
@@ -850,7 +866,7 @@ V.home=()=>{
   ${oldBk?`<div class="card" style="background:#fff3e2;color:#8a5200" onclick="backup()">⚠️ ${L('Mahine ka aakhri din hai. Backup lein.')} ⬇️</div>`:''}
   <div class="grid">${tiles.map(([f,i,l])=>`<div class="tile" onclick="${f}"><div class="ic">${i}</div>${L(l)}</div>`).join('')}</div>
   <div class="card" onclick="go('late')" style="cursor:pointer">
-   <div class="item"><div><div class="n">${mLabel(m)} ${L('ka baqaya')}</div><div class="s">${due.length} ${L('members ne abhi poora nahi diya')} · ${late?L('tareekh guzar gayi'):L('aakhri tareekh')+' '+s.dueDay}</div></div>
+   <div class="item"><div><div class="n">${mLabel(m)} ${L('ka baqaya')}</div><div class="s">${due.length} ${L('members ne abhi poora nahi diya')} · ${late?L('tareekh guzar gayi'):L('aakhri tareekh')+' '+s.dueDay}${(()=>{const q=loanDue(m).reduce((a,x)=>a+x.left,0);return q?` · 🤝 ${L('Loan qist')} ${rs(q)}`:''})()}</div></div>
    <span class="badge ${late&&due.length?'r':'o'}">${rs(due.reduce((a,x)=>a+x.left,0))}</span></div>
   </div>
   <div class="row" style="margin-bottom:10px">
@@ -1091,15 +1107,18 @@ async function savePay(id){
 
 /* ---------- LATE / BAQAYA ---------- */
 V.late=()=>{
-  const m=FILT.lm||ym(),s=S(),due=dueList(m);
+  const m=FILT.lm||ym(),s=S(),due=dueList(m),ld=loanDue(m);
   const dueDate=m+'-'+String(s.dueDay).padStart(2,'0'), passed=today()>dueDate;
   $('#view').innerHTML=`<div class="bal"><div class="lbl">${mLabel(m)} · ${L('Baqaya')}</div><div class="amt" style="color:var(--red)">${rs(due.reduce((a,x)=>a+x.left,0))}</div>
+   <div style="color:var(--mut);font-size:13px;margin-top:4px">${L('Mahana chanda')}${ld.length?` · 🤝 ${L('Loan qist')}: <b style="color:var(--red)">${rs(ld.reduce((a,x)=>a+x.left,0))}</b>`:''}</div>
    <div style="color:var(--mut);font-size:13px;margin-top:4px">${due.length} ${L('members')} · ${L('aakhri tareekh')} ${fd(dueDate)} ${passed?`<span class="badge r">${L('guzar gayi')}</span>`:''}</div></div>
   <div class="wrap"><label>${L('Mahina')}</label><input type="month" value="${m}" onchange="FILT.lm=this.value;V.late()">
   ${due.length?`<button class="wa full" style="margin:0 0 8px" onclick="remindAll()">📲 ${L('Sab ko WhatsApp (ek ek kar ke)')}</button>
   <button class="sec full" style="margin:0 0 10px" onclick="shareLateList()">📋 ${L('Poori list WhatsApp par bhejein')}</button>`:''}
-  <div class="card">${due.length?due.map(x=>`<div class="item"><div onclick="memberView('${x.m.id}')" style="cursor:pointer"><div class="n">${esc(x.m.no?x.m.no+'. ':'')}${esc(x.m.name)}</div><div class="s">${esc(x.m.phone||L('phone nahi'))} · ${memberArrears(x.m).length} ${L('mahine baqi')}</div></div>
-   <div style="text-align:end"><div class="amt-r">${rs(x.left)}</div><button class="sm wa" onclick="remind('${x.m.id}')">WA</button> <button class="sm" onclick="payForm(null,'${x.m.id}','${m}')">${L('Jama')}</button></div></div>`).join(''):`<div class="empty">✅ ${L('Sab ne chanda de diya')}</div>`}</div></div>`;
+  <div class="card">${due.length?due.map(x=>`<div class="item"><div onclick="memberView('${x.m.id}')" style="cursor:pointer"><div class="n">${esc(x.m.no?x.m.no+'. ':'')}${esc(x.m.name)}</div><div class="s">${esc(x.m.phone||L('phone nahi'))} · ${memberArrears(x.m).length} ${L('mahine baqi')}${(()=>{const q=ld.filter(y=>y.l.member===x.m.id).reduce((a,y)=>a+y.left,0);return q?` · <b style="color:var(--or)">🤝 ${L('Loan qist')} ${rs(q)}</b> (${L('alag')})`:''})()}</div></div>
+   <div style="text-align:end"><div class="amt-r">${rs(x.left)}</div><button class="sm wa" onclick="remind('${x.m.id}')">WA</button> <button class="sm" onclick="payForm(null,'${x.m.id}','${m}')">${L('Jama')}</button></div></div>`).join(''):`<div class="empty">✅ ${L('Sab ne chanda de diya')}</div>`}</div>
+  ${ld.length?`<h2>🤝 ${L('Loan ki qistein')} (${mLabel(m)}) · <span class="amt-r">${rs(ld.reduce((a,x)=>a+x.left,0))}</span></h2><div class="card">${ld.map(x=>`<div class="item"><div onclick="loanView('${x.l.id}')" style="cursor:pointer"><div class="n">${esc(x.name)}</div><div class="s">${L('Qist')} ${rs(x.inst)}${x.paid?' · '+L('jama')+' '+rs(x.paid):''} · ${L('Kul loan baqi')} ${rs(loanLeft(x.l))}</div></div>
+   <div style="text-align:end"><div class="amt-r">${rs(x.left)}</div>${x.phone?`<button class="sm wa" onclick="loanRemind('${x.l.id}')">WA</button> `:''}<button class="sm" onclick="loanView('${x.l.id}')">${L('Jama')}</button></div></div>`).join('')}</div>`:''}</div>`;
 };
 let RQ=[];
 function remindAll(){RQ=dueList(FILT.lm||ym()).filter(x=>x.m.phone).map(x=>x.m.id);nextRemind()}
@@ -1117,8 +1136,8 @@ function shareLateList(){
 const DITEMS=[['cash','Cash madad'],['kafan','Kafan'],['qabar','Qabar / gorkan'],['ghusl','Ghusl / ambulance'],['khana','Khana'],['tent','Tent / chairs'],['other','Deegar']];
 V.deaths=()=>{
   const ds=list('death').sort((a,b)=>b.date.localeCompare(a.date));
-  $('#view').innerHTML=`<div class="bal"><div class="lbl">${L('Wafat par kul kharch')}</div><div class="amt" style="color:var(--red)">${rs(ds.reduce((a,d)=>a+(+d.amount||0),0))}</div><div style="color:var(--mut);font-size:13px">${ds.length} ${L('wafat darj')}</div></div>
-  <div class="wrap"><div class="card">${ds.length?ds.map(d=>`<div class="item" onclick="deathView('${d.id}')" style="cursor:pointer"><div><div class="n">🕊️ ${esc(d.name)}</div><div class="s">${esc(d.relation||'')} · ${esc(memName(d.member))} · ${fd(d.date)}</div></div><span class="amt-r">${rs(d.amount)}</span></div>`).join(''):`<div class="empty">${L('Koi record nahi')}</div>`}</div></div>`;
+  $('#view').innerHTML=`<div class="bal"><div class="lbl">${L('Wafat par kul kharch')} (${L('Grant')})</div><div class="amt" style="color:var(--red)">${rs(ds.reduce((a,d)=>a+deathCost(d),0))}</div>${ds.some(isDLoan)?`<div style="color:var(--mut);font-size:13px">${L('Loan ki shakal mein diya')}: ${rs(ds.filter(isDLoan).reduce((a,d)=>a+(+d.amount||0),0))}</div>`:''}<div style="color:var(--mut);font-size:13px">${ds.length} ${L('wafat darj')}</div></div>
+  <div class="wrap"><div class="card">${ds.length?ds.map(d=>`<div class="item" onclick="deathView('${d.id}')" style="cursor:pointer"><div><div class="n">🕊️ ${esc(d.name)}</div><div class="s">${esc(d.relation||'')} · ${esc(memName(d.member))} · ${fd(d.date)}</div></div><div style="text-align:end"><span class="amt-r">${rs(d.amount)}</span><br>${payTag(d)}</div></div>`).join(''):`<div class="empty">${L('Koi record nahi')}</div>`}</div></div>`;
 };
 function deathForm(id){
   const d=id?get(id):{date:today(),c:{}};const c=d.c||{};
@@ -1131,6 +1150,11 @@ function deathForm(id){
   <label>${L('Wafat ki tareekh')}</label><input id="f_date" type="date" value="${d.date}">
   <div class="row"><div><label>${L('Janaze ka waqt')}</label><input id="f_jtime" value="${esc(d.jtime||'')}"></div><div><label>${L('Janaze ki jagah')}</label><input id="f_jplace" value="${esc(d.jplace||'')}"></div></div>
   ${acctSel(d.acct,'Kahan se diya')}
+  <label>${L('Ye raqam kis tarah di?')}</label><select id="f_pay" onchange="document.getElementById('lnBox').style.display=this.value==='loan'?'block':'none'"><option value="grant" ${!isDLoan(d)?'selected':''}>${L('Grant (madad, wapas nahi aayegi)')}</option><option value="loan" ${isDLoan(d)?'selected':''}>${L('Loan (wapas aayega)')}</option></select>
+  <div id="lnBox" class="card" style="background:#fff3e2;display:${isDLoan(d)?'block':'none'}"><div class="s" style="font-size:13px;margin-bottom:6px">${L('Loan ho to ye raqam committee ke paise se sirf ek dafa (Loan khaate se) kam hogi.')}</div>
+   ${d.loan&&get(d.loan)?`<div class="s" style="font-size:13px">✅ ${L('Loan khaate mein entry bani hui hai')}</div>`:`<div class="chk"><input type="checkbox" id="f_mkloan" ${id?'':'checked'}><label for="f_mkloan">${L('Loan khaate mein bhi entry bana dein')}</label></div>
+   <div class="row"><div><label>${L('Mahana qist Rs')}</label><input id="f_linst" type="number" min="0"></div></div>
+   <div class="s" style="font-size:12px;color:var(--mut)">${L('Agar Loan khaate mein pehle se entry kar chuke hain to ye nishaan hata dein.')}</div>`}</div>
   <label>${L('Khaas chanda (har member se) Rs (0 = nahi)')}</label><input id="f_special" type="number" value="${esc(d.special||'')}">
   <b style="display:block;margin:6px 0">${L('Kharcha (Rs)')}</b>
   ${DITEMS.map(([k,l])=>`<div class="row"><label style="flex:1.3;padding-top:14px">${L(l)}</label><input class="dc" data-k="${k}" type="number" value="${esc(c[k]||'')}" oninput="dTot()"></div>`).join('')}
@@ -1147,6 +1171,11 @@ function whoPick(){const m=get(val('f_member')),w=val('f_who');if(!m||w==='')ret
   $('#f_name').value=f.name;$('#f_rel').value=w==='self'?L('Khud (member)'):L(f.rel);
   const b=S().ben[benKey(f.rel)];if(b){document.querySelector('.dc[data-k=cash]').value=b;dTot()}}
 function dTot(){let t=0;document.querySelectorAll('.dc').forEach(i=>t+=+i.value||0);$('#dtot').textContent=rs(t);return t}
+async function deathLoan(did){const d=get(did);if(!d||!isDLoan(d))return;const ex=d.loan&&get(d.loan);
+  if(ex){await save('loan',{...ex,amount:+d.amount||0,acct:d.acct||ex.acct});return}
+  const mk=document.getElementById('f_mkloan');if(!mk||!mk.checked||!(+d.amount))return;const m=get(d.member)||{};
+  const lid=await save('loan',{member:d.member,person:'',phone:m.phone||'',amount:+d.amount,inst:+val('f_linst')||0,date:d.date||today(),acct:d.acct,guar:'',note:L('Wafat')+': '+(d.name||''),death:did});
+  await save('death',{...d,loan:lid})}
 async function saveDeath(id){
   if(!val('f_member')||!val('f_name'))return alert(L('Member aur marhoom ka naam zaroori hai'));
   const mm=get(val('f_member'));
@@ -1154,7 +1183,8 @@ async function saveDeath(id){
   if(!id&&!acc&&inWait(mm)&&!confirm(L('Yeh member abhi intezar ki muddat mein hai. Phir bhi save karein?')))return;
   if(!id&&lapsed(mm)&&!confirm(L('Is member ki membership khatam hai. Phir bhi save karein?')))return;
   const c={};document.querySelectorAll('.dc').forEach(i=>{if(+i.value)c[i.dataset.k]=+i.value});
-  const nid=await save('death',{id:id||undefined,member:val('f_member'),name:val('f_name'),relation:val('f_rel'),date:val('f_date'),jtime:val('f_jtime'),jplace:val('f_jplace'),acct:val('f_acct'),special:+val('f_special')||0,c,amount:dTot(),note:val('f_note'),accident:acc,who});
+  const nid=await save('death',{id:id||undefined,member:val('f_member'),name:val('f_name'),relation:val('f_rel'),date:val('f_date'),jtime:val('f_jtime'),jplace:val('f_jplace'),acct:val('f_acct'),special:+val('f_special')||0,c,amount:dTot(),note:val('f_note'),accident:acc,who,pay:val('f_pay'),loan:id?(get(id)||{}).loan:undefined});
+  await deathLoan(nid);
   if(!id&&who!==''){const m2=get(mm.id);if(who==='self'){if(confirm(L('Member khud faut hue. Membership band kar dein?')))await save('member',{...m2,active:false,died:val('f_date')})}
     else{const fam=[...(m2.fam||[])];if(fam[+who]){fam[+who]={...fam[+who],died:true};await save('member',{...m2,fam})}}}
   toast(L('Save ho gaya'));go('deaths');deathView(nid);
@@ -1164,7 +1194,7 @@ function deathView(id){
   const got=list('spay').filter(p=>p.death===id).reduce((a,p)=>a+(+p.amount||0),0);
   openM(`<h3>🕊️ ${esc(d.name)}</h3>
   <div style="color:var(--mut);font-size:13px;margin-bottom:8px">${esc(d.relation||'')} · ${esc(memName(d.member))} · ${fd(d.date)}${d.jtime?'<br>'+L('Janaze ka waqt')+': '+esc(d.jtime):''}${d.jplace?'<br>'+L('Janaze ki jagah')+': '+esc(d.jplace):''}</div>
-  <div class="card" style="background:var(--gl)">${DITEMS.filter(x=>c[x[0]]).map(x=>`<div class="item"><span>${L(x[1])}</span><span>${rs(c[x[0]])}</span></div>`).join('')}<div class="item"><b>${L('Kul')}</b><b class="amt-r">${rs(d.amount)}</b></div><div class="s" style="font-size:12px;color:var(--mut)">${acctTxt(acctOf(d))}</div></div>
+  <div class="card" style="background:var(--gl)">${DITEMS.filter(x=>c[x[0]]).map(x=>`<div class="item"><span>${L(x[1])}</span><span>${rs(c[x[0]])}</span></div>`).join('')}<div class="item"><b>${L('Kul')} ${payTag(d)}</b><b class="amt-r">${rs(d.amount)}</b></div>${isDLoan(d)&&d.loan&&get(d.loan)?`<div class="item" onclick="loanView('${d.loan}')" style="cursor:pointer"><span>🤝 ${L('Loan baqi')}</span><span class="amt-r">${rs(loanLeft(get(d.loan)))} ›</span></div>`:''}<div class="s" style="font-size:12px;color:var(--mut)">${acctTxt(acctOf(d))}</div></div>
   <b>📢 ${L('Wafat ka elaan')}</b>
   <button class="full wa" onclick="window.open('https://wa.me/?text='+encodeURIComponent(MSG.death(get('${id}'),S())),'_blank')">${L('WhatsApp group par bhejein')}</button>
   <button class="full sec" onclick="announceAll('${id}')">${L('Sab members ko (ek ek kar ke)')}</button>
@@ -1388,7 +1418,7 @@ function exportX(){
   add('Member-wise',grid);
   add('Members',[H(['Member No','Naam','Phone','CNIC','Ghar ka pata','Shamil','Ghar ke afraad','Waris / Nominee','Chhor diya']),...list('member').sort((a,b)=>(+a.no||1e9)-(+b.no||1e9)).map(m=>[m.no||'',m.name,m.phone||'',m.cnic||'',m.address||'',m.joined||'',(m.fam||[]).map(f=>f.name+' ('+L(f.rel)+(f.died?', '+L('Faut'):'')+')').join(', ')+(m.family?' '+m.family:''),m.nom?m.nom+' ('+(m.nomrel||'')+') '+(m.nomph||''):'',m.left||(m.died?L('Faut'):'')])]);
   const bq=[H(['Mahina','Member No','Member','Phone','Baqi raqam'])];r.months.filter(mm=>mm<=ym()).forEach(mm=>dueList(mm).forEach(x=>{const l=x.left-x.ef;if(l>0)bq.push([mLabel(mm),x.m.no||'',x.m.name,x.m.phone||'',l])}));list('member').filter(m=>entryLeft(m)).forEach(m=>bq.push([L('Entry fee'),m.no||'',m.name,m.phone||'',entryLeft(m)]));add('Baqaya',bq);
-  add('Wafat',[[...H(['Tareekh','Marhoom','Rishta','Member']),...DITEMS.map(x=>L(x[1])),L('Kul'),L('Note')],...list('death').filter(d=>inR(d.date)).map(d=>{const c=d.c||{};return [d.date,d.name,d.relation||'',memName(d.member),...DITEMS.map(x=>c[x[0]]||0),+d.amount,d.note||'']})]);
+  add('Wafat',[[...H(['Tareekh','Marhoom','Rishta','Member']),...DITEMS.map(x=>L(x[1])),L('Kul'),L('Grant / Loan'),L('Note')],...list('death').filter(d=>inR(d.date)).map(d=>{const c=d.c||{};return [d.date,d.name,d.relation||'',memName(d.member),...DITEMS.map(x=>c[x[0]]||0),+d.amount,isDLoan(d)?L('Loan'):L('Grant'),d.note||'']})]);
   add('Loan',[H(['Tareekh','Naam','Phone','Raqam','Qist','Ab tak wapas','Baqi (aaj)','Zamin','Note']),...list('loan').filter(l=>l.date<=r.to).map(l=>[l.date,l.member?memName(l.member):l.person,l.phone||'',+l.amount,l.inst||'',l.amount-loanLeft(l),loanLeft(l),l.guar||'',l.note||''])]);
   add('Loan wapsi',[H(['Tareekh','Naam','Raqam']),...list('loanpay').filter(p=>inR(p.date)).map(p=>{const l=get(p.loan)||{};return [p.date,l.member?memName(l.member):l.person,+p.amount]})]);
   add('Kharche',[H(['Tareekh','Kis cheez ka','Raqam','Note']),...list('expense').filter(e=>inR(e.date)).map(e=>[e.date,e.title,+e.amount,e.note||''])]);

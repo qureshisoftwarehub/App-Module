@@ -1011,8 +1011,15 @@ function toRows(d){
 const rowKey=(t,r)=>t==='costs'?r.ref_type+':'+r.ref_id:r.id;
 function rowsToSnap(R){const S={};for(const t in R){S[t]={};R[t].forEach(r=>S[t][rowKey(t,r)]=JSON.stringify(r))}return S}
 function cloudDiff(){
-  if(!db||!shopId())return null;const cur=rowsToSnap(toRows(db)),old=lsGet(CK.snap,{})||{},D={};
+  if(!db||!shopId())return null;const old=lsGet(CK.snap,{})||{};
+  // 10 Dec hifazat: phone ka data/snapshot kisi aur dukan ka ho to kuch na bhejo
+  if((db._shop&&db._shop!==shopId())||(old._shop&&old._shop!==shopId())){CL.err='mismatch';return null}
+  const cur=rowsToSnap(toRows(db)),D={};
   for(const t in cur){const o=old[t]||{},c=cur[t];D[t]={up:[],del:[]};for(const k in c)if(o[k]!==c[k])D[t].up.push(JSON.parse(c[k]));for(const k in o)if(!(k in c))D[t].del.push({k,row:JSON.parse(o[k])})}
+  // 10 Dec hifazat: ek dafa mein aadhe se zyada (4+) entries delete ho rahi hon to ye ghalti hai: delete online na bhejo, online wala data wapas lao
+  const MAIN=['customers','dealers','products','plans','sales','dealer_tx'];let oldN=0,delN=0;
+  MAIN.forEach(t=>{oldN+=Object.keys(old[t]||{}).length;delN+=(D[t]?D[t].del.length:0)});
+  if(delN>=4&&delN*2>=oldN){for(const t in D)D[t].del=[];CL.massBlock=true;console.warn('MS: mass delete roka',delN,oldN)}
   return{D,cur};
 }
 function cloudDiffCount(){const x=cloudDiff();if(!x)return 0;let n=0;for(const t in x.D)n+=x.D[t].up.length+x.D[t].del.length;return n}
@@ -1065,8 +1072,8 @@ async function cloudPull(force){
     pl.forEach(r=>{if(r.status==='cancelled')return;const d=r.data||{};n.plans.push({...d,id:r.id,customerId:r.customer_id,mobileId:d.mobileId??r.product_id,item:r.item_name,total:+r.total_price,advance:+r.advance,months:r.months,percent:r.profit_percent==null?d.percent:+r.profit_percent,cost:cost['plan:'+r.id]??0,schedule:d.schedule||[],payments:pays[r.id]||[]})});
     sa.forEach(r=>{if(r.cancelled)return;n.sales.push({...(r.data||{}),id:r.id,date:r.sold_on,items:r.items||[],total:+r.total,discount:+r.discount,phone:r.phone||'',cost:cost['sale:'+r.id]??0})});
     if(!force&&st!==CL.stamp)return false;
-    db=n;try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}
-    lsSet(CK.snap,rowsToSnap(toRows(db)));CL.err='';return true;
+    n._shop=shopId();db=n;try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}
+    {const S=rowsToSnap(toRows(db));S._shop=shopId();lsSet(CK.snap,S)}CL.err='';CL.massBlock=false;return true;
   }catch(e){CL.err=String(e.message||e);return false}
 }
 
@@ -1076,7 +1083,7 @@ async function cloudSync(force){
   CL.busy=true;cloudBadge();
   try{const{data}=await CL.sb.auth.getSession();if(!data.session){CL.err='login';CL.busy=false;cloudBadge();return}
     const ok=await cloudPush();
-    if(ok){const before=JSON.stringify(db);const got=await cloudPull(!!force);if(got&&JSON.stringify(db)!==before&&!document.querySelector('#modal.show')&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))render();if(!db&&force)render()}
+    if(ok){const before=JSON.stringify(db);const got=await cloudPull(!!force||!!CL.massBlock);if(got&&JSON.stringify(db)!==before&&!document.querySelector('#modal.show')&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))render();if(!db&&force)render()}
     await photoFlush();
   }catch(e){CL.err=String(e.message||e)}
   CL.busy=false;cloudBadge();
@@ -1486,6 +1493,8 @@ function featApply(){const pats=[];for(const k in FEAT_PAT)if(featOff(k))pats.pu
 {const _go=go;go=function(t){for(const k in FEAT_TAB)if(featOff(k)&&FEAT_TAB[k].includes(t))t='home';return _go(t)}}
 {let q=0;new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;featApply()})}).observe(document.documentElement,{childList:true,subtree:true})}
 
+// 10 Dec hifazat: isi phone par doosri tab/window mein ID badli to ye purani tab apna purana data online na bheje
+window.addEventListener('storage',e=>{if(e.key===WHO_KEY_HUB){CL.sb=null;try{location.reload()}catch(_){}}});
 async function hubBoot(){
   let cfg=null;
   try{const r=await fetch('../config.json?'+Date.now(),{cache:'no-store'});if(r.ok){cfg=await r.json();try{localStorage.setItem(CFG_KEY_HUB,JSON.stringify(cfg))}catch(e){}}}catch(e){}

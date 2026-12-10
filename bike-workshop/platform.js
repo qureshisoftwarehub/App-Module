@@ -66,7 +66,7 @@ async function hubBoot(){
   applyStatic(document.body);
   if(!(await initSb()))return hubMsg("Check your internet","App settings did not load. Turn on internet and open again.",true);
   const {data:ss}=await sb.auth.getSession();
-  if(!ss||!ss.session)return location.replace("../");
+  if(!ss||!ss.session)return location.replace("../?m=bk");
   const uid=ss.session.user.id,ck="qsh_bk_ctx_"+uid;
   let ctx=null;
   try{const {data,error}=await sb.rpc("hub_my_context");if(!error&&data){ctx=data;lsS(ck,data)}}catch(e){}
@@ -104,8 +104,7 @@ addEventListener("popstate",()=>{
   const sh=document.querySelector(".sheet");if(sh){sh.remove();armBack();return}
   if(window.scrollY>200){window.scrollTo({top:0,behavior:"smooth"});armBack();return}
   try{flush()}catch(e){}
-  let r="";try{r=document.referrer?new URL(document.referrer):""}catch(e){}
-  if(r&&r.origin===location.origin&&(r.pathname==="/"||r.pathname==="/index.html"))history.back();else location.replace("../");
+  armBack(); // Irum 10 Dec: Home par Back se app se bahar/logout nahi, yahin rahe
 });
 document.getElementById("langBtn").onclick=openLang;
 document.getElementById("topLogout").onclick=hubLogout;

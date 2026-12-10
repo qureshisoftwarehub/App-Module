@@ -183,7 +183,7 @@ function nextDue(p){return p.schedule.find(s=>s.paid<s.amount)}
 
 // ---------- Language (Roman Urdu / English) ----------
 const LANG_KEY='mobileShopLang';let lang='en';try{lang=localStorage.getItem(LANG_KEY)||'en'}catch(e){}
-const DICT=[["Abhi ka data is backup se badal jaye ga. Theek\\?", "Current data will be replaced by this backup. OK?"], ["Camera nahi khula. Camera ki permission dein, ya number haath se / scanner machine se likhein.", "Camera did not open. Allow camera permission, or type the number / use a scanner machine."], ["Data abhi isi phone mein hai. Backup file WhatsApp/Drive par save kar lein.", "Data is stored on this phone only. Save the backup file to WhatsApp/Drive."], ["Ek hi model ke kai mobile: Add ke baad sirf agla IMEI scan karte jayein.", "Many phones of the same model: after Add, just keep scanning the next IMEI."], ["Jo qist pehle se chal rahi hai, us ka baqi hisaab yahan daalein.", "Enter the remaining balance of an instalment that is already running."], ["Naya barcode — model ka naam likhein, agli dafa khud aa jaye ga", "New barcode — type the model name, it will fill itself next time"], ["Stock se mobile nahi chuna. Phir bhi save karein\\?", "No mobile selected from stock. Save anyway?"], ["Kul qeemat aur ada ki gayi raqam theek likhein", "Enter correct total price and paid amount"], ["Poora account delete\\? Wapas nahi aaye ga", "Delete the whole account? It cannot be undone"], ["Advance kul qeemat se kam hona chahiye", "Advance must be less than the total price"], ["Barcode ko camera ke saamne seedha rakhein", "Hold the barcode straight in front of the camera"], ["Naam, Malik PIN aur Staff PIN zaroori hain", "Name, Owner PIN and Staff PIN are required"], ["Customer ka naam aur phone zaroori hai", "Customer name and phone are required"], ["Malik aur Staff ka PIN alag rakhein", "Owner and Staff PIN must be different"], ["Mobile wapas stock mein daalein\\?", "Put the mobile back in stock?"], ["Pehle is ke accounts delete karein", "Delete this customer's accounts first"], ["Ye IMEI stock mein nahi mila:", "This IMEI was not found in stock:"], ["Ye IMEI pehle se stock mein hai", "This IMEI is already in stock"], ["Naam, phone ya IMEI se dhoondein", "Search by name, phone or IMEI"], ["Dabbe ka barcode \\(EAN\\) — scan karein", "Box barcode (EAN) — scan it"], ["Model \\(RAM/storage/colour ke saath\\)", "Model (with RAM/storage/colour)"], ["Bazaar mein paisa \\(baqi qistain\\)", "To Collect (remaining instalments)"], ["Customer phone \\(WhatsApp ke liye\\)", "Customer phone (for WhatsApp)"], ["Default late jurmana \\(0 = nahi\\)", "Default late fine (0 = none)"], ["Cheez \\(mobile model / IMEI\\)", "Item (mobile model / IMEI)"], ["Qist munafa \\(naye accounts\\)", "Instalment profit (new accounts)"], ["Purane customer ka record daalein", "Add an old customer's record"], ["Model aur IMEI zaroori hain", "Model and IMEI are required"], ["Raqam baqi se zyada hai", "Amount is more than the balance"], ["IMEI 15 number ka hota hai, ye (\\d+) ka hai. Phir bhi save karein\\?", "IMEI has 15 digits, this one has $1. Save anyway?"], ["Stock mein sirf (\\d+) hain", "Only $1 in stock"], ["Ye wasooli delete karein\\?", "Delete this payment?"], ["Customer delete karein\\?", "Delete this customer?"], ["Purana record save ho gaya", "Old record saved"], ["Advance ke baad baqi:", "Remaining after advance:"], ["Qist wali kul qeemat:", "Total instalment price:"], ["Stock ki qeemat \\(khareed\\)", "Stock value (buying price)"], ["Kul qeemat \\(qist wali\\)", "Total price (instalment)"], ["Late jurmana \\(optional\\)", "Late fine (optional)"], ["Malik PIN \\(sirf aap\\)", "Owner PIN (only you)"], ["Har qist takreeban", "Each instalment approx."], ["Ab tak kitna ada kiya", "Paid so far"], ["Agli qist ki tareekh", "Next instalment date"], ["Pehli qist ki tareekh", "First instalment date"], ["Yaad dihani", "Reminder"], ["Client ko dikhane ke liye 10 customers ka farzi record. Abhi ka data mit jaye ga.", "Dummy record of 10 customers to show the client. Current data will be erased."], ["Demo data daalein", "Load demo data"], ["Sab data saaf karein", "Clear all data"], ["Saara data \\(customers, stock, qistain, sales\\) mit jaye ga. Pakka\\?", "All data (customers, stock, instalments, sales) will be erased. Sure?"], ["Abhi ka data mit kar demo data aa jaye ga. Theek\\?", "Current data will be erased and demo data loaded. OK?"], ["Demo data aa gaya", "Demo data loaded"], ["Data saaf ho gaya", "Data cleared"], ["purana record", "old record"], ["Poori history ›", "Full history ›"], ["Dekhein ›", "View ›"], ["=Aaj", "Today"], ["=Grahak", "Customers"], ["=Aur", "More"], ["Kya karna hai\\?", "What do you want to do?"], ["Qist Wasool", "Receive Instalment"], ["Cash Sale", "Cash Sale"], ["haath se add karein", "add manually"], ["Stock mein nahi hai to naam aur qeemat khud likhein", "Not in stock? Type the name and price yourself"], ["Kuch nahi mila", "Nothing found"], ["Cheez dhoondein", "Find item"], ["Tadaad / qeemat theek karein", "Fix quantity / price"], ["Mukammal dabayein", "Press Complete"], ["Kya bechna hai\\? Naam, model ya IMEI likhein", "What are you selling? Type name, model or IMEI"], ["Jaise: charger, cover, Spark 20 ...", "e.g. charger, cover, Spark 20 ..."], ["Bill abhi khali hai. Upar likh kar cheez chunein.", "Bill is empty. Type above and pick an item."], ["=haath se", "manual"], ["1 mobile", "1 mobile"], ["=Qeemat", "Price"], ["=Total", "Total"], ["Har cheez ki qeemat likhein", "Enter a price for every item"], ["Pehle se bill mein hai", "Already in the bill"], ["Stock:", "Stock:"], ["Purana customer\\? Naam ya phone likhein. Naya ho to neeche form bharein.", "Existing customer? Type name or phone. New? Fill the form below."], ["Customer pehle se app mein hai\\? Naam ya phone likhein. Naya ho to neeche form bharein.", "Customer already in app? Type name or phone. New? Fill the form below."], ["Naam ya phone ...", "Name or phone ..."], ["Model ya IMEI likhein, ya 📷 scan karein", "Type model or IMEI, or 📷 scan"], ["Jaise: Spark 20 ya IMEI ...", "e.g. Spark 20 or IMEI ..."], ["1. Customer", "1. Customer"], ["2. Mobile", "2. Mobile"], ["3. Qist ka hisaab", "3. Instalment details"], ["📅 Agle 7 din", "📅 Next 7 days"], ["📦 Stock kam", "📦 Low stock"], ["💰 Is mahine ki wasooli", "💰 This month's collection"], ["🏦 Bazaar mein paisa", "🏦 To Collect (Instalments)"], ["Agle 7 din ki qistain", "Instalments in next 7 days"], ["Stock kam", "Low stock"], ["Is mahine ki wasooli", "This month's collection"], ["Bazaar mein paisa", "To Collect (Instalments)"], ["Accessories \\(3 ya kam\\)", "Accessories (3 or less)"], ["Mobiles stock mein:", "Mobiles in stock:"], ["Sab theek hai", "All good"], ["Koi mobile nahi", "No mobiles"], ["Kul baqi:", "Total remaining:"], ["cheezein", "items"], ["cheez", "item"], ["Naya staff add karein", "Add new staff"], ["PIN \\(login ke liye\\)", "PIN (for login)"], ["Add karein", "Add"], ["Staff list", "Staff list"], ["Chalu karein", "Activate"], ["Login band", "Disable"], ["=Chalu", "Active"], ["=Band", "Inactive"], ["Koi staff nahi", "No staff"], ["Naam aur PIN zaroori hain", "Name and PIN are required"], ["Ye PIN pehle se kisi ka hai, doosra rakhein", "This PIN is already used, choose another"], ["Ye PIN kisi staff ka hai, doosra rakhein", "This PIN belongs to a staff member, choose another"], ["Staff add ho gaya", "Staff added"], ["ka login band karein\\? Purana record mehfooz rahe ga.", "- disable login? Old records stay safe."], ["Staff edit", "Edit staff"], ["Kis ne kitna liya", "Who collected how much"], ["Is mahine", "This month"], ["Qist wasooli \\+ jurmana \\+ advance \\+ cash sale", "Instalments + fines + advance + cash sales"], ["Staff ka PIN: Aur → Staff", "Staff PINs: More → Staff"], ["Jaise: Ahmed", "e.g. Ahmed"], ["🏦 Logon ne dena hai", "🏦 To Collect (Customers)"], ["🏪 Dukaan ka maal", "🏪 Shop stock value"], ["🚚 Dealers ko dena", "🚚 To Pay (Dealers)"], ["Logon ne dena hai", "To Collect (Customers)"], ["Dukaan ka maal", "Shop stock value"], ["Dealers ko dena", "To Pay (Dealers)"], ["=Piece", "Pieces"], ["Bechne par", "At sale price"], ["Sab bik jaye to takreeban munafa:", "Approx. profit if all sold:"], ["Kul lena hai \\(munafa samet\\)", "Total to receive (with profit)"], ["Asal raqam \\(principal\\)", "Principal amount"], ["Munafa jo aana hai", "Profit still to come"], ["Is mein asal raqam", "Of which principal"], ["Asal:", "Principal:"], ["Munafa:", "Profit:"], ["Munafa % \\(agar pata ho, asal raqam ke hisaab ke liye\\)", "Profit % (if known, for principal calculation)"], ["Dealer ka hisaab rakhna ho to pehle Aur → Dealer mein dealer add karein.", "To track dealer accounts, first add a dealer in More → Dealer."], ["Dealer \\(kis se liya\\)", "Dealer (bought from)"], ["— koi nahi —", "— none —"], ["=Paisa", "Payment"], ["=Udhaar", "On credit"], ["Cash diya", "Paid cash"], ["Naya dealer", "New dealer"], ["Jaise: Hafeez Centre - Ali Traders", "e.g. Hafeez Centre - Ali Traders"], ["Koi dealer nahi", "No dealers"], ["Kul dena hai:", "Total to pay:"], ["Kul maal liya", "Total goods bought"], ["Paisa diya", "Paid"], ["Baqi dena hai", "Balance to pay"], ["Payment / maal add karein", "Add payment / goods"], ["Jaise: cash, JazzCash", "e.g. cash, JazzCash"], ["Payment di", "Payment made"], ["Udhaar maal liya", "Bought on credit"], ["Maal liya", "Goods bought"], ["=Hisaab", "Ledger"], ["Ye entry delete karein\\?", "Delete this entry?"], ["Is browser mein Bluetooth nahi chalta. Android par Chrome use karein.", "Bluetooth does not work in this browser. Use Chrome on Android."], ["Printer ka write port nahi mila", "Printer write port not found"], ["Printer se jud raha hai...", "Connecting to printer..."], ["Print ho gaya ✔", "Printed ✔"], ["Printer chuna nahi gaya", "No printer selected"], ["Print nahi hua:", "Print failed:"], ["Thermal printer ka size", "Thermal printer size"], ["58mm \\(chhota\\)", "58mm (small)"], ["80mm \\(bara\\)", "80mm (large)"], ["Photos \\(CNIC aur customer\\)", "Photos (CNIC and customer)"], ["Customer ki photo", "Customer photo"], ["Zamin CNIC aage", "Guarantor CNIC front"], ["Zamin CNIC peeche", "Guarantor CNIC back"], ["CNIC aage", "CNIC front"], ["CNIC peeche", "CNIC back"], ["Photo nahi khuli", "Could not open photo"], ["Photo save ho gayi", "Photo saved"], ["Phir bhi mobile qist par dena hai\\?", "Still give the mobile on instalment?"], ["ko defaulter mark karein\\?", "- mark as defaulter?"], ["Defaulter hatayein", "Remove defaulter"], ["🚩 Defaulter mark", "🚩 Mark defaulter"], ["=Mahina", "Month"], ["Kab diya", "Paid on"], ["=Halat", "Status"], ["din late", "days late"], ["✔ Ada", "✔ Paid"], ["❌ Late", "❌ Late"], ["⏰ Aaj due", "⏰ Due today"], ["=Baqi", "Pending"], ["diye\\)", "paid)"], ["ada", "paid"], ["📄 Iqrarnama", "📄 Agreement"], ["Iqrarnama ki sharait \\(har line alag\\)", "Agreement terms (one per line)"], ["Popup band hai. Browser mein popup allow karein.", "Popup blocked. Allow popups in the browser."], ["Mobile stock mein add", "Add mobile to stock"], ["IMEI — scan karein", "IMEI — scan it"], ["Accessory edit", "Edit accessory"], ["Mobile edit", "Edit mobile"], ["Accessory add karein", "Add accessory"], ["Sale mukammal karein", "Complete sale"], ["Mobile qist par dein", "Give mobile on instalment"], ["Kul ada \\(is dafa\\):", "Total paid (this time):"], ["Backup wapas laayein", "Restore backup"], ["Dukaan ki maloomat", "Shop details"], ["Koi active qist nahi", "No active instalments"], ["Mobiles \\(stock mein\\)", "Mobiles (in stock)"], ["Qeemat \\(har ek\\)", "Price (each)"], ["Baqi kitni qistain", "Instalments remaining"], ["Default munafa %", "Default profit %"], ["Cash sale munafa", "Cash sale profit"], ["Naye qist account", "New instalment accounts"], ["Bechne ki qeemat", "Selling price"], ["Pehchana gaya:", "Recognised:"], ["Accessory chunein", "Select an accessory"], ["Dono PIN alag rakhein", "Both PINs must be different"], ["Bill khali hai", "Bill is empty"], ["Cash qeemat likhein", "Enter cash price"], ["Koi customer nahi", "No customers"], ["Guarantor \\(zamin\\)", "Guarantor"], ["-- stock se chunein --", "-- select from stock --"], ["Pehli dafa setup", "First time setup"], ["Aaj due qistain", "Instalments due today"], ["Aaj ki cash sale", "Today's cash sale"], ["Aaj ki wasooli", "Today's collection"], ["Aaj ki sales", "Today's sales"], ["Ya mobile cash par", "Or mobile for cash"], ["khali = stock wali", "empty = stock price"], ["khali = wahi", "empty = same"], ["Khareed qeemat", "Buying price"], ["Qeemat likhein", "Enter price"], ["Raqam likhein", "Enter amount"], ["Naam likhein", "Enter name"], ["Naam aur phone zaroori hai", "Name and phone are required"], ["Mobile chunein", "Select a mobile"], ["Abhi khali hai", "Empty for now"], ["Abhi koi nahi", "None yet"], ["Wasool ho gaya", "Collected"], ["Save ho gaya", "Saved"], ["Save nahi hua:", "Not saved:"], ["Add ho gaya", "Added"], ["Backup aa gaya", "Backup restored"], ["File theek nahi", "Invalid file"], ["PIN ghalat hai", "Wrong PIN"], ["PIN likhein", "Enter PIN"], ["Shuru karein", "Start"], ["Save karein", "Save"], ["Wasool karein", "Collect"], ["Band karein", "Close"], ["Delete karein\\?", "Delete?"], ["Account delete", "Delete account"], ["Customer delete", "Delete customer"], ["Dukaan ka naam", "Shop name"], ["Pata \\(address\\)", "Address"], ["Naya Malik PIN", "New Owner PIN"], ["Naya Staff PIN", "New Staff PIN"], ["\\+ Naya customer", "+ New customer"], ["\\+ Mobile add", "+ Add mobile"], ["-- chunein --", "-- select --"], ["Late qistain", "Late instalments"], ["Late raqam", "Late amount"], ["Late customers", "Late customers"], ["Jurmana mila", "Fines received"], ["Advance mila", "Advance received"], ["Kul munafa", "Total profit"], ["Abhi tak", "Overall so far"], ["Active accounts", "Active accounts"], ["Bik chuke", "Sold"], ["Form saaf", "Clear form"], ["Qist wasooli", "Instalment collection"], ["Qist Wasooli", "Receive Instalment"], ["Qist par Mobile", "New Instalment Sale"], ["Purana Record", "Old Record"], ["Purana record", "Old record"], ["Qist wasool", "Collect instalment"], ["Wasooliyan", "Payments"], ["Kitne mahine", "How many months"], ["Munafa %", "Profit %"], ["Har mahine qist:", "Monthly instalment:"], ["Malik login", "Owner login"], ["Staff login", "Staff login"], ["qist late", "instalment(s) late"], ["Aaj due", "Due today"], ["Agli qist:", "Next instalment:"], ["Agli:", "Next:"], ["Mukammal", "Completed"], ["Ab tak ada:", "Paid so far:"], ["Pehle ada:", "Paid earlier:"], ["Baqi kul:", "Total remaining:"], ["Late jurmana:", "Late fine:"], ["Qist ada:", "Instalment paid:"], ["QIST RECEIPT", "INSTALMENT RECEIPT"], ["NAYA QIST ACCOUNT", "NEW INSTALMENT ACCOUNT"], ["ACCOUNT STATEMENT", "ACCOUNT STATEMENT"], ["Account MUKAMMAL", "Account COMPLETED"], ["CASH BILL", "CASH BILL"], ["Shukriya!", "Thank you!"], ["Tareekh:", "Date:"], ["Cheez:", "Item:"], ["Zamin:", "Guarantor:"], ["Pata:", "Address:"], ["Munafa:", "Profit:"], ["Baqi:", "Remaining:"], ["Kul:", "Total:"], ["KUL:", "TOTAL:"], ["Ada:", "Paid:"], ["=Dhoondein", "Search"], ["=Tadaad", "Quantity"], ["=Raqam", "Amount"], ["=Tareekh", "Date"], ["=Mahina", "Month"], ["=Naam", "Name"], ["=Pata", "Address"], ["=Khali", "Empty"], ["=Saaf", "Clear"], ["=Wapas", "Back"], ["=Wasool", "Collect"], ["=Qist", "Instalment"], ["=Ada", "Paid"], ["ADA", "PAID"], ["=Koi nahi", "None"], ["Cash qeemat", "Cash price"], ["jurmana", "fine"], ["khareed", "purchase"], ["baqi", "remaining"], ["Jaise:", "e.g."], ["Phone number", "Phone number"], ["qist", "instalment"], ["wasooli", "payment"], ["qistain", "instalments"]].map(([a,b])=>a[0]==='='?[new RegExp('^(\\s*)'+a.slice(1)+'(?=\\s*$)'),b]:[new RegExp('(^|[^A-Za-z])'+a+'(?![A-Za-z])','g'),b]);
+const DICT=[["Is mahine ki cash sale", "This month's cash sale"], ["📱 Mobiles stock mein", "📱 Mobiles in stock"], ["👥 Kul customers", "👥 Total customers"], ["Abhi ka data is backup se badal jaye ga. Theek\\?", "Current data will be replaced by this backup. OK?"], ["Camera nahi khula. Camera ki permission dein, ya number haath se / scanner machine se likhein.", "Camera did not open. Allow camera permission, or type the number / use a scanner machine."], ["Data abhi isi phone mein hai. Backup file WhatsApp/Drive par save kar lein.", "Data is stored on this phone only. Save the backup file to WhatsApp/Drive."], ["Ek hi model ke kai mobile: Add ke baad sirf agla IMEI scan karte jayein.", "Many phones of the same model: after Add, just keep scanning the next IMEI."], ["Jo qist pehle se chal rahi hai, us ka baqi hisaab yahan daalein.", "Enter the remaining balance of an instalment that is already running."], ["Naya barcode — model ka naam likhein, agli dafa khud aa jaye ga", "New barcode — type the model name, it will fill itself next time"], ["Stock se mobile nahi chuna. Phir bhi save karein\\?", "No mobile selected from stock. Save anyway?"], ["Kul qeemat aur ada ki gayi raqam theek likhein", "Enter correct total price and paid amount"], ["Poora account delete\\? Wapas nahi aaye ga", "Delete the whole account? It cannot be undone"], ["Advance kul qeemat se kam hona chahiye", "Advance must be less than the total price"], ["Barcode ko camera ke saamne seedha rakhein", "Hold the barcode straight in front of the camera"], ["Naam, Malik PIN aur Staff PIN zaroori hain", "Name, Owner PIN and Staff PIN are required"], ["Customer ka naam aur phone zaroori hai", "Customer name and phone are required"], ["Malik aur Staff ka PIN alag rakhein", "Owner and Staff PIN must be different"], ["Mobile wapas stock mein daalein\\?", "Put the mobile back in stock?"], ["Pehle is ke accounts delete karein", "Delete this customer's accounts first"], ["Ye IMEI stock mein nahi mila:", "This IMEI was not found in stock:"], ["Ye IMEI pehle se stock mein hai", "This IMEI is already in stock"], ["Naam, phone ya IMEI se dhoondein", "Search by name, phone or IMEI"], ["Dabbe ka barcode \\(EAN\\) — scan karein", "Box barcode (EAN) — scan it"], ["Model \\(RAM/storage/colour ke saath\\)", "Model (with RAM/storage/colour)"], ["Bazaar mein paisa \\(baqi qistain\\)", "To Collect (remaining instalments)"], ["Customer phone \\(WhatsApp ke liye\\)", "Customer phone (for WhatsApp)"], ["Default late jurmana \\(0 = nahi\\)", "Default late fine (0 = none)"], ["Cheez \\(mobile model / IMEI\\)", "Item (mobile model / IMEI)"], ["Qist munafa \\(naye accounts\\)", "Instalment profit (new accounts)"], ["Purane customer ka record daalein", "Add an old customer's record"], ["Model aur IMEI zaroori hain", "Model and IMEI are required"], ["Raqam baqi se zyada hai", "Amount is more than the balance"], ["IMEI 15 number ka hota hai, ye (\\d+) ka hai. Phir bhi save karein\\?", "IMEI has 15 digits, this one has $1. Save anyway?"], ["Stock mein sirf (\\d+) hain", "Only $1 in stock"], ["Ye wasooli delete karein\\?", "Delete this payment?"], ["Customer delete karein\\?", "Delete this customer?"], ["Purana record save ho gaya", "Old record saved"], ["Advance ke baad baqi:", "Remaining after advance:"], ["Qist wali kul qeemat:", "Total instalment price:"], ["Stock ki qeemat \\(khareed\\)", "Stock value (buying price)"], ["Kul qeemat \\(qist wali\\)", "Total price (instalment)"], ["Late jurmana \\(optional\\)", "Late fine (optional)"], ["Malik PIN \\(sirf aap\\)", "Owner PIN (only you)"], ["Har qist takreeban", "Each instalment approx."], ["Ab tak kitna ada kiya", "Paid so far"], ["Agli qist ki tareekh", "Next instalment date"], ["Pehli qist ki tareekh", "First instalment date"], ["Yaad dihani", "Reminder"], ["Client ko dikhane ke liye 10 customers ka farzi record. Abhi ka data mit jaye ga.", "Dummy record of 10 customers to show the client. Current data will be erased."], ["Demo data daalein", "Load demo data"], ["Sab data saaf karein", "Clear all data"], ["Saara data \\(customers, stock, qistain, sales\\) mit jaye ga. Pakka\\?", "All data (customers, stock, instalments, sales) will be erased. Sure?"], ["Abhi ka data mit kar demo data aa jaye ga. Theek\\?", "Current data will be erased and demo data loaded. OK?"], ["Demo data aa gaya", "Demo data loaded"], ["Data saaf ho gaya", "Data cleared"], ["purana record", "old record"], ["Poori history ›", "Full history ›"], ["Dekhein ›", "View ›"], ["=Aaj", "Today"], ["=Grahak", "Customers"], ["=Aur", "More"], ["Kya karna hai\\?", "What do you want to do?"], ["Qist Wasool", "Receive Instalment"], ["Cash Sale", "Cash Sale"], ["haath se add karein", "add manually"], ["Stock mein nahi hai to naam aur qeemat khud likhein", "Not in stock? Type the name and price yourself"], ["Kuch nahi mila", "Nothing found"], ["Cheez dhoondein", "Find item"], ["Tadaad / qeemat theek karein", "Fix quantity / price"], ["Mukammal dabayein", "Press Complete"], ["Kya bechna hai\\? Naam, model ya IMEI likhein", "What are you selling? Type name, model or IMEI"], ["Jaise: charger, cover, Spark 20 ...", "e.g. charger, cover, Spark 20 ..."], ["Bill abhi khali hai. Upar likh kar cheez chunein.", "Bill is empty. Type above and pick an item."], ["=haath se", "manual"], ["1 mobile", "1 mobile"], ["=Qeemat", "Price"], ["=Total", "Total"], ["Har cheez ki qeemat likhein", "Enter a price for every item"], ["Pehle se bill mein hai", "Already in the bill"], ["Stock:", "Stock:"], ["Purana customer\\? Naam ya phone likhein. Naya ho to neeche form bharein.", "Existing customer? Type name or phone. New? Fill the form below."], ["Customer pehle se app mein hai\\? Naam ya phone likhein. Naya ho to neeche form bharein.", "Customer already in app? Type name or phone. New? Fill the form below."], ["Naam ya phone ...", "Name or phone ..."], ["Model ya IMEI likhein, ya 📷 scan karein", "Type model or IMEI, or 📷 scan"], ["Jaise: Spark 20 ya IMEI ...", "e.g. Spark 20 or IMEI ..."], ["1. Customer", "1. Customer"], ["2. Mobile", "2. Mobile"], ["3. Qist ka hisaab", "3. Instalment details"], ["📅 Agle 7 din", "📅 Next 7 days"], ["📦 Stock kam", "📦 Low stock"], ["💰 Is mahine ki wasooli", "💰 This month's collection"], ["🏦 Bazaar mein paisa", "🏦 To Collect (Instalments)"], ["Agle 7 din ki qistain", "Instalments in next 7 days"], ["Stock kam", "Low stock"], ["Is mahine ki wasooli", "This month's collection"], ["Bazaar mein paisa", "To Collect (Instalments)"], ["Accessories \\(3 ya kam\\)", "Accessories (3 or less)"], ["Mobiles stock mein:", "Mobiles in stock:"], ["Sab theek hai", "All good"], ["Koi mobile nahi", "No mobiles"], ["Kul baqi:", "Total remaining:"], ["cheezein", "items"], ["cheez", "item"], ["Naya staff add karein", "Add new staff"], ["PIN \\(login ke liye\\)", "PIN (for login)"], ["Add karein", "Add"], ["Staff list", "Staff list"], ["Chalu karein", "Activate"], ["Login band", "Disable"], ["=Chalu", "Active"], ["=Band", "Inactive"], ["Koi staff nahi", "No staff"], ["Naam aur PIN zaroori hain", "Name and PIN are required"], ["Ye PIN pehle se kisi ka hai, doosra rakhein", "This PIN is already used, choose another"], ["Ye PIN kisi staff ka hai, doosra rakhein", "This PIN belongs to a staff member, choose another"], ["Staff add ho gaya", "Staff added"], ["ka login band karein\\? Purana record mehfooz rahe ga.", "- disable login? Old records stay safe."], ["Staff edit", "Edit staff"], ["Kis ne kitna liya", "Who collected how much"], ["Is mahine", "This month"], ["Qist wasooli \\+ jurmana \\+ advance \\+ cash sale", "Instalments + fines + advance + cash sales"], ["Staff ka PIN: Aur → Staff", "Staff PINs: More → Staff"], ["Jaise: Ahmed", "e.g. Ahmed"], ["🏦 Logon ne dena hai", "🏦 To Collect (Customers)"], ["🏪 Dukaan ka maal", "🏪 Shop stock value"], ["🚚 Dealers ko dena", "🚚 To Pay (Dealers)"], ["Logon ne dena hai", "To Collect (Customers)"], ["Dukaan ka maal", "Shop stock value"], ["Dealers ko dena", "To Pay (Dealers)"], ["=Piece", "Pieces"], ["Bechne par", "At sale price"], ["Sab bik jaye to takreeban munafa:", "Approx. profit if all sold:"], ["Kul lena hai \\(munafa samet\\)", "Total to receive (with profit)"], ["Asal raqam \\(principal\\)", "Principal amount"], ["Munafa jo aana hai", "Profit still to come"], ["Is mein asal raqam", "Of which principal"], ["Asal:", "Principal:"], ["Munafa:", "Profit:"], ["Munafa % \\(agar pata ho, asal raqam ke hisaab ke liye\\)", "Profit % (if known, for principal calculation)"], ["Dealer ka hisaab rakhna ho to pehle Aur → Dealer mein dealer add karein.", "To track dealer accounts, first add a dealer in More → Dealer."], ["Dealer \\(kis se liya\\)", "Dealer (bought from)"], ["— koi nahi —", "— none —"], ["=Paisa", "Payment"], ["=Udhaar", "On credit"], ["Cash diya", "Paid cash"], ["Naya dealer", "New dealer"], ["Jaise: Hafeez Centre - Ali Traders", "e.g. Hafeez Centre - Ali Traders"], ["Koi dealer nahi", "No dealers"], ["Kul dena hai:", "Total to pay:"], ["Kul maal liya", "Total goods bought"], ["Paisa diya", "Paid"], ["Baqi dena hai", "Balance to pay"], ["Payment / maal add karein", "Add payment / goods"], ["Jaise: cash, JazzCash", "e.g. cash, JazzCash"], ["Payment di", "Payment made"], ["Udhaar maal liya", "Bought on credit"], ["Maal liya", "Goods bought"], ["=Hisaab", "Ledger"], ["Ye entry delete karein\\?", "Delete this entry?"], ["Is browser mein Bluetooth nahi chalta. Android par Chrome use karein.", "Bluetooth does not work in this browser. Use Chrome on Android."], ["Printer ka write port nahi mila", "Printer write port not found"], ["Printer se jud raha hai...", "Connecting to printer..."], ["Print ho gaya ✔", "Printed ✔"], ["Printer chuna nahi gaya", "No printer selected"], ["Print nahi hua:", "Print failed:"], ["Thermal printer ka size", "Thermal printer size"], ["58mm \\(chhota\\)", "58mm (small)"], ["80mm \\(bara\\)", "80mm (large)"], ["Photos \\(CNIC aur customer\\)", "Photos (CNIC and customer)"], ["Customer ki photo", "Customer photo"], ["Zamin CNIC aage", "Guarantor CNIC front"], ["Zamin CNIC peeche", "Guarantor CNIC back"], ["CNIC aage", "CNIC front"], ["CNIC peeche", "CNIC back"], ["Photo nahi khuli", "Could not open photo"], ["Photo save ho gayi", "Photo saved"], ["Phir bhi mobile qist par dena hai\\?", "Still give the mobile on instalment?"], ["ko defaulter mark karein\\?", "- mark as defaulter?"], ["Defaulter hatayein", "Remove defaulter"], ["🚩 Defaulter mark", "🚩 Mark defaulter"], ["=Mahina", "Month"], ["Kab diya", "Paid on"], ["=Halat", "Status"], ["din late", "days late"], ["✔ Ada", "✔ Paid"], ["❌ Late", "❌ Late"], ["⏰ Aaj due", "⏰ Due today"], ["=Baqi", "Pending"], ["diye\\)", "paid)"], ["ada", "paid"], ["📄 Iqrarnama", "📄 Agreement"], ["Iqrarnama ki sharait \\(har line alag\\)", "Agreement terms (one per line)"], ["Popup band hai. Browser mein popup allow karein.", "Popup blocked. Allow popups in the browser."], ["Mobile stock mein add", "Add mobile to stock"], ["IMEI — scan karein", "IMEI — scan it"], ["Accessory edit", "Edit accessory"], ["Mobile edit", "Edit mobile"], ["Accessory add karein", "Add accessory"], ["Sale mukammal karein", "Complete sale"], ["Mobile qist par dein", "Give mobile on instalment"], ["Kul ada \\(is dafa\\):", "Total paid (this time):"], ["Backup wapas laayein", "Restore backup"], ["Dukaan ki maloomat", "Shop details"], ["Koi active qist nahi", "No active instalments"], ["Mobiles \\(stock mein\\)", "Mobiles (in stock)"], ["Qeemat \\(har ek\\)", "Price (each)"], ["Baqi kitni qistain", "Instalments remaining"], ["Default munafa %", "Default profit %"], ["Cash sale munafa", "Cash sale profit"], ["Naye qist account", "New instalment accounts"], ["Bechne ki qeemat", "Selling price"], ["Pehchana gaya:", "Recognised:"], ["Accessory chunein", "Select an accessory"], ["Dono PIN alag rakhein", "Both PINs must be different"], ["Bill khali hai", "Bill is empty"], ["Cash qeemat likhein", "Enter cash price"], ["Koi customer nahi", "No customers"], ["Guarantor \\(zamin\\)", "Guarantor"], ["-- stock se chunein --", "-- select from stock --"], ["Pehli dafa setup", "First time setup"], ["Aaj due qistain", "Instalments due today"], ["Aaj ki cash sale", "Today's cash sale"], ["Aaj ki wasooli", "Today's collection"], ["Aaj ki sales", "Today's sales"], ["Ya mobile cash par", "Or mobile for cash"], ["khali = stock wali", "empty = stock price"], ["khali = wahi", "empty = same"], ["Khareed qeemat", "Buying price"], ["Qeemat likhein", "Enter price"], ["Raqam likhein", "Enter amount"], ["Naam likhein", "Enter name"], ["Naam aur phone zaroori hai", "Name and phone are required"], ["Mobile chunein", "Select a mobile"], ["Abhi khali hai", "Empty for now"], ["Abhi koi nahi", "None yet"], ["Wasool ho gaya", "Collected"], ["Save ho gaya", "Saved"], ["Save nahi hua:", "Not saved:"], ["Add ho gaya", "Added"], ["Backup aa gaya", "Backup restored"], ["File theek nahi", "Invalid file"], ["PIN ghalat hai", "Wrong PIN"], ["PIN likhein", "Enter PIN"], ["Shuru karein", "Start"], ["Save karein", "Save"], ["Wasool karein", "Collect"], ["Band karein", "Close"], ["Delete karein\\?", "Delete?"], ["Account delete", "Delete account"], ["Customer delete", "Delete customer"], ["Dukaan ka naam", "Shop name"], ["Pata \\(address\\)", "Address"], ["Naya Malik PIN", "New Owner PIN"], ["Naya Staff PIN", "New Staff PIN"], ["\\+ Naya customer", "+ New customer"], ["\\+ Mobile add", "+ Add mobile"], ["-- chunein --", "-- select --"], ["Late qistain", "Late instalments"], ["Late raqam", "Late amount"], ["Late customers", "Late customers"], ["Jurmana mila", "Fines received"], ["Advance mila", "Advance received"], ["Kul munafa", "Total profit"], ["Abhi tak", "Overall so far"], ["Active accounts", "Active accounts"], ["Bik chuke", "Sold"], ["Form saaf", "Clear form"], ["Qist wasooli", "Instalment collection"], ["Qist Wasooli", "Receive Instalment"], ["Qist par Mobile", "New Instalment Sale"], ["Purana Record", "Old Record"], ["Purana record", "Old record"], ["Qist wasool", "Collect instalment"], ["Wasooliyan", "Payments"], ["Kitne mahine", "How many months"], ["Munafa %", "Profit %"], ["Har mahine qist:", "Monthly instalment:"], ["Malik login", "Owner login"], ["Staff login", "Staff login"], ["qist late", "instalment(s) late"], ["Aaj due", "Due today"], ["Agli qist:", "Next instalment:"], ["Agli:", "Next:"], ["Mukammal", "Completed"], ["Ab tak ada:", "Paid so far:"], ["Pehle ada:", "Paid earlier:"], ["Baqi kul:", "Total remaining:"], ["Late jurmana:", "Late fine:"], ["Qist ada:", "Instalment paid:"], ["QIST RECEIPT", "INSTALMENT RECEIPT"], ["NAYA QIST ACCOUNT", "NEW INSTALMENT ACCOUNT"], ["ACCOUNT STATEMENT", "ACCOUNT STATEMENT"], ["Account MUKAMMAL", "Account COMPLETED"], ["CASH BILL", "CASH BILL"], ["Shukriya!", "Thank you!"], ["Tareekh:", "Date:"], ["Cheez:", "Item:"], ["Zamin:", "Guarantor:"], ["Pata:", "Address:"], ["Munafa:", "Profit:"], ["Baqi:", "Remaining:"], ["Kul:", "Total:"], ["KUL:", "TOTAL:"], ["Ada:", "Paid:"], ["=Dhoondein", "Search"], ["=Tadaad", "Quantity"], ["=Raqam", "Amount"], ["=Tareekh", "Date"], ["=Mahina", "Month"], ["=Naam", "Name"], ["=Pata", "Address"], ["=Khali", "Empty"], ["=Saaf", "Clear"], ["=Wapas", "Back"], ["=Wasool", "Collect"], ["=Qist", "Instalment"], ["=Ada", "Paid"], ["ADA", "PAID"], ["=Koi nahi", "None"], ["Cash qeemat", "Cash price"], ["jurmana", "fine"], ["khareed", "purchase"], ["baqi", "remaining"], ["Jaise:", "e.g."], ["Phone number", "Phone number"], ["qist", "instalment"], ["wasooli", "payment"], ["qistain", "instalments"]].map(([a,b])=>a[0]==='='?[new RegExp('^(\\s*)'+a.slice(1)+'(?=\\s*$)'),b]:[new RegExp('(^|[^A-Za-z])'+a+'(?![A-Za-z])','g'),b]);
 function tr(t){if(lang!=='en'||!t)return t;let r=String(t);for(const[re,b]of DICT)r=r.replace(re,(m,pre,...g)=>pre+b.replace(/\$(\d)/g,(x,i)=>g[i-1]));return r}
 const trDone=new WeakMap();
 function trDom(root){if(lang!=='en'||!root)return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){if(trDone.get(n)===n.nodeValue)continue;if(n.parentElement&&n.parentElement.id==='receipt')continue;const t=tr(n.nodeValue);if(t!==n.nodeValue)n.nodeValue=t;trDone.set(n,n.nodeValue)}
@@ -276,13 +276,19 @@ function homeData(){const t=today();const active=db.plans.filter(p=>remaining(p)
 views.home=()=>{
   const h=homeData();
   const coll=h.pays.reduce((a,o)=>a+o.x.amount+(o.x.fine||0),0),sale=h.sales.reduce((a,s)=>a+s.total,0);
-  const box=(k,label,v,col)=>`<button class="stat statbtn" onclick="homeOpen('${k}')"><span>${label}</span><b${col?` style="color:${col}"`:''}>${v}</b><i>Dekhein ›</i></button>`;
+  const SWAP={sale:'linear-gradient(135deg,#4f46e5,#6366f1)',msale:'linear-gradient(135deg,#ea580c,#f59e0b)'};// Irum 10 Dec: Qist OFF par rang ulte
+  const box=(k,label,v,col)=>`<button class="stat statbtn"${featOff('installments')&&SWAP[k]?` style="background:${SWAP[k]}"`:''} onclick="homeOpen('${k}')"><span>${label}</span><b${col?` style="color:${col}"`:''}>${v}</b><i>Dekhein ›</i></button>`;
   $('main').innerHTML=`<div class="card"><div class="stats">
-   ${box('coll','Aaj ki wasooli',rs(coll))}${box('sale','Aaj ki cash sale',rs(sale))}${box('due','Aaj due',h.due.length)}${box('late','Late customers',h.late.length)}</div></div>
+   ${box('coll','Aaj ki wasooli',rs(coll))}${box('sale','Aaj ki cash sale',rs(sale))}${featOff('installments')?box('msale','Is mahine ki cash sale',rs(monthSale())):''}${box('due','Aaj due',h.due.length)}${box('late','Late customers',h.late.length)}</div></div>
    <div class="card"><div class="stats">
    ${box2('week','📅 Agle 7 din',h.week.length+' qist')}${box2('low','📦 Stock kam',h.low.length+(h.low.length===1?' cheez':' cheezein'))}
-   ${isOwner()?box2('month','💰 Is mahine ki wasooli',rs(h.monthColl))+box2('out','🏦 Logon ne dena hai',rs(h.out),'Asal: '+rs(principalTotal())+'<br>Munafa: '+rs(h.out-principalTotal()))+box2('maal','🏪 Dukaan ka maal',rs(stockValue().cost))+box2('dealer','🚚 Dealers ko dena',rs(dealerTotal())):''}</div></div>`;
+   ${isOwner()?box2('month','💰 Is mahine ki wasooli',rs(h.monthColl))+box2('out','🏦 Logon ne dena hai',rs(h.out),'Asal: '+rs(principalTotal())+'<br>Munafa: '+rs(h.out-principalTotal()))+box2('maal','🏪 Dukaan ka maal',rs(stockValue().cost))+box2('dealer','🚚 Dealers ko dena',rs(dealerTotal())):''}${homeFill(isOwner())}</div></div>`;
 };
+// Irum 10 Dec: Qist/Dealer OFF ho to Home khali na lage, khali jagah in boxes se bharo
+function monthSale(){const m=today().slice(0,7);return db.sales.filter(s=>(s.date||'').startsWith(m)).reduce((a,s)=>a+s.total,0)}
+function homeFill(o){if(!featOff('installments'))return'';const mob=db.mobiles.filter(m=>m.status==='stock').length;
+ let n=1+(o?1+(featOff('dealers')?0:1):0);let x=box2('mob','📱 Mobiles stock mein',mob);n++;
+ if(n%2)x+=box2('cust','👥 Kul customers',db.customers.length);return x}
 function box2(k,label,v,sub){return`<button class="stat statbtn light" onclick="homeOpen('${k}')"><span>${label}</span><b>${v}</b>${sub?`<small class="sub">${sub}</small>`:''}<i>Dekhein ›</i></button>`}
 function homeOpen(k){const h=homeData();let title='',body='';
  if(k==='due'){title='Aaj due qistain';body=h.due.map(planRow).join('')}
@@ -298,6 +304,10 @@ function homeOpen(k){const h=homeData();let title='',body='';
  if(k==='out'){title='Logon ne dena hai';const arr=h.active.slice().sort((a,b)=>remaining(b)-remaining(a));const pr=principalTotal();body=`<div class="stats"><div class="stat"><span>Kul lena hai (munafa samet)</span><b>${rs(h.out)}</b></div><div class="stat"><span>Asal raqam (principal)</span><b>${rs(pr)}</b></div><div class="stat"><span>Munafa jo aana hai</span><b style="color:#4f46e5">${rs(h.out-pr)}</b></div><div class="stat"><span>Accounts</span><b>${arr.length}</b></div></div><h3>Customers</h3>`+arr.map(p=>{const c=cust(p.customerId),st=status(p);return`<div class="item"><div onclick="custDetail('${c.id}')" style="cursor:pointer;flex:1"><b>${esc(c.name)}</b> <span class="tag ${st.c}">${st.t}</span><br><span class="muted">${esc(p.item)}</span></div><b>${rs(remaining(p))}</b></div>`}).join('')}
  if(k==='sale'){title='Aaj ki cash sale';body=h.sales.slice().reverse().map(s=>`<div class="item"><div>${s.items.map(i=>esc(i.name)+' x'+i.qty).join(', ')}<br><span class="muted">${esc(s.by)}${s.discount?' · discount '+rs(s.discount):''}</span></div><div><b>${rs(s.total)}</b><br><button class="btn sec sm" onclick="saleReceipt('${s.id}')">Receipt</button></div></div>`).join('');
   body+=h.sales.length?`<h3>Kul: ${rs(h.sales.reduce((a,s)=>a+s.total,0))}</h3>`:''}
+ if(k==='mob'){closeM();return go('stock')}
+ if(k==='cust'){closeM();return go('customers')}
+ if(k==='msale'){title='Is mahine ki cash sale';const m=today().slice(0,7);const arr=db.sales.filter(s=>(s.date||'').startsWith(m)).sort((a,b)=>b.date.localeCompare(a.date));body=arr.map(s=>`<div class="item"><div>${s.items.map(i=>esc(i.name)+' x'+i.qty).join(', ')}<br><span class="muted">${fmtD(s.date)} · ${esc(s.by||'')}</span></div><div><b>${rs(s.total)}</b><br><button class="btn sec sm" onclick="saleReceipt('${s.id}')">Receipt</button></div></div>`).join('');
+  body+=arr.length?`<h3>Kul: ${rs(monthSale())}</h3>`:''}
  $('sheet').innerHTML=`<h2>${title}</h2>${body||'<p class="muted">Koi nahi</p>'}<button class="btn sec full" onclick="closeM()">Band karein</button>`;$('modal').classList.add('show')}
 
 // Accessories sale
@@ -312,7 +322,7 @@ function pkRun(id){const cfg=PK[id];const q=val(id+'_s').toLowerCase();const box
 function pkPick(id,k){const r=PK[id]._res[k];PK[id].onPick(r);}
 function pkChoose(id,r){$(id).value=r.id;$(id+'_s').value='';$(id+'_l').innerHTML='';$(id+'_c').innerHTML=`<div class="chip">✔ <b>${esc(r.label)}</b> <span class="muted">${esc(r.sub||'')}</span><button onclick="pkClear('${id}')">✕</button></div>`;$(id+'_s').parentElement.style.display='none';if(PK[id].afterChoose)PK[id].afterChoose(r)}
 function pkClear(id){$(id).value='';$(id+'_c').innerHTML='';$(id+'_s').parentElement.style.display='';if(PK[id].afterClear)PK[id].afterClear()}
-const custSource=q=>db.customers.filter(c=>!q||(c.name+' '+c.phone+' '+c.cnic).toLowerCase().includes(q)).map(c=>({id:c.id,label:c.name,sub:c.phone+(c.cnic?' · '+c.cnic:'')}));
+const custSource=q=>db.customers.filter(c=>!q||(c.name+' '+c.phone+' '+c.cnic+' '+accNos(c.id)).toLowerCase().includes(q)).map(c=>({id:c.id,label:c.name,sub:c.phone+(c.cnic?' · '+c.cnic:'')}));
 const mobSource=q=>db.mobiles.filter(m=>m.status==='stock'&&(!q||(m.model+' '+m.imei).toLowerCase().includes(q))).map(m=>({id:m.id,label:m.model,sub:'IMEI '+m.imei+' · '+rs(m.price),m}));
 
 // ---------- Cash sale ----------
@@ -391,6 +401,7 @@ function saveQist(){
   const total=Math.round(cash*(1+pct/100));if(adv>=total)return alert('Advance kul qeemat se kam hona chahiye');
   const p={id:uid(),customerId:cid,mobileId:m?.id||null,item:m?(m.model+' · IMEI '+m.imei):'Mobile',cashPrice:cash,percent:pct,total,advance:adv,months:mon,cost:m?.cost||0,date:today(),schedule:makeSchedule(total-adv,mon,val('q_start')||addMonths(today(),1)),payments:[],by:whoName()};
   if(!m&&!confirm('Stock se mobile nahi chuna. Phir bhi save karein?'))return;
+  invStamp(p,m);
   if(newCust){db.customers.push(newCust);cid=newCust.id;p.customerId=cid;commitPhotos('q',cid)}
   if(m){m.status='sold';m.soldTo=cust(cid).name}
   db.plans.push(p);save();toast('Save ho gaya');
@@ -401,7 +412,7 @@ function saveQist(){
 views.wasooli=()=>{
   $('main').innerHTML=`<div class="card"><h2>Qist wasooli</h2><input id="w_s" placeholder="Naam, phone ya IMEI se dhoondein" oninput="wList()"><div id="w_l"></div></div>`;wList();
 };
-function wList(){const q=val('w_s').toLowerCase();const arr=db.plans.filter(p=>remaining(p)>0).filter(p=>{const c=cust(p.customerId);return!q||(c?.name+' '+c?.phone+' '+p.item).toLowerCase().includes(q)});
+function wList(){const q=val('w_s').toLowerCase();const arr=db.plans.filter(p=>remaining(p)>0).filter(p=>{const c=cust(p.customerId);return!q||(c?.name+' '+c?.phone+' '+p.item+' '+(p.accNo||'')).toLowerCase().includes(q)});
  $('w_l').innerHTML=arr.map(p=>{const c=cust(p.customerId),st=status(p);return`<div class="item"><div><b>${esc(c?.name)}</b> <span class="tag ${st.c}">${st.t}</span><br><span class="muted">${esc(p.item)} · baqi ${rs(remaining(p))}</span></div><button class="btn sm" onclick="openPay('${p.id}')">Wasool</button></div>`}).join('')||'<p class="muted">Koi active qist nahi</p>'}
 function openPay(pid){
   const p=db.plans.find(x=>x.id===pid),c=cust(p.customerId),nx=nextDue(p),st=status(p);
@@ -424,12 +435,12 @@ function doPay(pid){
 views.customers=()=>{
   $('main').innerHTML=`<div class="card"><h2>Customers</h2><input id="cs" placeholder="Dhoondein" oninput="cList()"><div id="cl"></div></div>`;cList();
 };
-function cList(){const q=val('cs').toLowerCase();$('cl').innerHTML=db.customers.filter(c=>!q||(c.name+' '+c.phone+' '+c.cnic).toLowerCase().includes(q)).map(c=>{const ps=db.plans.filter(p=>p.customerId===c.id);const rem=ps.reduce((a,p)=>a+remaining(p),0);return`<div class="item" onclick="custDetail('${c.id}')"><div><b>${esc(c.name)}</b><br><span class="muted">${esc(c.phone)} · ${ps.length} account</span></div><b>${rem?rs(rem):'<span class="tag ok">Saaf</span>'}</b></div>`}).join('')||'<p class="muted">Koi customer nahi</p>'}
+function cList(){const q=val('cs').toLowerCase();$('cl').innerHTML=db.customers.filter(c=>!q||(c.name+' '+c.phone+' '+c.cnic+' '+accNos(c.id)).toLowerCase().includes(q)).map(c=>{const ps=db.plans.filter(p=>p.customerId===c.id);const rem=ps.reduce((a,p)=>a+remaining(p),0);return`<div class="item" onclick="custDetail('${c.id}')"><div><b>${esc(c.name)}</b><br><span class="muted">${esc(c.phone)} · ${ps.length} account</span></div><b>${rem?rs(rem):'<span class="tag ok">Saaf</span>'}</b></div>`}).join('')||'<p class="muted">Koi customer nahi</p>'}
 function custDetail(cid){
   const c=cust(cid);const ps=db.plans.filter(p=>p.customerId===cid);
   $('sheet').innerHTML=`<h2>${esc(c.name)} ${c.defaulter?'<span class="tag late">🚩 DEFAULTER</span>':''}</h2><p class="muted">Phone: ${esc(c.phone)}<br>CNIC: ${esc(c.cnic)}<br>Pata: ${esc(c.address)}<br>Zamin: ${esc(c.gName)} ${esc(c.gPhone)} ${esc(c.gCnic)}</p>
   <div class="phgrid small">${PHOTO_SLOTS.map(([k,l])=>`<div class="phslot"><img id="cp_${k}" alt="" onclick="viewPhoto(this.src)"><label><span>📷 ${l}</span><input type="file" accept="image/*" capture="environment" style="display:none" onchange="replacePhoto('${cid}','${k}',this)"></label></div>`).join('')}</div>
-  ${ps.map(p=>{const st=status(p);return`<div class="card" style="border:1px solid #e2e8f0"><b>${esc(p.item)}</b> <span class="tag ${st.c}">${st.t}</span>${p.old?' <span class="tag">Purana record</span>':''}
+  ${ps.map(p=>{const st=status(p);return`<div class="card" style="border:1px solid #e2e8f0">${p.accNo?`<span class="tag">${esc(p.accNo)}</span> `:''}<b>${esc(p.item)}</b> <span class="tag ${st.c}">${st.t}</span>${p.old?' <span class="tag">Purana record</span>':''}
    <p class="muted">Kul: ${rs(p.total)} · Ada: ${rs(paidTotal(p))} · Baqi: <b>${rs(remaining(p))}</b>${isOwner()&&!p.old?'<br>Cash: '+rs(p.cashPrice)+' · '+p.percent+'%'+(p.cost?' · Munafa: '+rs(p.total-p.cost):''):''}</p>
    ${monthTable(p)}
    <h3>Wasooliyan</h3>${p.payments.map(x=>`<div class="item"><span>${fmtD(x.date)} · ${rs(x.amount)}${x.fine?' + jurmana '+rs(x.fine):''} <span class="muted">${esc(x.by)}</span></span><span><button class="btn sec sm" onclick="showReceipt(payReceipt(db.plans.find(q=>q.id==='${p.id}'),db.plans.find(q=>q.id==='${p.id}').payments.find(y=>y.id==='${x.id}')),'${esc(c.phone)}')">Receipt</button>${isOwner()?`<button class="btn red sm" onclick="delPay('${p.id}','${x.id}')">x</button>`:''}</span></div>`).join('')||'<p class="muted">Abhi koi nahi</p>'}
@@ -454,7 +465,7 @@ views.stock=()=>{
   <label>IMEI — scan karein</label><div class="scanrow"><input id="m_i" inputmode="numeric" oninput="tacLookup()" onkeydown="if(event.key==='Enter')addMob()"><button class="btn sec" onclick="scan(v=>{$('m_i').value=v;tacLookup()},true)">📷 Scan</button></div>
   <div class="row"><div><label>Khareed qeemat</label><input id="m_c" type="number" value="${mf.c||''}"></div><div><label>Cash qeemat</label><input id="m_p" type="number" value="${mf.p||''}"></div></div>${dealerFields('m',mf.dl,mf.pm)}
   <button class="btn" onclick="addMob()">Add</button> <button class="btn sec" onclick="mf={};views.stock()">Form saaf</button>
-  <p class="muted">Ek hi model ke kai mobile: Add ke baad sirf agla IMEI scan karte jayein.</p></div>`:''}<div class="card"><h2>Mobiles (stock mein)</h2>${db.mobiles.filter(m=>m.status==='stock').map(m=>`<div class="item"><div><b>${esc(m.model)}</b><br><span class="muted">IMEI ${esc(m.imei)} · ${rs(m.price)}${o?' · khareed '+rs(m.cost):''}</span></div>${o?`<div><button class="btn sec sm" onclick="editMob('${m.id}')">Edit</button><button class="btn red sm" onclick="delMob('${m.id}')">x</button></div>`:''}</div>`).join('')||'<p class="muted">Khali</p>'}
+  <p class="muted">Ek hi model ke kai mobile: Add ke baad sirf agla IMEI scan karte jayein.</p></div>`:''}<div class="card"><h2>Mobiles (stock mein)</h2>${db.mobiles.filter(m=>m.status==='stock').map(m=>`<div class="item"><div><b>${esc(m.model)}</b> <span class="tag">${esc(m.inv?m.inv.code:'SHOP')}</span><br><span class="muted">IMEI ${esc(m.imei)} · ${rs(m.price)}${o?' · khareed '+rs(m.cost):''}</span></div>${o?`<div><button class="btn sec sm" onclick="editMob('${m.id}')">Edit</button><button class="btn red sm" onclick="delMob('${m.id}')">x</button></div>`:''}</div>`).join('')||'<p class="muted">Khali</p>'}
   <h3>Bik chuke</h3>${db.mobiles.filter(m=>m.status==='sold').slice(-20).reverse().map(m=>`<div class="item muted">${esc(m.model)} · ${esc(m.imei)} → ${esc(m.soldTo)}</div>`).join('')||'<p class="muted">Koi nahi</p>'}</div>`:`${o?`<div class="card"><h2>Accessory add karein</h2><label>Naam</label><input id="a_n" placeholder="Jaise: Type-C charger"><div class="row"><div><label>Tadaad</label><input id="a_q" type="number"></div><div><label>Khareed qeemat</label><input id="a_c" type="number"></div><div><label>Bechne ki qeemat</label><input id="a_p" type="number"></div></div>${dealerFields('a',af.dl,af.pm)}<button class="btn" onclick="addAcc()">Add</button></div>
   `:''}<div class="card"><h2>Accessories</h2>${db.accessories.map(a=>`<div class="item"><div><b>${esc(a.name)}</b><br><span class="muted">${rs(a.price)}${o?' · khareed '+rs(a.cost):''}</span></div><div><span class="tag ${a.qty<=3?'late':''}">${a.qty}</span>${o?` <button class="btn sec sm" onclick="editAcc('${a.id}')">+/-</button><button class="btn sec sm" onclick="editAccFull('${a.id}')">Edit</button><button class="btn red sm" onclick="delAcc('${a.id}')">x</button>`:''}</div></div>`).join('')||'<p class="muted">Khali</p>'}</div>
   `}`;
@@ -1186,7 +1197,7 @@ function greet(){const h=new Date().getHours();return h<12?'Good morning':h<17?'
 const _homeOld=views.home;
 views.home=()=>{_homeOld();const d=new Date();
  const hello=`<div class="hello"><div><small>${greet()},</small><b>${esc(whoName())} 👋</b><span>${esc(db.settings.shop)}</span></div><div class="hdate"><b>${d.getDate()}</b><span>${d.toLocaleDateString('en-GB',{month:'short'})}</span><small>${d.toLocaleDateString('en-GB',{weekday:'short'})}</small></div></div>
- <div class="quick">${QA().slice(0,4).map(a=>`<button onclick="${a.go}"><span style="background:${a.c}">${a.i}</span>${a.t}</button>`).join('')}</div>`;
+`; // Irum 10 Dec: upar ke 4 quick button hataye (ye + menu mein hain)
  $('main').insertAdjacentHTML('afterbegin',hello)};
 function QA(){const o=isOwner();return[
  {i:'💰',t:'Receive Instalment',d:'Customer pays monthly instalment',c:'#059669',go:"sheetGo('wasooli')"},
@@ -1203,7 +1214,7 @@ function saveNewCustomer(){const c=readCust('nc');if(!c.name||!c.phone)return al
  db.customers.push(c);commitPhotos('nc',c.id);save();closeM();toast('Customer saved');go('customers')}
 function custStatus(cid){const ps=db.plans.filter(p=>p.customerId===cid);if(!ps.length)return{k:'none',t:'No account'};const st=ps.map(status);
  if(st.some(s=>s.c==='late'))return{k:'late',t:'Late'};if(st.some(s=>s.c==='due'))return{k:'due',t:'Due today'};if(ps.every(p=>remaining(p)<=0))return{k:'done',t:'Completed'};return{k:'ok',t:'On time'}}
-function cList(){const q=val('cs').toLowerCase();$('cl').innerHTML=db.customers.filter(c=>!q||(c.name+' '+c.phone+' '+c.cnic).toLowerCase().includes(q)).map(c=>{const ps=db.plans.filter(p=>p.customerId===c.id);const rem=ps.reduce((a,p)=>a+remaining(p),0);const s=custStatus(c.id);
+function cList(){const q=val('cs').toLowerCase();$('cl').innerHTML=db.customers.filter(c=>!q||(c.name+' '+c.phone+' '+c.cnic+' '+accNos(c.id)).toLowerCase().includes(q)).map(c=>{const ps=db.plans.filter(p=>p.customerId===c.id);const rem=ps.reduce((a,p)=>a+remaining(p),0);const s=custStatus(c.id);
  return`<div class="item citem s-${s.k}" onclick="custDetail('${c.id}')"><div class="av">${esc((c.name||'?').trim().charAt(0).toUpperCase())}</div><div style="flex:1"><b>${esc(c.name)}</b>${c.defaulter?' 🚩':''}<br><span class="muted">${esc(c.phone)} · ${ps.length} account${ps.length===1?'':'s'}</span></div><div style="text-align:right"><span class="pill p-${s.k}">${s.t}</span><br><b>${rem?rs(rem):''}</b></div></div>`}).join('')||'<p class="muted">No customers</p>'}
 
 
@@ -1260,13 +1271,14 @@ function profitData(from,to){const inR=d=>d&&d>=from&&d<=to;const rows=[];let sa
  let qs=0,qc=0,qn=0,adv=0;db.plans.filter(p=>inR(p.date)&&!p.old).forEach(p=>{qn++;qs+=+p.total||0;qc+=+p.cost||0;adv+=+p.advance||0;rows.push({n:p.item,t:'Qist',q:1,c:+p.cost||0,v:+p.total||0})});
  let coll=0;db.plans.forEach(p=>(p.payments||[]).forEach(x=>{if(inR(x.date))coll+=x.amount+(x.fine||0)}));
  return{sale,cost,profit:sale-cost,mob,acc,qn,qs,qc,qprofit:qs-qc,adv,coll,rows}}
+const L2=(u,e)=>lang==='en'?e:u;
 function profitCard(){if(!isOwner())return'';const t=today(),m=t.slice(0,7)+'-01',D=profitData(t,t),M=profitData(m,t);
  const pc=v=>v>=0?'#16a34a':'#dc2626';
- return`<div class="card pcard"><div class="pch"><div><small>Aaj ka hisaab</small><b>Aaj ka munafa</b></div><div class="pbig" style="color:${pc(D.profit+D.qprofit)}">${rs(D.profit+D.qprofit)}</div></div>
- <div class="pgrid"><div><span>Bike</span><b>${D.mob+D.qn} mobile${D.acc?' · '+D.acc+' cheezein':''}</b></div><div><span>Khareed (kitne ke aaye)</span><b>${rs(D.cost+D.qc)}</b></div><div><span>Bikri (kitne ke gaye)</span><b>${rs(D.sale+D.qs)}</b></div><div><span>Munafa</span><b style="color:${pc(D.profit+D.qprofit)}">${rs(D.profit+D.qprofit)}</b></div></div>
- ${D.qn?`<p class="muted" style="margin:6px 0 0">Qist par ${D.qn} mobile: advance mila ${rs(D.adv)}, munafa qiston ke saath aayega.</p>`:''}${D.coll?`<p class="muted" style="margin:4px 0 0">Aaj qist wasooli: <b>${rs(D.coll)}</b></p>`:''}
- ${D.rows.length?`<table class="ptab"><thead><tr><th>Cheez</th><th>Khareed</th><th>Bikri</th><th>Munafa</th></tr></thead><tbody>${D.rows.map(r=>`<tr><td><b>${esc(r.n)}</b>${r.q>1?' ×'+r.q:''} <i>${r.t}</i></td><td>${rs(r.c)}</td><td>${rs(r.v)}</td><td style="color:${pc(r.v-r.c)}"><b>${rs(r.v-r.c)}</b></td></tr>`).join('')}</tbody><tfoot><tr><td><b>Kul</b></td><td>${rs(D.cost+D.qc)}</td><td>${rs(D.sale+D.qs)}</td><td style="color:${pc(D.profit+D.qprofit)}"><b>${rs(D.profit+D.qprofit)}</b></td></tr></tfoot></table>`:'<p class="muted" style="margin:8px 0 0">Aaj abhi koi sale nahi hui.</p>'}
- <div class="pmonth"><span>Is mahine</span><div class="pgrid" style="grid-template-columns:1fr 1fr 1fr;margin-top:6px"><div><span>Mobile bike</span><b>${M.mob+M.qn}</b></div><div><span>Bikri</span><b>${rs(M.sale+M.qs)}</b></div><div><span>Munafa</span><b style="color:#4ade80">${rs(M.profit+M.qprofit)}</b></div></div></div></div>`}
+ return`<div class="card pcard"><div class="pch"><div><small>${L2('Aaj ka hisaab','Today')}</small><b>${L2('Aaj ka munafa','Today\'s profit')}</b></div><div class="pbig" style="color:${pc(D.profit+D.qprofit)}">${rs(D.profit+D.qprofit)}</div></div>
+ <div class="pgrid"><div><span>${L2('Bike','Sold')}</span><b>${D.mob+D.qn} mobile${D.acc?' · '+D.acc+L2(' cheezein',' items'):''}</b></div><div><span>${L2('Khareed (kitne ke aaye)','Purchase cost')}</span><b>${rs(D.cost+D.qc)}</b></div><div><span>${L2('Bikri (kitne ke gaye)','Sale price')}</span><b>${rs(D.sale+D.qs)}</b></div><div><span>${L2('Munafa','Profit')}</span><b style="color:${pc(D.profit+D.qprofit)}">${rs(D.profit+D.qprofit)}</b></div></div>
+ ${D.qn?`<p class="muted" style="margin:6px 0 0">${L2('Qist par '+D.qn+' mobile: advance mila '+rs(D.adv)+', munafa qiston ke saath aayega.',D.qn+' mobile on instalment: advance received '+rs(D.adv)+', profit comes with each instalment.')}</p>`:''}${D.coll&&!featOff('installments')?`<p class="muted" style="margin:4px 0 0">${L2('Aaj qist wasooli','Instalments received today')}: <b>${rs(D.coll)}</b></p>`:''}
+ ${D.rows.length?`<table class="ptab"><thead><tr><th>${L2('Cheez','Item')}</th><th>${L2('Khareed','Cost')}</th><th>${L2('Bikri','Sale')}</th><th>${L2('Munafa','Profit')}</th></tr></thead><tbody>${D.rows.map(r=>`<tr><td><b>${esc(r.n)}</b>${r.q>1?' ×'+r.q:''} <i>${r.t==='Qist'?L2('Qist','Instalment'):r.t}</i></td><td>${rs(r.c)}</td><td>${rs(r.v)}</td><td style="color:${pc(r.v-r.c)}"><b>${rs(r.v-r.c)}</b></td></tr>`).join('')}</tbody><tfoot><tr><td><b>${L2('Kul','Total')}</b></td><td>${rs(D.cost+D.qc)}</td><td>${rs(D.sale+D.qs)}</td><td style="color:${pc(D.profit+D.qprofit)}"><b>${rs(D.profit+D.qprofit)}</b></td></tr></tfoot></table>`:`<p class="muted" style="margin:8px 0 0">${L2('Aaj abhi koi sale nahi hui.','No sale yet today.')}</p>`}
+ <div class="pmonth"><span>${L2('Is mahine','This month')}</span><div class="pgrid" style="grid-template-columns:1fr 1fr 1fr;margin-top:6px"><div><span>${L2('Mobile bike','Mobiles sold')}</span><b>${M.mob+M.qn}</b></div><div><span>${L2('Bikri','Sales')}</span><b>${rs(M.sale+M.qs)}</b></div><div><span>${L2('Munafa','Profit')}</span><b style="color:#4ade80">${rs(M.profit+M.qprofit)}</b></div></div></div></div>`}
 {const _hp=views.home;views.home=()=>{_hp();if(!isOwner())return;$('main').insertAdjacentHTML('beforeend',profitCard())}}
 const _home2=views.home;views.home=()=>{if(!isStaff())return _home2();
  const me=whoName(),t=today(),mo=t.slice(0,7);const P=[];db.plans.forEach(p=>(p.payments||[]).forEach(x=>{if(x.by===me)P.push({p,x})}));const S=db.sales.filter(s=>s.by===me);
@@ -1275,7 +1287,7 @@ const _home2=views.home;views.home=()=>{if(!isStaff())return _home2();
  $('main').innerHTML=`<div class="hello"><div><small>${greet()},</small><b>${esc(me)} 👋</b><span>${esc(db.settings.shop)} · Staff</span></div><div class="hdate"><b>${d.getDate()}</b><span>${d.toLocaleDateString('en-GB',{month:'short'})}</span><small>${d.toLocaleDateString('en-GB',{weekday:'short'})}</small></div></div>
  <div class="quick" style="grid-template-columns:1fr 1fr">${QA().map(a=>`<button onclick="${a.go}"><span style="background:${a.c}">${a.i}</span>${a.t}</button>`).join('')}</div>
  <div class="card"><h2>👤 My Account</h2><div class="stats"><button class="stat statbtn"><span>I collected today</span><b>${rs(sum(pt))}</b><i>${pt.length} payments</i></button><button class="stat statbtn"><span>My cash sales today</span><b>${rs(sum(st))}</b><i>${st.length} bills</i></button><button class="stat statbtn"><span>Collected this month</span><b>${rs(sum(pm))}</b><i>${pm.length} payments</i></button><button class="stat statbtn"><span>Cash sales this month</span><b>${rs(sum(sm))}</b><i>${sm.length} bills</i></button></div>
- <p class="muted">Total cash with me today: <b>${rs(sum(pt)+sum(st))}</b></p></div>
+ <p class="muted">Total I received today: <b>${rs(sum(pt)+sum(st))}</b></p></div>
  <div class="card"><h2>Today's entries</h2>${[...pt.map(o=>`<div class="item"><div><b>${esc(cust(o.p.customerId)?.name||'')}</b><br><span class="muted">Instalment ${o.x.note?'· '+esc(o.x.note):''}</span></div><b>${rs(o.x.amount+(o.x.fine||0))}</b></div>`),...st.map(s=>`<div class="item"><div><b>Cash sale</b><br><span class="muted">${(s.items||[]).length} items</span></div><b>${rs(s.total)}</b></div>`)].join('')||'<p class="muted">No entries today</p>'}</div>
  ${cloudOn()?`<div class="card"><h2>🔑 Change my password</h2><div class="row"><div><label>New password</label><input id="st_pw1" type="password"></div><div><label>Repeat</label><input id="st_pw2" type="password"></div></div><button class="btn" onclick="cloudMyPw()">Change password</button></div>`:''}`};
 const _stock2=views.stock;views.stock=()=>{if(!isStaff())return _stock2();const q=(window._sq||'').toLowerCase();
@@ -1355,10 +1367,12 @@ renderCloudLogin=function(){location.replace('../')};
 renderSuperAdmin=function(){hubMsg('Super Admin','Ye module client ke account se khulta hai. Clients aur license Super Admin panel mein hain.')};
 renderInvestorPortal=function(){location.replace('../')};
 cloudLogout=async function(){
-  if(!HUB.demo&&cloudDiffCount()>0&&!confirm('Kuch tabdeeliyan abhi online nahi gayin. Logout karne se wo mit jayengi. Phir bhi logout?'))return;
+  if(!HUB.demo&&cloudDiffCount()>0){try{await cloudPush()}catch(e){}}
+  if(!HUB.demo&&cloudDiffCount()>0&&!confirm('Some changes are not online yet. They will stay safe on this phone and go online when you log in again with this ID. Log out?'))return;
   try{await CL.sb?.auth.signOut({scope:'local'})}catch(e){}
+  try{const w=lsGet(WHO_KEY_HUB,null);if(w&&db&&!HUB.demo&&cloudDiffCount()>0)localStorage.setItem('qsh_ms_bak_'+w,JSON.stringify({db,snap:lsGet(CK.snap,{})}))}catch(e){}
   try{localStorage.removeItem(KEY)}catch(e){}lsSet(CK.snap,null);lsSet(WHO_KEY_HUB,null);lsSet(CTX_KEY_HUB,null);
-  location.replace('../');
+  location.replace(location.pathname); // Irum 10 Dec: Mobile Shop logout -> 4 card login
 };
 // Photos abhi sirf phone mein (online photo folder baad mein)
 photoFlush=async function(){};photoFromCloud=async function(){return null};
@@ -1370,6 +1384,88 @@ const _invNeedHub=invNeedNet;invNeedNet=function(){if(HUB.demo){$('main').innerH
 
 const _badgeHub=cloudBadge;cloudBadge=function(){if(HUB.demo){const e=$('cloudst');if(e){e.textContent='🧪 Demo';e.title='Demo: data sirf is phone par'}return}return _badgeHub()};
 
+// ---------- 4 panel login (Irum 10 Dec): Admin, Customer, Investor, Salesman ----------
+const SHOPNAME_KEY_HUB='qsh_ms_shopname',EMAIL_DOMAIN_HUB='users.qureshibrothers.digital';
+const PT_IC={
+ admin:'<svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>',
+ customer:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.5-6.5 8-6.5s7 2 8 6.5"/></svg>',
+ investor:'<svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
+ staff:'<svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/></svg>'};
+const PT_CARDS=[['admin','Admin','Manage customers, installments, stock and reports'],['customer','Customer','Your installments, payments and balance'],['investor','Investor','Your investment, mobiles and profit'],['staff','Salesman','Your sales and payments received']];
+function portalView(){
+  HUB.stop=true;let shop='';try{shop=localStorage.getItem(SHOPNAME_KEY_HUB)||''}catch(e){}
+  if(!document.getElementById('pt-css')){const s=document.createElement('style');s.id='pt-css';s.textContent=`
+.pt{min-height:100vh;background:linear-gradient(160deg,#1e1b4b,#312e81 55%,#4f46e5);padding:26px 14px 30px;color:#fff}
+.pt-in{max-width:760px;margin:auto}.pt h1{font-size:28px;line-height:1.15;margin:4px 0 6px}.pt h1 em{font-style:normal;color:#fcd34d}
+.pt-sub{opacity:.85;margin:0 0 18px;font-size:15px}.pt-shop{display:inline-block;background:#ffffff1f;border-radius:20px;padding:5px 12px;font-size:13px;margin-bottom:10px}
+.pt-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pt-c{background:#fff;color:#0f172a;border-radius:18px;padding:16px 12px 14px;text-align:center;display:flex;flex-direction:column;align-items:center;box-shadow:0 8px 24px #0003}
+.pt-ic{width:52px;height:52px;border-radius:14px;background:#eef2ff;display:flex;align-items:center;justify-content:center;margin-bottom:8px}
+.pt-ic svg{width:26px;height:26px;fill:none;stroke:#4f46e5;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pt-c b{font-size:17px}.pt-c small{color:#64748b;font-size:12px;margin:5px 0 12px;min-height:30px}
+.pt-c button{margin-top:auto;width:100%;border:0;border-radius:12px;background:#4f46e5;color:#fff;font:600 15px system-ui;padding:11px 6px;cursor:pointer}
+.pt-f{background:#fff;color:#0f172a;border-radius:18px;padding:18px 16px;box-shadow:0 8px 24px #0003}
+.pt-f h2{margin:0 0 4px;display:flex;align-items:center;gap:10px}.pt-f h2 .pt-ic{margin:0;width:42px;height:42px}
+.pt-f label{display:block;font-size:13px;color:#475569;margin:12px 0 4px}.pt-f input{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:10px;font-size:16px}
+.pt-f .go{width:100%;margin-top:16px;border:0;border-radius:12px;background:#4f46e5;color:#fff;font:600 16px system-ui;padding:13px;cursor:pointer}
+.pt-f .lnk{background:none;border:0;color:#4f46e5;font:500 14px system-ui;padding:10px 0 0;cursor:pointer}
+.pt-err{color:#b91c1c;font-size:14px;margin:10px 0 0}.pt-msg{color:#334155;font-size:14px;margin:10px 0 0}
+.pt-foot{text-align:center;font-size:12px;opacity:.75;margin-top:18px}`;document.head.appendChild(s)}
+  $('app').innerHTML=`<div class="pt"><div class="pt-in">${shop?`<div class="pt-shop">📱 ${esc(shop)}</div>`:''}
+<h1>Mobile Shop &amp; <em>Installment</em></h1><p class="pt-sub">Choose your panel and log in.</p><div id="pt-body"></div>
+<p class="pt-foot">Use the login given to you by the shop.</p></div></div>`;
+  portalCards();
+}
+function portalCards(){
+  $('pt-body').innerHTML=`<div class="pt-grid">${PT_CARDS.map(([k,t,d])=>`<div class="pt-c"><div class="pt-ic">${PT_IC[k]}</div><b>${t}</b><small>${d}</small><button onclick="portalForm('${k}')">Log in →</button></div>`).join('')}</div>`;
+}
+function portalForm(k){
+  const c=PT_CARDS.find(x=>x[0]===k);
+  if(k==='customer'){import('./customer.js').then(m=>m.form(CL.sb)).catch(e=>alert('Customer page did not open: '+e.message));return}
+  $('pt-body').innerHTML=`<form class="pt-f" id="pt-form"><h2><span class="pt-ic">${PT_IC[k]}</span>${c[1]} login</h2>
+<label for="pt-u">Username or mobile number</label><input id="pt-u" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+<label for="pt-p">Password</label><input id="pt-p" type="password" autocomplete="current-password" required>
+<button class="go" id="pt-go">Log in</button><p class="pt-err" id="pt-err" hidden></p>
+<button type="button" class="lnk" id="pt-fg">Forgot password?</button><p class="pt-msg" id="pt-fm" hidden></p>
+<div><button type="button" class="lnk" onclick="portalCards()">← Back</button></div></form>`;
+  const uname=()=>{let u=$('pt-u').value.trim().toLowerCase();if(/^[+0-9 -]{10,15}$/.test(u))u=u.replace(/[^0-9]/g,'').replace(/^92/,'0');return u};
+  $('pt-form').onsubmit=async e=>{e.preventDefault();const b=$('pt-go'),er=$('pt-err');er.hidden=true;b.disabled=true;b.textContent='Please wait…';
+    const u=uname(),email=u.includes('@')?u:u+'@'+EMAIL_DOMAIN_HUB;
+    try{
+      const{error}=await CL.sb.auth.signInWithPassword({email,password:$('pt-p').value});
+      if(error)throw new Error(/invalid/i.test(error.message)?'Wrong username or password.':error.message);
+      const{data:cx,error:ce}=await CL.sb.rpc('hub_my_context');if(ce)throw new Error(ce.message);
+      const isOwner=cx&&(cx.super_admin||cx.role==='owner'),isStaff=cx&&cx.role==='staff';
+      if(k==='investor'){const{data:me}=await CL.sb.rpc('ms_investor_me');if(!me){await CL.sb.auth.signOut({scope:'local'});throw new Error('This is not an Investor login. Please use the right card.')}}
+      else if(k==='admin'&&!isOwner||k==='staff'&&!isStaff){await CL.sb.auth.signOut({scope:'local'});throw new Error(k==='admin'?'This is not an Admin login. Please use the Salesman card.':'This is not a Salesman login. Please use the Admin card.')}
+      location.replace(location.pathname);
+    }catch(x){er.textContent=x.message;er.hidden=false;b.disabled=false;b.textContent='Log in'}
+  };
+  $('pt-fg').onclick=async()=>{const m=$('pt-fm'),u=$('pt-u').value.trim();m.hidden=false;
+    if(!u){m.textContent='Write your username or mobile number above, then tap "Forgot password?" again.';return}
+    m.textContent='Please wait…';
+    try{const{data,error}=await CL.sb.functions.invoke('hub-forgot-password',{body:{username:u}});let e=data&&data.error;if(error){e='x';try{e=(await error.context.json()).error||e}catch(_){}}
+      m.textContent=!e?'If this account has an email, a reset link has been sent. Please check your email (also Spam).':e==='x'?'Could not send. Check internet and try again.':e==='not_ready'?'Please contact the shop to reset your password.':e}
+    catch(_){m.textContent='Could not send. Check internet and try again.'}};
+  setTimeout(()=>$('pt-u').focus(),150);
+}
+window.portalForm=portalForm;window.portalCards=portalCards;
+
+
+// ---------- Client ke ON/OFF switches (Irum 10 Dec): hub_licenses.features.hide_<x> (Super Admin > app ka Admin page) ----------
+var FEAT={};
+const FEAT_PAT={
+ installments:["'qist'","'wasooli'","homeOpen('coll')","homeOpen('due')","homeOpen('late')","homeOpen('week')","homeOpen('month')","homeOpen('out')"],
+ investors:["'investors'"],
+ dealers:["'dealers'","homeOpen('dealer')"],
+ staff:["sheetGo('staff')","go('staff')","it('staff'"]};
+const FEAT_TAB={installments:['qist','wasooli'],investors:['investors'],dealers:['dealers'],staff:['staff']};
+function featOff(k){return !!FEAT['hide_'+k]}
+function featApply(){const pats=[];for(const k in FEAT_PAT)if(featOff(k))pats.push(...FEAT_PAT[k]);if(!pats.length)return;
+ document.querySelectorAll('[onclick]').forEach(el=>{if(el.closest('.pt'))return;const oc=el.getAttribute('onclick')||'';if(pats.some(x=>oc.includes(x)))el.style.display='none'})}
+{const _go=go;go=function(t){for(const k in FEAT_TAB)if(featOff(k)&&FEAT_TAB[k].includes(t))t='home';return _go(t)}}
+{let q=0;new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;featApply()})}).observe(document.documentElement,{childList:true,subtree:true})}
+
 async function hubBoot(){
   let cfg=null;
   try{const r=await fetch('../config.json?'+Date.now(),{cache:'no-store'});if(r.ok){cfg=await r.json();try{localStorage.setItem(CFG_KEY_HUB,JSON.stringify(cfg))}catch(e){}}}catch(e){}
@@ -1379,24 +1475,30 @@ async function hubBoot(){
   CL.cfg=mc;
   CL.sb=window.supabase.createClient(mc.url,mc.key,{auth:{persistSession:true,autoRefreshToken:true}});
   const{data:ss}=await CL.sb.auth.getSession();
-  if(!ss||!ss.session)return location.replace('../');
+  if(!ss||!ss.session)return portalView();
   let ctx=null;
   if(navigator.onLine){const{data,error}=await CL.sb.rpc('hub_my_context');if(!error&&data){ctx=data;lsSet(CTX_KEY_HUB,ctx)}}
   if(!ctx)ctx=lsGet(CTX_KEY_HUB,null);
   if(!ctx)return hubMsg('Internet check karein','Pehli dafa kholne ke liye internet zaroori hai.');
-  if(ctx.super_admin)return import('../module-admin.js').then(m=>m.show(CL.sb,'ms')).catch(e=>alert('Admin page did not open: '+e.message));
-  if(ctx.no_account||!ctx.business)return location.replace('../');
+  if(ctx.super_admin){HUB.stop=true;return import('../module-admin.js').then(m=>m.show(CL.sb,'ms')).catch(e=>alert('Admin page did not open: '+e.message))}
+  if(ctx.no_account||!ctx.business)return invPortalBoot();
   const m=(ctx.modules||[]).find(x=>x.code==='ms');
   if(!ctx.business.active||ctx.member_active===false)return hubMsg('Account band hai','Aap ka account abhi band hai. Qureshi Software Hub se rabta karein.');
   if(!m||m.status==='none')return hubMsg('Module nahi mila','Ye module lene ke liye Qureshi Software Hub se rabta karein.');
   if(m.status==='off')return hubMsg('Module band hai','Ye module abhi band hai. Qureshi Software Hub se rabta karein.');
   if(m.status==='expired'||(m.expires_on&&m.expires_on<today()))return hubMsg('License khatam','License khatam, renew karwayein. Apni fee jama karwa kar license renew karwayein.');
-  HUB.ctx=ctx;HUB.demo=!!ctx.business.demo;
-  HIDE_ACC=!!(m.features&&m.features.hide_accessories);
+  HUB.ctx=ctx;HUB.demo=!!ctx.business.demo;try{if(!HUB.demo)localStorage.setItem(SHOPNAME_KEY_HUB,ctx.business.name||'')}catch(e){}
+  HIDE_ACC=!!(m.features&&m.features.hide_accessories);FEAT=m.features||{};
   const bid=ctx.business.id,r=ctx.role==='owner'?'owner':'staff';
   // Doosre business/login ka purana data is phone se hata do
   const who=bid+':'+r+':'+(ctx.username||'');
-  if(lsGet(WHO_KEY_HUB,null)!==who){db=null;try{localStorage.removeItem(KEY)}catch(e){}lsSet(CK.snap,null);try{await photoClear()}catch(e){}lsSet(WHO_KEY_HUB,who)}
+  // 10 Dec fix: doosri ID se login par jo tabdeeliyan abhi online nahi gayin wo mitti nahi, us ID ke naam se phone par mehfooz rehti hain aur wapas aane par khud online jaati hain
+  const oldWho=lsGet(WHO_KEY_HUB,null);
+  if(oldWho!==who){
+    try{if(oldWho&&db&&!oldWho.includes(':demo'))localStorage.setItem('qsh_ms_bak_'+oldWho,JSON.stringify({db,snap:lsGet(CK.snap,{})}))}catch(e){}
+    db=null;try{localStorage.removeItem(KEY)}catch(e){}lsSet(CK.snap,null);try{await photoClear()}catch(e){}lsSet(WHO_KEY_HUB,who);
+    try{const bk=JSON.parse(localStorage.getItem('qsh_ms_bak_'+who)||'null');if(bk&&bk.db){db=bk.db;localStorage.setItem(KEY,JSON.stringify(db));lsSet(CK.snap,bk.snap||{});localStorage.removeItem('qsh_ms_bak_'+who)}}catch(e){}
+  }
   CL.member={role:r,name:ctx.full_name||ctx.username||(r==='owner'?'Malik':'Staff'),shop_id:HUB.demo?null:bid,shop_name:ctx.business.name,shop_code:''};
   role=r;tab='home';
   if(HUB.demo){
@@ -1411,14 +1513,269 @@ async function hubBoot(){
   if(!db){const ok=await cloudPull(true);if(!ok&&!db)return hubMsg('Data load nahi hua','Internet check kar ke dobara kholein. ('+CL.err+')','<button class="btn full" onclick="location.reload()">Dobara koshish</button>')}
   else cloudSync();
 }
+// =====================================================================
+// ---------- Investor panel (Irum 10 Dec): codes INV01, mobile khareedte waqt investor, account no INV01-0001 / SHOP-0001,
+// munafa jaise jaise qist aaye, investor hissa % (default 50 = aadha aadha), investor ka apna login ----------
+// Hisaab server par (ms_investor_list / ms_investor_detail / ms_investor_me), phone par sirf investors ki list (chunne ke liye).
+// =====================================================================
+const INV_CK=()=>'ms_inv_cache_'+(shopId()||'x');
+function invCache(){return lsGet(INV_CK(),[])||[]}
+async function invRefresh(){if(!isOwner()||HUB.demo||!CL.sb||!shopId()||!navigator.onLine)return invCache();
+ const{data,error}=await CL.sb.rpc('ms_investor_list');if(error||!Array.isArray(data))return invCache();
+ lsSet(INV_CK(),data.map(x=>({id:x.id,code:x.code,name:x.name,share:+x.share,wallet:+x.wallet,active:x.active})));return invCache()}
+function accNos(cid){return db.plans.filter(p=>p.customerId===cid&&p.accNo).map(p=>p.accNo).join(' ')}
+function nextAccNo(prefix){let n=0;const re=new RegExp('^'+prefix+'-(\\d+)$');db.plans.forEach(p=>{const m=re.exec(p.accNo||'');if(m)n=Math.max(n,+m[1])});return prefix+'-'+String(n+1).padStart(4,'0')}
+function invStamp(p,m){const iv=m&&m.inv;if(iv&&iv.id){p.invId=iv.id;p.invCode=iv.code;const c=invCache().find(x=>x.id===iv.id);if(c&&c.share!=null)p.invShare=c.share}
+ p.accNo=nextAccNo(iv&&iv.code?iv.code:'SHOP')}
+function invOptions(sel){return`<option value="">🏪 Shop's own money (SHOP)</option>`+invCache().filter(x=>x.active!==false||x.id===sel).map(x=>`<option value="${x.id}" ${x.id===sel?'selected':''}>${esc(x.code)} · ${esc(x.name)} (balance ${rs(x.wallet)})</option>`).join('')}
+function invField(id,sel){return`<label>Whose money? (Investor)</label><select id="${id}">${invOptions(sel)}</select>`}
+function invPick(id){const v=val(id);if(!v)return null;const c=invCache().find(x=>x.id===v);return c?{id:c.id,code:c.code}:null}
+let mfInv='';
+const _stockInv=views.stock;views.stock=()=>{_stockInv();if(!isOwner()||HUB.demo||stockTab!=='mob')return;const c=$('m_c');if(!c||$('m_inv'))return;
+ const row=c.closest('.row');const d=document.createElement('div');d.innerHTML=invField('m_inv',mfInv);row.after(d);
+ if(!invCache().length)invRefresh().then(l=>{if(l.length&&$('m_inv'))$('m_inv').innerHTML=invOptions(mfInv)})};
+const _addMobInv=addMob;addMob=function(){const iv=$('m_inv')?invPick('m_inv'):null;
+ if(iv){const c=invCache().find(x=>x.id===iv.id);const cost=num('m_c');if(c&&cost>c.wallet&&!confirm(c.code+' '+c.name+' has only '+rs(c.wallet)+' balance, this mobile costs '+rs(cost)+'. Add with this investor\'s money anyway?'))return}
+ mfInv=iv?iv.id:'';const n=db.mobiles.length;_addMobInv();
+ if(db.mobiles.length>n){const m=db.mobiles[db.mobiles.length-1];if(iv){m.inv=iv;const c=invCache().find(x=>x.id===iv.id);if(c){c.wallet-=(+m.cost||0);lsSet(INV_CK(),invCache().map(x=>x.id===c.id?c:x))}save();views.stock();setTimeout(()=>$('m_i')?.focus(),50)}}};
+const _editMobInv=editMob;editMob=function(id){_editMobInv(id);const m=db.mobiles.find(x=>x.id===id);if(!isOwner()||HUB.demo||!m||m.status!=='stock')return;
+ const b=[...$('sheet').querySelectorAll('button')].find(x=>/saveMobEdit/.test(x.getAttribute('onclick')||''));if(b)b.insertAdjacentHTML('beforebegin',invField('em_inv',m.inv?m.inv.id:''))};
+const _saveMobEditInv=saveMobEdit;saveMobEdit=function(id){const m=db.mobiles.find(x=>x.id===id);if(m&&$('em_inv')){const iv=invPick('em_inv');if(iv)m.inv=iv;else delete m.inv}_saveMobEditInv(id)};
+const _saleAddInv=saleAdd;saleAdd=function(r){_saleAddInv(r);if(r&&r.m&&r.m.inv){const c=cart.find(x=>x.mobId===r.m.id);if(c){c.invId=r.m.inv.id;c.invCode=r.m.inv.code}}};
+const _planReceiptInv=planReceipt;planReceipt=function(p,t){const s=_planReceiptInv(p,t);return p.accNo?s.replace('\nCustomer:','\nAccount No: '+p.accNo+'\nCustomer:'):s};
+const _payReceiptInv=payReceipt;payReceipt=function(p,x){const s=_payReceiptInv(p,x);return p.accNo?s.replace('\nCustomer:','\nAccount No: '+p.accNo+'\nCustomer:'):s};
+
+// ---------- Malik: Investors page ----------
+function invStats(x,me){const st=(l,v,c)=>`<div class="stat"><span>${l}</span><b${c?` style="color:${c}"`:''}>${v}</b></div>`;
+ return`<div class="stats">${st('Invested',rs(x.invested))}${st('Used for mobiles',rs(x.bought)+' · '+x.bought_n)}${st('Returned (cost)',rs(x.back))}
+ ${st('In market / stock',rs(x.in_market))}${st('Balance left',rs(x.wallet),x.wallet<0?'#dc2626':'#166534')}${st('Mobiles given today',rs(x.given_today))}
+ ${st('Given this month',rs(x.given_month))}${st('Total profit',rs(x.profit_all))}${st('Investor profit ('+(+x.share)+'%)',rs(x.inv_profit),'#166534')}
+ ${st('Shop profit',rs(x.shop_profit))}${st('Investor profit this month',rs(x.inv_profit_month))}${st(me?'Profit to receive':'Profit to pay',rs(x.profit_due),me?'#166534':'#dc2626')}</div>`}
+views.investors=async()=>{
+ if(!isOwner())return go('home');if(invNeedNet())return;
+ $('main').innerHTML=`<div class="card"><h2>🤝 Add New Investor</h2><p class="muted">Code is given automatically (INV01, INV02 ...). Choose the investor when you buy a mobile (Add Stock); the cost is taken from that investor's balance. Instalment account numbers start with the investor code, e.g. INV01-0001 (shop's own money: SHOP-0001).</p>
+  <div class="row"><div><label>Name</label><input id="iv_n" placeholder="e.g. Ali Raza"></div><div><label>Phone</label><input id="iv_p" inputmode="tel"></div></div>
+  <div class="row"><div><label>CNIC</label><input id="iv_c" inputmode="numeric"></div><div><label>First investment (Rs)</label><input id="iv_a" type="number" placeholder="e.g. 100000"></div></div>
+  <label>Investor share of profit % (rest is shop's)</label><input id="iv_s" type="number" value="50" min="0" max="100">
+  <p class="muted">50% = half-half. Example: mobile bought for 1,00,000 and given on instalments for 1,25,000. Profit 25,000: investor 12,500, shop 12,500 — counted in full on the day the mobile is sold.</p>
+  <button class="btn" onclick="invAdd()">Add Investor</button></div>
+  <div class="card"><h2>Investors</h2><div id="iv_list"><p class="muted">⏳ Loading...</p></div></div>`;
+ try{await cloudSync()}catch(e){}
+ const{data,error}=await CL.sb.rpc('ms_investor_list');
+ if(error){$('iv_list').innerHTML='<p class="muted">'+esc(error.message)+'</p>';return}
+ lsSet(INV_CK(),(data||[]).map(x=>({id:x.id,code:x.code,name:x.name,share:+x.share,wallet:+x.wallet,active:x.active})));
+ const T=k=>(data||[]).reduce((a,x)=>a+(+x[k]||0),0);
+ $('iv_list').innerHTML=((data||[]).length?`<div class="stats"><div class="stat"><span>Total invested</span><b>${rs(T('invested'))}</b></div><div class="stat"><span>Balance left</span><b>${rs(T('wallet'))}</b></div><div class="stat"><span>Investors' profit</span><b>${rs(T('inv_profit'))}</b></div><div class="stat"><span>Shop profit</span><b>${rs(T('shop_profit'))}</b></div><div class="stat"><span>Profit to pay</span><b style="color:#dc2626">${rs(T('profit_due'))}</b></div></div>`:'')+
+  (data||[]).map(x=>`<div class="item" onclick="invDetail('${x.id}')" style="cursor:pointer${x.active?'':';opacity:.5'}"><div><span class="tag">${esc(x.code)}</span> <b>${esc(x.name)}</b>${x.active?'':' <span class="tag late">Closed</span>'}<br><span class="muted">Invested ${rs(x.invested)} · balance ${rs(x.wallet)} · ${x.bought_n} mobiles · share ${+x.share}%</span></div><div style="text-align:right"><span class="muted">Profit to pay</span><br><b>${rs(x.profit_due)}</b></div></div>`).join('')||'<p class="muted">No investors yet</p>';
+};
+async function invAdd(){const n=val('iv_n');if(!n)return alert('Enter investor name');const a=num('iv_a'),sh=$('iv_s').value===''?50:num('iv_s');if(sh<0||sh>100)return alert('Share must be 0 to 100 %');
+ const{data,error}=await CL.sb.from('ms_investors').insert({business_id:shopId(),name:n,phone:val('iv_p')||null,cnic:val('iv_c')||null,profit_share:sh}).select('id,code').single();
+ if(error)return alert(error.message);
+ if(a>0){const r=await CL.sb.from('ms_investor_tx').insert({business_id:shopId(),investor_id:data.id,type:'investment',amount:a,note:'First investment'});if(r.error)alert(r.error.message)}
+ toast('Investor added: '+data.code);views.investors()}
+const INV_ST={stock:'In stock',qist:'On instalments',cash:'Sold for cash',sold:'Sold'};
+function invMobList(x){return(x.mobiles||[]).map(m=>`<div class="item"><div><b>${esc(m.name)}</b>${m.acc?` <span class="tag">${esc(m.acc)}</span>`:''}<br><span class="muted">${fmtD(m.added)} · cost ${rs(m.cost)} · ${INV_ST[m.st]||m.st}${m.st==='qist'?' · received '+rs(m.got)+' / '+rs(m.tot):''}</span></div>${m.my_profit!=null?`<div style="text-align:right"><span class="muted">Profit</span><br><b>${rs(m.my_profit)}</b></div>`:''}</div>`).join('')||'<p class="muted">No mobiles yet</p>'}
+async function invDetail(id){
+ $('sheet').innerHTML='<p>⏳ Loading...</p>';$('modal').classList.add('show');
+ const[{data:x,error},{data:row}]=await Promise.all([CL.sb.rpc('ms_investor_detail',{p_inv:id}),CL.sb.from('ms_investors').select('closed_on,close_note').eq('id',id).maybeSingle()]);
+ if(error||!x)return $('sheet').innerHTML='<p>'+esc(error?error.message:'Not found')+'</p><button class="btn sec full" onclick="closeM()">Close</button>';
+ $('sheet').innerHTML=`<h2>🤝 <span class="tag">${esc(x.code)}</span> ${esc(x.name)}</h2><p class="muted">${esc(x.phone||'')} ${x.cnic?'· CNIC '+esc(x.cnic):''}</p>
+ ${row&&row.closed_on?`<div class="card" style="background:#fef2f2;border:1px solid #fecaca"><b>🔒 Closed on ${fmtD(row.closed_on)}</b><br><span class="muted">${esc(row.close_note||'')}</span></div>`:''}
+ <div><button class="btn sec sm" onclick="invEdit('${id}')">✏️ Edit</button> ${row&&row.closed_on?`<button class="btn sec sm" onclick="invReopen('${id}')">🔓 Re-open</button>`:`<button class="btn sec sm" onclick="invClose('${id}')">🔒 Close investor</button>`} <button class="btn red sm" onclick="invDelete('${id}')">🗑 Delete</button></div>
+ ${invStats(x)}
+ <h3>Profit share</h3><div class="row"><div><label>Investor % of profit</label><input id="iv_sh" type="number" value="${+x.share}" min="0" max="100"></div><div><label>&nbsp;</label><button class="btn" onclick="invShare('${id}')">Save</button></div></div>
+ <p class="muted">A new % applies to new instalment accounts; old accounts keep their %.</p>
+ <h3>Add entry (money in / money back / profit paid)</h3><div class="row"><div><label>Type</label><select id="it_t">${Object.entries(INV_TYPES).filter(([k])=>k!=='profit_earned').map(([k,v])=>`<option value="${k}" ${k==='profit_paid'?'selected':''}>${v}</option>`).join('')}</select></div><div><label>Amount</label><input id="it_a" type="number" value="${x.profit_due>0?x.profit_due:''}"></div></div>
+ <div class="row"><div><label>Date</label><input id="it_d" type="date" value="${today()}"></div><div><label>Note</label><input id="it_n" placeholder="e.g. December profit, cash"></div></div>
+ <button class="btn" onclick="invTx('${id}')">Save entry</button>
+ <h3>🔑 Investor login</h3>${x.has_login?`<p>Login name: <b>${esc(x.login_name)}</b> · ${x.login_active?'<span class="tag ok">On</span>':'<span class="tag late">Off</span>'}</p>`:'<p class="muted">No login yet. The investor logs in from the "Investor" card on the login screen.</p>'}
+ <div class="row"><div><label>Login name</label><input id="il_l" value="${esc(x.login_name||'')}" autocapitalize="none" placeholder="e.g. murtaza"></div><div><label>${x.has_login?'New password':'Password'}</label><input id="il_p" type="password"></div></div>
+ <button class="btn" onclick="invMakeLogin('${id}')">${x.has_login?'Change login / password':'Create login'}</button>${x.has_login?` <button class="btn ${x.login_active?'red':'sec'}" onclick="invLoginToggle('${id}',${!x.login_active})">${x.login_active?'Turn login off':'Turn login on'}</button>`:''}
+ <h3>Mobiles (bought with this money)</h3>${invMobList(x)}
+ <h3>History</h3>${(x.tx||[]).map(e=>`<div class="item" style="${e.cancelled?'opacity:.45;text-decoration:line-through':''}"><div><b>${INV_TYPES[e.type]||e.type}</b> · ${fmtD(e.date)}<br><span class="muted">${esc(e.note||'')}${e.cancelled?' · Cancelled':''}</span></div><div><b>${rs(e.amount)}</b> ${e.cancelled?'':`<button class="btn red sm" onclick="invCancel('${id}','${e.id}')">Cancel</button>`}</div></div>`).join('')||'<p class="muted">No entries yet</p>'}
+ <button class="btn sec full" onclick="closeM();views.investors()">Close</button>`;addEyes($('sheet'));
+}
+async function invShare(id){const v=num('iv_sh');if($('iv_sh').value===''||v<0||v>100)return alert('Enter 0 to 100');const{error}=await CL.sb.from('ms_investors').update({profit_share:v}).eq('id',id);if(error)return alert(error.message);toast('Saved');invRefresh();invDetail(id)}
+async function invActive(id,on){if(!on&&!confirm('Disable this investor? Old record stays safe; it will not show when adding new mobiles.'))return;const{error}=await CL.sb.from('ms_investors').update({active:on}).eq('id',id);if(error)return alert(error.message);invRefresh();invDetail(id)}
+function invEdit(id){const c=invCache().find(x=>x.id===id)||{};
+ CL.sb.from('ms_investors').select('name,phone,cnic,profit_share').eq('id',id).single().then(({data:I,error})=>{if(error)return alert(error.message);
+ $('sheet').innerHTML=`<h2>✏️ Edit investor</h2><label>Name</label><input id="ie_n" value="${esc(I.name)}"><div class="row"><div><label>Phone</label><input id="ie_p" inputmode="tel" value="${esc(I.phone||'')}"></div><div><label>CNIC</label><input id="ie_c" inputmode="numeric" value="${esc(I.cnic||'')}"></div></div>
+ <label>Investor % of profit</label><input id="ie_s" type="number" min="0" max="100" value="${+I.profit_share}">
+ <button class="btn full" onclick="invEditSave('${id}')">Save</button><button class="btn sec full" onclick="invDetail('${id}')">Back</button>`})}
+async function invEditSave(id){const n=val('ie_n'),sh=num('ie_s');if(!n)return alert('Enter investor name');if($('ie_s').value===''||sh<0||sh>100)return alert('Share must be 0 to 100 %');
+ const{error}=await CL.sb.from('ms_investors').update({name:n,phone:val('ie_p')||null,cnic:val('ie_c')||null,profit_share:sh}).eq('id',id);if(error)return alert(error.message);toast('Saved');invRefresh();invDetail(id)}
+function invClose(id){$('sheet').innerHTML=`<h2>🔒 Close investor</h2><p class="muted">Old record stays safe. A closed investor does not show when adding new mobiles, and the investor login stops.</p>
+ <label>Reason</label><select id="ic_r"><option>Investment finished (money returned)</option><option>Work with investor ended</option><option>Investor left</option><option>Other</option></select>
+ <label>Note (optional)</label><input id="ic_n" placeholder="e.g. All money and profit returned in cash"><label>Date</label><input id="ic_d" type="date" value="${today()}">
+ <button class="btn red full" onclick="invCloseSave('${id}')">Close investor</button><button class="btn sec full" onclick="invDetail('${id}')">Back</button>`}
+async function invCloseSave(id){const note=val('ic_r')+(val('ic_n')?' — '+val('ic_n'):'');
+ const{error}=await CL.sb.from('ms_investors').update({active:false,login_active:false,closed_on:val('ic_d')||today(),close_note:note}).eq('id',id);if(error)return alert(error.message);toast('Investor closed');invRefresh();invDetail(id)}
+async function invReopen(id){if(!confirm('Re-open this investor?'))return;const{error}=await CL.sb.from('ms_investors').update({active:true,closed_on:null,close_note:null}).eq('id',id);if(error)return alert(error.message);toast('Re-opened');invRefresh();invDetail(id)}
+async function invDelete(id){const c=invCache().find(x=>x.id===id);const nm=c?c.code+' '+c.name:'this investor';
+ if(!confirm('Delete '+nm+' completely? All of its entries will be deleted. This cannot be undone.'))return;
+ if(prompt('To confirm, type DELETE')!=='DELETE')return;
+ let r=await CL.sb.from('ms_investor_tx').delete().eq('investor_id',id);if(r.error)return alert(r.error.message);
+ r=await CL.sb.from('ms_investors').delete().eq('id',id);if(r.error)return alert(r.error.message);
+ let ch=0;db.mobiles.forEach(m=>{if(m.inv&&m.inv.id===id){delete m.inv;ch++}});db.plans.forEach(p=>{if(p.invId===id){delete p.invId;delete p.invCode;delete p.invShare;ch++}});if(ch)save();
+ lsSet(INV_CK(),invCache().filter(x=>x.id!==id));closeM();toast('Investor deleted');views.investors()}
+async function invHubFn(body){const{data,error}=await CL.sb.functions.invoke('hub-admin',{body});let e=data&&data.error;if(error){e=error.message;try{e=(await error.context.json()).error||e}catch(_){}}if(e)throw new Error(e);return data}
+invMakeLogin=async function(id){const l=val('il_l').toLowerCase(),p=$('il_p').value;if(!/^[a-z0-9][a-z0-9._-]{2,29}$/.test(l))return alert('Login name: small English letters/numbers, 3 to 30');if(p.length<6)return alert('Password must be at least 6');
+ try{await invHubFn({action:'investor_login',investor_id:id,username:l,password:p});toast('Login ready: '+l);invDetail(id)}catch(e){alert(e.message)}};
+invLoginToggle=async function(id,on){try{await invHubFn({action:'investor_login_active',investor_id:id,active:on});invDetail(id)}catch(e){alert(e.message)}};
+
+// ---------- Investor ka apna panel (investor login) ----------
+async function invPortalBoot(){
+ let x=null;if(navigator.onLine){const r=await CL.sb.rpc('ms_investor_me');if(!r.error)x=r.data}
+ if(!x){HUB.stop=true;return import('./customer.js').then(m=>m.show(CL.sb)).catch(e=>hubMsg('Masla aa gaya',String(e.message||e),'<button class="btn full" onclick="location.reload()">Dobara koshish</button>'))}
+ window.__invPortal=true;HUB.stop=true;try{localStorage.setItem(SHOPNAME_KEY_HUB,x.shop||'')}catch(e){}
+ renderInvPanel(x);
+}
+function renderInvPanel(x){
+ $('app').innerHTML=`<header><div><b>${esc(x.shop||'Mobile Shop')}</b><br><small>${esc(x.name)} · ${esc(x.code)} (Investor)</small></div><div style="display:flex;flex-direction:column;gap:4px">${langBtn()}<button class="btn sec sm" onclick="cloudLogout()">Logout</button></div></header>
+ <main id="main"><div class="card"><h2>🤝 My Investment</h2>${invStats(x,1)}<p class="muted">Your profit is counted in full as soon as a mobile is sold. Your share is ${+x.share}% of the profit.</p><button class="btn sec" onclick="invPortalReload()">🔄 Refresh</button></div>
+ <div class="card"><h2>📱 Mobiles from my money</h2>${invMobList(x)}</div>
+ <div class="card"><h2>History</h2>${(x.tx||[]).filter(e=>!e.cancelled).map(e=>`<div class="item"><div><b>${INV_TYPES[e.type]||e.type}</b> · ${fmtD(e.date)}<br><span class="muted">${esc(e.note||'')}</span></div><b>${rs(e.amount)}</b></div>`).join('')||'<p class="muted">No entries yet</p>'}</div>
+ <div class="card"><h2>🔑 Change my password</h2><div class="row"><div><label>New password</label><input id="ip_1" type="password"></div><div><label>Repeat</label><input id="ip_2" type="password"></div></div><button class="btn" onclick="invMyPw()">Change password</button></div></main>`;
+ trDom($('app'));addEyes($('app'));
+}
+async function invPortalReload(){const r=await CL.sb.rpc('ms_investor_me');if(r.error||!r.data)return alert('Could not load. Check internet.');renderInvPanel(r.data);toast('Updated')}
+async function invMyPw(){const a=$('ip_1').value,b=$('ip_2').value;if(a.length<6)return alert('Password must be at least 6');if(a!==b)return alert('Passwords do not match');const{error}=await CL.sb.auth.updateUser({password:a});if(error)return alert(error.message);$('ip_1').value=$('ip_2').value='';toast('Password changed')}
+// Malik ke phone par investors ki list taaza rahe (Stock add mein chunne ke liye)
+setTimeout(()=>{try{if(window.__clReady)invRefresh()}catch(e){}},4000);
+
 window.CL=CL;window.__clBoot=true;render();
 hubBoot().catch(e=>{console.error(e);hubMsg('Masla aa gaya',String(e.message||e),'<button class="btn full" onclick="location.reload()">Dobara koshish</button>')}).finally(()=>{window.__clBoot=false;window.__clReady=true;render()});
 
 </script>
 <script>
+// =====================================================================
+// ---------- Staff panel + Payment accounts (Irum, 10 Dec) ----------
+// Dukan apne payment accounts ki list khud banaye (Cash, EasyPaisa, JazzCash, Bank...).
+// Jo bhi paisa le (qist, cash sale, advance) woh chune kis account mein gaya.
+// Staff ko sirf apni entries; malik ko sab, account aur staff ke hisaab se.
+// Data: db.settings.payAccounts (ms_shops.settings), har entry par acc:{id,label}, byU = login.
+// =====================================================================
+const PA_TYPES={cash:'Cash',easypaisa:'EasyPaisa',jazzcash:'JazzCash',bank:'Bank account',other:'Other'};
+function paList(all){let a=(db&&db.settings&&db.settings.payAccounts)||[];if(!a.some(x=>x.type==='cash'))a=[{id:'cash',type:'cash',title:'Cash (in shop)',active:true},...a];return all?a:a.filter(x=>x.active!==false)}
+function paLabel(a){if(!a)return'';const t=a.type==='bank'?(a.bank||'Bank'):PA_TYPES[a.type]||'Other';return a.type==='cash'?(a.title||'Cash'):[t,a.title,a.number].filter(Boolean).join(' · ')}
+function meU(){if(!window._meId&&!window._meIdP&&window.CL&&CL.sb){window._meIdP=CL.sb.auth.getSession().then(r=>{window._meId=r.data?.session?.user?.id||''}).catch(()=>{})}return window._meId||(HUB.ctx&&HUB.ctx.username)||staffId||''}
+function isMine(x){if(!x)return false;if(x.byU)return x.byU===meU()||x.byU===(HUB.ctx&&HUB.ctx.username);return x.by===whoName()}
+function paSelect(id){let last='';try{last=localStorage.getItem('ms_lastacc')||''}catch(e){}const L=paList();if(!L.some(a=>a.id===last))last=L[0].id;
+ return`<label>Payment received in (account) *</label><select id="${id}">${L.map(a=>`<option value="${esc(a.id)}" ${a.id===last?'selected':''}>${esc(paLabel(a))}</option>`).join('')}</select>`}
+function paRead(id){const v=val(id);const a=paList(true).find(x=>x.id===v)||paList()[0];try{localStorage.setItem('ms_lastacc',a.id)}catch(e){}return{id:a.id,label:paLabel(a)}}
+function stampEntry(o,acc){o.byU=meU();if(acc)o.acc=acc;return o}
+
+// --- Qist wasooli: account chunna ---
+const _openPayPA=openPay;openPay=function(pid){_openPayPA(pid);const n=$('p_note');if(n)n.insertAdjacentHTML('afterend',paSelect('p_acc'))};
+doPay=function(pid){
+  const p=db.plans.find(x=>x.id===pid);const amt=num('p_amt'),fine=num('p_fine');
+  if(amt<=0&&fine<=0)return alert('Raqam likhein');if(amt>remaining(p))return alert('Raqam baqi se zyada hai ('+rs(remaining(p))+')');
+  applyPayment(p,amt);const pay=stampEntry({id:uid(),date:today(),amount:amt,fine,note:val('p_note'),by:whoName(),time:new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})},paRead('p_acc'));p.payments.push(pay);save();
+  closeM();toast('Wasool ho gaya');showReceipt(payReceipt(p,pay),cust(p.customerId).phone);render();
+};
+// --- Cash sale: account chunna ---
+const _renderCartPA=renderCart;renderCart=function(f){const keep=$('c_acc')?.value;_renderCartPA(f);const b=$('c_nm');if(b&&cart.length){b.insertAdjacentHTML('afterend',paSelect('c_acc'));if(keep)$('c_acc').value=keep}};
+const _finishSalePA=finishSale;finishSale=function(){const acc=$('c_acc')?paRead('c_acc'):null;_finishSalePA();if(window._pendSale)stampEntry(window._pendSale,acc)};
+const _saleViewPA=views.sale;views.sale=()=>{_saleViewPA();if(isOwner())return;const cards=$('main').querySelectorAll('.card');const c=cards[cards.length-1];if(!c)return;
+ c.innerHTML=`<h2>My sales today</h2>${db.sales.filter(s=>s.date===today()&&isMine(s)).reverse().map(s=>`<div class="item"><div>${s.items.map(i=>esc(i.name)).join(', ')}<br><span class="muted">${esc(s.acc?s.acc.label:'')}</span></div><div><b>${rs(s.total)}</b> <button class="btn sec sm" onclick="saleReceipt('${s.id}')">Receipt</button></div></div>`).join('')||'<p class="muted">None yet</p>'}`};
+// --- Naya qist account: advance kis account mein ---
+const _qistViewPA=views.qist;views.qist=()=>{_qistViewPA();const s=$('q_start');if(s)s.insertAdjacentHTML('afterend',`<div id="q_accw">${paSelect('q_acc')}</div>`)};
+const _saveQistPA=saveQist;saveQist=function(){const n=db.plans.length;const acc=$('q_acc')?paRead('q_acc'):null;_saveQistPA();if(db.plans.length>n){const p=db.plans[db.plans.length-1];stampEntry(p,p.advance>0?acc:null);save()}};
+
+// --- Sab entries (paisa aaya) ek list mein ---
+function moneyIn(from,to){const inR=d=>d&&d>=from&&d<=to,out=[];
+ db.plans.forEach(p=>{const c=cust(p.customerId);if(!p.old&&p.advance>0&&inR(p.date))out.push({k:'Advance',d:p.date,t:'',amt:+p.advance,who:p.by,o:p,name:c?.name||'',item:p.item});
+  (p.payments||[]).forEach(x=>{if(inR(x.date))out.push({k:'Instalment',d:x.date,t:x.time||'',amt:x.amount+(x.fine||0),fine:x.fine||0,who:x.by,o:x,name:c?.name||'',item:p.item,pid:p.id})})});
+ db.sales.forEach(s=>{if(inR(s.date))out.push({k:'Cash sale',d:s.date,t:s.time||'',amt:+s.total,who:s.by,o:s,name:s.cname||'',item:(s.items||[]).map(i=>i.name+(i.qty>1?' x'+i.qty:'')).join(', '),sid:s.id})});
+ return out.sort((a,b)=>(b.d+b.t).localeCompare(a.d+a.t))}
+const accOf=e=>e.o.acc?e.o.acc.label:'Not written (old entry)';
+function periodRange(k){const t=today(),d=pd(t);if(k==='yday'){d.setDate(d.getDate()-1);const y=ymd(d);return[y,y]}if(k==='week'){d.setDate(d.getDate()-6);return[ymd(d),t]}if(k==='month')return[t.slice(0,7)+'-01',t];if(k==='last'){const a=new Date(d.getFullYear(),d.getMonth()-1,1),b=new Date(d.getFullYear(),d.getMonth(),0);return[ymd(a),ymd(b)]}return[t,t]}
+const PERIODS=[['today','Today'],['yday','Yesterday'],['week','Last 7 days'],['month','This month'],['last','Last month']];
+function groupSum(arr,f){const m={};arr.forEach(e=>{const k=f(e);m[k]=(m[k]||0)+e.amt});return Object.entries(m).sort((a,b)=>b[1]-a[1])}
+function entryRow(e,showWho){return`<div class="item"><div style="flex:1"><b>${esc(e.k)}</b>${e.name?' · '+esc(e.name):''}<br><span class="muted">${fmtD(e.d)}${e.t?' '+esc(e.t):''} · ${esc(e.item||'')}</span><br><span class="muted" style="color:#4f46e5">💳 ${esc(accOf(e))}${showWho?' · '+esc(e.who||'—'):''}</span></div><b>${rs(e.amt)}</b></div>`}
+
+// --- Staff: "My history" (sirf apni entries) ---
+window._hp_k='today';window._hp_s='';
+views.myhist=()=>{const own=isOwner();const[f,t]=periodRange(window._hp_k);let arr=moneyIn(f,t);
+ const staffs=[...new Set(arr.map(e=>e.who||'—'))].sort();
+ if(!own)arr=arr.filter(e=>isMine(e.o));else if(window._hp_s)arr=arr.filter(e=>(e.who||'—')===window._hp_s);
+ const tot=arr.reduce((a,e)=>a+e.amt,0),byAcc=groupSum(arr,accOf),byKind=groupSum(arr,e=>e.k),byWho=own?groupSum(arr,e=>e.who||'—'):[];
+ $('main').innerHTML=`<div class="card"><h2>${own?'💳 Money received':'🧾 My history'}</h2><p class="muted">${own?'Every payment, which account it went into and who took it.':'Only your own entries. Which account each payment went into.'}</p>
+ <div class="row"><div><label>Period</label><select onchange="window._hp_k=this.value;views.myhist()">${PERIODS.map(([k,l])=>`<option value="${k}" ${k===window._hp_k?'selected':''}>${l}</option>`).join('')}</select></div>
+ ${own?`<div><label>Staff</label><select onchange="window._hp_s=this.value;views.myhist()"><option value="">All</option>${staffs.map(s=>`<option ${s===window._hp_s?'selected':''}>${esc(s)}</option>`).join('')}</select></div>`:'<div></div>'}</div>
+ <div class="stats" style="margin-top:10px"><div class="stat"><span>Total received</span><b>${rs(tot)}</b></div><div class="stat"><span>Entries</span><b>${arr.length}</b></div></div></div>
+ <div class="card"><h2>By account</h2><table>${byAcc.map(([k,v])=>`<tr><td>💳 ${esc(k)}</td><td style="text-align:right"><b>${rs(v)}</b></td></tr>`).join('')||'<tr><td class="muted">None</td></tr>'}</table>
+ <h3>By type</h3><table>${byKind.map(([k,v])=>`<tr><td>${esc(k)}</td><td style="text-align:right"><b>${rs(v)}</b></td></tr>`).join('')||'<tr><td class="muted">None</td></tr>'}</table>
+ ${own&&byWho.length?`<h3>By staff</h3><table>${byWho.map(([k,v])=>`<tr><td>🧑‍💼 ${esc(k)}</td><td style="text-align:right"><b>${rs(v)}</b></td></tr>`).join('')}</table>`:''}</div>
+ <div class="card"><h2>Entries</h2>${arr.map(e=>entryRow(e,own)).join('')||'<p class="muted">No entries</p>'}</div>`};
+STAFF_TABS.push('myhist');
+
+// --- Malik: Payment accounts ki list ---
+views.accounts=()=>{if(!isOwner())return go('home');const L=paList(true);
+ $('main').innerHTML=`<div class="card"><h2>💳 Payment accounts</h2><p class="muted">Add every account where your shop receives money. When staff or you receive a payment, you choose one of these.</p>
+ <label>Type</label><select id="pa_t" onchange="$('pa_bw').style.display=this.value==='bank'?'':'none'">${Object.entries(PA_TYPES).filter(([k])=>k!=='cash').map(([k,l])=>`<option value="${k}">${l}</option>`).join('')}<option value="cash">Cash (another drawer / person)</option></select>
+ <div id="pa_bw" style="display:none"><label>Bank name</label><input id="pa_b" placeholder="e.g. Meezan Bank"></div>
+ <div class="row"><div><label>Account title (name)</label><input id="pa_n" placeholder="e.g. Asmat Ali"></div><div><label>Account / mobile number</label><input id="pa_no" inputmode="numeric" placeholder="e.g. 0300 1234567"></div></div>
+ <button class="btn" onclick="paAdd()">+ Add account</button></div>
+ <div class="card"><h2>Your accounts</h2>${L.map(a=>`<div class="item"><div><b>${esc(paLabel(a))}</b> ${a.active===false?'<span class="pill p-late">Hidden</span>':''}<br><span class="muted">${esc(a.type==='cash'?'Cash':PA_TYPES[a.type]||'')}</span></div><div>${a.id==='cash'?'':`<button class="btn sec sm" onclick="paEdit('${a.id}')">Edit</button><button class="btn ${a.active===false?'':'red'} sm" onclick="paToggle('${a.id}')">${a.active===false?'Show':'Hide'}</button>`}</div></div>`).join('')}
+ <p class="muted">Hidden accounts stay in old records but cannot be chosen for new payments.</p></div>`};
+function paSave(){if(!db.settings.payAccounts)db.settings.payAccounts=[];save();if(cloudOn())cloudSaveShop()}
+function paAdd(){const t=val('pa_t'),n=val('pa_n'),no=val('pa_no'),b=val('pa_b');if(t!=='cash'&&!n&&!no)return alert('Write the account title or number');if(t==='cash'&&!n)return alert('Write a name, e.g. Cash with Ahmed');
+ db.settings.payAccounts=[...(db.settings.payAccounts||[]),{id:uid(),type:t,title:n,number:no,bank:t==='bank'?b:'',active:true}];paSave();toast('Account added');views.accounts()}
+function paToggle(id){const a=(db.settings.payAccounts||[]).find(x=>x.id===id);if(!a)return;a.active=a.active===false;paSave();views.accounts()}
+function paEdit(id){const a=(db.settings.payAccounts||[]).find(x=>x.id===id);if(!a)return;
+ $('sheet').innerHTML=`<h2>Edit account</h2>${a.type==='bank'?`<label>Bank name</label><input id="pe_b" value="${esc(a.bank||'')}">`:''}<label>Account title (name)</label><input id="pe_n" value="${esc(a.title||'')}"><label>Account / mobile number</label><input id="pe_no" value="${esc(a.number||'')}">
+ <button class="btn full" onclick="paEditSave('${id}')">Save</button><button class="btn sec full" onclick="closeM()">Back</button>`;$('modal').classList.add('show')}
+function paEditSave(id){const a=db.settings.payAccounts.find(x=>x.id===id);a.title=val('pe_n');a.number=val('pe_no');if(a.type==='bank')a.bank=val('pe_b');paSave();closeM();toast('Saved');views.accounts()}
+// payAccounts ko online bhi bhejo (ms_shops.settings)
+cloudSaveShop=async function(){if(role!=='owner'||!CL.sb||HUB.demo)return;const s=db.settings;const{error}=await CL.sb.from('ms_shops').upsert({business_id:shopId(),updated_at:new Date().toISOString(),name:s.shop||'',phone:s.phone||null,address:s.address||null,settings:{defaultPercent:s.defaultPercent,defaultFine:s.defaultFine,printerWidth:s.printerWidth,terms:s.terms,webItems:s.webItems||{},site:s.site||{},payAccounts:s.payAccounts||[]}});if(error)toast('Shop details not uploaded')};
+
+// --- Menu mein naye pages ---
+const _sideMenuPA=sideMenu;sideMenu=function(){_sideMenuPA();const hub=$('sheet').querySelector('.mlist a.mitem');if(!hub)return;
+ const it=(t,ic,l)=>`<button class="mitem ${tab===t?'on':''}" onclick="sheetGo('${t}')"><span>${ic}</span>${l}</button>`;
+ hub.insertAdjacentHTML('beforebegin',isOwner()?it('myhist','💳','Money Received')+it('accounts','🏦','Payment Accounts'):it('myhist','🧾','My History'))};
+const _moreMenuPA=moreMenu;moreMenu=function(){_moreMenuPA();if(!isOwner())return;const t=$('sheet').querySelector('.tiles');if(t)t.insertAdjacentHTML('afterbegin',`<button class="tile" onclick="sheetGo('myhist')"><span>💳</span>Money Received</button><button class="tile" onclick="sheetGo('accounts')"><span>🏦</span>Payment Accounts</button>`)};
+
+// --- Staff Home: apne paise account ke hisaab se + apni entries ---
+const _homePA=views.home;views.home=()=>{_homePA();if(isOwner())return;const t=today(),arr=moneyIn(t,t).filter(e=>isMine(e.o));const by=groupSum(arr,accOf);
+ const card=`<div class="card"><h2>💳 Where my money went today</h2>${by.map(([k,v])=>`<div class="item"><span>${esc(k)}</span><b>${rs(v)}</b></div>`).join('')||'<p class="muted">Nothing received yet today</p>'}<button class="btn sec full" onclick="go('myhist')">🧾 My full history ›</button></div>`;
+ const cards=$('main').querySelectorAll('.card');if(cards[0])cards[0].insertAdjacentHTML('afterend',card)};
+// --- Apna username khud badlo (Irum 10 Dec): staff Home aur malik Settings mein ---
+function unCard(){if(!cloudOn()||HUB.demo||!HUB.ctx)return'';return`<div class="card"><h2>👤 Change my username</h2><p class="muted">Now: <b>${esc(HUB.ctx.username||'')}</b>. Small English letters, numbers, . _ -</p><input id="un_new" autocapitalize="none" spellcheck="false" placeholder="New username"><button class="btn" onclick="unChange()">Change username</button></div>`}
+async function unChange(){const u=val('un_new').toLowerCase();if(!/^[a-z0-9][a-z0-9._-]{2,29}$/.test(u))return alert('Username: 3 to 30 small English letters, numbers, . _ -');if(!navigator.onLine)return alert('Internet is needed');
+ try{await cloudSync(true)}catch(e){}
+ const{data,error}=await CL.sb.functions.invoke('hub-admin',{body:{action:'change_username',username:u}});let m=data&&data.error;if(error){m=error.message;try{m=(await error.context.json()).error||m}catch(_){}}
+ if(m)return alert(m);try{await CL.sb.auth.refreshSession()}catch(e){}HUB.ctx.username=data.username;lsSet(CTX_KEY_HUB,HUB.ctx);lsSet(WHO_KEY_HUB,HUB.ctx.business.id+':'+role+':'+data.username);alert('Username changed to: '+data.username+'. Use it next time you log in.');render()}
+{const _h=views.home;views.home=()=>{_h();if(!isOwner())$('main').insertAdjacentHTML('beforeend',unCard())}}
+{const _s=views.settings;views.settings=()=>{_s();$('main').insertAdjacentHTML('beforeend',unCard())}}
+// --- Malik khud staff banaye (Irum 10 Dec): max 2 chalu staff, hub-admin se ---
+async function hubFn(body){const{data,error}=await CL.sb.functions.invoke('hub-admin',{body});let m=data&&data.error;if(error){m=error.message;try{m=(await error.context.json()).error||m}catch(_){}}if(m)throw new Error(m);return data}
+cloudStaffView=async function(){
+ $('main').innerHTML=`<div class="card"><h2>🧑‍💼 Add staff</h2><p class="muted">You can have up to 2 staff. Staff log in with the <b>Salesman</b> card.</p><label>Name</label><input id="sf_n" placeholder="e.g. Ahmed"><div class="row"><div><label>Username</label><input id="sf_u" autocapitalize="none" spellcheck="false" placeholder="e.g. ahmed"></div><div><label>Password (6 or more)</label><input id="sf_pw"></div></div><button class="btn" id="sf_go" onclick="staffAdd()">+ Add staff</button></div><div class="card"><h2>My staff</h2><div id="sf_list"><p class="muted">⏳</p></div></div>`;
+ if(HUB.demo){$('sf_list').innerHTML='<p class="muted">Demo account: staff cannot be added in the demo.</p>';return}
+ if(!navigator.onLine){$('sf_list').innerHTML='<p class="muted">Internet is needed</p>';return}
+ try{const{members}=await hubFn({action:'list_staff'});const st=members.filter(m=>m.role==='staff');
+  $('sf_list').innerHTML=st.map(x=>`<div class="item"><div><b>${esc(x.full_name||x.username)}</b> <span class="pill ${x.is_active?'p-ok':'p-late'}">${x.is_active?'Active':'Off'}</span><br><span class="muted">Username: <b>${esc(x.username)}</b></span></div><div style="display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end"><button class="btn sec sm" onclick="staffUn('${x.user_id}')">Username</button><button class="btn sec sm" onclick="staffPw('${x.user_id}')">Password</button><button class="btn ${x.is_active?'red':''} sm" onclick="staffOn('${x.user_id}',${!x.is_active})">${x.is_active?'Turn off':'Turn on'}</button></div></div>`).join('')||'<p class="muted">No staff yet</p>'}
+ catch(e){$('sf_list').innerHTML='<p class="muted">'+esc(e.message)+'</p>'}};
+async function staffAdd(){const n=val('sf_n'),u=val('sf_u').toLowerCase(),pw=val('sf_pw');if(!n||!u||!pw)return alert('Name, username and password are required');if(!/^[a-z0-9][a-z0-9._-]{2,29}$/.test(u))return alert('Username: 3 to 30 small English letters, numbers, . _ -');if(pw.length<6)return alert('Password must be at least 6');
+ const b=$('sf_go');b.disabled=true;try{await hubFn({action:'create_user',role:'staff',full_name:n,username:u,password:pw});alert('Staff added. Username: '+u+'  Password: '+pw);cloudStaffView()}catch(e){alert(e.message);b.disabled=false}}
+async function staffPw(id){const p=prompt('New password (6 or more)');if(!p)return;if(p.length<6)return alert('At least 6');try{await hubFn({action:'reset_password',user_id:id,password:p});toast('Password changed')}catch(e){alert(e.message)}}
+async function staffUn(id){const u=(prompt('New username (small English letters, numbers, . _ -)')||'').trim().toLowerCase();if(!u)return;try{const r=await hubFn({action:'change_username',user_id:id,username:u});toast('Username: '+r.username);cloudStaffView()}catch(e){alert(e.message)}}
+async function staffOn(id,on){if(!on&&!confirm('Turn off this staff login? Old records stay safe.'))return;try{await hubFn({action:'set_active',user_id:id,active:on});cloudStaffView()}catch(e){alert(e.message)}}
+// Malik Reports: account ke hisaab se
+const _repPA=views.reports;views.reports=()=>{_repPA();const ym=val('r_m')||today().slice(0,7);const[y,m]=ym.split('-').map(Number);const last=ymd(new Date(y,m,0));
+ const arr=moneyIn(ym+'-01',last),tArr=moneyIn(today(),today());const by=groupSum(arr,accOf),bt={};groupSum(tArr,accOf).forEach(([k,v])=>bt[k]=v);
+ const h=[...$('main').querySelectorAll('.card h2')].find(x=>/Kis ne kitna liya|Who collected/.test(x.textContent));
+ const html=`<div class="card"><h2>💳 Money by account</h2><table><tr><th></th><th>Today</th><th>This month</th></tr>${by.map(([k,v])=>`<tr><td>${esc(k)}</td><td>${rs(bt[k]||0)}</td><td><b>${rs(v)}</b></td></tr>`).join('')||'<tr><td colspan=3 class="muted">None</td></tr>'}</table><button class="btn sec" onclick="go('myhist')">See every entry ›</button></div>`;
+ if(h)h.parentElement.insertAdjacentHTML('afterend',html);else $('main').insertAdjacentHTML('beforeend',html)};
+</script>
+<script>
 /* Back button (Irum, 7 Dec): app se bahar na nikle. Pehle khula popup/menu band, phir pichhla/Home page, aakhir mein Qureshi Software Hub home */
 (function(){
   function step(){
+    if(document.querySelector(".pt-f")){portalCards();return true}
+    if(window.__invPortal){var mm=$("modal");if(mm&&mm.classList.contains("show"))closeM();return true}
+    if(window.__msCust){return window.__msCust.back()}
     var m=$("modal");if(m&&m.classList.contains("show")){closeM();return true}
     if(role&&tab!=="home"){go("home");return true}
     return false;
@@ -1428,9 +1785,7 @@ hubBoot().catch(e=>{console.error(e);hubMsg('Masla aa gaya',String(e.message||e)
   addEventListener("popstate",function(){
     var done=false;try{done=step()}catch(e){}
     if(done){guard();return}
-    var r="";try{r=document.referrer?new URL(document.referrer):""}catch(e){}
-    if(r&&r.origin===location.origin&&(r.pathname==="/"||r.pathname==="/index.html"))history.back();
-    else location.replace("../");
+    guard(); // Irum 10 Dec: Home par Back se app se bahar/logout nahi, yahin rahe
   });
 })();
 </script>

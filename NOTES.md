@@ -43,7 +43,10 @@ jw Jewellers · ms Mobile Shop & Installment ("Mobile Shop Module") · kh My Acc
 - Demo account: sample data sirf phone par, online kuch save nahi.
 - Feature switch: `hide_accessories` (accessories chhupao).
 - Abhi nahi: investor login, dukan ki website, customer photos online (abhi sirf phone mein).
-- Purana live client (mobile-shops repo + "Mobile Shop" Supabase) ko haath nahi lagaya. Data migration baad mein, Irum ki ijazat se.
+- Purana live client (mobile-shops repo + "Mobile Shop" Supabase) ko haath nahi lagaya (sirf parha).
+- 10 Dec: purane client "Easy Instalment" ka data (Irum ki ijazat) naye business 745d6203-... mein copy (SQL se, repo mein nahi kyunke client ka data hai). ms_shops settings mein purane webItems (website catalog) nahi laaye.
+- 10 Dec: 4 panel login (Admin, Customer, Investor, Salesman) `ms/` ke andar hi (portalView): bina login ms khule to ye screen, Hub login par nahi bhejta. Admin card = owner/super admin, Salesman card = staff. Customer/Investor abhi "coming soon" (un ki alag threads). Logout ke baad wapas yahi screen; dukan ka naam `qsh_ms_shopname` se upar dikhta hai.
+- 10 Dec: Customer panel (`ms/customer.js`, SQL 016, edge fn `ms-customer-signup`). Customer apna login khud banata hai: mobile + CNIC dono dukan ke record se milne chahiye (13 hindse), phir password. Login email `c<mobile>@users.qureshibrothers.digital`. Customer hub_members mein NAHI (is liye ms_* tables seedhi nahi parh sakta); `ms_customer_logins` (user_id, business_id, customer_id) + RPC `ms_customer_panel()` sirf apni qisten, ada, baqaya, schedule, payments (cost kabhi nahi). Password bhoolay to wahi form (mobile+CNIC) naya password rakhta hai. Ghalat koshishen `ms_customer_login_attempts` (8/ghanta ek number, 200 sab). Demo business ke customers ka login nahi banta.
 
 ### jw: Jewellers (folder `jewellers/`, tables `jewellers_*`)
 - Irum ka faisla: naam poore likhne hain (jw_ nahi). hub module code `jw` hi hai; hub_modules.table_prefix = 'jewellers_'.
@@ -110,6 +113,7 @@ jw Jewellers · ms Mobile Shop & Installment ("Mobile Shop Module") · kh My Acc
 - Module kholne ka waqt: Hub Home se module kholne par RPC `hub_module_opened` -> table `hub_module_usage` (login + module, last_open_at, open_count).
 - `module-admin.js`: Super Admin jab koi module khole to: Clients, aaj/hafte istemal, 7 din demo; har client: aakhri dafa app kholi, aakhri entry, kul entries, logins. Client ka asal data nahi dikhta. Super Admin panel > Modules mein "App ka Admin kholo" button.
 - SQL: supabase/014_module_admin_and_demo.sql.
+- v1.22 (10 Dec): Super Admin Dashboard par sab se upar "Apps ka Admin" buttons. Module (ya us ki APK) bina login khule to `../?m=<code>` par jata hai; login ke baad wapas usi module mein (qureshi ho to us module ka Admin page). Naye module mein bhi no-session redirect `../?m=<code>`.
 
 ## Accounts
 - Edge function `hub-admin`: create_user, reset_password, set_active, list_staff. Super admin sab; malik sirf apna staff.
@@ -159,3 +163,4 @@ index.html, style.css, app.js, config.json, sw.js, manifest.json, supabase.min.j
 - Zaban: English default, Roman Urdu (localStorage `qsh_bk_lang`). ☰ left, Language + Logout right, Back guard.
 - Demo (business.demo): namoona data sirf phone par (localStorage `qsh_bk_demo_db`). Trial asli online.
 - Baaqi: Shehbaz Autos ka purana data laana (purane Supabase ki sirf parhne ki rasai chahiye).
+- 10 Dec: Staff panel + Payment accounts (ms/index.html, alag `<script>` block "Staff panel + Payment accounts"). Malik: Menu → Payment Accounts (Cash/EasyPaisa/JazzCash/Bank/Other, title, number; ms_shops.settings.payAccounts), Money Received (har entry: account + staff, period/staff filter), Reports mein "Money by account". Qist wasooli, cash sale aur qist advance par "Payment received in (account)" chunna (entry par acc:{id,label}, byU = login). Staff: Home par "Where my money went today", Menu → My History (sirf apni entries). DB migration nahi lagi.

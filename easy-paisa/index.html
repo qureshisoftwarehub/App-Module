@@ -881,7 +881,7 @@ async function hubBoot(){
   const en=LANG==='en';const L=(r,e)=>en||LANG==='ur'?e:r;
   if(!(await initSb()))return hubMsg(L('Internet check karein','Check your internet'),L('App ki setting load nahi hui. Internet on kar ke dobara kholein.','App settings did not load. Turn on internet and open again.'),true);
   const {data:ss}=await sb.auth.getSession();
-  if(!ss||!ss.session)return location.replace('../');
+  if(!ss||!ss.session)return location.replace('../?m=pt');
   const uid=ss.session.user.id,ck='qsh_easy_paisa_ctx_'+uid;
   let ctx=null;
   try{const {data,error}=await sb.rpc('hub_my_context');if(!error&&data){ctx=data;lsS(ck,data)}}catch(e){}
@@ -915,8 +915,7 @@ addEventListener('popstate',()=>{
   if($('drawer').classList.contains('show')){menu(false);armBack();return}
   const op=document.querySelector('.ovl.show');if(op){op.classList.remove('show');armBack();return}
   const cur=document.querySelector('.page.show');if(cur&&cur.id!=='p-home'){go('p-home');armBack();return}
-  let r='';try{r=document.referrer?new URL(document.referrer):''}catch(e){}
-  if(r&&r.origin===location.origin&&(r.pathname==='/'||r.pathname==='/index.html'))history.back();else location.replace('../')});
+  armBack()}); // Irum 10 Dec: Home par Back se app se bahar/logout nahi, yahin rahe
 
 function go(p){document.querySelectorAll('.page').forEach(s=>s.classList.toggle('show',s.id===p));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('act',b.dataset.p===p));if(p==='p-old'){renderOld();applyLang($('oldList'))}if(p==='p-today'||p==='p-bank'||p==='p-home')renderToday();if(p==='p-cash'||p==='p-home')renderCash();if(p==='p-inv')renderInv();if(p==='p-sum')renderSum();scrollTo(0,0)}
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));

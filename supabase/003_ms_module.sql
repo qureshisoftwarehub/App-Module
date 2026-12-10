@@ -123,19 +123,28 @@ create index on public.ms_payments(customer_id); create index on public.ms_plans
 create index on public.ms_dealer_tx(dealer_id); create index on public.ms_investor_tx(investor_id);
 
 -- Mazboot rishta: plan/payment ka customer usi business ka ho (doosre client ki id na lag sake)
+-- 10 Dec 2026 fix (migration ms_same_business_fix): plpgsql "and" short-circuit nahi karta,
+-- is liye har table ka check alag IF mein (pehle ms_plans insert par "new has no field plan_id" aata tha)
 create or replace function public.ms_same_business() returns trigger
 language plpgsql security definer set search_path = '' as $$
 begin
-  if tg_table_name in ('ms_plans','ms_payments') and not exists (select 1 from public.ms_customers c where c.id = new.customer_id and c.business_id = new.business_id) then
-    raise exception 'customer doosre business ka hai'; end if;
-  if tg_table_name = 'ms_payments' and not exists (select 1 from public.ms_plans p where p.id = new.plan_id and p.business_id = new.business_id) then
-    raise exception 'plan doosre business ka hai'; end if;
-  if tg_table_name = 'ms_plans' and new.product_id is not null and not exists (select 1 from public.ms_products p where p.id = new.product_id and p.business_id = new.business_id) then
-    new.product_id := null; end if;
-  if tg_table_name = 'ms_dealer_tx' and not exists (select 1 from public.ms_dealers d where d.id = new.dealer_id and d.business_id = new.business_id) then
-    raise exception 'dealer doosre business ka hai'; end if;
-  if tg_table_name = 'ms_investor_tx' and not exists (select 1 from public.ms_investors i where i.id = new.investor_id and i.business_id = new.business_id) then
-    raise exception 'investor doosre business ka hai'; end if;
+  if tg_table_name = 'ms_plans' then
+    if not exists (select 1 from public.ms_customers c where c.id = new.customer_id and c.business_id = new.business_id) then
+      raise exception 'customer doosre business ka hai'; end if;
+    if new.product_id is not null and not exists (select 1 from public.ms_products p where p.id = new.product_id and p.business_id = new.business_id) then
+      new.product_id := null; end if;
+  elsif tg_table_name = 'ms_payments' then
+    if not exists (select 1 from public.ms_customers c where c.id = new.customer_id and c.business_id = new.business_id) then
+      raise exception 'customer doosre business ka hai'; end if;
+    if not exists (select 1 from public.ms_plans p where p.id = new.plan_id and p.business_id = new.business_id) then
+      raise exception 'plan doosre business ka hai'; end if;
+  elsif tg_table_name = 'ms_dealer_tx' then
+    if not exists (select 1 from public.ms_dealers d where d.id = new.dealer_id and d.business_id = new.business_id) then
+      raise exception 'dealer doosre business ka hai'; end if;
+  elsif tg_table_name = 'ms_investor_tx' then
+    if not exists (select 1 from public.ms_investors i where i.id = new.investor_id and i.business_id = new.business_id) then
+      raise exception 'investor doosre business ka hai'; end if;
+  end if;
   return new;
 end $$;
 create trigger ms_plans_chk before insert or update on public.ms_plans for each row execute function public.ms_same_business();
@@ -185,3 +194,7 @@ group by i.id;
 revoke all on public.ms_investor_summary from anon;
 
 update public.hub_modules set app_url = 'ms/' where code = 'ms';
+
+-- 10 Dec 2026 fix (migration ms_products_show_in_catalog): app ye column bhejti thi, table mein nahi tha,
+-- is liye stock (ms_products) kabhi online save nahi hota tha (400 error).
+alter table public.ms_products add column if not exists show_in_catalog boolean not null default false;

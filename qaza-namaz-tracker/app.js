@@ -210,7 +210,7 @@ async function start() {
   if (!mc || !mc.url || !mc.key || !window.supabase) return hubMsg(L("Check internet", "Internet check karein"), L("App settings did not load. Turn on the internet and open again.", "App ki setting load nahi hui. Internet on kar ke dobara kholein."), [[L("Try again", "Dobara koshish"), () => location.reload()]]);
   sb = window.supabase.createClient(mc.url, mc.key, { auth: { persistSession: true, autoRefreshToken: true } });
   const { data: ss } = await sb.auth.getSession();
-  if (!ss || !ss.session) return location.replace("../");
+  if (!ss || !ss.session) return location.replace("../?m=qn");
   let ctx = null;
   if (navigator.onLine) { const { data, error } = await sb.rpc("hub_my_context"); if (!error && data) { ctx = data; lsSet(CTX_KEY, ctx); } }
   if (!ctx) ctx = lsGet(CTX_KEY, null);
@@ -704,10 +704,8 @@ document.querySelectorAll("[data-go-app]").forEach((b) => b.addEventListener("cl
   window.addEventListener("popstate", () => {
     let done = false; try { done = step(); } catch { /* */ }
     if (done) { guard(); return; }
-    let r = null; try { r = document.referrer ? new URL(document.referrer) : null; } catch { /* */ }
     flushAll();
-    if (r && r.origin === location.origin && (r.pathname === "/" || r.pathname === "/index.html")) history.back();
-    else location.replace("../");
+    guard(); // Irum 10 Dec: Home par Back se app se bahar/logout nahi, yahin rahe
   });
 }
 

@@ -1045,7 +1045,7 @@ async function hubBoot(){
   if(!mc||!mc.url||!mc.key||!window.supabase)return hubMsg("Internet check karein","App ki setting load nahi hui. Internet on kar ke dobara kholein.");
   CL.sb=window.supabase.createClient(mc.url,mc.key,{auth:{persistSession:true,autoRefreshToken:true}});
   const{data:ss}=await CL.sb.auth.getSession();
-  if(!ss||!ss.session)return location.replace("../");
+  if(!ss||!ss.session)return location.replace("../?m=jw");
   let ctx=null;
   if(navigator.onLine){const{data,error}=await CL.sb.rpc("hub_my_context");if(!error&&data){ctx=data;lsSet(CTX_KEY,ctx)}}
   if(!ctx)ctx=lsGet(CTX_KEY,null);
@@ -1095,9 +1095,7 @@ hubBoot().catch(e=>{console.error(e);hubMsg("Masla aa gaya",String(e.message||e)
   addEventListener("popstate",function(){
     var done=false;try{done=step()}catch(e){}
     if(done){guard();return}
-    var r="";try{r=document.referrer?new URL(document.referrer):""}catch(e){}
-    if(r&&r.origin===location.origin&&(r.pathname==="/"||r.pathname==="/index.html"))history.back();
-    else location.replace("../");
+    guard(); // Irum 10 Dec: Home par Back se app se bahar/logout nahi, yahin rahe
   });
 })();
 </script>

@@ -210,7 +210,7 @@ async function start() {
   if (!mc || !mc.url || !mc.key || !window.supabase) return hubMsg(L("Check internet", "Internet check karein"), L("App settings did not load. Turn on the internet and open again.", "App ki setting load nahi hui. Internet on kar ke dobara kholein."), [[L("Try again", "Dobara koshish"), () => location.reload()]]);
   sb = window.supabase.createClient(mc.url, mc.key, { auth: { persistSession: true, autoRefreshToken: true } });
   const { data: ss } = await sb.auth.getSession();
-  if (!ss || !ss.session) return location.replace("../");
+  if (!ss || !ss.session) return location.replace("../?m=qn");
   let ctx = null;
   if (navigator.onLine) { const { data, error } = await sb.rpc("hub_my_context"); if (!error && data) { ctx = data; lsSet(CTX_KEY, ctx); } }
   if (!ctx) ctx = lsGet(CTX_KEY, null);

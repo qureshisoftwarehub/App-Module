@@ -110,6 +110,7 @@ jw Jewellers · ms Mobile Shop & Installment ("Mobile Shop Module") · kh My Acc
 - Module kholne ka waqt: Hub Home se module kholne par RPC `hub_module_opened` -> table `hub_module_usage` (login + module, last_open_at, open_count).
 - `module-admin.js`: Super Admin jab koi module khole to: Clients, aaj/hafte istemal, 7 din demo; har client: aakhri dafa app kholi, aakhri entry, kul entries, logins. Client ka asal data nahi dikhta. Super Admin panel > Modules mein "App ka Admin kholo" button.
 - SQL: supabase/014_module_admin_and_demo.sql.
+- v1.22 (10 Dec): Super Admin Dashboard par sab se upar "Apps ka Admin" buttons. Module (ya us ki APK) bina login khule to `../?m=<code>` par jata hai; login ke baad wapas usi module mein (qureshi ho to us module ka Admin page). Naye module mein bhi no-session redirect `../?m=<code>`.
 
 ## Accounts
 - Edge function `hub-admin`: create_user, reset_password, set_active, list_staff. Super admin sab; malik sirf apna staff.

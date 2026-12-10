@@ -124,6 +124,47 @@ Deno.serve(async (req) => {
     return json({ ok: true, username });
   }
 
+  if (action === "investor_login" || action === "investor_login_active") {
+    // Mobile Shop: malik apne investor ka login banaye / password badle / band-chalu kare.
+    // Investor hub_members mein nahi hota (is liye dukan ka koi data RLS se nahi parh sakta), sirf ms_investor_me se apna hisaab.
+    const invId = String(body.investor_id || "");
+    const { data: inv } = await admin.from("ms_investors").select("id, business_id, name, user_id, login_name").eq("id", invId).maybeSingle();
+    if (!inv) return json({ error: "Investor not found" }, 400);
+    if (!isSuper && !(isOwner && myMem!.business_id === inv.business_id)) return json({ error: "Not allowed" }, 403);
+    if (!isSuper) {
+      const { data: myBiz } = await admin.from("hub_businesses").select("is_demo").eq("id", inv.business_id).maybeSingle();
+      if (myBiz?.is_demo) return json({ error: "This is a demo account. Logins and passwords cannot be changed in the demo." }, 403);
+    }
+    if (action === "investor_login_active") {
+      const { error } = await admin.from("ms_investors").update({ login_active: !!body.active }).eq("id", invId);
+      if (error) return json({ error: error.message }, 400);
+      return json({ ok: true });
+    }
+    const username = String(body.username || inv.login_name || "").trim().toLowerCase();
+    const password = String(body.password || "");
+    if (!USERNAME_RE.test(username)) return json({ error: "Username 3-30 characters: small English letters, numbers, . _ -" }, 400);
+    if (password.length < 6) return json({ error: "Password must be at least 6 characters" }, 400);
+    const { data: t1 } = await admin.from("hub_members").select("user_id").eq("username", username).maybeSingle();
+    const { data: t2 } = await admin.from("ms_investors").select("id").eq("login_name", username).neq("id", invId).maybeSingle();
+    if ((t1 && t1.user_id !== inv.user_id) || t2) return json({ error: "This username is already taken" }, 409);
+    const email = `${username}@${EMAIL_DOMAIN}`;
+    if (inv.user_id) {
+      const { error } = await admin.auth.admin.updateUserById(inv.user_id, { email, email_confirm: true, password });
+      if (error) return json({ error: /already/i.test(error.message) ? "This username is already taken" : error.message }, 400);
+    } else {
+      const { data: created, error } = await admin.auth.admin.createUser({
+        email, password, email_confirm: true,
+        user_metadata: { full_name: inv.name, username, ms_investor: true },
+      });
+      if (error || !created.user) return json({ error: /already/i.test(error?.message || "") ? "This username is already taken" : (error?.message || "Login could not be created") }, 400);
+      const { error: uErr } = await admin.from("ms_investors").update({ user_id: created.user.id }).eq("id", invId);
+      if (uErr) { await admin.auth.admin.deleteUser(created.user.id); return json({ error: uErr.message }, 400); }
+    }
+    const { error: lErr } = await admin.from("ms_investors").update({ login_name: username, login_active: true }).eq("id", invId);
+    if (lErr) return json({ error: lErr.message }, 400);
+    return json({ ok: true, username });
+  }
+
   if (action === "delete_trial") {
     // Sirf demo (is_trial) business ka saara data aur us ke logins mitao
     if (!isSuper) return json({ error: "Not allowed" }, 403);

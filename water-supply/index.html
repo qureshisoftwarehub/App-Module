@@ -1571,9 +1571,7 @@ window.addEventListener("popstate", () => {
   if (ORDER_TOK) return;
   if ($("#sheet").innerHTML){ $("#sheet").innerHTML = ""; armBack(); return; }
   if (S.me && S.tab !== "aaj"){ S.tab = "aaj"; render(); window.scrollTo(0, 0); armBack(); return; }
-  let r = ""; try { r = document.referrer ? new URL(document.referrer) : ""; } catch(_){}
-  if (r && r.origin === location.origin && (r.pathname === "/" || r.pathname === "/index.html")) history.back();
-  else location.replace("../");
+  armBack(); // Irum 10 Dec: Home par Back se app se bahar/logout nahi, yahin rahe
 });
 
 /* PIN bhool gaye: platform ka password likh kar PIN hatayein */

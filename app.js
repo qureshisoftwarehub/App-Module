@@ -73,6 +73,8 @@ async function boot() {
   const { data } = await sb.auth.getSession();
   // Module (ya us ki APK) se login par aaye: login ke baad wapas usi module mein (Super Admin: us ka Admin page)
   const qm = new URLSearchParams(location.search).get('m');
+  // Mobile Shop (ya us ki APK) bina login: 4 card wali login screen ms/ ke andar (Irum 10 Dec)
+  if (qm === 'ms' && !data.session) { location.replace('ms/'); return; }
   if (qm) history.replaceState(null, '', location.pathname);
   if (!data.session) {
     let fromMod = qm;

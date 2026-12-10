@@ -1359,7 +1359,7 @@ cloudLogout=async function(){
   if(!HUB.demo&&cloudDiffCount()>0&&!confirm('Kuch tabdeeliyan abhi online nahi gayin. Logout karne se wo mit jayengi. Phir bhi logout?'))return;
   try{await CL.sb?.auth.signOut({scope:'local'})}catch(e){}
   try{localStorage.removeItem(KEY)}catch(e){}lsSet(CK.snap,null);lsSet(WHO_KEY_HUB,null);lsSet(CTX_KEY_HUB,null);
-  location.replace(location.pathname);
+  location.replace('../');
 };
 // Photos abhi sirf phone mein (online photo folder baad mein)
 photoFlush=async function(){};photoFromCloud=async function(){return null};
@@ -1453,7 +1453,7 @@ async function hubBoot(){
   if(navigator.onLine){const{data,error}=await CL.sb.rpc('hub_my_context');if(!error&&data){ctx=data;lsSet(CTX_KEY_HUB,ctx)}}
   if(!ctx)ctx=lsGet(CTX_KEY_HUB,null);
   if(!ctx)return hubMsg('Internet check karein','Pehli dafa kholne ke liye internet zaroori hai.');
-  if(ctx.super_admin)return import('../module-admin.js').then(m=>m.show(CL.sb,'ms')).catch(e=>alert('Admin page did not open: '+e.message));
+  if(ctx.super_admin){HUB.stop=true;return import('../module-admin.js').then(m=>m.show(CL.sb,'ms')).catch(e=>alert('Admin page did not open: '+e.message))}
   if(ctx.no_account||!ctx.business)return invPortalBoot();
   const m=(ctx.modules||[]).find(x=>x.code==='ms');
   if(!ctx.business.active||ctx.member_active===false)return hubMsg('Account band hai','Aap ka account abhi band hai. Qureshi Software Hub se rabta karein.');
@@ -1607,9 +1607,7 @@ hubBoot().catch(e=>{console.error(e);hubMsg('Masla aa gaya',String(e.message||e)
   addEventListener("popstate",function(){
     var done=false;try{done=step()}catch(e){}
     if(done){guard();return}
-    var r="";try{r=document.referrer?new URL(document.referrer):""}catch(e){}
-    if(r&&r.origin===location.origin&&(r.pathname==="/"||r.pathname==="/index.html"))history.back();
-    else location.replace("../");
+    guard(); // Irum 10 Dec: Home par Back se app se bahar/logout nahi, yahin rahe
   });
 })();
 </script>

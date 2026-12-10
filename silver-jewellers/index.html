@@ -599,8 +599,7 @@ addEventListener('popstate',()=>{
   const op=document.querySelector('.ovl.show');if(op){op.classList.remove('show');armBack();return}
   if($('drawer').classList.contains('show')){menu(false);armBack();return}
   const cur=document.querySelector('.page.show');if(cur&&cur.id!=='p-home'){go('p-home');armBack();return}
-  let r='';try{r=document.referrer?new URL(document.referrer):''}catch(e){}
-  if(r&&r.origin===location.origin&&(r.pathname==='/'||r.pathname==='/index.html'))history.back();else location.replace('../')});
+  armBack()}); // Irum 10 Dec: Home par Back se app se bahar/logout nahi, yahin rahe
 
 /* =====================================================================
    STORE (grahak, bina login)

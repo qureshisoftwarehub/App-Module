@@ -704,10 +704,8 @@ document.querySelectorAll("[data-go-app]").forEach((b) => b.addEventListener("cl
   window.addEventListener("popstate", () => {
     let done = false; try { done = step(); } catch { /* */ }
     if (done) { guard(); return; }
-    let r = null; try { r = document.referrer ? new URL(document.referrer) : null; } catch { /* */ }
     flushAll();
-    if (r && r.origin === location.origin && (r.pathname === "/" || r.pathname === "/index.html")) history.back();
-    else location.replace("../");
+    guard(); // Irum 10 Dec: Home par Back se app se bahar/logout nahi, yahin rahe
   });
 }
 

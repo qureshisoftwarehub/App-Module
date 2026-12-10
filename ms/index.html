@@ -1360,7 +1360,7 @@ cloudLogout=async function(){
   if(!HUB.demo&&cloudDiffCount()>0&&!confirm('Kuch tabdeeliyan abhi online nahi gayin. Logout karne se wo mit jayengi. Phir bhi logout?'))return;
   try{await CL.sb?.auth.signOut({scope:'local'})}catch(e){}
   try{localStorage.removeItem(KEY)}catch(e){}lsSet(CK.snap,null);lsSet(WHO_KEY_HUB,null);lsSet(CTX_KEY_HUB,null);
-  location.replace('../');
+  location.replace(location.pathname); // Irum 10 Dec: Mobile Shop logout -> 4 card login
 };
 // Photos abhi sirf phone mein (online photo folder baad mein)
 photoFlush=async function(){};photoFromCloud=async function(){return null};

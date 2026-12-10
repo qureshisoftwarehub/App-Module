@@ -276,7 +276,8 @@ function homeData(){const t=today();const active=db.plans.filter(p=>remaining(p)
 views.home=()=>{
   const h=homeData();
   const coll=h.pays.reduce((a,o)=>a+o.x.amount+(o.x.fine||0),0),sale=h.sales.reduce((a,s)=>a+s.total,0);
-  const box=(k,label,v,col)=>`<button class="stat statbtn" onclick="homeOpen('${k}')"><span>${label}</span><b${col?` style="color:${col}"`:''}>${v}</b><i>Dekhein ›</i></button>`;
+  const SWAP={sale:'linear-gradient(135deg,#4f46e5,#6366f1)',msale:'linear-gradient(135deg,#ea580c,#f59e0b)'};// Irum 10 Dec: Qist OFF par rang ulte
+  const box=(k,label,v,col)=>`<button class="stat statbtn"${featOff('installments')&&SWAP[k]?` style="background:${SWAP[k]}"`:''} onclick="homeOpen('${k}')"><span>${label}</span><b${col?` style="color:${col}"`:''}>${v}</b><i>Dekhein ›</i></button>`;
   $('main').innerHTML=`<div class="card"><div class="stats">
    ${box('coll','Aaj ki wasooli',rs(coll))}${box('sale','Aaj ki cash sale',rs(sale))}${featOff('installments')?box('msale','Is mahine ki cash sale',rs(monthSale())):''}${box('due','Aaj due',h.due.length)}${box('late','Late customers',h.late.length)}</div></div>
    <div class="card"><div class="stats">

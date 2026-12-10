@@ -1407,7 +1407,8 @@ function portalCards(){
 }
 function portalForm(k){
   const c=PT_CARDS.find(x=>x[0]===k);
-  if(k==='customer'||k==='investor'){
+  if(k==='customer'){import('./customer.js').then(m=>m.form(CL.sb)).catch(e=>alert('Customer page did not open: '+e.message));return}
+  if(k==='investor'){
     $('pt-body').innerHTML=`<div class="pt-f"><h2><span class="pt-ic">${PT_IC[k]}</span>${c[1]}</h2><p class="pt-msg">The ${c[1].toLowerCase()} panel is coming soon. Please contact the shop for now.</p><button class="lnk" onclick="portalCards()">← Back</button></div>`;return}
   $('pt-body').innerHTML=`<form class="pt-f" id="pt-form"><h2><span class="pt-ic">${PT_IC[k]}</span>${c[1]} login</h2>
 <label for="pt-u">Username or mobile number</label><input id="pt-u" autocomplete="username" autocapitalize="none" spellcheck="false" required>
@@ -1452,7 +1453,7 @@ async function hubBoot(){
   if(!ctx)ctx=lsGet(CTX_KEY_HUB,null);
   if(!ctx)return hubMsg('Internet check karein','Pehli dafa kholne ke liye internet zaroori hai.');
   if(ctx.super_admin)return import('../module-admin.js').then(m=>m.show(CL.sb,'ms')).catch(e=>alert('Admin page did not open: '+e.message));
-  if(ctx.no_account||!ctx.business)return location.replace('../');
+  if(ctx.no_account||!ctx.business){HUB.stop=true;return import('./customer.js').then(m=>m.show(CL.sb)).catch(e=>hubMsg('Masla aa gaya',String(e.message||e),'<button class="btn full" onclick="location.reload()">Dobara koshish</button>'))}
   const m=(ctx.modules||[]).find(x=>x.code==='ms');
   if(!ctx.business.active||ctx.member_active===false)return hubMsg('Account band hai','Aap ka account abhi band hai. Qureshi Software Hub se rabta karein.');
   if(!m||m.status==='none')return hubMsg('Module nahi mila','Ye module lene ke liye Qureshi Software Hub se rabta karein.');
@@ -1487,6 +1488,7 @@ hubBoot().catch(e=>{console.error(e);hubMsg('Masla aa gaya',String(e.message||e)
 (function(){
   function step(){
     if(document.querySelector(".pt-f")){portalCards();return true}
+    if(window.__msCust){return window.__msCust.back()}
     var m=$("modal");if(m&&m.classList.contains("show")){closeM();return true}
     if(role&&tab!=="home"){go("home");return true}
     return false;

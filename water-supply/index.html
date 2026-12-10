@@ -424,7 +424,7 @@ async function boot(){
   S.loading = true; render();
   if (!(await initSb())) return hubMsg(L("Internet check karein","Check your internet"), L("App ki setting load nahi hui. Internet on kar ke dobara kholein.","App settings did not load. Turn on internet and open again."), true);
   const { data: ss } = await sb.auth.getSession();
-  if (!ss || !ss.session) return location.replace("../");
+  if (!ss || !ss.session) return location.replace("../?m=ws");
   let ctx = null;
   try { const { data, error } = await sb.rpc("hub_my_context"); if (!error && data) ctx = data; } catch(_){}
   if (!ctx) return hubMsg(L("Internet check karein","Check your internet"), L("Is app ke liye internet zaroori hai.","This app needs internet."), true);

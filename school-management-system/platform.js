@@ -158,7 +158,7 @@ async function start() {
   if (!mc || !mc.url || !mc.key || !window.supabase) return hubMsg('Internet check karein', 'App ki setting load nahi hui. Internet on kar ke dobara kholein.', [['Dobara koshish', 'location.reload()']]);
   const sb = HUB.sb = window.supabase.createClient(mc.url, mc.key, { auth: { persistSession: true, autoRefreshToken: true } });
   const { data: ss } = await sb.auth.getSession();
-  if (!ss || !ss.session) return location.replace('../');
+  if (!ss || !ss.session) return location.replace('../?m=sc');
   let ctx = null;
   if (navigator.onLine) { const { data, error } = await sb.rpc('hub_my_context'); if (!error && data) { ctx = data; lsS('qsh_sc_ctx', ctx); } }
   if (!ctx) ctx = lsJ('qsh_sc_ctx', null);

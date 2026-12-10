@@ -414,7 +414,7 @@ const DEF={rate:0,del:250,free:10000,gift:300,eng:800,fins:[{n:'Plain silver',c:
 async function hubBoot(){
   if(!(await initSb()))return showMsg('Check your internet','App settings did not load. Turn on internet and open again.',true);
   const {data:ss}=await sb.auth.getSession();
-  if(!ss||!ss.session)return location.replace('../');
+  if(!ss||!ss.session)return location.replace('../?m=ss');
   const uid=ss.session.user.id,ck='qsh_silver_jewellers_ctx_'+uid;
   let ctx=null;
   try{const {data,error}=await sb.rpc('hub_my_context');if(!error&&data){ctx=data;lsS(ck,data)}}catch(e){}

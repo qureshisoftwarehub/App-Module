@@ -1379,7 +1379,7 @@ async function hubBoot(){
   CL.cfg=mc;
   CL.sb=window.supabase.createClient(mc.url,mc.key,{auth:{persistSession:true,autoRefreshToken:true}});
   const{data:ss}=await CL.sb.auth.getSession();
-  if(!ss||!ss.session)return location.replace('../');
+  if(!ss||!ss.session)return location.replace('../?m=ms');
   let ctx=null;
   if(navigator.onLine){const{data,error}=await CL.sb.rpc('hub_my_context');if(!error&&data){ctx=data;lsSet(CTX_KEY_HUB,ctx)}}
   if(!ctx)ctx=lsGet(CTX_KEY_HUB,null);

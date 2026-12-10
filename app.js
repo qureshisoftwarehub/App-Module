@@ -1,6 +1,6 @@
 /* Qureshi Software Hub: Core app (login, client home, license lock, super admin) */
 {
-const VERSION = 'Version 1.21';
+const VERSION = 'Version 1.22';
 const EMAIL_DOMAIN = 'users.qureshibrothers.digital';
 const CFG_KEY = 'qsh_cfg_v1';
 const MOD_ICON = { jw:'JW', ms:'MS', kh:'MA', sc:'SC', ws:'WS', pt:'PT', ss:'SS', dc:'DC', qn:'QN', bk:'BK' };
@@ -71,6 +71,14 @@ async function boot() {
     closeDemo(); show('v-login'); $('#forgot-msg').textContent = 'This reset link has expired or was already used. Tap "Forgot password?" again.'; $('#forgot-msg').hidden = false; return;
   }
   const { data } = await sb.auth.getSession();
+  // Module (ya us ki APK) se login par aaye: login ke baad wapas usi module mein (Super Admin: us ka Admin page)
+  const qm = new URLSearchParams(location.search).get('m');
+  if (qm) history.replaceState(null, '', location.pathname);
+  if (!data.session) {
+    let fromMod = qm;
+    try { if (!fromMod && document.referrer) { const r = new URL(document.referrer); if (r.origin === location.origin) fromMod = (MOD_PATHS.find(x => r.pathname.includes('/' + x[1])) || [])[0]; } } catch {}
+    if (MOD_PATHS.some(x => x[0] === fromMod)) { pendingModule = fromMod; adminReturn = fromMod; }
+  }
   if (data.session) await enter(); else { let has = false; try { has = !!localStorage.getItem('qsh_has_account'); } catch {} closeDemo(); show('v-login'); }
 }
 
@@ -102,7 +110,8 @@ document.addEventListener('click', e => {
 });
 addEyes();
 // Login page ke module button: demo account se seedha wo module
-let pendingModule = null;
+let pendingModule = null, adminReturn = null;
+const MOD_PATHS = [['ms','ms/'],['jw','jewellers/'],['dc','death-committee/'],['qn','qaza-namaz-tracker/'],['kh','khata/'],['sc','school-management-system/'],['ws','water-supply/'],['pt','easy-paisa/'],['ss','silver-jewellers/'],['bk','bike-workshop/']];
 // Muft demo (7 din): naam, shop, mobile, password
 function openDemo(code) {
   openDemoState(); $('#signup-area').hidden = false; $('#demo-toggle').classList.add('open'); $('#demo-toggle').setAttribute('aria-expanded', 'true');
@@ -182,7 +191,11 @@ async function enter() {
   const { data, error } = await sb.rpc('hub_my_context');
   if (error) { lock('Something went wrong', 'Please try again. (' + error.message + ')'); return; }
   ctx = data;
-  if (ctx.super_admin) return openAdmin();
+  if (ctx.super_admin) {
+    const back = MOD_PATHS.find(x => x[0] === adminReturn); adminReturn = null; pendingModule = null;
+    if (back) { location.href = back[1]; return; }
+    return openAdmin();
+  }
   if (ctx.no_account) return lock('Account not found', 'This login is not linked to any business. Please contact Qureshi Software Hub.');
   if (!ctx.business.active || !ctx.member_active) return lock('Account is off', 'Your account is off right now. Please contact Qureshi Software Hub.');
   const mine = ctx.modules.filter(m => m.licensed);
@@ -308,10 +321,15 @@ function tab(t) {
   $$('[data-pane]').forEach(p => p.hidden = p.dataset.pane !== t);
   ({ dash: renderDash, clients: renderClients, client: renderClient, modules: renderModules, me: renderMe, users: renderUsers, trials: renderTrials })[t]();
 }
+$('#a-apps').addEventListener('click', e => { const b = e.target.closest('[data-aapp]'); if (!b) return; const m = A.mods.find(x => x.code === b.dataset.aapp); if (m?.app_url) location.href = m.app_url; });
 $('#a-tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) tab(b.dataset.tab); });
 async function refresh() { await loadAdmin(); tab(curTab); }
 
 function renderDash() {
+  $('#a-apps').innerHTML = A.mods.filter(m => m.app_url && m.is_available).map(m => {
+    const n = A.realLic.filter(l => l.module_code === m.code).length;
+    return modCard({ code: m.code, name: m.name, status: 'active' }, `<small>${n} client${n === 1 ? '' : 's'}</small>`).replace('data-mod=', 'data-aapp=');
+  }).join('');
   const st = A.realLic.map(licState);
   const n = k => st.filter(s => s.k === k).length;
   const stats = [[A.biz.filter(b => !b.is_trial).length, 'Clients'], [n('paid') + n('soon'), 'Chalte license'], [n('unpaid'), 'Fee baaqi'], [n('soon'), 'Jald khatam'], [n('off'), 'Band']];

@@ -1493,8 +1493,8 @@ hubBoot().catch(e=>{console.error(e);hubMsg('Masla aa gaya',String(e.message||e)
 const PA_TYPES={cash:'Cash',easypaisa:'EasyPaisa',jazzcash:'JazzCash',bank:'Bank account',other:'Other'};
 function paList(all){let a=(db&&db.settings&&db.settings.payAccounts)||[];if(!a.some(x=>x.type==='cash'))a=[{id:'cash',type:'cash',title:'Cash (in shop)',active:true},...a];return all?a:a.filter(x=>x.active!==false)}
 function paLabel(a){if(!a)return'';const t=a.type==='bank'?(a.bank||'Bank'):PA_TYPES[a.type]||'Other';return a.type==='cash'?(a.title||'Cash'):[t,a.title,a.number].filter(Boolean).join(' · ')}
-function meU(){return(HUB.ctx&&HUB.ctx.username)||staffId||''}
-function isMine(x){if(!x)return false;const u=meU();return x.byU?x.byU===u:x.by===whoName()}
+function meU(){if(!window._meId&&!window._meIdP&&window.CL&&CL.sb){window._meIdP=CL.sb.auth.getSession().then(r=>{window._meId=r.data?.session?.user?.id||''}).catch(()=>{})}return window._meId||(HUB.ctx&&HUB.ctx.username)||staffId||''}
+function isMine(x){if(!x)return false;if(x.byU)return x.byU===meU()||x.byU===(HUB.ctx&&HUB.ctx.username);return x.by===whoName()}
 function paSelect(id){let last='';try{last=localStorage.getItem('ms_lastacc')||''}catch(e){}const L=paList();if(!L.some(a=>a.id===last))last=L[0].id;
  return`<label>Payment received in (account) *</label><select id="${id}">${L.map(a=>`<option value="${esc(a.id)}" ${a.id===last?'selected':''}>${esc(paLabel(a))}</option>`).join('')}</select>`}
 function paRead(id){const v=val(id);const a=paList(true).find(x=>x.id===v)||paList()[0];try{localStorage.setItem('ms_lastacc',a.id)}catch(e){}return{id:a.id,label:paLabel(a)}}
@@ -1575,6 +1575,14 @@ const _moreMenuPA=moreMenu;moreMenu=function(){_moreMenuPA();if(!isOwner())retur
 const _homePA=views.home;views.home=()=>{_homePA();if(isOwner())return;const t=today(),arr=moneyIn(t,t).filter(e=>isMine(e.o));const by=groupSum(arr,accOf);
  const card=`<div class="card"><h2>💳 Where my money went today</h2>${by.map(([k,v])=>`<div class="item"><span>${esc(k)}</span><b>${rs(v)}</b></div>`).join('')||'<p class="muted">Nothing received yet today</p>'}<button class="btn sec full" onclick="go('myhist')">🧾 My full history ›</button></div>`;
  const cards=$('main').querySelectorAll('.card');if(cards[0])cards[0].insertAdjacentHTML('afterend',card)};
+// --- Apna username khud badlo (Irum 10 Dec): staff Home aur malik Settings mein ---
+function unCard(){if(!cloudOn()||HUB.demo||!HUB.ctx)return'';return`<div class="card"><h2>👤 Change my username</h2><p class="muted">Now: <b>${esc(HUB.ctx.username||'')}</b>. Small English letters, numbers, . _ -</p><input id="un_new" autocapitalize="none" spellcheck="false" placeholder="New username"><button class="btn" onclick="unChange()">Change username</button></div>`}
+async function unChange(){const u=val('un_new').toLowerCase();if(!/^[a-z0-9][a-z0-9._-]{2,29}$/.test(u))return alert('Username: 3 to 30 small English letters, numbers, . _ -');if(!navigator.onLine)return alert('Internet is needed');
+ try{await cloudSync(true)}catch(e){}
+ const{data,error}=await CL.sb.functions.invoke('hub-admin',{body:{action:'change_username',username:u}});let m=data&&data.error;if(error){m=error.message;try{m=(await error.context.json()).error||m}catch(_){}}
+ if(m)return alert(m);try{await CL.sb.auth.refreshSession()}catch(e){}HUB.ctx.username=data.username;lsSet(CTX_KEY_HUB,HUB.ctx);lsSet(WHO_KEY_HUB,HUB.ctx.business.id+':'+role+':'+data.username);alert('Username changed to: '+data.username+'. Use it next time you log in.');render()}
+{const _h=views.home;views.home=()=>{_h();if(!isOwner())$('main').insertAdjacentHTML('beforeend',unCard())}}
+{const _s=views.settings;views.settings=()=>{_s();$('main').insertAdjacentHTML('beforeend',unCard())}}
 // Malik Reports: account ke hisaab se
 const _repPA=views.reports;views.reports=()=>{_repPA();const ym=val('r_m')||today().slice(0,7);const[y,m]=ym.split('-').map(Number);const last=ymd(new Date(y,m,0));
  const arr=moneyIn(ym+'-01',last),tArr=moneyIn(today(),today());const by=groupSum(arr,accOf),bt={};groupSum(tArr,accOf).forEach(([k,v])=>bt[k]=v);

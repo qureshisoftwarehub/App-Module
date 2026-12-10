@@ -11,6 +11,8 @@ const json = (b: unknown, s = 200) =>
 
 const EMAIL_DOMAIN = "users.qureshibrothers.digital";
 const USERNAME_RE = /^[a-z0-9][a-z0-9._-]{2,29}$/;
+// Irum 10 Dec: malik khud zyada se zyada 2 chalu staff bana sakta hai (Super Admin par koi had nahi)
+const MAX_STAFF = 2;
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
@@ -63,6 +65,10 @@ Deno.serve(async (req) => {
     if (password.length < 6) return json({ error: "Password must be at least 6 characters" }, 400);
     const { data: biz } = await admin.from("hub_businesses").select("id").eq("id", businessId).maybeSingle();
     if (!biz) return json({ error: "Business not found" }, 400);
+    if (!isSuper && role === "staff") {
+      const { count } = await admin.from("hub_members").select("user_id", { count: "exact", head: true }).eq("business_id", businessId).eq("role", "staff").eq("is_active", true);
+      if ((count || 0) >= MAX_STAFF) return json({ error: `You can have up to ${MAX_STAFF} staff. Turn off an old staff login, or contact Qureshi Software Hub for more.` }, 400);
+    }
     const { data: taken } = await admin.from("hub_members").select("user_id").eq("username", username).maybeSingle();
     if (taken) return json({ error: "This username is already taken" }, 409);
 
@@ -95,6 +101,10 @@ Deno.serve(async (req) => {
     const userId = String(body.user_id || "");
     const active = !!body.active;
     if (!(await canManage(userId))) return json({ error: "Not allowed" }, 403);
+    if (!isSuper && active) {
+      const { count } = await admin.from("hub_members").select("user_id", { count: "exact", head: true }).eq("business_id", myMem!.business_id).eq("role", "staff").eq("is_active", true).neq("user_id", userId);
+      if ((count || 0) >= MAX_STAFF) return json({ error: `You can have up to ${MAX_STAFF} active staff. Turn off another staff login first.` }, 400);
+    }
     const { error } = await admin.from("hub_members").update({ is_active: active }).eq("user_id", userId);
     if (error) return json({ error: error.message }, 400);
     return json({ ok: true });

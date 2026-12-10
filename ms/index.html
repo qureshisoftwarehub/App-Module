@@ -1533,7 +1533,7 @@ views.investors=async()=>{
  lsSet(INV_CK(),(data||[]).map(x=>({id:x.id,code:x.code,name:x.name,share:+x.share,wallet:+x.wallet,active:x.active})));
  const T=k=>(data||[]).reduce((a,x)=>a+(+x[k]||0),0);
  $('iv_list').innerHTML=((data||[]).length?`<div class="stats"><div class="stat"><span>Total invested</span><b>${rs(T('invested'))}</b></div><div class="stat"><span>Balance left</span><b>${rs(T('wallet'))}</b></div><div class="stat"><span>Investors' profit</span><b>${rs(T('inv_profit'))}</b></div><div class="stat"><span>Shop profit</span><b>${rs(T('shop_profit'))}</b></div><div class="stat"><span>Profit to pay</span><b style="color:#dc2626">${rs(T('profit_due'))}</b></div></div>`:'')+
-  (data||[]).map(x=>`<div class="item" onclick="invDetail('${x.id}')" style="cursor:pointer${x.active?'':';opacity:.5'}"><div><span class="tag">${esc(x.code)}</span> <b>${esc(x.name)}</b><br><span class="muted">Invested ${rs(x.invested)} · balance ${rs(x.wallet)} · ${x.bought_n} mobiles · share ${+x.share}%</span></div><div style="text-align:right"><span class="muted">Profit to pay</span><br><b>${rs(x.profit_due)}</b></div></div>`).join('')||'<p class="muted">No investors yet</p>';
+  (data||[]).map(x=>`<div class="item" onclick="invDetail('${x.id}')" style="cursor:pointer${x.active?'':';opacity:.5'}"><div><span class="tag">${esc(x.code)}</span> <b>${esc(x.name)}</b>${x.active?'':' <span class="tag late">Closed</span>'}<br><span class="muted">Invested ${rs(x.invested)} · balance ${rs(x.wallet)} · ${x.bought_n} mobiles · share ${+x.share}%</span></div><div style="text-align:right"><span class="muted">Profit to pay</span><br><b>${rs(x.profit_due)}</b></div></div>`).join('')||'<p class="muted">No investors yet</p>';
 };
 async function invAdd(){const n=val('iv_n');if(!n)return alert('Enter investor name');const a=num('iv_a'),sh=$('iv_s').value===''?50:num('iv_s');if(sh<0||sh>100)return alert('Share must be 0 to 100 %');
  const{data,error}=await CL.sb.from('ms_investors').insert({business_id:shopId(),name:n,phone:val('iv_p')||null,cnic:val('iv_c')||null,profit_share:sh}).select('id,code').single();
@@ -1544,9 +1544,11 @@ const INV_ST={stock:'In stock',qist:'On instalments',cash:'Sold for cash',sold:'
 function invMobList(x){return(x.mobiles||[]).map(m=>`<div class="item"><div><b>${esc(m.name)}</b>${m.acc?` <span class="tag">${esc(m.acc)}</span>`:''}<br><span class="muted">${fmtD(m.added)} · cost ${rs(m.cost)} · ${INV_ST[m.st]||m.st}${m.st==='qist'?' · received '+rs(m.got)+' / '+rs(m.tot):''}</span></div>${m.my_profit!=null?`<div style="text-align:right"><span class="muted">Profit</span><br><b>${rs(m.my_profit)}</b></div>`:''}</div>`).join('')||'<p class="muted">No mobiles yet</p>'}
 async function invDetail(id){
  $('sheet').innerHTML='<p>⏳ Loading...</p>';$('modal').classList.add('show');
- const{data:x,error}=await CL.sb.rpc('ms_investor_detail',{p_inv:id});
+ const[{data:x,error},{data:row}]=await Promise.all([CL.sb.rpc('ms_investor_detail',{p_inv:id}),CL.sb.from('ms_investors').select('closed_on,close_note').eq('id',id).maybeSingle()]);
  if(error||!x)return $('sheet').innerHTML='<p>'+esc(error?error.message:'Not found')+'</p><button class="btn sec full" onclick="closeM()">Close</button>';
  $('sheet').innerHTML=`<h2>🤝 <span class="tag">${esc(x.code)}</span> ${esc(x.name)}</h2><p class="muted">${esc(x.phone||'')} ${x.cnic?'· CNIC '+esc(x.cnic):''}</p>
+ ${row&&row.closed_on?`<div class="card" style="background:#fef2f2;border:1px solid #fecaca"><b>🔒 Closed on ${fmtD(row.closed_on)}</b><br><span class="muted">${esc(row.close_note||'')}</span></div>`:''}
+ <div><button class="btn sec sm" onclick="invEdit('${id}')">✏️ Edit</button> ${row&&row.closed_on?`<button class="btn sec sm" onclick="invReopen('${id}')">🔓 Re-open</button>`:`<button class="btn sec sm" onclick="invClose('${id}')">🔒 Close investor</button>`} <button class="btn red sm" onclick="invDelete('${id}')">🗑 Delete</button></div>
  ${invStats(x)}
  <h3>Profit share</h3><div class="row"><div><label>Investor % of profit</label><input id="iv_sh" type="number" value="${+x.share}" min="0" max="100"></div><div><label>&nbsp;</label><button class="btn" onclick="invShare('${id}')">Save</button></div></div>
  <p class="muted">A new % applies to new instalment accounts; old accounts keep their %.</p>
@@ -1558,11 +1560,31 @@ async function invDetail(id){
  <button class="btn" onclick="invMakeLogin('${id}')">${x.has_login?'Change login / password':'Create login'}</button>${x.has_login?` <button class="btn ${x.login_active?'red':'sec'}" onclick="invLoginToggle('${id}',${!x.login_active})">${x.login_active?'Turn login off':'Turn login on'}</button>`:''}
  <h3>Mobiles (bought with this money)</h3>${invMobList(x)}
  <h3>History</h3>${(x.tx||[]).map(e=>`<div class="item" style="${e.cancelled?'opacity:.45;text-decoration:line-through':''}"><div><b>${INV_TYPES[e.type]||e.type}</b> · ${fmtD(e.date)}<br><span class="muted">${esc(e.note||'')}${e.cancelled?' · Cancelled':''}</span></div><div><b>${rs(e.amount)}</b> ${e.cancelled?'':`<button class="btn red sm" onclick="invCancel('${id}','${e.id}')">Cancel</button>`}</div></div>`).join('')||'<p class="muted">No entries yet</p>'}
- <button class="btn ${x.active?'red':'sec'}" onclick="invActive('${id}',${!x.active})">${x.active?'Disable investor':'Enable investor'}</button>
  <button class="btn sec full" onclick="closeM();views.investors()">Close</button>`;addEyes($('sheet'));
 }
 async function invShare(id){const v=num('iv_sh');if($('iv_sh').value===''||v<0||v>100)return alert('Enter 0 to 100');const{error}=await CL.sb.from('ms_investors').update({profit_share:v}).eq('id',id);if(error)return alert(error.message);toast('Saved');invRefresh();invDetail(id)}
 async function invActive(id,on){if(!on&&!confirm('Disable this investor? Old record stays safe; it will not show when adding new mobiles.'))return;const{error}=await CL.sb.from('ms_investors').update({active:on}).eq('id',id);if(error)return alert(error.message);invRefresh();invDetail(id)}
+function invEdit(id){const c=invCache().find(x=>x.id===id)||{};
+ CL.sb.from('ms_investors').select('name,phone,cnic,profit_share').eq('id',id).single().then(({data:I,error})=>{if(error)return alert(error.message);
+ $('sheet').innerHTML=`<h2>✏️ Edit investor</h2><label>Name</label><input id="ie_n" value="${esc(I.name)}"><div class="row"><div><label>Phone</label><input id="ie_p" inputmode="tel" value="${esc(I.phone||'')}"></div><div><label>CNIC</label><input id="ie_c" inputmode="numeric" value="${esc(I.cnic||'')}"></div></div>
+ <label>Investor % of profit</label><input id="ie_s" type="number" min="0" max="100" value="${+I.profit_share}">
+ <button class="btn full" onclick="invEditSave('${id}')">Save</button><button class="btn sec full" onclick="invDetail('${id}')">Back</button>`})}
+async function invEditSave(id){const n=val('ie_n'),sh=num('ie_s');if(!n)return alert('Enter investor name');if($('ie_s').value===''||sh<0||sh>100)return alert('Share must be 0 to 100 %');
+ const{error}=await CL.sb.from('ms_investors').update({name:n,phone:val('ie_p')||null,cnic:val('ie_c')||null,profit_share:sh}).eq('id',id);if(error)return alert(error.message);toast('Saved');invRefresh();invDetail(id)}
+function invClose(id){$('sheet').innerHTML=`<h2>🔒 Close investor</h2><p class="muted">Old record stays safe. A closed investor does not show when adding new mobiles, and the investor login stops.</p>
+ <label>Reason</label><select id="ic_r"><option>Investment finished (money returned)</option><option>Work with investor ended</option><option>Investor left</option><option>Other</option></select>
+ <label>Note (optional)</label><input id="ic_n" placeholder="e.g. All money and profit returned in cash"><label>Date</label><input id="ic_d" type="date" value="${today()}">
+ <button class="btn red full" onclick="invCloseSave('${id}')">Close investor</button><button class="btn sec full" onclick="invDetail('${id}')">Back</button>`}
+async function invCloseSave(id){const note=val('ic_r')+(val('ic_n')?' — '+val('ic_n'):'');
+ const{error}=await CL.sb.from('ms_investors').update({active:false,login_active:false,closed_on:val('ic_d')||today(),close_note:note}).eq('id',id);if(error)return alert(error.message);toast('Investor closed');invRefresh();invDetail(id)}
+async function invReopen(id){if(!confirm('Re-open this investor?'))return;const{error}=await CL.sb.from('ms_investors').update({active:true,closed_on:null,close_note:null}).eq('id',id);if(error)return alert(error.message);toast('Re-opened');invRefresh();invDetail(id)}
+async function invDelete(id){const c=invCache().find(x=>x.id===id);const nm=c?c.code+' '+c.name:'this investor';
+ if(!confirm('Delete '+nm+' completely? All of its entries will be deleted. This cannot be undone.'))return;
+ if(prompt('To confirm, type DELETE')!=='DELETE')return;
+ let r=await CL.sb.from('ms_investor_tx').delete().eq('investor_id',id);if(r.error)return alert(r.error.message);
+ r=await CL.sb.from('ms_investors').delete().eq('id',id);if(r.error)return alert(r.error.message);
+ let ch=0;db.mobiles.forEach(m=>{if(m.inv&&m.inv.id===id){delete m.inv;ch++}});db.plans.forEach(p=>{if(p.invId===id){delete p.invId;delete p.invCode;delete p.invShare;ch++}});if(ch)save();
+ lsSet(INV_CK(),invCache().filter(x=>x.id!==id));closeM();toast('Investor deleted');views.investors()}
 async function invHubFn(body){const{data,error}=await CL.sb.functions.invoke('hub-admin',{body});let e=data&&data.error;if(error){e=error.message;try{e=(await error.context.json()).error||e}catch(_){}}if(e)throw new Error(e);return data}
 invMakeLogin=async function(id){const l=val('il_l').toLowerCase(),p=$('il_p').value;if(!/^[a-z0-9][a-z0-9._-]{2,29}$/.test(l))return alert('Login name: small English letters/numbers, 3 to 30');if(p.length<6)return alert('Password must be at least 6');
  try{await invHubFn({action:'investor_login',investor_id:id,username:l,password:p});toast('Login ready: '+l);invDetail(id)}catch(e){alert(e.message)}};

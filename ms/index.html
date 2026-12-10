@@ -1556,7 +1556,7 @@ views.investors=async()=>{
   <div class="row"><div><label>Name</label><input id="iv_n" placeholder="e.g. Ali Raza"></div><div><label>Phone</label><input id="iv_p" inputmode="tel"></div></div>
   <div class="row"><div><label>CNIC</label><input id="iv_c" inputmode="numeric"></div><div><label>First investment (Rs)</label><input id="iv_a" type="number" placeholder="e.g. 100000"></div></div>
   <label>Investor share of profit % (rest is shop's)</label><input id="iv_s" type="number" value="50" min="0" max="100">
-  <p class="muted">50% = half-half. Example: mobile bought for 1,00,000 and given on instalments for 1,25,000. Profit 25,000: investor 12,500, shop 12,500 — counted as each instalment comes in.</p>
+  <p class="muted">50% = half-half. Example: mobile bought for 1,00,000 and given on instalments for 1,25,000. Profit 25,000: investor 12,500, shop 12,500 — counted in full on the day the mobile is sold.</p>
   <button class="btn" onclick="invAdd()">Add Investor</button></div>
   <div class="card"><h2>Investors</h2><div id="iv_list"><p class="muted">⏳ Loading...</p></div></div>`;
  try{await cloudSync()}catch(e){}
@@ -1631,7 +1631,7 @@ async function invPortalBoot(){
 }
 function renderInvPanel(x){
  $('app').innerHTML=`<header><div><b>${esc(x.shop||'Mobile Shop')}</b><br><small>${esc(x.name)} · ${esc(x.code)} (Investor)</small></div><div style="display:flex;flex-direction:column;gap:4px">${langBtn()}<button class="btn sec sm" onclick="cloudLogout()">Logout</button></div></header>
- <main id="main"><div class="card"><h2>🤝 My Investment</h2>${invStats(x,1)}<p class="muted">Profit is added as each instalment comes in. Your share is ${+x.share}% of the profit.</p><button class="btn sec" onclick="invPortalReload()">🔄 Refresh</button></div>
+ <main id="main"><div class="card"><h2>🤝 My Investment</h2>${invStats(x,1)}<p class="muted">Your profit is counted in full as soon as a mobile is sold. Your share is ${+x.share}% of the profit.</p><button class="btn sec" onclick="invPortalReload()">🔄 Refresh</button></div>
  <div class="card"><h2>📱 Mobiles from my money</h2>${invMobList(x)}</div>
  <div class="card"><h2>History</h2>${(x.tx||[]).filter(e=>!e.cancelled).map(e=>`<div class="item"><div><b>${INV_TYPES[e.type]||e.type}</b> · ${fmtD(e.date)}<br><span class="muted">${esc(e.note||'')}</span></div><b>${rs(e.amount)}</b></div>`).join('')||'<p class="muted">No entries yet</p>'}</div>
  <div class="card"><h2>🔑 Change my password</h2><div class="row"><div><label>New password</label><input id="ip_1" type="password"></div><div><label>Repeat</label><input id="ip_2" type="password"></div></div><button class="btn" onclick="invMyPw()">Change password</button></div></main>`;

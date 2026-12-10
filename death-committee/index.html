@@ -671,6 +671,9 @@ Object.assign(D,{
  'alag':['الگ','separate'],
  'Is kul raqam mein se Loan kitna hai? Rs (0 = sab Grant)':['اس کل رقم میں سے قرض کتنا ہے؟ (0 = سب امداد)','How much of this total is a loan? Rs (0 = all grant)'],
  'naam khud likhein':['نام خود لکھیں','type name'],
+ 'Kul payment':['کل ادائیگی','Total payment'],'Grant (madad) Rs':['امداد روپے','Grant Rs'],'Loan Rs':['قرض روپے','Loan Rs'],
+ 'Loan khud Loan khaate mein chala jaye':['قرض خود قرض کھاتے میں چلا جائے','Add the loan to the loan account automatically'],
+ 'Wafat par':['وفات پر','on death'],
  'Home page par jayein':['ہوم پیج پر جائیں','Go to home page'],'Dobara koshish':['دوبارہ کوشش','Try again'],
  'Qureshi Software Hub home':['قریشی سافٹ ویئر ہب ہوم','Qureshi Software Hub home'],
  'Demo: data sirf is phone par hai, online kuch save nahi hota.':['ڈیمو: ڈیٹا صرف اس فون پر ہے، آن لائن کچھ محفوظ نہیں ہوتا۔','Demo: data stays on this phone only, nothing is saved online.']
@@ -1153,15 +1156,15 @@ function deathForm(id){
   <label>${L('Wafat ki tareekh')}</label><input id="f_date" type="date" value="${d.date}">
   <div class="row"><div><label>${L('Janaze ka waqt')}</label><input id="f_jtime" value="${esc(d.jtime||'')}"></div><div><label>${L('Janaze ki jagah')}</label><input id="f_jplace" value="${esc(d.jplace||'')}"></div></div>
   ${acctSel(d.acct,'Kahan se diya')}
-  <label>${L('Is kul raqam mein se Loan kitna hai? Rs (0 = sab Grant)')}</label><input id="f_loanamt" type="number" min="0" value="${esc(loanPart(d)||'')}" oninput="dTot()">
-  <div id="lnBox" class="card" style="background:#fff3e2;display:${isDLoan(d)?'block':'none'}"><div id="gsplit" style="margin-bottom:6px"></div><div class="s" style="font-size:13px;margin-bottom:6px">${L('Loan ho to ye raqam committee ke paise se sirf ek dafa (Loan khaate se) kam hogi.')}</div>
-   ${d.loan&&get(d.loan)?`<div class="s" style="font-size:13px">✅ ${L('Loan khaate mein entry bani hui hai')}</div>`:`<div class="chk"><input type="checkbox" id="f_mkloan" ${id?'':'checked'}><label for="f_mkloan">${L('Loan khaate mein bhi entry bana dein')}</label></div>
-   <div class="row"><div><label>${L('Mahana qist Rs')}</label><input id="f_linst" type="number" min="0"></div></div>
-   <div class="s" style="font-size:12px;color:var(--mut)">${L('Agar Loan khaate mein pehle se entry kar chuke hain to ye nishaan hata dein.')}</div>`}</div>
   <label>${L('Khaas chanda (har member se) Rs (0 = nahi)')}</label><input id="f_special" type="number" value="${esc(d.special||'')}">
   <b style="display:block;margin:6px 0">${L('Kharcha (Rs)')}</b>
   ${DITEMS.map(([k,l])=>`<div class="row"><label style="flex:1.3;padding-top:14px">${L(l)}</label><input class="dc" data-k="${k}" type="number" value="${esc(c[k]||'')}" oninput="dTot()"></div>`).join('')}
-  <div class="card" style="background:var(--gl)"><b>${L('Kul')}: <span id="dtot">${rs(d.amount||0)}</span></b></div>
+  <div class="card" style="background:var(--gl)"><b>${L('Kul payment')}: <span id="dtot">${rs(d.amount||0)}</span></b>
+   <div class="row" style="margin-top:8px"><div><label>${L('Grant (madad) Rs')}</label><input id="f_grant" type="number" min="0" value="${esc(id?deathCost(d):'')}" oninput="glSplit('g')"></div>
+   <div><label>${L('Loan Rs')}</label><input id="f_loanamt" type="number" min="0" value="${esc(loanPart(d)||'')}" oninput="glSplit('l')"></div></div>
+   <div id="lnBox" style="display:${isDLoan(d)?'block':'none'}">
+   ${d.loan&&get(d.loan)?`<div class="s" style="font-size:13px">✅ ${L('Loan khaate mein entry bani hui hai')}</div>`:`<div class="chk"><input type="checkbox" id="f_mkloan" ${id?'':'checked'}><label for="f_mkloan">${L('Loan khud Loan khaate mein chala jaye')}</label></div>
+   <div class="s" style="font-size:12px;color:var(--mut)">${L('Agar Loan khaate mein pehle se entry kar chuke hain to ye nishaan hata dein.')}</div>`}</div></div>
   <label>${L('Note')}</label><input id="f_note" value="${esc(d.note||'')}">
   <button class="full" onclick="saveDeath('${id||''}')">${L('Save')}</button>
   ${id?`<button class="full red" onclick="if(confirm(L('Delete?'))){del('${id}');closeM();go('deaths')}">${L('Delete')}</button>`:''}
@@ -1177,12 +1180,15 @@ function whoPick(){const m=get(val('f_member')),w=val('f_who');if(!m||w==='')ret
   $('#f_name').value=f.name;$('#f_rel').value=w==='self'?L('Khud (member)'):L(f.rel);
   const b=S().ben[benKey(f.rel)];if(b){document.querySelector('.dc[data-k=cash]').value=b;dTot()}}
 function dTot(){let t=0;document.querySelectorAll('.dc').forEach(i=>t+=+i.value||0);$('#dtot').textContent=rs(t);
-  const la=document.getElementById('f_loanamt'),lb=document.getElementById('lnBox'),gs=document.getElementById('gsplit');
-  if(la&&lb){const ln=Math.min(+la.value||0,t);lb.style.display=ln>0?'block':'none';if(gs)gs.innerHTML=`<b>${L('Grant')}: ${rs(t-ln)} · ${L('Loan')}: ${rs(ln)}</b>`}return t}
+  const la=document.getElementById('f_loanamt'),g=document.getElementById('f_grant');
+  if(la&&g&&document.activeElement!==la&&document.activeElement!==g){const ln=Math.min(+la.value||0,t);la.value=ln||'';g.value=t-ln;glBox()}return t}
+/* Kul payment = Grant + Loan: ek likhein to doosra khud */
+function glSplit(w){const t=dTot(),la=$('#f_loanamt'),g=$('#f_grant');if(w==='l'){const ln=Math.min(+la.value||0,t);g.value=t-ln}else{const gr=Math.min(+g.value||0,t);la.value=(t-gr)||''}glBox()}
+function glBox(){const lb=document.getElementById('lnBox'),la=document.getElementById('f_loanamt');if(lb&&la)lb.style.display=(+la.value>0)?'block':'none'}
 async function deathLoan(did){const d=get(did);if(!d||!isDLoan(d))return;const ex=d.loan&&get(d.loan);
   if(ex){await save('loan',{...ex,amount:loanPart(d),acct:d.acct||ex.acct});return}
   const mk=document.getElementById('f_mkloan');if(!mk||!mk.checked||!loanPart(d))return;const m=get(d.member)||{};
-  const lid=await save('loan',{member:d.member,person:'',phone:m.phone||'',amount:loanPart(d),inst:+val('f_linst')||0,date:d.date||today(),acct:d.acct,guar:'',note:L('Wafat')+': '+(d.name||''),death:did});
+  const lid=await save('loan',{member:d.member,person:'',phone:m.phone||'',amount:loanPart(d),inst:0,date:d.date||today(),acct:d.acct,guar:'',note:`${memName(d.member)} ko ${d.name||''} (${d.relation||''}) ki wafat par loan diya`,death:did});
   await save('death',{...d,loan:lid})}
 async function saveDeath(id){
   if(!val('f_member')||!val('f_name'))return alert(L('Member aur marhoom ka naam zaroori hai'));
@@ -1232,7 +1238,7 @@ V.loans=()=>{
   const ls=list('loan').sort((a,b)=>b.date.localeCompare(a.date)),left=ls.reduce((a,l)=>a+loanLeft(l),0);
   $('#view').innerHTML=`<div class="bal"><div class="lbl">${L('Loan wapas aana baqi')}</div><div class="amt" style="color:var(--red)">${rs(left)}</div>
    <div class="row"><div class="mini"><b>${rs(ls.reduce((a,l)=>a+(+l.amount||0),0))}</b><span>${L('Kul diya')}</span></div><div class="mini"><b class="amt-g">${rs(list('loanpay').reduce((a,p)=>a+(+p.amount||0),0))}</b><span>${L('Wapas aaya')}</span></div></div></div>
-  <div class="wrap"><div class="card">${ls.length?ls.map(l=>{const lf=loanLeft(l);return `<div class="item" onclick="loanView('${l.id}')" style="cursor:pointer"><div><div class="n">${esc(l.member?memName(l.member):l.person)}</div><div class="s">${rs(l.amount)} · ${fd(l.date)}${l.inst?' · '+L('qist')+' '+rs(l.inst):''}</div></div>${lf>0?`<span class="badge r">${rs(lf)} ${L('baqi')}</span>`:`<span class="badge">${L('Ada')}</span>`}</div>`}).join(''):`<div class="empty">${L('Koi loan nahi')}</div>`}</div></div>`;
+  <div class="wrap"><div class="card">${ls.length?ls.map(l=>{const lf=loanLeft(l);return `<div class="item" onclick="loanView('${l.id}')" style="cursor:pointer"><div><div class="n">${esc(l.member?memName(l.member):l.person)}</div><div class="s">${rs(l.amount)} · ${fd(l.date)}${l.inst?' · '+L('qist')+' '+rs(l.inst):''}${l.death?' · 🕊️ '+L('Wafat par'):''}</div></div>${lf>0?`<span class="badge r">${rs(lf)} ${L('baqi')}</span>`:`<span class="badge">${L('Ada')}</span>`}</div>`}).join(''):`<div class="empty">${L('Koi loan nahi')}</div>`}</div></div>`;
 };
 function loanForm(id){
   const l=id?get(id):{date:today()};

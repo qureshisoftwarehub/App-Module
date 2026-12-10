@@ -312,7 +312,7 @@ function pkRun(id){const cfg=PK[id];const q=val(id+'_s').toLowerCase();const box
 function pkPick(id,k){const r=PK[id]._res[k];PK[id].onPick(r);}
 function pkChoose(id,r){$(id).value=r.id;$(id+'_s').value='';$(id+'_l').innerHTML='';$(id+'_c').innerHTML=`<div class="chip">✔ <b>${esc(r.label)}</b> <span class="muted">${esc(r.sub||'')}</span><button onclick="pkClear('${id}')">✕</button></div>`;$(id+'_s').parentElement.style.display='none';if(PK[id].afterChoose)PK[id].afterChoose(r)}
 function pkClear(id){$(id).value='';$(id+'_c').innerHTML='';$(id+'_s').parentElement.style.display='';if(PK[id].afterClear)PK[id].afterClear()}
-const custSource=q=>db.customers.filter(c=>!q||(c.name+' '+c.phone+' '+c.cnic).toLowerCase().includes(q)).map(c=>({id:c.id,label:c.name,sub:c.phone+(c.cnic?' · '+c.cnic:'')}));
+const custSource=q=>db.customers.filter(c=>!q||(c.name+' '+c.phone+' '+c.cnic+' '+accNos(c.id)).toLowerCase().includes(q)).map(c=>({id:c.id,label:c.name,sub:c.phone+(c.cnic?' · '+c.cnic:'')}));
 const mobSource=q=>db.mobiles.filter(m=>m.status==='stock'&&(!q||(m.model+' '+m.imei).toLowerCase().includes(q))).map(m=>({id:m.id,label:m.model,sub:'IMEI '+m.imei+' · '+rs(m.price),m}));
 
 // ---------- Cash sale ----------
@@ -391,6 +391,7 @@ function saveQist(){
   const total=Math.round(cash*(1+pct/100));if(adv>=total)return alert('Advance kul qeemat se kam hona chahiye');
   const p={id:uid(),customerId:cid,mobileId:m?.id||null,item:m?(m.model+' · IMEI '+m.imei):'Mobile',cashPrice:cash,percent:pct,total,advance:adv,months:mon,cost:m?.cost||0,date:today(),schedule:makeSchedule(total-adv,mon,val('q_start')||addMonths(today(),1)),payments:[],by:whoName()};
   if(!m&&!confirm('Stock se mobile nahi chuna. Phir bhi save karein?'))return;
+  invStamp(p,m);
   if(newCust){db.customers.push(newCust);cid=newCust.id;p.customerId=cid;commitPhotos('q',cid)}
   if(m){m.status='sold';m.soldTo=cust(cid).name}
   db.plans.push(p);save();toast('Save ho gaya');
@@ -401,7 +402,7 @@ function saveQist(){
 views.wasooli=()=>{
   $('main').innerHTML=`<div class="card"><h2>Qist wasooli</h2><input id="w_s" placeholder="Naam, phone ya IMEI se dhoondein" oninput="wList()"><div id="w_l"></div></div>`;wList();
 };
-function wList(){const q=val('w_s').toLowerCase();const arr=db.plans.filter(p=>remaining(p)>0).filter(p=>{const c=cust(p.customerId);return!q||(c?.name+' '+c?.phone+' '+p.item).toLowerCase().includes(q)});
+function wList(){const q=val('w_s').toLowerCase();const arr=db.plans.filter(p=>remaining(p)>0).filter(p=>{const c=cust(p.customerId);return!q||(c?.name+' '+c?.phone+' '+p.item+' '+(p.accNo||'')).toLowerCase().includes(q)});
  $('w_l').innerHTML=arr.map(p=>{const c=cust(p.customerId),st=status(p);return`<div class="item"><div><b>${esc(c?.name)}</b> <span class="tag ${st.c}">${st.t}</span><br><span class="muted">${esc(p.item)} · baqi ${rs(remaining(p))}</span></div><button class="btn sm" onclick="openPay('${p.id}')">Wasool</button></div>`}).join('')||'<p class="muted">Koi active qist nahi</p>'}
 function openPay(pid){
   const p=db.plans.find(x=>x.id===pid),c=cust(p.customerId),nx=nextDue(p),st=status(p);
@@ -424,12 +425,12 @@ function doPay(pid){
 views.customers=()=>{
   $('main').innerHTML=`<div class="card"><h2>Customers</h2><input id="cs" placeholder="Dhoondein" oninput="cList()"><div id="cl"></div></div>`;cList();
 };
-function cList(){const q=val('cs').toLowerCase();$('cl').innerHTML=db.customers.filter(c=>!q||(c.name+' '+c.phone+' '+c.cnic).toLowerCase().includes(q)).map(c=>{const ps=db.plans.filter(p=>p.customerId===c.id);const rem=ps.reduce((a,p)=>a+remaining(p),0);return`<div class="item" onclick="custDetail('${c.id}')"><div><b>${esc(c.name)}</b><br><span class="muted">${esc(c.phone)} · ${ps.length} account</span></div><b>${rem?rs(rem):'<span class="tag ok">Saaf</span>'}</b></div>`}).join('')||'<p class="muted">Koi customer nahi</p>'}
+function cList(){const q=val('cs').toLowerCase();$('cl').innerHTML=db.customers.filter(c=>!q||(c.name+' '+c.phone+' '+c.cnic+' '+accNos(c.id)).toLowerCase().includes(q)).map(c=>{const ps=db.plans.filter(p=>p.customerId===c.id);const rem=ps.reduce((a,p)=>a+remaining(p),0);return`<div class="item" onclick="custDetail('${c.id}')"><div><b>${esc(c.name)}</b><br><span class="muted">${esc(c.phone)} · ${ps.length} account</span></div><b>${rem?rs(rem):'<span class="tag ok">Saaf</span>'}</b></div>`}).join('')||'<p class="muted">Koi customer nahi</p>'}
 function custDetail(cid){
   const c=cust(cid);const ps=db.plans.filter(p=>p.customerId===cid);
   $('sheet').innerHTML=`<h2>${esc(c.name)} ${c.defaulter?'<span class="tag late">🚩 DEFAULTER</span>':''}</h2><p class="muted">Phone: ${esc(c.phone)}<br>CNIC: ${esc(c.cnic)}<br>Pata: ${esc(c.address)}<br>Zamin: ${esc(c.gName)} ${esc(c.gPhone)} ${esc(c.gCnic)}</p>
   <div class="phgrid small">${PHOTO_SLOTS.map(([k,l])=>`<div class="phslot"><img id="cp_${k}" alt="" onclick="viewPhoto(this.src)"><label><span>📷 ${l}</span><input type="file" accept="image/*" capture="environment" style="display:none" onchange="replacePhoto('${cid}','${k}',this)"></label></div>`).join('')}</div>
-  ${ps.map(p=>{const st=status(p);return`<div class="card" style="border:1px solid #e2e8f0"><b>${esc(p.item)}</b> <span class="tag ${st.c}">${st.t}</span>${p.old?' <span class="tag">Purana record</span>':''}
+  ${ps.map(p=>{const st=status(p);return`<div class="card" style="border:1px solid #e2e8f0">${p.accNo?`<span class="tag">${esc(p.accNo)}</span> `:''}<b>${esc(p.item)}</b> <span class="tag ${st.c}">${st.t}</span>${p.old?' <span class="tag">Purana record</span>':''}
    <p class="muted">Kul: ${rs(p.total)} · Ada: ${rs(paidTotal(p))} · Baqi: <b>${rs(remaining(p))}</b>${isOwner()&&!p.old?'<br>Cash: '+rs(p.cashPrice)+' · '+p.percent+'%'+(p.cost?' · Munafa: '+rs(p.total-p.cost):''):''}</p>
    ${monthTable(p)}
    <h3>Wasooliyan</h3>${p.payments.map(x=>`<div class="item"><span>${fmtD(x.date)} · ${rs(x.amount)}${x.fine?' + jurmana '+rs(x.fine):''} <span class="muted">${esc(x.by)}</span></span><span><button class="btn sec sm" onclick="showReceipt(payReceipt(db.plans.find(q=>q.id==='${p.id}'),db.plans.find(q=>q.id==='${p.id}').payments.find(y=>y.id==='${x.id}')),'${esc(c.phone)}')">Receipt</button>${isOwner()?`<button class="btn red sm" onclick="delPay('${p.id}','${x.id}')">x</button>`:''}</span></div>`).join('')||'<p class="muted">Abhi koi nahi</p>'}
@@ -454,7 +455,7 @@ views.stock=()=>{
   <label>IMEI — scan karein</label><div class="scanrow"><input id="m_i" inputmode="numeric" oninput="tacLookup()" onkeydown="if(event.key==='Enter')addMob()"><button class="btn sec" onclick="scan(v=>{$('m_i').value=v;tacLookup()},true)">📷 Scan</button></div>
   <div class="row"><div><label>Khareed qeemat</label><input id="m_c" type="number" value="${mf.c||''}"></div><div><label>Cash qeemat</label><input id="m_p" type="number" value="${mf.p||''}"></div></div>${dealerFields('m',mf.dl,mf.pm)}
   <button class="btn" onclick="addMob()">Add</button> <button class="btn sec" onclick="mf={};views.stock()">Form saaf</button>
-  <p class="muted">Ek hi model ke kai mobile: Add ke baad sirf agla IMEI scan karte jayein.</p></div>`:''}<div class="card"><h2>Mobiles (stock mein)</h2>${db.mobiles.filter(m=>m.status==='stock').map(m=>`<div class="item"><div><b>${esc(m.model)}</b><br><span class="muted">IMEI ${esc(m.imei)} · ${rs(m.price)}${o?' · khareed '+rs(m.cost):''}</span></div>${o?`<div><button class="btn sec sm" onclick="editMob('${m.id}')">Edit</button><button class="btn red sm" onclick="delMob('${m.id}')">x</button></div>`:''}</div>`).join('')||'<p class="muted">Khali</p>'}
+  <p class="muted">Ek hi model ke kai mobile: Add ke baad sirf agla IMEI scan karte jayein.</p></div>`:''}<div class="card"><h2>Mobiles (stock mein)</h2>${db.mobiles.filter(m=>m.status==='stock').map(m=>`<div class="item"><div><b>${esc(m.model)}</b> <span class="tag">${esc(m.inv?m.inv.code:'SHOP')}</span><br><span class="muted">IMEI ${esc(m.imei)} · ${rs(m.price)}${o?' · khareed '+rs(m.cost):''}</span></div>${o?`<div><button class="btn sec sm" onclick="editMob('${m.id}')">Edit</button><button class="btn red sm" onclick="delMob('${m.id}')">x</button></div>`:''}</div>`).join('')||'<p class="muted">Khali</p>'}
   <h3>Bik chuke</h3>${db.mobiles.filter(m=>m.status==='sold').slice(-20).reverse().map(m=>`<div class="item muted">${esc(m.model)} · ${esc(m.imei)} → ${esc(m.soldTo)}</div>`).join('')||'<p class="muted">Koi nahi</p>'}</div>`:`${o?`<div class="card"><h2>Accessory add karein</h2><label>Naam</label><input id="a_n" placeholder="Jaise: Type-C charger"><div class="row"><div><label>Tadaad</label><input id="a_q" type="number"></div><div><label>Khareed qeemat</label><input id="a_c" type="number"></div><div><label>Bechne ki qeemat</label><input id="a_p" type="number"></div></div>${dealerFields('a',af.dl,af.pm)}<button class="btn" onclick="addAcc()">Add</button></div>
   `:''}<div class="card"><h2>Accessories</h2>${db.accessories.map(a=>`<div class="item"><div><b>${esc(a.name)}</b><br><span class="muted">${rs(a.price)}${o?' · khareed '+rs(a.cost):''}</span></div><div><span class="tag ${a.qty<=3?'late':''}">${a.qty}</span>${o?` <button class="btn sec sm" onclick="editAcc('${a.id}')">+/-</button><button class="btn sec sm" onclick="editAccFull('${a.id}')">Edit</button><button class="btn red sm" onclick="delAcc('${a.id}')">x</button>`:''}</div></div>`).join('')||'<p class="muted">Khali</p>'}</div>
   `}`;
@@ -1203,7 +1204,7 @@ function saveNewCustomer(){const c=readCust('nc');if(!c.name||!c.phone)return al
  db.customers.push(c);commitPhotos('nc',c.id);save();closeM();toast('Customer saved');go('customers')}
 function custStatus(cid){const ps=db.plans.filter(p=>p.customerId===cid);if(!ps.length)return{k:'none',t:'No account'};const st=ps.map(status);
  if(st.some(s=>s.c==='late'))return{k:'late',t:'Late'};if(st.some(s=>s.c==='due'))return{k:'due',t:'Due today'};if(ps.every(p=>remaining(p)<=0))return{k:'done',t:'Completed'};return{k:'ok',t:'On time'}}
-function cList(){const q=val('cs').toLowerCase();$('cl').innerHTML=db.customers.filter(c=>!q||(c.name+' '+c.phone+' '+c.cnic).toLowerCase().includes(q)).map(c=>{const ps=db.plans.filter(p=>p.customerId===c.id);const rem=ps.reduce((a,p)=>a+remaining(p),0);const s=custStatus(c.id);
+function cList(){const q=val('cs').toLowerCase();$('cl').innerHTML=db.customers.filter(c=>!q||(c.name+' '+c.phone+' '+c.cnic+' '+accNos(c.id)).toLowerCase().includes(q)).map(c=>{const ps=db.plans.filter(p=>p.customerId===c.id);const rem=ps.reduce((a,p)=>a+remaining(p),0);const s=custStatus(c.id);
  return`<div class="item citem s-${s.k}" onclick="custDetail('${c.id}')"><div class="av">${esc((c.name||'?').trim().charAt(0).toUpperCase())}</div><div style="flex:1"><b>${esc(c.name)}</b>${c.defaulter?' 🚩':''}<br><span class="muted">${esc(c.phone)} · ${ps.length} account${ps.length===1?'':'s'}</span></div><div style="text-align:right"><span class="pill p-${s.k}">${s.t}</span><br><b>${rem?rs(rem):''}</b></div></div>`}).join('')||'<p class="muted">No customers</p>'}
 
 
@@ -1407,7 +1408,7 @@ function portalCards(){
 }
 function portalForm(k){
   const c=PT_CARDS.find(x=>x[0]===k);
-  if(k==='customer'||k==='investor'){
+  if(k==='customer'){
     $('pt-body').innerHTML=`<div class="pt-f"><h2><span class="pt-ic">${PT_IC[k]}</span>${c[1]}</h2><p class="pt-msg">The ${c[1].toLowerCase()} panel is coming soon. Please contact the shop for now.</p><button class="lnk" onclick="portalCards()">← Back</button></div>`;return}
   $('pt-body').innerHTML=`<form class="pt-f" id="pt-form"><h2><span class="pt-ic">${PT_IC[k]}</span>${c[1]} login</h2>
 <label for="pt-u">Username or mobile number</label><input id="pt-u" autocomplete="username" autocapitalize="none" spellcheck="false" required>
@@ -1423,7 +1424,8 @@ function portalForm(k){
       if(error)throw new Error(/invalid/i.test(error.message)?'Wrong username or password.':error.message);
       const{data:cx,error:ce}=await CL.sb.rpc('hub_my_context');if(ce)throw new Error(ce.message);
       const isOwner=cx&&(cx.super_admin||cx.role==='owner'),isStaff=cx&&cx.role==='staff';
-      if(k==='admin'&&!isOwner||k==='staff'&&!isStaff){await CL.sb.auth.signOut({scope:'local'});throw new Error(k==='admin'?'This is not an Admin login. Please use the Salesman card.':'This is not a Salesman login. Please use the Admin card.')}
+      if(k==='investor'){const{data:me}=await CL.sb.rpc('ms_investor_me');if(!me){await CL.sb.auth.signOut({scope:'local'});throw new Error('This is not an Investor login. Please use the right card.')}}
+      else if(k==='admin'&&!isOwner||k==='staff'&&!isStaff){await CL.sb.auth.signOut({scope:'local'});throw new Error(k==='admin'?'This is not an Admin login. Please use the Salesman card.':'This is not a Salesman login. Please use the Admin card.')}
       location.replace(location.pathname);
     }catch(x){er.textContent=x.message;er.hidden=false;b.disabled=false;b.textContent='Log in'}
   };
@@ -1452,7 +1454,7 @@ async function hubBoot(){
   if(!ctx)ctx=lsGet(CTX_KEY_HUB,null);
   if(!ctx)return hubMsg('Internet check karein','Pehli dafa kholne ke liye internet zaroori hai.');
   if(ctx.super_admin)return import('../module-admin.js').then(m=>m.show(CL.sb,'ms')).catch(e=>alert('Admin page did not open: '+e.message));
-  if(ctx.no_account||!ctx.business)return location.replace('../');
+  if(ctx.no_account||!ctx.business)return invPortalBoot();
   const m=(ctx.modules||[]).find(x=>x.code==='ms');
   if(!ctx.business.active||ctx.member_active===false)return hubMsg('Account band hai','Aap ka account abhi band hai. Qureshi Software Hub se rabta karein.');
   if(!m||m.status==='none')return hubMsg('Module nahi mila','Ye module lene ke liye Qureshi Software Hub se rabta karein.');
@@ -1478,6 +1480,114 @@ async function hubBoot(){
   if(!db){const ok=await cloudPull(true);if(!ok&&!db)return hubMsg('Data load nahi hua','Internet check kar ke dobara kholein. ('+CL.err+')','<button class="btn full" onclick="location.reload()">Dobara koshish</button>')}
   else cloudSync();
 }
+// =====================================================================
+// ---------- Investor panel (Irum 10 Dec): codes INV01, mobile khareedte waqt investor, account no INV01-0001 / SHOP-0001,
+// munafa jaise jaise qist aaye, investor hissa % (default 50 = aadha aadha), investor ka apna login ----------
+// Hisaab server par (ms_investor_list / ms_investor_detail / ms_investor_me), phone par sirf investors ki list (chunne ke liye).
+// =====================================================================
+const INV_CK=()=>'ms_inv_cache_'+(shopId()||'x');
+function invCache(){return lsGet(INV_CK(),[])||[]}
+async function invRefresh(){if(!isOwner()||HUB.demo||!CL.sb||!shopId()||!navigator.onLine)return invCache();
+ const{data,error}=await CL.sb.rpc('ms_investor_list');if(error||!Array.isArray(data))return invCache();
+ lsSet(INV_CK(),data.map(x=>({id:x.id,code:x.code,name:x.name,share:+x.share,wallet:+x.wallet,active:x.active})));return invCache()}
+function accNos(cid){return db.plans.filter(p=>p.customerId===cid&&p.accNo).map(p=>p.accNo).join(' ')}
+function nextAccNo(prefix){let n=0;const re=new RegExp('^'+prefix+'-(\\d+)$');db.plans.forEach(p=>{const m=re.exec(p.accNo||'');if(m)n=Math.max(n,+m[1])});return prefix+'-'+String(n+1).padStart(4,'0')}
+function invStamp(p,m){const iv=m&&m.inv;if(iv&&iv.id){p.invId=iv.id;p.invCode=iv.code;const c=invCache().find(x=>x.id===iv.id);if(c&&c.share!=null)p.invShare=c.share}
+ p.accNo=nextAccNo(iv&&iv.code?iv.code:'SHOP')}
+function invOptions(sel){return`<option value="">🏪 Shop's own money (SHOP)</option>`+invCache().filter(x=>x.active!==false||x.id===sel).map(x=>`<option value="${x.id}" ${x.id===sel?'selected':''}>${esc(x.code)} · ${esc(x.name)} (balance ${rs(x.wallet)})</option>`).join('')}
+function invField(id,sel){return`<label>Whose money? (Investor)</label><select id="${id}">${invOptions(sel)}</select>`}
+function invPick(id){const v=val(id);if(!v)return null;const c=invCache().find(x=>x.id===v);return c?{id:c.id,code:c.code}:null}
+let mfInv='';
+const _stockInv=views.stock;views.stock=()=>{_stockInv();if(!isOwner()||HUB.demo||stockTab!=='mob')return;const c=$('m_c');if(!c||$('m_inv'))return;
+ const row=c.closest('.row');const d=document.createElement('div');d.innerHTML=invField('m_inv',mfInv);row.after(d);
+ if(!invCache().length)invRefresh().then(l=>{if(l.length&&$('m_inv'))$('m_inv').innerHTML=invOptions(mfInv)})};
+const _addMobInv=addMob;addMob=function(){const iv=$('m_inv')?invPick('m_inv'):null;
+ if(iv){const c=invCache().find(x=>x.id===iv.id);const cost=num('m_c');if(c&&cost>c.wallet&&!confirm(c.code+' '+c.name+' has only '+rs(c.wallet)+' balance, this mobile costs '+rs(cost)+'. Add with this investor\'s money anyway?'))return}
+ mfInv=iv?iv.id:'';const n=db.mobiles.length;_addMobInv();
+ if(db.mobiles.length>n){const m=db.mobiles[db.mobiles.length-1];if(iv){m.inv=iv;const c=invCache().find(x=>x.id===iv.id);if(c){c.wallet-=(+m.cost||0);lsSet(INV_CK(),invCache().map(x=>x.id===c.id?c:x))}save();views.stock();setTimeout(()=>$('m_i')?.focus(),50)}}};
+const _editMobInv=editMob;editMob=function(id){_editMobInv(id);const m=db.mobiles.find(x=>x.id===id);if(!isOwner()||HUB.demo||!m||m.status!=='stock')return;
+ const b=[...$('sheet').querySelectorAll('button')].find(x=>/saveMobEdit/.test(x.getAttribute('onclick')||''));if(b)b.insertAdjacentHTML('beforebegin',invField('em_inv',m.inv?m.inv.id:''))};
+const _saveMobEditInv=saveMobEdit;saveMobEdit=function(id){const m=db.mobiles.find(x=>x.id===id);if(m&&$('em_inv')){const iv=invPick('em_inv');if(iv)m.inv=iv;else delete m.inv}_saveMobEditInv(id)};
+const _saleAddInv=saleAdd;saleAdd=function(r){_saleAddInv(r);if(r&&r.m&&r.m.inv){const c=cart.find(x=>x.mobId===r.m.id);if(c){c.invId=r.m.inv.id;c.invCode=r.m.inv.code}}};
+const _planReceiptInv=planReceipt;planReceipt=function(p,t){const s=_planReceiptInv(p,t);return p.accNo?s.replace('\nCustomer:','\nAccount No: '+p.accNo+'\nCustomer:'):s};
+const _payReceiptInv=payReceipt;payReceipt=function(p,x){const s=_payReceiptInv(p,x);return p.accNo?s.replace('\nCustomer:','\nAccount No: '+p.accNo+'\nCustomer:'):s};
+
+// ---------- Malik: Investors page ----------
+function invStats(x,me){const st=(l,v,c)=>`<div class="stat"><span>${l}</span><b${c?` style="color:${c}"`:''}>${v}</b></div>`;
+ return`<div class="stats">${st('Invested',rs(x.invested))}${st('Used for mobiles',rs(x.bought)+' · '+x.bought_n)}${st('Returned (cost)',rs(x.back))}
+ ${st('In market / stock',rs(x.in_market))}${st('Balance left',rs(x.wallet),x.wallet<0?'#dc2626':'#166534')}${st('Mobiles given today',rs(x.given_today))}
+ ${st('Given this month',rs(x.given_month))}${st('Total profit',rs(x.profit_all))}${st('Investor profit ('+(+x.share)+'%)',rs(x.inv_profit),'#166534')}
+ ${st('Shop profit',rs(x.shop_profit))}${st('Investor profit this month',rs(x.inv_profit_month))}${st(me?'Profit to receive':'Profit to pay',rs(x.profit_due),me?'#166534':'#dc2626')}</div>`}
+views.investors=async()=>{
+ if(!isOwner())return go('home');if(invNeedNet())return;
+ $('main').innerHTML=`<div class="card"><h2>🤝 Add New Investor</h2><p class="muted">Code is given automatically (INV01, INV02 ...). Choose the investor when you buy a mobile (Add Stock); the cost is taken from that investor's balance. Instalment account numbers start with the investor code, e.g. INV01-0001 (shop's own money: SHOP-0001).</p>
+  <div class="row"><div><label>Name</label><input id="iv_n" placeholder="e.g. Ali Raza"></div><div><label>Phone</label><input id="iv_p" inputmode="tel"></div></div>
+  <div class="row"><div><label>CNIC</label><input id="iv_c" inputmode="numeric"></div><div><label>First investment (Rs)</label><input id="iv_a" type="number" placeholder="e.g. 100000"></div></div>
+  <label>Investor share of profit % (rest is shop's)</label><input id="iv_s" type="number" value="50" min="0" max="100">
+  <p class="muted">50% = half-half. Example: mobile bought for 1,00,000 and given on instalments for 1,25,000. Profit 25,000: investor 12,500, shop 12,500 — counted as each instalment comes in.</p>
+  <button class="btn" onclick="invAdd()">Add Investor</button></div>
+  <div class="card"><h2>Investors</h2><div id="iv_list"><p class="muted">⏳ Loading...</p></div></div>`;
+ try{await cloudSync()}catch(e){}
+ const{data,error}=await CL.sb.rpc('ms_investor_list');
+ if(error){$('iv_list').innerHTML='<p class="muted">'+esc(error.message)+'</p>';return}
+ lsSet(INV_CK(),(data||[]).map(x=>({id:x.id,code:x.code,name:x.name,share:+x.share,wallet:+x.wallet,active:x.active})));
+ const T=k=>(data||[]).reduce((a,x)=>a+(+x[k]||0),0);
+ $('iv_list').innerHTML=((data||[]).length?`<div class="stats"><div class="stat"><span>Total invested</span><b>${rs(T('invested'))}</b></div><div class="stat"><span>Balance left</span><b>${rs(T('wallet'))}</b></div><div class="stat"><span>Investors' profit</span><b>${rs(T('inv_profit'))}</b></div><div class="stat"><span>Shop profit</span><b>${rs(T('shop_profit'))}</b></div><div class="stat"><span>Profit to pay</span><b style="color:#dc2626">${rs(T('profit_due'))}</b></div></div>`:'')+
+  (data||[]).map(x=>`<div class="item" onclick="invDetail('${x.id}')" style="cursor:pointer${x.active?'':';opacity:.5'}"><div><span class="tag">${esc(x.code)}</span> <b>${esc(x.name)}</b><br><span class="muted">Invested ${rs(x.invested)} · balance ${rs(x.wallet)} · ${x.bought_n} mobiles · share ${+x.share}%</span></div><div style="text-align:right"><span class="muted">Profit to pay</span><br><b>${rs(x.profit_due)}</b></div></div>`).join('')||'<p class="muted">No investors yet</p>';
+};
+async function invAdd(){const n=val('iv_n');if(!n)return alert('Enter investor name');const a=num('iv_a'),sh=$('iv_s').value===''?50:num('iv_s');if(sh<0||sh>100)return alert('Share must be 0 to 100 %');
+ const{data,error}=await CL.sb.from('ms_investors').insert({business_id:shopId(),name:n,phone:val('iv_p')||null,cnic:val('iv_c')||null,profit_share:sh}).select('id,code').single();
+ if(error)return alert(error.message);
+ if(a>0){const r=await CL.sb.from('ms_investor_tx').insert({business_id:shopId(),investor_id:data.id,type:'investment',amount:a,note:'First investment'});if(r.error)alert(r.error.message)}
+ toast('Investor added: '+data.code);views.investors()}
+const INV_ST={stock:'In stock',qist:'On instalments',cash:'Sold for cash',sold:'Sold'};
+function invMobList(x){return(x.mobiles||[]).map(m=>`<div class="item"><div><b>${esc(m.name)}</b>${m.acc?` <span class="tag">${esc(m.acc)}</span>`:''}<br><span class="muted">${fmtD(m.added)} · cost ${rs(m.cost)} · ${INV_ST[m.st]||m.st}${m.st==='qist'?' · received '+rs(m.got)+' / '+rs(m.tot):''}</span></div>${m.my_profit!=null?`<div style="text-align:right"><span class="muted">Profit</span><br><b>${rs(m.my_profit)}</b></div>`:''}</div>`).join('')||'<p class="muted">No mobiles yet</p>'}
+async function invDetail(id){
+ $('sheet').innerHTML='<p>⏳ Loading...</p>';$('modal').classList.add('show');
+ const{data:x,error}=await CL.sb.rpc('ms_investor_detail',{p_inv:id});
+ if(error||!x)return $('sheet').innerHTML='<p>'+esc(error?error.message:'Not found')+'</p><button class="btn sec full" onclick="closeM()">Close</button>';
+ $('sheet').innerHTML=`<h2>🤝 <span class="tag">${esc(x.code)}</span> ${esc(x.name)}</h2><p class="muted">${esc(x.phone||'')} ${x.cnic?'· CNIC '+esc(x.cnic):''}</p>
+ ${invStats(x)}
+ <h3>Profit share</h3><div class="row"><div><label>Investor % of profit</label><input id="iv_sh" type="number" value="${+x.share}" min="0" max="100"></div><div><label>&nbsp;</label><button class="btn" onclick="invShare('${id}')">Save</button></div></div>
+ <p class="muted">A new % applies to new instalment accounts; old accounts keep their %.</p>
+ <h3>Add entry (money in / money back / profit paid)</h3><div class="row"><div><label>Type</label><select id="it_t">${Object.entries(INV_TYPES).filter(([k])=>k!=='profit_earned').map(([k,v])=>`<option value="${k}" ${k==='profit_paid'?'selected':''}>${v}</option>`).join('')}</select></div><div><label>Amount</label><input id="it_a" type="number" value="${x.profit_due>0?x.profit_due:''}"></div></div>
+ <div class="row"><div><label>Date</label><input id="it_d" type="date" value="${today()}"></div><div><label>Note</label><input id="it_n" placeholder="e.g. December profit, cash"></div></div>
+ <button class="btn" onclick="invTx('${id}')">Save entry</button>
+ <h3>🔑 Investor login</h3>${x.has_login?`<p>Login name: <b>${esc(x.login_name)}</b> · ${x.login_active?'<span class="tag ok">On</span>':'<span class="tag late">Off</span>'}</p>`:'<p class="muted">No login yet. The investor logs in from the "Investor" card on the login screen.</p>'}
+ <div class="row"><div><label>Login name</label><input id="il_l" value="${esc(x.login_name||'')}" autocapitalize="none" placeholder="e.g. murtaza"></div><div><label>${x.has_login?'New password':'Password'}</label><input id="il_p" type="password"></div></div>
+ <button class="btn" onclick="invMakeLogin('${id}')">${x.has_login?'Change login / password':'Create login'}</button>${x.has_login?` <button class="btn ${x.login_active?'red':'sec'}" onclick="invLoginToggle('${id}',${!x.login_active})">${x.login_active?'Turn login off':'Turn login on'}</button>`:''}
+ <h3>Mobiles (bought with this money)</h3>${invMobList(x)}
+ <h3>History</h3>${(x.tx||[]).map(e=>`<div class="item" style="${e.cancelled?'opacity:.45;text-decoration:line-through':''}"><div><b>${INV_TYPES[e.type]||e.type}</b> · ${fmtD(e.date)}<br><span class="muted">${esc(e.note||'')}${e.cancelled?' · Cancelled':''}</span></div><div><b>${rs(e.amount)}</b> ${e.cancelled?'':`<button class="btn red sm" onclick="invCancel('${id}','${e.id}')">Cancel</button>`}</div></div>`).join('')||'<p class="muted">No entries yet</p>'}
+ <button class="btn ${x.active?'red':'sec'}" onclick="invActive('${id}',${!x.active})">${x.active?'Disable investor':'Enable investor'}</button>
+ <button class="btn sec full" onclick="closeM();views.investors()">Close</button>`;addEyes($('sheet'));
+}
+async function invShare(id){const v=num('iv_sh');if($('iv_sh').value===''||v<0||v>100)return alert('Enter 0 to 100');const{error}=await CL.sb.from('ms_investors').update({profit_share:v}).eq('id',id);if(error)return alert(error.message);toast('Saved');invRefresh();invDetail(id)}
+async function invActive(id,on){if(!on&&!confirm('Disable this investor? Old record stays safe; it will not show when adding new mobiles.'))return;const{error}=await CL.sb.from('ms_investors').update({active:on}).eq('id',id);if(error)return alert(error.message);invRefresh();invDetail(id)}
+async function invHubFn(body){const{data,error}=await CL.sb.functions.invoke('hub-admin',{body});let e=data&&data.error;if(error){e=error.message;try{e=(await error.context.json()).error||e}catch(_){}}if(e)throw new Error(e);return data}
+invMakeLogin=async function(id){const l=val('il_l').toLowerCase(),p=$('il_p').value;if(!/^[a-z0-9][a-z0-9._-]{2,29}$/.test(l))return alert('Login name: small English letters/numbers, 3 to 30');if(p.length<6)return alert('Password must be at least 6');
+ try{await invHubFn({action:'investor_login',investor_id:id,username:l,password:p});toast('Login ready: '+l);invDetail(id)}catch(e){alert(e.message)}};
+invLoginToggle=async function(id,on){try{await invHubFn({action:'investor_login_active',investor_id:id,active:on});invDetail(id)}catch(e){alert(e.message)}};
+
+// ---------- Investor ka apna panel (investor login) ----------
+async function invPortalBoot(){
+ let x=null;if(navigator.onLine){const r=await CL.sb.rpc('ms_investor_me');if(!r.error)x=r.data}
+ if(!x)return location.replace('../');
+ window.__invPortal=true;HUB.stop=true;try{localStorage.setItem(SHOPNAME_KEY_HUB,x.shop||'')}catch(e){}
+ renderInvPanel(x);
+}
+function renderInvPanel(x){
+ $('app').innerHTML=`<header><div><b>${esc(x.shop||'Mobile Shop')}</b><br><small>${esc(x.name)} · ${esc(x.code)} (Investor)</small></div><div style="display:flex;flex-direction:column;gap:4px">${langBtn()}<button class="btn sec sm" onclick="cloudLogout()">Logout</button></div></header>
+ <main id="main"><div class="card"><h2>🤝 My Investment</h2>${invStats(x,1)}<p class="muted">Profit is added as each instalment comes in. Your share is ${+x.share}% of the profit.</p><button class="btn sec" onclick="invPortalReload()">🔄 Refresh</button></div>
+ <div class="card"><h2>📱 Mobiles from my money</h2>${invMobList(x)}</div>
+ <div class="card"><h2>History</h2>${(x.tx||[]).filter(e=>!e.cancelled).map(e=>`<div class="item"><div><b>${INV_TYPES[e.type]||e.type}</b> · ${fmtD(e.date)}<br><span class="muted">${esc(e.note||'')}</span></div><b>${rs(e.amount)}</b></div>`).join('')||'<p class="muted">No entries yet</p>'}</div>
+ <div class="card"><h2>🔑 Change my password</h2><div class="row"><div><label>New password</label><input id="ip_1" type="password"></div><div><label>Repeat</label><input id="ip_2" type="password"></div></div><button class="btn" onclick="invMyPw()">Change password</button></div></main>`;
+ trDom($('app'));addEyes($('app'));
+}
+async function invPortalReload(){const r=await CL.sb.rpc('ms_investor_me');if(r.error||!r.data)return alert('Could not load. Check internet.');renderInvPanel(r.data);toast('Updated')}
+async function invMyPw(){const a=$('ip_1').value,b=$('ip_2').value;if(a.length<6)return alert('Password must be at least 6');if(a!==b)return alert('Passwords do not match');const{error}=await CL.sb.auth.updateUser({password:a});if(error)return alert(error.message);$('ip_1').value=$('ip_2').value='';toast('Password changed')}
+// Malik ke phone par investors ki list taaza rahe (Stock add mein chunne ke liye)
+setTimeout(()=>{try{if(window.__clReady)invRefresh()}catch(e){}},4000);
+
 window.CL=CL;window.__clBoot=true;render();
 hubBoot().catch(e=>{console.error(e);hubMsg('Masla aa gaya',String(e.message||e),'<button class="btn full" onclick="location.reload()">Dobara koshish</button>')}).finally(()=>{window.__clBoot=false;window.__clReady=true;render()});
 
@@ -1487,6 +1597,7 @@ hubBoot().catch(e=>{console.error(e);hubMsg('Masla aa gaya',String(e.message||e)
 (function(){
   function step(){
     if(document.querySelector(".pt-f")){portalCards();return true}
+    if(window.__invPortal){var mm=$("modal");if(mm&&mm.classList.contains("show"))closeM();return true}
     var m=$("modal");if(m&&m.classList.contains("show")){closeM();return true}
     if(role&&tab!=="home"){go("home");return true}
     return false;

@@ -669,6 +669,8 @@ Object.assign(D,{
  'Loan ki shakal mein diya':['قرض کی صورت میں دیا','Given as loan'],'Loan ki qistein':['قرض کی قسطیں','Loan installments'],'Loan qist':['قرض قسط','Loan installment'],
  'Kul loan baqi':['کل قرض باقی','Total loan left'],'Mahana chanda':['ماہانہ چندہ','Monthly collection'],'Grant / Loan':['امداد / قرض','Grant / Loan'],
  'alag':['الگ','separate'],
+ 'Is kul raqam mein se Loan kitna hai? Rs (0 = sab Grant)':['اس کل رقم میں سے قرض کتنا ہے؟ (0 = سب امداد)','How much of this total is a loan? Rs (0 = all grant)'],
+ 'naam khud likhein':['نام خود لکھیں','type name'],
  'Home page par jayein':['ہوم پیج پر جائیں','Go to home page'],'Dobara koshish':['دوبارہ کوشش','Try again'],
  'Qureshi Software Hub home':['قریشی سافٹ ویئر ہب ہوم','Qureshi Software Hub home'],
  'Demo: data sirf is phone par hai, online kuch save nahi hota.':['ڈیمو: ڈیٹا صرف اس فون پر ہے، آن لائن کچھ محفوظ نہیں ہوتا۔','Demo: data stays on this phone only, nothing is saved online.']
@@ -754,9 +756,10 @@ const MSG={
 
 /* ================= CALCULATIONS ================= */
 /* Wafat ki raqam: Grant (madad) kharch hai; Loan ho to sirf Loan khaate se kam hoti hai (do dafa nahi) */
-const isDLoan=d=>d.pay==='loan';
-const deathCost=d=>isDLoan(d)?0:(+d.amount||0);
-const payTag=d=>isDLoan(d)?`<span class="badge o">${L('Loan')}</span>`:`<span class="badge">${L('Grant')}</span>`;
+const loanPart=d=>d.loanAmt!==undefined?Math.min(+d.loanAmt||0,+d.amount||0):(d.pay==='loan'?(+d.amount||0):0);
+const isDLoan=d=>loanPart(d)>0;
+const deathCost=d=>(+d.amount||0)-loanPart(d);
+const payTag=d=>{const ln=loanPart(d),g=deathCost(d);return (g>0||!ln?`<span class="badge">${L('Grant')}${ln?' '+rs(g):''}</span>`:'')+(ln?` <span class="badge o">${L('Loan')}${g>0?' '+rs(ln):''}</span>`:'')};
 /* Loan ki mahana qist: is mahine kitni baqi */
 function loanDue(month){return list('loan').filter(l=>+l.inst>0&&loanLeft(l)>0&&(l.date||'').slice(0,7)<month).map(l=>{
   const paid=list('loanpay').filter(p=>p.loan===l.id&&(p.date||'').slice(0,7)===month).reduce((a,p)=>a+(+p.amount||0),0);
@@ -1136,7 +1139,7 @@ function shareLateList(){
 const DITEMS=[['cash','Cash madad'],['kafan','Kafan'],['qabar','Qabar / gorkan'],['ghusl','Ghusl / ambulance'],['khana','Khana'],['tent','Tent / chairs'],['other','Deegar']];
 V.deaths=()=>{
   const ds=list('death').sort((a,b)=>b.date.localeCompare(a.date));
-  $('#view').innerHTML=`<div class="bal"><div class="lbl">${L('Wafat par kul kharch')} (${L('Grant')})</div><div class="amt" style="color:var(--red)">${rs(ds.reduce((a,d)=>a+deathCost(d),0))}</div>${ds.some(isDLoan)?`<div style="color:var(--mut);font-size:13px">${L('Loan ki shakal mein diya')}: ${rs(ds.filter(isDLoan).reduce((a,d)=>a+(+d.amount||0),0))}</div>`:''}<div style="color:var(--mut);font-size:13px">${ds.length} ${L('wafat darj')}</div></div>
+  $('#view').innerHTML=`<div class="bal"><div class="lbl">${L('Wafat par kul kharch')} (${L('Grant')})</div><div class="amt" style="color:var(--red)">${rs(ds.reduce((a,d)=>a+deathCost(d),0))}</div>${ds.some(isDLoan)?`<div style="color:var(--mut);font-size:13px">${L('Loan ki shakal mein diya')}: ${rs(ds.reduce((a,d)=>a+loanPart(d),0))}</div>`:''}<div style="color:var(--mut);font-size:13px">${ds.length} ${L('wafat darj')}</div></div>
   <div class="wrap"><div class="card">${ds.length?ds.map(d=>`<div class="item" onclick="deathView('${d.id}')" style="cursor:pointer"><div><div class="n">🕊️ ${esc(d.name)}</div><div class="s">${esc(d.relation||'')} · ${esc(memName(d.member))} · ${fd(d.date)}</div></div><div style="text-align:end"><span class="amt-r">${rs(d.amount)}</span><br>${payTag(d)}</div></div>`).join(''):`<div class="empty">${L('Koi record nahi')}</div>`}</div></div>`;
 };
 function deathForm(id){
@@ -1150,8 +1153,8 @@ function deathForm(id){
   <label>${L('Wafat ki tareekh')}</label><input id="f_date" type="date" value="${d.date}">
   <div class="row"><div><label>${L('Janaze ka waqt')}</label><input id="f_jtime" value="${esc(d.jtime||'')}"></div><div><label>${L('Janaze ki jagah')}</label><input id="f_jplace" value="${esc(d.jplace||'')}"></div></div>
   ${acctSel(d.acct,'Kahan se diya')}
-  <label>${L('Ye raqam kis tarah di?')}</label><select id="f_pay" onchange="document.getElementById('lnBox').style.display=this.value==='loan'?'block':'none'"><option value="grant" ${!isDLoan(d)?'selected':''}>${L('Grant (madad, wapas nahi aayegi)')}</option><option value="loan" ${isDLoan(d)?'selected':''}>${L('Loan (wapas aayega)')}</option></select>
-  <div id="lnBox" class="card" style="background:#fff3e2;display:${isDLoan(d)?'block':'none'}"><div class="s" style="font-size:13px;margin-bottom:6px">${L('Loan ho to ye raqam committee ke paise se sirf ek dafa (Loan khaate se) kam hogi.')}</div>
+  <label>${L('Is kul raqam mein se Loan kitna hai? Rs (0 = sab Grant)')}</label><input id="f_loanamt" type="number" min="0" value="${esc(loanPart(d)||'')}" oninput="dTot()">
+  <div id="lnBox" class="card" style="background:#fff3e2;display:${isDLoan(d)?'block':'none'}"><div id="gsplit" style="margin-bottom:6px"></div><div class="s" style="font-size:13px;margin-bottom:6px">${L('Loan ho to ye raqam committee ke paise se sirf ek dafa (Loan khaate se) kam hogi.')}</div>
    ${d.loan&&get(d.loan)?`<div class="s" style="font-size:13px">✅ ${L('Loan khaate mein entry bani hui hai')}</div>`:`<div class="chk"><input type="checkbox" id="f_mkloan" ${id?'':'checked'}><label for="f_mkloan">${L('Loan khaate mein bhi entry bana dein')}</label></div>
    <div class="row"><div><label>${L('Mahana qist Rs')}</label><input id="f_linst" type="number" min="0"></div></div>
    <div class="s" style="font-size:12px;color:var(--mut)">${L('Agar Loan khaate mein pehle se entry kar chuke hain to ye nishaan hata dein.')}</div>`}</div>
@@ -1166,15 +1169,20 @@ function deathForm(id){
   whoOpts();
 }
 function whoOpts(){const w=document.getElementById('f_who');if(!w)return;const m=get(val('f_member'));
-  w.innerHTML=`<option value="">-</option>`+(m?`<option value="self">${esc(m.name)} – ${L('Khud (member)')}</option>`+(m.fam||[]).map((f,i)=>f.died?'':`<option value="${i}">${esc(f.name)} – ${L(f.rel)}</option>`).join(''):'');}
-function whoPick(){const m=get(val('f_member')),w=val('f_who');if(!m||w==='')return;const f=w==='self'?{name:m.name,rel:'self'}:m.fam[+w];
+  w.innerHTML=`<option value="">-</option>`+(m?`<option value="self">${esc(m.name)} – ${L('Khud (member)')}</option>`+(m.fam||[]).map((f,i)=>f.died?'':`<option value="${i}">${esc(f.name)} – ${L(f.rel)}</option>`).join('')
+    +RELS.map(r=>`<option value="new:${r}">${L(r)} (${L('naam khud likhein')})</option>`).join(''):'');}
+function whoPick(){const m=get(val('f_member')),w=val('f_who');if(!m||w==='')return;
+  if(w.startsWith('new:')){const r=w.slice(4);$('#f_name').value='';$('#f_rel').value=L(r);const b=S().ben[benKey(r)];if(b){document.querySelector('.dc[data-k=cash]').value=b;dTot()}$('#f_name').focus();return}
+  const f=w==='self'?{name:m.name,rel:'self'}:m.fam[+w];
   $('#f_name').value=f.name;$('#f_rel').value=w==='self'?L('Khud (member)'):L(f.rel);
   const b=S().ben[benKey(f.rel)];if(b){document.querySelector('.dc[data-k=cash]').value=b;dTot()}}
-function dTot(){let t=0;document.querySelectorAll('.dc').forEach(i=>t+=+i.value||0);$('#dtot').textContent=rs(t);return t}
+function dTot(){let t=0;document.querySelectorAll('.dc').forEach(i=>t+=+i.value||0);$('#dtot').textContent=rs(t);
+  const la=document.getElementById('f_loanamt'),lb=document.getElementById('lnBox'),gs=document.getElementById('gsplit');
+  if(la&&lb){const ln=Math.min(+la.value||0,t);lb.style.display=ln>0?'block':'none';if(gs)gs.innerHTML=`<b>${L('Grant')}: ${rs(t-ln)} · ${L('Loan')}: ${rs(ln)}</b>`}return t}
 async function deathLoan(did){const d=get(did);if(!d||!isDLoan(d))return;const ex=d.loan&&get(d.loan);
-  if(ex){await save('loan',{...ex,amount:+d.amount||0,acct:d.acct||ex.acct});return}
-  const mk=document.getElementById('f_mkloan');if(!mk||!mk.checked||!(+d.amount))return;const m=get(d.member)||{};
-  const lid=await save('loan',{member:d.member,person:'',phone:m.phone||'',amount:+d.amount,inst:+val('f_linst')||0,date:d.date||today(),acct:d.acct,guar:'',note:L('Wafat')+': '+(d.name||''),death:did});
+  if(ex){await save('loan',{...ex,amount:loanPart(d),acct:d.acct||ex.acct});return}
+  const mk=document.getElementById('f_mkloan');if(!mk||!mk.checked||!loanPart(d))return;const m=get(d.member)||{};
+  const lid=await save('loan',{member:d.member,person:'',phone:m.phone||'',amount:loanPart(d),inst:+val('f_linst')||0,date:d.date||today(),acct:d.acct,guar:'',note:L('Wafat')+': '+(d.name||''),death:did});
   await save('death',{...d,loan:lid})}
 async function saveDeath(id){
   if(!val('f_member')||!val('f_name'))return alert(L('Member aur marhoom ka naam zaroori hai'));
@@ -1183,7 +1191,7 @@ async function saveDeath(id){
   if(!id&&!acc&&inWait(mm)&&!confirm(L('Yeh member abhi intezar ki muddat mein hai. Phir bhi save karein?')))return;
   if(!id&&lapsed(mm)&&!confirm(L('Is member ki membership khatam hai. Phir bhi save karein?')))return;
   const c={};document.querySelectorAll('.dc').forEach(i=>{if(+i.value)c[i.dataset.k]=+i.value});
-  const nid=await save('death',{id:id||undefined,member:val('f_member'),name:val('f_name'),relation:val('f_rel'),date:val('f_date'),jtime:val('f_jtime'),jplace:val('f_jplace'),acct:val('f_acct'),special:+val('f_special')||0,c,amount:dTot(),note:val('f_note'),accident:acc,who,pay:val('f_pay'),loan:id?(get(id)||{}).loan:undefined});
+  const nid=await save('death',{id:id||undefined,member:val('f_member'),name:val('f_name'),relation:val('f_rel'),date:val('f_date'),jtime:val('f_jtime'),jplace:val('f_jplace'),acct:val('f_acct'),special:+val('f_special')||0,c,amount:dTot(),note:val('f_note'),accident:acc,who,loanAmt:Math.min(+val('f_loanamt')||0,dTot()),loan:id?(get(id)||{}).loan:undefined});
   await deathLoan(nid);
   if(!id&&who!==''){const m2=get(mm.id);if(who==='self'){if(confirm(L('Member khud faut hue. Membership band kar dein?')))await save('member',{...m2,active:false,died:val('f_date')})}
     else{const fam=[...(m2.fam||[])];if(fam[+who]){fam[+who]={...fam[+who],died:true};await save('member',{...m2,fam})}}}
@@ -1418,7 +1426,7 @@ function exportX(){
   add('Member-wise',grid);
   add('Members',[H(['Member No','Naam','Phone','CNIC','Ghar ka pata','Shamil','Ghar ke afraad','Waris / Nominee','Chhor diya']),...list('member').sort((a,b)=>(+a.no||1e9)-(+b.no||1e9)).map(m=>[m.no||'',m.name,m.phone||'',m.cnic||'',m.address||'',m.joined||'',(m.fam||[]).map(f=>f.name+' ('+L(f.rel)+(f.died?', '+L('Faut'):'')+')').join(', ')+(m.family?' '+m.family:''),m.nom?m.nom+' ('+(m.nomrel||'')+') '+(m.nomph||''):'',m.left||(m.died?L('Faut'):'')])]);
   const bq=[H(['Mahina','Member No','Member','Phone','Baqi raqam'])];r.months.filter(mm=>mm<=ym()).forEach(mm=>dueList(mm).forEach(x=>{const l=x.left-x.ef;if(l>0)bq.push([mLabel(mm),x.m.no||'',x.m.name,x.m.phone||'',l])}));list('member').filter(m=>entryLeft(m)).forEach(m=>bq.push([L('Entry fee'),m.no||'',m.name,m.phone||'',entryLeft(m)]));add('Baqaya',bq);
-  add('Wafat',[[...H(['Tareekh','Marhoom','Rishta','Member']),...DITEMS.map(x=>L(x[1])),L('Kul'),L('Grant / Loan'),L('Note')],...list('death').filter(d=>inR(d.date)).map(d=>{const c=d.c||{};return [d.date,d.name,d.relation||'',memName(d.member),...DITEMS.map(x=>c[x[0]]||0),+d.amount,isDLoan(d)?L('Loan'):L('Grant'),d.note||'']})]);
+  add('Wafat',[[...H(['Tareekh','Marhoom','Rishta','Member']),...DITEMS.map(x=>L(x[1])),L('Kul'),L('Grant'),L('Loan'),L('Note')],...list('death').filter(d=>inR(d.date)).map(d=>{const c=d.c||{};return [d.date,d.name,d.relation||'',memName(d.member),...DITEMS.map(x=>c[x[0]]||0),+d.amount,deathCost(d),loanPart(d),d.note||'']})]);
   add('Loan',[H(['Tareekh','Naam','Phone','Raqam','Qist','Ab tak wapas','Baqi (aaj)','Zamin','Note']),...list('loan').filter(l=>l.date<=r.to).map(l=>[l.date,l.member?memName(l.member):l.person,l.phone||'',+l.amount,l.inst||'',l.amount-loanLeft(l),loanLeft(l),l.guar||'',l.note||''])]);
   add('Loan wapsi',[H(['Tareekh','Naam','Raqam']),...list('loanpay').filter(p=>inR(p.date)).map(p=>{const l=get(p.loan)||{};return [p.date,l.member?memName(l.member):l.person,+p.amount]})]);
   add('Kharche',[H(['Tareekh','Kis cheez ka','Raqam','Note']),...list('expense').filter(e=>inR(e.date)).map(e=>[e.date,e.title,+e.amount,e.note||''])]);

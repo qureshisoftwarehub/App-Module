@@ -122,7 +122,7 @@ async function labelPrint(s){
   const copies=Math.min(200,Math.max(1,Math.round(+n)||1));
   const b64=btoa(labelZPL(s,code,copies));
   say(TX("Label sent to RawBT: ")+copies+TX(" labels"));
-  location.href="intent:base64,"+b64+"#Intent;scheme=rawbt;package=ru.a402d.rawbtprinter;end;";
+  flush();location.href="intent:base64,"+b64+"#Intent;scheme=rawbt;package=ru.a402d.rawbtprinter;end;";
 }
 function lblSizeSet(){
   const c=lblSize(),v=prompt(TX("Label size (mm) width x height, e.g. 50x25"),c.w+"x"+c.h);

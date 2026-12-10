@@ -160,6 +160,7 @@ index.html, style.css, app.js, config.json, sw.js, manifest.json, supabase.min.j
 - Awaaz: edge fn `bk-ai` (secret OPENAI_API_KEY; sirf voice=true wale business; models ki pabandi). Key client ko kabhi nahi milti.
 - Bill masla (client ki shikayat) theek: har tab likhte hi phone mein (`qsh_bk_jobs_<business>`), doosri khidki se bhi sync; Edit hamesha naye tab mein khulta hai (likha hua tab nahi mitta) aur wahi bill update hota hai (kabhi naya nahi); naya bill ki id phone par banti hai (retry par doosra bill nahi); Save + Print pehle save karta hai, fail ho to tab rehta hai.
 - Offline: naye bill phone mein line (`pending`) mein, net par khud online. Edit ke liye net zaroori (tab mehfooz rehta hai).
+- 10 Dec (Irum, client: "record ghayab"): khule tabs ka online backup `bk_drafts` (tid, data, status open/saved/removed; har 2.5 sec baad, har 60 sec pull). Phone saaf ho ya doosra phone, khule tabs wapas aate hain. Tab ✕ aur bill 🗑️ dono par DO dafa poochta hai. Bill mitana = `deleted_at` (record DB mein rehta hai, list se hat jata hai; Irum ne "Deleted bills" page nahi manga). Bill mitane par us mein shamil pichhla baqaya pichhle bills par wapas (moved_to null). WhatsApp naye panne mein khulta hai (app band nahi).
 - Zaban: English default, Roman Urdu (localStorage `qsh_bk_lang`). ☰ left, Language + Logout right, Back guard.
 - Demo (business.demo): namoona data sirf phone par (localStorage `qsh_bk_demo_db`). Trial asli online.
 - Baaqi: Shehbaz Autos ka purana data laana (purane Supabase ki sirf parhne ki rasai chahiye).

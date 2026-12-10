@@ -1276,7 +1276,7 @@ const _home2=views.home;views.home=()=>{if(!isStaff())return _home2();
  $('main').innerHTML=`<div class="hello"><div><small>${greet()},</small><b>${esc(me)} 👋</b><span>${esc(db.settings.shop)} · Staff</span></div><div class="hdate"><b>${d.getDate()}</b><span>${d.toLocaleDateString('en-GB',{month:'short'})}</span><small>${d.toLocaleDateString('en-GB',{weekday:'short'})}</small></div></div>
  <div class="quick" style="grid-template-columns:1fr 1fr">${QA().map(a=>`<button onclick="${a.go}"><span style="background:${a.c}">${a.i}</span>${a.t}</button>`).join('')}</div>
  <div class="card"><h2>👤 My Account</h2><div class="stats"><button class="stat statbtn"><span>I collected today</span><b>${rs(sum(pt))}</b><i>${pt.length} payments</i></button><button class="stat statbtn"><span>My cash sales today</span><b>${rs(sum(st))}</b><i>${st.length} bills</i></button><button class="stat statbtn"><span>Collected this month</span><b>${rs(sum(pm))}</b><i>${pm.length} payments</i></button><button class="stat statbtn"><span>Cash sales this month</span><b>${rs(sum(sm))}</b><i>${sm.length} bills</i></button></div>
- <p class="muted">Total cash with me today: <b>${rs(sum(pt)+sum(st))}</b></p></div>
+ <p class="muted">Total I received today: <b>${rs(sum(pt)+sum(st))}</b></p></div>
  <div class="card"><h2>Today's entries</h2>${[...pt.map(o=>`<div class="item"><div><b>${esc(cust(o.p.customerId)?.name||'')}</b><br><span class="muted">Instalment ${o.x.note?'· '+esc(o.x.note):''}</span></div><b>${rs(o.x.amount+(o.x.fine||0))}</b></div>`),...st.map(s=>`<div class="item"><div><b>Cash sale</b><br><span class="muted">${(s.items||[]).length} items</span></div><b>${rs(s.total)}</b></div>`)].join('')||'<p class="muted">No entries today</p>'}</div>
  ${cloudOn()?`<div class="card"><h2>🔑 Change my password</h2><div class="row"><div><label>New password</label><input id="st_pw1" type="password"></div><div><label>Repeat</label><input id="st_pw2" type="password"></div></div><button class="btn" onclick="cloudMyPw()">Change password</button></div>`:''}`};
 const _stock2=views.stock;views.stock=()=>{if(!isStaff())return _stock2();const q=(window._sq||'').toLowerCase();
@@ -1591,6 +1591,114 @@ setTimeout(()=>{try{if(window.__clReady)invRefresh()}catch(e){}},4000);
 window.CL=CL;window.__clBoot=true;render();
 hubBoot().catch(e=>{console.error(e);hubMsg('Masla aa gaya',String(e.message||e),'<button class="btn full" onclick="location.reload()">Dobara koshish</button>')}).finally(()=>{window.__clBoot=false;window.__clReady=true;render()});
 
+</script>
+<script>
+// =====================================================================
+// ---------- Staff panel + Payment accounts (Irum, 10 Dec) ----------
+// Dukan apne payment accounts ki list khud banaye (Cash, EasyPaisa, JazzCash, Bank...).
+// Jo bhi paisa le (qist, cash sale, advance) woh chune kis account mein gaya.
+// Staff ko sirf apni entries; malik ko sab, account aur staff ke hisaab se.
+// Data: db.settings.payAccounts (ms_shops.settings), har entry par acc:{id,label}, byU = login.
+// =====================================================================
+const PA_TYPES={cash:'Cash',easypaisa:'EasyPaisa',jazzcash:'JazzCash',bank:'Bank account',other:'Other'};
+function paList(all){let a=(db&&db.settings&&db.settings.payAccounts)||[];if(!a.some(x=>x.type==='cash'))a=[{id:'cash',type:'cash',title:'Cash (in shop)',active:true},...a];return all?a:a.filter(x=>x.active!==false)}
+function paLabel(a){if(!a)return'';const t=a.type==='bank'?(a.bank||'Bank'):PA_TYPES[a.type]||'Other';return a.type==='cash'?(a.title||'Cash'):[t,a.title,a.number].filter(Boolean).join(' · ')}
+function meU(){if(!window._meId&&!window._meIdP&&window.CL&&CL.sb){window._meIdP=CL.sb.auth.getSession().then(r=>{window._meId=r.data?.session?.user?.id||''}).catch(()=>{})}return window._meId||(HUB.ctx&&HUB.ctx.username)||staffId||''}
+function isMine(x){if(!x)return false;if(x.byU)return x.byU===meU()||x.byU===(HUB.ctx&&HUB.ctx.username);return x.by===whoName()}
+function paSelect(id){let last='';try{last=localStorage.getItem('ms_lastacc')||''}catch(e){}const L=paList();if(!L.some(a=>a.id===last))last=L[0].id;
+ return`<label>Payment received in (account) *</label><select id="${id}">${L.map(a=>`<option value="${esc(a.id)}" ${a.id===last?'selected':''}>${esc(paLabel(a))}</option>`).join('')}</select>`}
+function paRead(id){const v=val(id);const a=paList(true).find(x=>x.id===v)||paList()[0];try{localStorage.setItem('ms_lastacc',a.id)}catch(e){}return{id:a.id,label:paLabel(a)}}
+function stampEntry(o,acc){o.byU=meU();if(acc)o.acc=acc;return o}
+
+// --- Qist wasooli: account chunna ---
+const _openPayPA=openPay;openPay=function(pid){_openPayPA(pid);const n=$('p_note');if(n)n.insertAdjacentHTML('afterend',paSelect('p_acc'))};
+doPay=function(pid){
+  const p=db.plans.find(x=>x.id===pid);const amt=num('p_amt'),fine=num('p_fine');
+  if(amt<=0&&fine<=0)return alert('Raqam likhein');if(amt>remaining(p))return alert('Raqam baqi se zyada hai ('+rs(remaining(p))+')');
+  applyPayment(p,amt);const pay=stampEntry({id:uid(),date:today(),amount:amt,fine,note:val('p_note'),by:whoName(),time:new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})},paRead('p_acc'));p.payments.push(pay);save();
+  closeM();toast('Wasool ho gaya');showReceipt(payReceipt(p,pay),cust(p.customerId).phone);render();
+};
+// --- Cash sale: account chunna ---
+const _renderCartPA=renderCart;renderCart=function(f){const keep=$('c_acc')?.value;_renderCartPA(f);const b=$('c_nm');if(b&&cart.length){b.insertAdjacentHTML('afterend',paSelect('c_acc'));if(keep)$('c_acc').value=keep}};
+const _finishSalePA=finishSale;finishSale=function(){const acc=$('c_acc')?paRead('c_acc'):null;_finishSalePA();if(window._pendSale)stampEntry(window._pendSale,acc)};
+const _saleViewPA=views.sale;views.sale=()=>{_saleViewPA();if(isOwner())return;const cards=$('main').querySelectorAll('.card');const c=cards[cards.length-1];if(!c)return;
+ c.innerHTML=`<h2>My sales today</h2>${db.sales.filter(s=>s.date===today()&&isMine(s)).reverse().map(s=>`<div class="item"><div>${s.items.map(i=>esc(i.name)).join(', ')}<br><span class="muted">${esc(s.acc?s.acc.label:'')}</span></div><div><b>${rs(s.total)}</b> <button class="btn sec sm" onclick="saleReceipt('${s.id}')">Receipt</button></div></div>`).join('')||'<p class="muted">None yet</p>'}`};
+// --- Naya qist account: advance kis account mein ---
+const _qistViewPA=views.qist;views.qist=()=>{_qistViewPA();const s=$('q_start');if(s)s.insertAdjacentHTML('afterend',`<div id="q_accw">${paSelect('q_acc')}</div>`)};
+const _saveQistPA=saveQist;saveQist=function(){const n=db.plans.length;const acc=$('q_acc')?paRead('q_acc'):null;_saveQistPA();if(db.plans.length>n){const p=db.plans[db.plans.length-1];stampEntry(p,p.advance>0?acc:null);save()}};
+
+// --- Sab entries (paisa aaya) ek list mein ---
+function moneyIn(from,to){const inR=d=>d&&d>=from&&d<=to,out=[];
+ db.plans.forEach(p=>{const c=cust(p.customerId);if(!p.old&&p.advance>0&&inR(p.date))out.push({k:'Advance',d:p.date,t:'',amt:+p.advance,who:p.by,o:p,name:c?.name||'',item:p.item});
+  (p.payments||[]).forEach(x=>{if(inR(x.date))out.push({k:'Instalment',d:x.date,t:x.time||'',amt:x.amount+(x.fine||0),fine:x.fine||0,who:x.by,o:x,name:c?.name||'',item:p.item,pid:p.id})})});
+ db.sales.forEach(s=>{if(inR(s.date))out.push({k:'Cash sale',d:s.date,t:s.time||'',amt:+s.total,who:s.by,o:s,name:s.cname||'',item:(s.items||[]).map(i=>i.name+(i.qty>1?' x'+i.qty:'')).join(', '),sid:s.id})});
+ return out.sort((a,b)=>(b.d+b.t).localeCompare(a.d+a.t))}
+const accOf=e=>e.o.acc?e.o.acc.label:'Not written (old entry)';
+function periodRange(k){const t=today(),d=pd(t);if(k==='yday'){d.setDate(d.getDate()-1);const y=ymd(d);return[y,y]}if(k==='week'){d.setDate(d.getDate()-6);return[ymd(d),t]}if(k==='month')return[t.slice(0,7)+'-01',t];if(k==='last'){const a=new Date(d.getFullYear(),d.getMonth()-1,1),b=new Date(d.getFullYear(),d.getMonth(),0);return[ymd(a),ymd(b)]}return[t,t]}
+const PERIODS=[['today','Today'],['yday','Yesterday'],['week','Last 7 days'],['month','This month'],['last','Last month']];
+function groupSum(arr,f){const m={};arr.forEach(e=>{const k=f(e);m[k]=(m[k]||0)+e.amt});return Object.entries(m).sort((a,b)=>b[1]-a[1])}
+function entryRow(e,showWho){return`<div class="item"><div style="flex:1"><b>${esc(e.k)}</b>${e.name?' · '+esc(e.name):''}<br><span class="muted">${fmtD(e.d)}${e.t?' '+esc(e.t):''} · ${esc(e.item||'')}</span><br><span class="muted" style="color:#4f46e5">💳 ${esc(accOf(e))}${showWho?' · '+esc(e.who||'—'):''}</span></div><b>${rs(e.amt)}</b></div>`}
+
+// --- Staff: "My history" (sirf apni entries) ---
+window._hp_k='today';window._hp_s='';
+views.myhist=()=>{const own=isOwner();const[f,t]=periodRange(window._hp_k);let arr=moneyIn(f,t);
+ const staffs=[...new Set(arr.map(e=>e.who||'—'))].sort();
+ if(!own)arr=arr.filter(e=>isMine(e.o));else if(window._hp_s)arr=arr.filter(e=>(e.who||'—')===window._hp_s);
+ const tot=arr.reduce((a,e)=>a+e.amt,0),byAcc=groupSum(arr,accOf),byKind=groupSum(arr,e=>e.k),byWho=own?groupSum(arr,e=>e.who||'—'):[];
+ $('main').innerHTML=`<div class="card"><h2>${own?'💳 Money received':'🧾 My history'}</h2><p class="muted">${own?'Every payment, which account it went into and who took it.':'Only your own entries. Which account each payment went into.'}</p>
+ <div class="row"><div><label>Period</label><select onchange="window._hp_k=this.value;views.myhist()">${PERIODS.map(([k,l])=>`<option value="${k}" ${k===window._hp_k?'selected':''}>${l}</option>`).join('')}</select></div>
+ ${own?`<div><label>Staff</label><select onchange="window._hp_s=this.value;views.myhist()"><option value="">All</option>${staffs.map(s=>`<option ${s===window._hp_s?'selected':''}>${esc(s)}</option>`).join('')}</select></div>`:'<div></div>'}</div>
+ <div class="stats" style="margin-top:10px"><div class="stat"><span>Total received</span><b>${rs(tot)}</b></div><div class="stat"><span>Entries</span><b>${arr.length}</b></div></div></div>
+ <div class="card"><h2>By account</h2><table>${byAcc.map(([k,v])=>`<tr><td>💳 ${esc(k)}</td><td style="text-align:right"><b>${rs(v)}</b></td></tr>`).join('')||'<tr><td class="muted">None</td></tr>'}</table>
+ <h3>By type</h3><table>${byKind.map(([k,v])=>`<tr><td>${esc(k)}</td><td style="text-align:right"><b>${rs(v)}</b></td></tr>`).join('')||'<tr><td class="muted">None</td></tr>'}</table>
+ ${own&&byWho.length?`<h3>By staff</h3><table>${byWho.map(([k,v])=>`<tr><td>🧑‍💼 ${esc(k)}</td><td style="text-align:right"><b>${rs(v)}</b></td></tr>`).join('')}</table>`:''}</div>
+ <div class="card"><h2>Entries</h2>${arr.map(e=>entryRow(e,own)).join('')||'<p class="muted">No entries</p>'}</div>`};
+STAFF_TABS.push('myhist');
+
+// --- Malik: Payment accounts ki list ---
+views.accounts=()=>{if(!isOwner())return go('home');const L=paList(true);
+ $('main').innerHTML=`<div class="card"><h2>💳 Payment accounts</h2><p class="muted">Add every account where your shop receives money. When staff or you receive a payment, you choose one of these.</p>
+ <label>Type</label><select id="pa_t" onchange="$('pa_bw').style.display=this.value==='bank'?'':'none'">${Object.entries(PA_TYPES).filter(([k])=>k!=='cash').map(([k,l])=>`<option value="${k}">${l}</option>`).join('')}<option value="cash">Cash (another drawer / person)</option></select>
+ <div id="pa_bw" style="display:none"><label>Bank name</label><input id="pa_b" placeholder="e.g. Meezan Bank"></div>
+ <div class="row"><div><label>Account title (name)</label><input id="pa_n" placeholder="e.g. Asmat Ali"></div><div><label>Account / mobile number</label><input id="pa_no" inputmode="numeric" placeholder="e.g. 0300 1234567"></div></div>
+ <button class="btn" onclick="paAdd()">+ Add account</button></div>
+ <div class="card"><h2>Your accounts</h2>${L.map(a=>`<div class="item"><div><b>${esc(paLabel(a))}</b> ${a.active===false?'<span class="pill p-late">Hidden</span>':''}<br><span class="muted">${esc(a.type==='cash'?'Cash':PA_TYPES[a.type]||'')}</span></div><div>${a.id==='cash'?'':`<button class="btn sec sm" onclick="paEdit('${a.id}')">Edit</button><button class="btn ${a.active===false?'':'red'} sm" onclick="paToggle('${a.id}')">${a.active===false?'Show':'Hide'}</button>`}</div></div>`).join('')}
+ <p class="muted">Hidden accounts stay in old records but cannot be chosen for new payments.</p></div>`};
+function paSave(){if(!db.settings.payAccounts)db.settings.payAccounts=[];save();if(cloudOn())cloudSaveShop()}
+function paAdd(){const t=val('pa_t'),n=val('pa_n'),no=val('pa_no'),b=val('pa_b');if(t!=='cash'&&!n&&!no)return alert('Write the account title or number');if(t==='cash'&&!n)return alert('Write a name, e.g. Cash with Ahmed');
+ db.settings.payAccounts=[...(db.settings.payAccounts||[]),{id:uid(),type:t,title:n,number:no,bank:t==='bank'?b:'',active:true}];paSave();toast('Account added');views.accounts()}
+function paToggle(id){const a=(db.settings.payAccounts||[]).find(x=>x.id===id);if(!a)return;a.active=a.active===false;paSave();views.accounts()}
+function paEdit(id){const a=(db.settings.payAccounts||[]).find(x=>x.id===id);if(!a)return;
+ $('sheet').innerHTML=`<h2>Edit account</h2>${a.type==='bank'?`<label>Bank name</label><input id="pe_b" value="${esc(a.bank||'')}">`:''}<label>Account title (name)</label><input id="pe_n" value="${esc(a.title||'')}"><label>Account / mobile number</label><input id="pe_no" value="${esc(a.number||'')}">
+ <button class="btn full" onclick="paEditSave('${id}')">Save</button><button class="btn sec full" onclick="closeM()">Back</button>`;$('modal').classList.add('show')}
+function paEditSave(id){const a=db.settings.payAccounts.find(x=>x.id===id);a.title=val('pe_n');a.number=val('pe_no');if(a.type==='bank')a.bank=val('pe_b');paSave();closeM();toast('Saved');views.accounts()}
+// payAccounts ko online bhi bhejo (ms_shops.settings)
+cloudSaveShop=async function(){if(role!=='owner'||!CL.sb||HUB.demo)return;const s=db.settings;const{error}=await CL.sb.from('ms_shops').upsert({business_id:shopId(),updated_at:new Date().toISOString(),name:s.shop||'',phone:s.phone||null,address:s.address||null,settings:{defaultPercent:s.defaultPercent,defaultFine:s.defaultFine,printerWidth:s.printerWidth,terms:s.terms,webItems:s.webItems||{},site:s.site||{},payAccounts:s.payAccounts||[]}});if(error)toast('Shop details not uploaded')};
+
+// --- Menu mein naye pages ---
+const _sideMenuPA=sideMenu;sideMenu=function(){_sideMenuPA();const hub=$('sheet').querySelector('.mlist a.mitem');if(!hub)return;
+ const it=(t,ic,l)=>`<button class="mitem ${tab===t?'on':''}" onclick="sheetGo('${t}')"><span>${ic}</span>${l}</button>`;
+ hub.insertAdjacentHTML('beforebegin',isOwner()?it('myhist','💳','Money Received')+it('accounts','🏦','Payment Accounts'):it('myhist','🧾','My History'))};
+const _moreMenuPA=moreMenu;moreMenu=function(){_moreMenuPA();if(!isOwner())return;const t=$('sheet').querySelector('.tiles');if(t)t.insertAdjacentHTML('afterbegin',`<button class="tile" onclick="sheetGo('myhist')"><span>💳</span>Money Received</button><button class="tile" onclick="sheetGo('accounts')"><span>🏦</span>Payment Accounts</button>`)};
+
+// --- Staff Home: apne paise account ke hisaab se + apni entries ---
+const _homePA=views.home;views.home=()=>{_homePA();if(isOwner())return;const t=today(),arr=moneyIn(t,t).filter(e=>isMine(e.o));const by=groupSum(arr,accOf);
+ const card=`<div class="card"><h2>💳 Where my money went today</h2>${by.map(([k,v])=>`<div class="item"><span>${esc(k)}</span><b>${rs(v)}</b></div>`).join('')||'<p class="muted">Nothing received yet today</p>'}<button class="btn sec full" onclick="go('myhist')">🧾 My full history ›</button></div>`;
+ const cards=$('main').querySelectorAll('.card');if(cards[0])cards[0].insertAdjacentHTML('afterend',card)};
+// --- Apna username khud badlo (Irum 10 Dec): staff Home aur malik Settings mein ---
+function unCard(){if(!cloudOn()||HUB.demo||!HUB.ctx)return'';return`<div class="card"><h2>👤 Change my username</h2><p class="muted">Now: <b>${esc(HUB.ctx.username||'')}</b>. Small English letters, numbers, . _ -</p><input id="un_new" autocapitalize="none" spellcheck="false" placeholder="New username"><button class="btn" onclick="unChange()">Change username</button></div>`}
+async function unChange(){const u=val('un_new').toLowerCase();if(!/^[a-z0-9][a-z0-9._-]{2,29}$/.test(u))return alert('Username: 3 to 30 small English letters, numbers, . _ -');if(!navigator.onLine)return alert('Internet is needed');
+ try{await cloudSync(true)}catch(e){}
+ const{data,error}=await CL.sb.functions.invoke('hub-admin',{body:{action:'change_username',username:u}});let m=data&&data.error;if(error){m=error.message;try{m=(await error.context.json()).error||m}catch(_){}}
+ if(m)return alert(m);try{await CL.sb.auth.refreshSession()}catch(e){}HUB.ctx.username=data.username;lsSet(CTX_KEY_HUB,HUB.ctx);lsSet(WHO_KEY_HUB,HUB.ctx.business.id+':'+role+':'+data.username);alert('Username changed to: '+data.username+'. Use it next time you log in.');render()}
+{const _h=views.home;views.home=()=>{_h();if(!isOwner())$('main').insertAdjacentHTML('beforeend',unCard())}}
+{const _s=views.settings;views.settings=()=>{_s();$('main').insertAdjacentHTML('beforeend',unCard())}}
+// Malik Reports: account ke hisaab se
+const _repPA=views.reports;views.reports=()=>{_repPA();const ym=val('r_m')||today().slice(0,7);const[y,m]=ym.split('-').map(Number);const last=ymd(new Date(y,m,0));
+ const arr=moneyIn(ym+'-01',last),tArr=moneyIn(today(),today());const by=groupSum(arr,accOf),bt={};groupSum(tArr,accOf).forEach(([k,v])=>bt[k]=v);
+ const h=[...$('main').querySelectorAll('.card h2')].find(x=>/Kis ne kitna liya|Who collected/.test(x.textContent));
+ const html=`<div class="card"><h2>💳 Money by account</h2><table><tr><th></th><th>Today</th><th>This month</th></tr>${by.map(([k,v])=>`<tr><td>${esc(k)}</td><td>${rs(bt[k]||0)}</td><td><b>${rs(v)}</b></td></tr>`).join('')||'<tr><td colspan=3 class="muted">None</td></tr>'}</table><button class="btn sec" onclick="go('myhist')">See every entry ›</button></div>`;
+ if(h)h.parentElement.insertAdjacentHTML('afterend',html);else $('main').insertAdjacentHTML('beforeend',html)};
 </script>
 <script>
 /* Back button (Irum, 7 Dec): app se bahar na nikle. Pehle khula popup/menu band, phir pichhla/Home page, aakhir mein Qureshi Software Hub home */

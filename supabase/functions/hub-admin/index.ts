@@ -34,7 +34,7 @@ Deno.serve(async (req) => {
   const action = String(body.action || "");
 
   // Demo account (demo / 12345): Irum clients ko dikhati hai, is se logins/password nahi badalte
-  if (!isSuper && myMem && ["create_user", "reset_password", "set_active"].includes(action)) {
+  if (!isSuper && myMem && ["create_user", "reset_password", "set_active", "change_username"].includes(action)) {
     const { data: myBiz } = await admin.from("hub_businesses").select("is_demo").eq("id", myMem.business_id).maybeSingle();
     if (myBiz?.is_demo) return json({ error: "This is a demo account. Logins and passwords cannot be changed in the demo." }, 403);
   }
@@ -110,9 +110,10 @@ Deno.serve(async (req) => {
   }
 
   if (action === "change_username") {
-    // Super admin apna ya kisi ka bhi username badal sakta hai
-    if (!isSuper) return json({ error: "Not allowed" }, 403);
+    // Super admin kisi ka bhi; malik apne staff ka; har user apna khud (Irum 10 Dec)
     const userId = String(body.user_id || me);
+    if (!isSuper && userId !== me && !(await canManage(userId))) return json({ error: "Not allowed" }, 403);
+    if (!isSuper && !myMem?.is_active) return json({ error: "Not allowed" }, 403);
     const username = String(body.username || "").trim().toLowerCase();
     if (!USERNAME_RE.test(username)) return json({ error: "Username 3-30 characters: small English letters, numbers, . _ -" }, 400);
     const email = `${username}@${EMAIL_DOMAIN}`;

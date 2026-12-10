@@ -162,3 +162,4 @@ index.html, style.css, app.js, config.json, sw.js, manifest.json, supabase.min.j
 - Zaban: English default, Roman Urdu (localStorage `qsh_bk_lang`). ☰ left, Language + Logout right, Back guard.
 - Demo (business.demo): namoona data sirf phone par (localStorage `qsh_bk_demo_db`). Trial asli online.
 - Baaqi: Shehbaz Autos ka purana data laana (purane Supabase ki sirf parhne ki rasai chahiye).
+- 10 Dec: Staff panel + Payment accounts (ms/index.html, alag `<script>` block "Staff panel + Payment accounts"). Malik: Menu → Payment Accounts (Cash/EasyPaisa/JazzCash/Bank/Other, title, number; ms_shops.settings.payAccounts), Money Received (har entry: account + staff, period/staff filter), Reports mein "Money by account". Qist wasooli, cash sale aur qist advance par "Payment received in (account)" chunna (entry par acc:{id,label}, byU = login). Staff: Home par "Where my money went today", Menu → My History (sirf apni entries). DB migration nahi lagi.

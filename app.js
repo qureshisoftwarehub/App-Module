@@ -254,7 +254,7 @@ async function loadStaff() {
   try {
     const { members } = await fn({ action: 'list_staff' });
     $('#st-list').innerHTML = `<div class="list">${members.map(u => `<div class="li"><div>${esc(u.full_name || u.username)} ${u.role === 'owner' ? '<span class="tag mute">Owner</span>' : ''}<small>${esc(u.username)} · last login: ${esc(agoEn(u.last_seen_at))}</small></div>
-      ${u.role === 'staff' ? `<div class="acts"><button class="btn sm ghost" data-pw="${esc(u.user_id)}">Password</button><button class="sw ${u.is_active ? 'on' : ''}" data-act="${esc(u.user_id)}" aria-label="On/Off"></button></div>` : '<span></span>'}</div>`).join('')}</div>`;
+      ${u.role === 'staff' ? `<div class="acts"><button class="btn sm ghost" data-un="${esc(u.user_id)}">Username</button><button class="btn sm ghost" data-pw="${esc(u.user_id)}">Password</button><button class="sw ${u.is_active ? 'on' : ''}" data-act="${esc(u.user_id)}" aria-label="On/Off"></button></div>` : '<span></span>'}</div>`).join('')}</div>`;
   } catch (e) { $('#st-list').innerHTML = `<p class="err">${esc(e.message)}</p>`; }
 }
 $('#st-add-btn').addEventListener('click', () => $('#st-form').hidden = !$('#st-form').hidden);
@@ -265,6 +265,9 @@ $('#st-form').addEventListener('submit', async e => {
 });
 async function memberActions(e, reload) {
   const p = e.target.closest('[data-pw]'), a = e.target.closest('[data-act]');
+  const un = e.target.closest('[data-un]');
+  if (un) { const r = await ask('New username', '<label for="nu">New username (small English letters, numbers, . _ -)</label><input id="nu" autocapitalize="none" spellcheck="false" minlength="3" maxlength="30" required>', 'Change'); if (!r) return;
+    try { const x = await fn({ action: 'change_username', user_id: un.dataset.un, username: r.nu }); toast('Username changed: ' + x.username); reload(); } catch (x) { toast(x.message); } }
   if (p) { const r = await ask('New password', '<label for="np">New password (6+ characters)</label><input id="np" type="password" minlength="6" required>', 'Change'); if (!r) return;
     try { await fn({ action: 'reset_password', user_id: p.dataset.pw, password: r.np }); toast('Password changed'); } catch (x) { toast(x.message); } }
   if (a) { try { await fn({ action: 'set_active', user_id: a.dataset.act, active: !a.classList.contains('on') }); reload(); } catch (x) { toast(x.message); } }
@@ -383,7 +386,7 @@ function renderClient() {
       <div class="end"><button class="btn primary">Module do</button></div></form>` : ''}
   </div>
   <div class="card"><div class="card-h"><h3>Logins</h3></div>
-    <div class="list" id="cd-mem">${mem.map(u => `<div class="li"><div>${esc(u.full_name || u.username)} <span class="tag mute">${u.role === 'owner' ? 'Malik' : 'Staff'}</span><small>Username: ${esc(u.username)} · aakhri login: ${esc(ago(u.last_seen_at))}</small></div><div class="acts"><button class="btn sm ghost" data-pw="${esc(u.user_id)}">Password</button><button class="sw ${u.is_active ? 'on' : ''}" data-act="${esc(u.user_id)}" aria-label="On/Off"></button></div></div>`).join('') || '<p class="muted">Abhi koi login nahi.</p>'}</div>
+    <div class="list" id="cd-mem">${mem.map(u => `<div class="li"><div>${esc(u.full_name || u.username)} <span class="tag mute">${u.role === 'owner' ? 'Malik' : 'Staff'}</span><small>Username: ${esc(u.username)} · aakhri login: ${esc(ago(u.last_seen_at))}</small></div><div class="acts"><button class="btn sm ghost" data-un="${esc(u.user_id)}">Username</button><button class="btn sm ghost" data-pw="${esc(u.user_id)}">Password</button><button class="sw ${u.is_active ? 'on' : ''}" data-act="${esc(u.user_id)}" aria-label="On/Off"></button></div></div>`).join('') || '<p class="muted">Abhi koi login nahi.</p>'}</div>
     <form id="cd-uform" class="grid2">
       <div><label for="u-name">Naam</label><input id="u-name" required></div>
       <div><label for="u-user">Username</label><input id="u-user" autocapitalize="none" required placeholder="ali.mobiles"></div>

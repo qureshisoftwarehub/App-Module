@@ -1439,6 +1439,21 @@ function portalForm(k){
 }
 window.portalForm=portalForm;window.portalCards=portalCards;
 
+
+// ---------- Client ke ON/OFF switches (Irum 10 Dec): hub_licenses.features.hide_<x> (Super Admin > app ka Admin page) ----------
+var FEAT={};
+const FEAT_PAT={
+ installments:["'qist'","'wasooli'","homeOpen('coll')","homeOpen('due')","homeOpen('late')","homeOpen('week')","homeOpen('month')","homeOpen('out')"],
+ investors:["'investors'"],
+ dealers:["'dealers'","homeOpen('dealer')"],
+ staff:["sheetGo('staff')","go('staff')","it('staff'"]};
+const FEAT_TAB={installments:['qist','wasooli'],investors:['investors'],dealers:['dealers'],staff:['staff']};
+function featOff(k){return !!FEAT['hide_'+k]}
+function featApply(){const pats=[];for(const k in FEAT_PAT)if(featOff(k))pats.push(...FEAT_PAT[k]);if(!pats.length)return;
+ document.querySelectorAll('[onclick]').forEach(el=>{if(el.closest('.pt'))return;const oc=el.getAttribute('onclick')||'';if(pats.some(x=>oc.includes(x)))el.style.display='none'})}
+{const _go=go;go=function(t){for(const k in FEAT_TAB)if(featOff(k)&&FEAT_TAB[k].includes(t))t='home';return _go(t)}}
+{let q=0;new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;featApply()})}).observe(document.documentElement,{childList:true,subtree:true})}
+
 async function hubBoot(){
   let cfg=null;
   try{const r=await fetch('../config.json?'+Date.now(),{cache:'no-store'});if(r.ok){cfg=await r.json();try{localStorage.setItem(CFG_KEY_HUB,JSON.stringify(cfg))}catch(e){}}}catch(e){}
@@ -1461,7 +1476,7 @@ async function hubBoot(){
   if(m.status==='off')return hubMsg('Module band hai','Ye module abhi band hai. Qureshi Software Hub se rabta karein.');
   if(m.status==='expired'||(m.expires_on&&m.expires_on<today()))return hubMsg('License khatam','License khatam, renew karwayein. Apni fee jama karwa kar license renew karwayein.');
   HUB.ctx=ctx;HUB.demo=!!ctx.business.demo;try{if(!HUB.demo)localStorage.setItem(SHOPNAME_KEY_HUB,ctx.business.name||'')}catch(e){}
-  HIDE_ACC=!!(m.features&&m.features.hide_accessories);
+  HIDE_ACC=!!(m.features&&m.features.hide_accessories);FEAT=m.features||{};
   const bid=ctx.business.id,r=ctx.role==='owner'?'owner':'staff';
   // Doosre business/login ka purana data is phone se hata do
   const who=bid+':'+r+':'+(ctx.username||'');

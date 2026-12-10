@@ -18,6 +18,11 @@ const ago = t => {
 const when = t => t ? new Date(t).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true }) : '';
 const fresh = (t, days) => t && (Date.now() - new Date(t)) < days * 864e5;
 
+// Client ke ON/OFF switches (Irum 10 Dec): hub_licenses.features.hide_<key> = true matlab OFF.
+const FEATURES = {
+  ms: [['installments', 'Installments (Qist)'], ['investors', 'Investors'], ['dealers', 'Dealers'], ['staff', 'Staff (Salesman)'], ['accessories', 'Accessories']],
+};
+
 const CSS = `
 #qma{position:fixed;inset:0;z-index:99999;overflow:auto;background:#eef3fb;color:#0d1b2e;font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 #qma *{box-sizing:border-box}
@@ -33,6 +38,7 @@ const CSS = `
 #qma input{flex:1;min-width:160px;border:1px solid #c9d6ea;border-radius:10px;padding:9px 11px;font:inherit;background:#fff}
 #qma .chip{border:1px solid #c9d6ea;background:#fff;border-radius:99px;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer}
 #qma .chip.on{background:#1a82ff;border-color:#1a82ff;color:#fff;font-weight:700}
+#qma .sw{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid #eef2f8}#qma .sw input{width:22px;height:22px;flex:0 0 auto;min-width:0}
 #qma .card{background:#fff;border-radius:14px;padding:12px 14px;margin-bottom:10px;box-shadow:0 1px 4px #0001}
 #qma .top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
 #qma .nm{font-weight:800;font-size:16px}#qma .sub{color:#667;font-size:13px}
@@ -67,6 +73,9 @@ export async function show(sb, code) {
     return;
   }
   root.querySelector('#qma-t').textContent = (data.name || code) + ' · Admin';
+  const FL = FEATURES[code] || [];
+  const feats = {};
+  if (FL.length) { try { const r = await sb.from('hub_licenses').select('business_id,features').eq('module_code', code); (r.data || []).forEach(x => feats[x.business_id] = x.features || {}); } catch (e) {} }
   const all = data.clients || [];
   const kind = c => c.demo ? 'demo' : c.trial ? 'trial' : 'client';
   const real = all.filter(c => kind(c) === 'client'), trials = all.filter(c => kind(c) === 'trial');
@@ -89,6 +98,7 @@ export async function show(sb, code) {
         <div><span>Total entries (online)</span><b>${Number(c.entries || 0).toLocaleString('en-PK')}</b></div>
         <div><span>Last login (Hub)</span><b>${esc(ago(c.last_login))}</b></div>
       </div>
+      ${FL.length ? `<details><summary>Features ON/OFF</summary><p class="muted" style="margin:6px 0">Tick = client ko nazar aaye. Untick = chhup jaye.</p>${FL.map(([k, n]) => `<label class="sw"><span>${esc(n)}</span><input type="checkbox" data-sw="${esc(c.id)}" data-k="${k}" ${(feats[c.id] || {})['hide_' + k] ? '' : 'checked'}></label>`).join('')}</details>` : ''}
       ${logins ? `<details><summary>Logins (${(c.logins || []).length})</summary>${logins}</details>` : ''}</div>`;
   };
 
@@ -109,6 +119,16 @@ export async function show(sb, code) {
     </div>
     <div class="bar"><input id="qma-q" type="search" placeholder="Search name, phone, username"><button class="chip" data-f="client">Clients</button><button class="chip" data-f="trial">7-day demos</button><button class="chip" data-f="all">All</button></div>
     <div id="qma-list"></div>`;
+  root.querySelector('#qma-list').addEventListener('change', async e => {
+    const cb = e.target.closest('[data-sw]'); if (!cb) return;
+    const id = cb.dataset.sw, f = { ...(feats[id] || {}) };
+    if (cb.checked) delete f['hide_' + cb.dataset.k]; else f['hide_' + cb.dataset.k] = true;
+    cb.disabled = true;
+    const { error } = await sb.from('hub_licenses').update({ features: f }).eq('business_id', id).eq('module_code', code);
+    cb.disabled = false;
+    if (error) { cb.checked = !cb.checked; alert('Save nahi hua: ' + error.message); return; }
+    feats[id] = f;
+  });
   root.querySelector('#qma-q').oninput = e => { q = e.target.value.trim().toLowerCase(); render(); };
   root.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { filter = b.dataset.f; render(); });
   render();

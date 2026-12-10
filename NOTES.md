@@ -43,7 +43,9 @@ jw Jewellers · ms Mobile Shop & Installment ("Mobile Shop Module") · kh My Acc
 - Demo account: sample data sirf phone par, online kuch save nahi.
 - Feature switch: `hide_accessories` (accessories chhupao).
 - Abhi nahi: investor login, dukan ki website, customer photos online (abhi sirf phone mein).
-- Purana live client (mobile-shops repo + "Mobile Shop" Supabase) ko haath nahi lagaya. Data migration baad mein, Irum ki ijazat se.
+- Purana live client (mobile-shops repo + "Mobile Shop" Supabase) ko haath nahi lagaya (sirf parha).
+- 10 Dec: purane client "Easy Instalment" ka data (Irum ki ijazat) naye business 745d6203-... mein copy (SQL se, repo mein nahi kyunke client ka data hai). ms_shops settings mein purane webItems (website catalog) nahi laaye.
+- 10 Dec: 4 panel login (Admin, Customer, Investor, Salesman) `ms/` ke andar hi (portalView): bina login ms khule to ye screen, Hub login par nahi bhejta. Admin card = owner/super admin, Salesman card = staff. Customer/Investor abhi "coming soon" (un ki alag threads). Logout ke baad wapas yahi screen; dukan ka naam `qsh_ms_shopname` se upar dikhta hai.
 
 ### jw: Jewellers (folder `jewellers/`, tables `jewellers_*`)
 - Irum ka faisla: naam poore likhne hain (jw_ nahi). hub module code `jw` hi hai; hub_modules.table_prefix = 'jewellers_'.

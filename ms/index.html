@@ -1408,8 +1408,7 @@ function portalCards(){
 }
 function portalForm(k){
   const c=PT_CARDS.find(x=>x[0]===k);
-  if(k==='customer'){
-    $('pt-body').innerHTML=`<div class="pt-f"><h2><span class="pt-ic">${PT_IC[k]}</span>${c[1]}</h2><p class="pt-msg">The ${c[1].toLowerCase()} panel is coming soon. Please contact the shop for now.</p><button class="lnk" onclick="portalCards()">← Back</button></div>`;return}
+  if(k==='customer'){import('./customer.js').then(m=>m.form(CL.sb)).catch(e=>alert('Customer page did not open: '+e.message));return}
   $('pt-body').innerHTML=`<form class="pt-f" id="pt-form"><h2><span class="pt-ic">${PT_IC[k]}</span>${c[1]} login</h2>
 <label for="pt-u">Username or mobile number</label><input id="pt-u" autocomplete="username" autocapitalize="none" spellcheck="false" required>
 <label for="pt-p">Password</label><input id="pt-p" type="password" autocomplete="current-password" required>
@@ -1571,7 +1570,7 @@ invLoginToggle=async function(id,on){try{await invHubFn({action:'investor_login_
 // ---------- Investor ka apna panel (investor login) ----------
 async function invPortalBoot(){
  let x=null;if(navigator.onLine){const r=await CL.sb.rpc('ms_investor_me');if(!r.error)x=r.data}
- if(!x)return location.replace('../');
+ if(!x){HUB.stop=true;return import('./customer.js').then(m=>m.show(CL.sb)).catch(e=>hubMsg('Masla aa gaya',String(e.message||e),'<button class="btn full" onclick="location.reload()">Dobara koshish</button>'))}
  window.__invPortal=true;HUB.stop=true;try{localStorage.setItem(SHOPNAME_KEY_HUB,x.shop||'')}catch(e){}
  renderInvPanel(x);
 }
@@ -1706,6 +1705,7 @@ const _repPA=views.reports;views.reports=()=>{_repPA();const ym=val('r_m')||toda
   function step(){
     if(document.querySelector(".pt-f")){portalCards();return true}
     if(window.__invPortal){var mm=$("modal");if(mm&&mm.classList.contains("show"))closeM();return true}
+    if(window.__msCust){return window.__msCust.back()}
     var m=$("modal");if(m&&m.classList.contains("show")){closeM();return true}
     if(role&&tab!=="home"){go("home");return true}
     return false;

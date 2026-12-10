@@ -194,3 +194,7 @@ group by i.id;
 revoke all on public.ms_investor_summary from anon;
 
 update public.hub_modules set app_url = 'ms/' where code = 'ms';
+
+-- 10 Dec 2026 fix (migration ms_products_show_in_catalog): app ye column bhejti thi, table mein nahi tha,
+-- is liye stock (ms_products) kabhi online save nahi hota tha (400 error).
+alter table public.ms_products add column if not exists show_in_catalog boolean not null default false;

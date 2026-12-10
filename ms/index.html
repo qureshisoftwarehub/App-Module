@@ -1357,8 +1357,10 @@ renderCloudLogin=function(){location.replace('../')};
 renderSuperAdmin=function(){hubMsg('Super Admin','Ye module client ke account se khulta hai. Clients aur license Super Admin panel mein hain.')};
 renderInvestorPortal=function(){location.replace('../')};
 cloudLogout=async function(){
-  if(!HUB.demo&&cloudDiffCount()>0&&!confirm('Kuch tabdeeliyan abhi online nahi gayin. Logout karne se wo mit jayengi. Phir bhi logout?'))return;
+  if(!HUB.demo&&cloudDiffCount()>0){try{await cloudPush()}catch(e){}}
+  if(!HUB.demo&&cloudDiffCount()>0&&!confirm('Some changes are not online yet. They will stay safe on this phone and go online when you log in again with this ID. Log out?'))return;
   try{await CL.sb?.auth.signOut({scope:'local'})}catch(e){}
+  try{const w=lsGet(WHO_KEY_HUB,null);if(w&&db&&!HUB.demo&&cloudDiffCount()>0)localStorage.setItem('qsh_ms_bak_'+w,JSON.stringify({db,snap:lsGet(CK.snap,{})}))}catch(e){}
   try{localStorage.removeItem(KEY)}catch(e){}lsSet(CK.snap,null);lsSet(WHO_KEY_HUB,null);lsSet(CTX_KEY_HUB,null);
   location.replace(location.pathname); // Irum 10 Dec: Mobile Shop logout -> 4 card login
 };
@@ -1480,7 +1482,13 @@ async function hubBoot(){
   const bid=ctx.business.id,r=ctx.role==='owner'?'owner':'staff';
   // Doosre business/login ka purana data is phone se hata do
   const who=bid+':'+r+':'+(ctx.username||'');
-  if(lsGet(WHO_KEY_HUB,null)!==who){db=null;try{localStorage.removeItem(KEY)}catch(e){}lsSet(CK.snap,null);try{await photoClear()}catch(e){}lsSet(WHO_KEY_HUB,who)}
+  // 10 Dec fix: doosri ID se login par jo tabdeeliyan abhi online nahi gayin wo mitti nahi, us ID ke naam se phone par mehfooz rehti hain aur wapas aane par khud online jaati hain
+  const oldWho=lsGet(WHO_KEY_HUB,null);
+  if(oldWho!==who){
+    try{if(oldWho&&db&&!oldWho.includes(':demo'))localStorage.setItem('qsh_ms_bak_'+oldWho,JSON.stringify({db,snap:lsGet(CK.snap,{})}))}catch(e){}
+    db=null;try{localStorage.removeItem(KEY)}catch(e){}lsSet(CK.snap,null);try{await photoClear()}catch(e){}lsSet(WHO_KEY_HUB,who);
+    try{const bk=JSON.parse(localStorage.getItem('qsh_ms_bak_'+who)||'null');if(bk&&bk.db){db=bk.db;localStorage.setItem(KEY,JSON.stringify(db));lsSet(CK.snap,bk.snap||{});localStorage.removeItem('qsh_ms_bak_'+who)}}catch(e){}
+  }
   CL.member={role:r,name:ctx.full_name||ctx.username||(r==='owner'?'Malik':'Staff'),shop_id:HUB.demo?null:bid,shop_name:ctx.business.name,shop_code:''};
   role=r;tab='home';
   if(HUB.demo){

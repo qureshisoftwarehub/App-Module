@@ -1546,7 +1546,11 @@ async function invRefresh(){if(!isOwner()||HUB.demo||!CL.sb||!shopId()||!navigat
 function accNos(cid){return db.plans.filter(p=>p.customerId===cid&&p.accNo).map(p=>p.accNo).join(' ')}
 function nextAccNo(prefix){let n=0;const re=new RegExp('^'+prefix+'-(\\d+)$');db.plans.forEach(p=>{const m=re.exec(p.accNo||'');if(m)n=Math.max(n,+m[1])});return prefix+'-'+String(n+1).padStart(4,'0')}
 function invStamp(p,m){const iv=m&&m.inv;if(iv&&iv.id){p.invId=iv.id;p.invCode=iv.code;const c=invCache().find(x=>x.id===iv.id);if(c&&c.share!=null)p.invShare=c.share}
- p.accNo=nextAccNo(iv&&iv.code?iv.code:'SHOP')}
+ const a=($('q_acc')?val('q_acc'):'').toUpperCase();if(a)p.accNo=a}
+// Account/code no. ab haath se (client, Irum 10 Dec): auto wala band. Mobile investor ka ho to us ka code misaal ke taur par dikhta hai.
+const _qistViewAcc=views.qist;views.qist=()=>{_qistViewAcc();const r=$('q_cash')&&$('q_cash').closest('.row');if(!r||$('q_acc'))return;
+ const d=document.createElement('div');d.innerHTML=`<label>Account / code no. (write yourself)</label><input id="q_acc" autocapitalize="characters" placeholder="e.g. INV01-0005 or SHOP-0001">`;r.before(d)};
+const _saveQistAcc=saveQist;saveQist=function(){const a=($('q_acc')?val('q_acc'):'').toUpperCase();if(a&&db.plans.some(p=>(p.accNo||'').toUpperCase()===a)&&!confirm('Account no. '+a+' is already used. Save anyway?'))return;_saveQistAcc()};
 function invOptions(sel){return`<option value="">🏪 Shop's own money (SHOP)</option>`+invCache().filter(x=>x.active!==false||x.id===sel).map(x=>`<option value="${x.id}" ${x.id===sel?'selected':''}>${esc(x.code)} · ${esc(x.name)} (balance ${rs(x.wallet)})</option>`).join('')}
 function invField(id,sel){return`<label>Whose money? (Investor)</label><select id="${id}">${invOptions(sel)}</select>`}
 function invPick(id){const v=val(id);if(!v)return null;const c=invCache().find(x=>x.id===v);return c?{id:c.id,code:c.code}:null}
@@ -1567,7 +1571,8 @@ const _payReceiptInv=payReceipt;payReceipt=function(p,x){const s=_payReceiptInv(
 
 // ---------- Malik: Investors page ----------
 function invStats(x,me){const st=(l,v,c)=>`<div class="stat"><span>${l}</span><b${c?` style="color:${c}"`:''}>${v}</b></div>`;
- return`<div class="stats">${st('Invested',rs(x.invested))}${st('Used for mobiles',rs(x.bought)+' · '+x.bought_n)}${st('Returned (cost)',rs(x.back))}
+ const w=(+x.invested||0)+(+x.profit_due||0);
+ return`<div class="card" style="background:#ecfdf5;border:1px solid #a7f3d0;margin:6px 0 10px"><span class="muted">${me?'My total wealth':'Total wealth'} (investment + profit not yet paid)</span><br><b style="font-size:24px;color:#166534">${rs(w)}</b><br><span class="muted">${rs(x.invested)} + ${rs(x.profit_due)}</span></div><div class="stats">${st('Invested',rs(x.invested))}${st('Used for mobiles',rs(x.bought)+' · '+x.bought_n)}${st('Returned (cost)',rs(x.back))}
  ${st('In market / stock',rs(x.in_market))}${st('Balance left',rs(x.wallet),x.wallet<0?'#dc2626':'#166534')}${st('Mobiles given today',rs(x.given_today))}
  ${st('Given this month',rs(x.given_month))}${st('Total profit',rs(x.profit_all))}${st('Investor profit ('+(+x.share)+'%)',rs(x.inv_profit),'#166534')}
  ${st('Shop profit',rs(x.shop_profit))}${st('Investor profit this month',rs(x.inv_profit_month))}${st(me?'Profit to receive':'Profit to pay',rs(x.profit_due),me?'#166534':'#dc2626')}</div>`}

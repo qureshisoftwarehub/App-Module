@@ -50,11 +50,10 @@ function menuOpen(){
 function menuClose(){drw.classList.remove("open");drw.setAttribute("aria-hidden","true");drBg.hidden=true;outReset()}
 $("menuBtn").onclick=menuOpen;drBg.onclick=menuClose;
 const goTo=el=>{if(el)setTimeout(()=>el.scrollIntoView({behavior:"smooth",block:"start"}),60)};
-/* maalik ka hissa: PIN ki jagah platform ka malik login (staff ko nazar nahi aata) */
+/* maalik ka hissa: PIN se khulta hai (purani app ki tarah). Pehli dafa malik naya PIN banata hai. */
 function needPin(fn){
-  if(!IS_OWNER){say("Only the shop owner can open this");return}
-  if(!unlocked){unlocked=true;openOwn()}
-  setTimeout(fn,350);
+  if(unlocked){fn();return}
+  afterUnlock=fn;goTo($("own"));setTimeout(()=>{try{$("pin").focus()}catch(e){}},400);say("First write the PIN and press Open");
 }
 const NAV={
   home:()=>window.scrollTo({top:0,behavior:"smooth"}),
@@ -68,7 +67,7 @@ const NAV={
   set:()=>needPin(()=>goTo($("setH"))),
   lang:()=>openLang()
 };
-document.querySelectorAll(".drItem[data-go]").forEach(b=>b.onclick=()=>{menuClose();(NAV[b.dataset.go]||(()=>{}))()});
+document.querySelectorAll("#drawer [data-go]").forEach(b=>b.onclick=()=>{menuClose();(NAV[b.dataset.go]||(()=>{}))()});
 let outT=0;const drOut=$("drLogout");
 function outReset(){clearTimeout(outT);drOut.classList.remove("sure");drOut.innerHTML="<i>🚪</i>Logout"}
 drOut.onclick=()=>{
@@ -86,12 +85,67 @@ function readFields(){cj.bike=$("bike").value;cj.name=$("cName").value;cj.phone=
 function writeFields(){$("bike").value=cj.bike;$("cName").value=cj.name;$("cPhone").value=cj.phone;$("paid").value=cj.paid;$("nextS").value=cj.nextS;$("disc").value=cj.disc;$("takePrev").checked=cj.takePrev}
 const jobsKey=()=>"qsh_bk_jobs_"+(ME?ME.shop_id:"x");
 let jobsWrote="";
-function saveJobs(){if(!ME)return;jobsWrote=JSON.stringify({list:jobs,ji});try{localStorage.setItem(jobsKey(),jobsWrote)}catch(e){say("Phone memory full: tabs could not be saved")}}
-const keep=()=>{cj.saved=false;readFields();saveJobs()};
+function saveJobs(){if(!ME)return;jobsWrote=JSON.stringify({list:jobs,ji});try{localStorage.setItem(jobsKey(),jobsWrote)}catch(e){say("Phone memory full: tabs could not be saved")}draftLater()}
+const keep=()=>{cj.saved=false;cj.ts=Date.now();readFields();saveJobs()};
+
+/* ---------- khule tabs ka ONLINE backup (bk_drafts) ----------
+   Har tab phone mein bhi aur online bhi. Phone saaf ho jaye ya doosra phone ho to khule tabs online se wapas aate hain.
+   Tab band ho to online record rehta hai (status saved/removed), mitta nahi. */
+let draftSent=lsJ("qsh_bk_draftsent",{}),draftT=0,draftBusy=false;
+const draftKeyOf=j=>JSON.stringify([j.bike,j.work,j.parts,j.name,j.phone,j.paid,j.nextS,j.disc,j.editId]);
+function draftLater(){clearTimeout(draftT);draftT=setTimeout(draftPush,2500)}
+async function draftPush(extra){
+  if(!ME||DEMO&&false)return;
+  const rows=[];
+  jobs.forEach(j=>{if(jobEmpty(j))return;const k=draftKeyOf(j);if(draftSent[j.tid]===k)return;rows.push({tid:j.tid,data:j,status:"open",updated_at:new Date(j.ts||Date.now()).toISOString(),_k:k})});
+  (extra||[]).forEach(r=>rows.push(r));
+  if(!rows.length||draftBusy)return;
+  draftBusy=true;
+  try{
+    await db("drafts",{method:"POST",headers:MERGE,body:JSON.stringify(rows.map(({_k,...r})=>r))});
+    rows.forEach(r=>{if(r._k)draftSent[r.tid]=r._k;else delete draftSent[r.tid]});lsS("qsh_bk_draftsent",draftSent);
+    const left=ls.get("draft_close",[]).filter(x=>!rows.some(r=>r.tid===x.tid&&!r._k));ls.set("draft_close",left);
+  }catch(e){}
+  finally{draftBusy=false}
+}
+/* band hua tab: online status badlo (record wahin rehta hai); net na ho to baad mein */
+function draftClose(j,status){
+  if(jobEmpty(j))return;
+  const r={tid:j.tid,data:j,status,updated_at:new Date().toISOString()};
+  const q=ls.get("draft_close",[]).filter(x=>x.tid!==j.tid);q.push(r);ls.set("draft_close",q);
+  draftPush(q);
+}
+async function draftPull(){
+  if(!ME)return;
+  try{
+    const q=ls.get("draft_close",[]);if(q.length)await draftPush(q);
+    const rows=await db("drafts?select=*&order=updated_at.desc&limit=200")||[];
+    readFields();let ch=false;const curT=cj.tid;
+    rows.forEach(r=>{
+      const i=jobs.findIndex(j=>j.tid===r.tid),t=new Date(r.updated_at).getTime();
+      if(r.status==="open"){
+        if(i<0){if(!ls.get("draft_close",[]).some(x=>x.tid===r.tid)){jobs.push({...newJob(),...r.data,tid:r.tid,ts:t});draftSent[r.tid]=draftKeyOf(r.data);ch=true}}
+        else if(t>(jobs[i].ts||0)+1000&&draftKeyOf(jobs[i])!==draftKeyOf(r.data)){jobs[i]={...newJob(),...r.data,tid:r.tid,ts:t};draftSent[r.tid]=draftKeyOf(r.data);ch=true}
+      }else if(i>=0&&t>(jobs[i].ts||0)){jobs.splice(i,1);ch=true}
+    });
+    if(ch){
+      const e=jobs.findIndex(j=>jobEmpty(j));if(jobs.length>1&&e>=0&&jobs[e].tid!==curT)jobs.splice(e,1);
+      if(!jobs.length)jobs.push(newJob());
+      ji=Math.max(0,jobs.findIndex(j=>j.tid===curT));cj=jobs[ji];writeFields();
+      jobsWrote=JSON.stringify({list:jobs,ji});try{localStorage.setItem(jobsKey(),jobsWrote)}catch(x){}
+      lsS("qsh_bk_draftsent",draftSent);render();
+    }
+    draftPush();
+  }catch(e){}
+}
+setInterval(()=>{if(ME&&!document.hidden)draftPull()},60000);
+window.addEventListener("online",()=>{if(ME)draftPull()});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&ME)draftPull()});
 function switchTo(i){readFields();ji=i;cj=jobs[i];writeFields();saveJobs();render()}
 const jobEmpty=j=>!j.bike&&!j.work.length&&!j.parts.length&&!j.name&&!j.phone;
 function addJob(){readFields();if(jobEmpty(cj)){say("This tab is already empty. Write the new bike here");try{$("bike").focus()}catch(e){}return}jobs.push(newJob());switchTo(jobs.length-1);say("New tab opened. The other bikes are safe in their tabs")}
-function closeJob(){
+function closeJob(status){
+  draftClose(cj,status||"removed");
   jobs.splice(ji,1);if(!jobs.length)jobs.push(newJob());
   ji=Math.min(ji,jobs.length-1);cj=jobs[ji];writeFields();saveJobs();render();
 }
@@ -106,6 +160,16 @@ window.addEventListener("storage",e=>{
 const flush=()=>{try{if(ME){readFields();saveJobs()}}catch(e){}};
 window.addEventListener("pagehide",flush);
 document.addEventListener("visibilitychange",()=>{if(document.hidden)flush()});
+/* haan/nahi wali khidki (confirm) */
+function ask2(title,text,yes){return new Promise(res=>{
+  const o=document.createElement("div");o.className="sheet";
+  const t=document.createElement("div");t.className="sht";t.textContent=title;
+  const p=document.createElement("div");p.className="hint";p.style.fontSize="17px";p.style.margin="8px 0";p.textContent=text;
+  const y=document.createElement("button");y.className="big";y.style.background="#b42318";y.textContent=yes;
+  const n=document.createElement("button");n.className="big g";n.textContent=TX("No, keep it");
+  const done=v=>{o.remove();res(v)};y.onclick=()=>done(true);n.onclick=()=>done(false);
+  o.append(t,p,n,y);document.body.append(o);
+})}
 function renderTabs(){
   const el=$("tabs");el.innerHTML="";
   jobs.forEach((j,i)=>{
@@ -113,9 +177,14 @@ function renderTabs(){
     const t=document.createElement("span");t.textContent=(j.editId?"✏️ "+(j.editNo?"#"+j.editNo+" ":""):"")+((i===ji?cj.bike:j.bike)||TX("New Bike"));b.append(t);
     b.onclick=()=>{if(i!==ji)switchTo(i)};
     if(i===ji){const c=document.createElement("span");c.className="cl";c.textContent="✕";
-      c.onclick=e=>{e.stopPropagation();
-        if(jobEmpty(cj)||c.dataset.s){closeJob();return}
-        c.dataset.s=1;c.textContent=TX("Sure?");say("This tab is not saved. Press ✕ again only if you want to remove it");setTimeout(()=>{c.dataset.s="";c.textContent="✕"},3000)};
+      c.onclick=async e=>{e.stopPropagation();
+        readFields();
+        if(jobEmpty(cj)){if(jobs.length>1)closeJob("removed");return}
+        /* do dafa poochna: ghalti se koi bike ka bill na mite */
+        const nm=cj.bike||TX("New Bike");
+        if(!await ask2(TX("Remove this tab?")+" ("+nm+")",TX("This bike is NOT saved as a bill. Everything written in this tab will be removed."),TX("Yes, remove")))return;
+        if(!await ask2(TX("Are you really sure?"),TX("Press Remove only if this entry was a mistake."),"🗑️ "+TX("Remove")))return;
+        closeJob("removed");say("Tab removed")};
       b.append(c)}
     el.append(b);
   });
@@ -134,8 +203,10 @@ async function start(me){
     if(sv&&sv.list&&sv.list.length){jobs=sv.list.map(j=>({...newJob(),...j}));ji=Math.min(sv.ji||0,jobs.length-1)}}catch(e){}
   cj=jobs[ji];writeFields();
   document.querySelectorAll(".ownOnly").forEach(e=>e.hidden=!IS_OWNER);
+  pinHint();
   applyFlags();
   try{await loadBills()}catch(e){say(TX("History did not load: ")+e.message)}
+  draftPull();
 }
 function voiceOK(){return !!ME&&ME.voice===true}
 function applyFlags(){
@@ -235,7 +306,7 @@ function pendBills(){
 async function loadBills(){
   try{
     if(pendList().length)await syncPending();
-    bills=await db("bills?select=*&order=created_at.desc&limit=3000")||[];
+    bills=await db("bills?select=*&deleted_at=is.null&order=created_at.desc&limit=3000")||[];
     try{pays=await db("payments?select=*&order=created_at.desc&limit=5000")||[]}catch(e){pays=[]}
     try{stk=await db("stock?select=*&order=name")||[]}catch(e){stk=[]}
     ls.set("c_bills",bills.slice(0,500));ls.set("c_pays",pays.slice(0,2000));ls.set("c_stk",stk);
@@ -295,6 +366,7 @@ async function saveBill2(){
     if(!old){
       let r;try{r=await db("bills?id=eq."+cj.editId+"&select=*")}catch(e){throw new Error(isNet(e)?TX("No internet. Your changes are safe in this tab. Press Save again when internet is back"):e.message)}
       old=r&&r[0];
+      if(old&&old.deleted_at)old=null;
       if(!old)throw new Error(TX("This bill was deleted from history. Your work is still in this tab. Press ✕ to remove the tab, or copy the items into a new tab"));
     }
     const upd={...row,edited_at:new Date().toISOString(),edit_count:(old.edit_count||0)+1};
@@ -329,7 +401,7 @@ async function saveBill2(){
   try{await loadBills()}catch(e){render()}
   return saved;
 }
-function finishJob(){closeJob()}
+function finishJob(){closeJob("saved")}
 
 /* ---------- screen ---------- */
 function list(el,arr){
@@ -494,7 +566,8 @@ $("save").onclick=async()=>{try{const b=await saveBill();if(b)say(savedMsg(b))}c
 
 /* ---------- purane bills: tareekh ke hisaab se ---------- */
 const waNum=p=>{let d=String(p||"").replace(/\D/g,"");if(d.startsWith("0"))d="92"+d.slice(1);return d};
-const wa=(phone,text)=>{location.href="https://wa.me/"+waNum(phone)+"?text="+encodeURIComponent(text)};
+/* WhatsApp naye panne mein: app (aur khula tab) band nahi hota */
+const wa=(phone,text)=>{flush();draftPush();const u="https://wa.me/"+waNum(phone)+"?text="+encodeURIComponent(text);let w=null;try{w=window.open(u,"_blank")}catch(e){}if(!w)location.href=u};
 const shopHead=()=>{const L=["*"+SHOP+"*"];if(ME&&ME.phone)L.push("Phone: "+ME.phone);if(ME&&ME.address)L.push(ME.address);return L};
 const billText=b=>{
   const L=[...shopHead(),(b.bill_no?"Bill #"+b.bill_no+" · ":"")+fmtD(new Date(b.created_at||Date.now())),"Bike: "+(b.bike||"-")];
@@ -519,14 +592,19 @@ function editBill(x){
   cj.editId=x.id;cj.editNo=x.bill_no||null;cj.prevKeep=x.prev_due||0;cj.nextS="";cj.newId=null;
   writeFields();saveJobs();render();window.scrollTo(0,0);say(TX("Editing bill")+(x.bill_no?" #"+x.bill_no:"")+". "+TX("Make changes, then press Save. The same bill will be updated (no new bill)"));
 }
+/* Bill mitana: do dafa poochta hai. Database mein record deleted_at ke saath rehta hai (screen se hat jata hai).
+   Is bill mein jo pichhla baqaya shamil tha, wo pichhle bills par wapas aa jata hai. */
 function delBtn(x){
-  const b=btn("🗑️",async()=>{
-    if(!b.dataset.s){b.dataset.s=1;b.textContent=TX("Sure?");b.style.background="#b42318";
-      setTimeout(()=>{b.dataset.s="";b.textContent="🗑️";b.style.background=""},4000);return}
-    try{await stockApply(x.parts,1,"undo");await db("bills?id=eq."+x.id,{method:"DELETE"});saveJobs();await loadBills();say(TX("Bill deleted ✔"))}
+  return btn("🗑️",async()=>{
+    if(!await ask2(TX("Delete bill")+(x.bill_no?" #"+x.bill_no:"")+"?",(x.bike||"")+" · Rs "+(net(x)+(x.prev_due||0))+". "+TX("This bill will be removed from the list."),TX("Yes, delete")))return;
+    if(!await ask2(TX("Are you really sure?"),TX("Press Delete only if this bill was a mistake."),"🗑️ "+TX("Delete")))return;
+    try{
+      await db("bills?id=eq."+x.id,{method:"PATCH",headers:MIN,body:JSON.stringify({deleted_at:new Date().toISOString(),deleted_by:HUB.uid})});
+      try{await db("bills?moved_to=eq."+x.id,{method:"PATCH",headers:MIN,body:JSON.stringify({moved_to:null})})}catch(e){}
+      try{await stockApply(x.parts,1,"undo")}catch(e){}
+      await loadBills();say(TX("Bill deleted ✔"))}
     catch(e){say(TX("Not deleted: ")+e.message)}
   });
-  return b;
 }
 function dayLine(list2){
   const T={m:0,po:0,pq:0,dc:0,n:list2.length,net:0,paid:0};

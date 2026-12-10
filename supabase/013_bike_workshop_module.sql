@@ -176,3 +176,29 @@ grant select, insert, update, delete on public.bk_bills, public.bk_stock to auth
 grant select, insert, delete on public.bk_payments, public.bk_outside to authenticated;
 grant select, insert on public.bk_stock_log to authenticated;
 grant select, insert, update on public.bk_settings to authenticated;
+
+-- 9 Dec (Irum): Maalik ka hissa phir PIN se (purani app ki tarah). PIN ka hash yahan; sirf malik badal sakta hai.
+alter table public.bk_settings add column if not exists pin text not null default '';
+
+-- 10 Dec (Irum, client ki shikayat "record ghayab"): (1) khule tabs (adhoore bill) ka online backup bk_drafts,
+-- (2) bill mitana = deleted_at (record rehta hai, malik wapas laa sakta hai).
+alter table public.bk_bills add column if not exists deleted_at timestamptz;
+alter table public.bk_bills add column if not exists deleted_by uuid;
+create table if not exists public.bk_drafts (
+  business_id uuid not null references public.hub_businesses(id) on delete cascade,
+  tid         text not null,
+  data        jsonb not null default '{}'::jsonb,
+  status      text not null default 'open' check (status in ('open','saved','removed')),
+  updated_by  uuid default auth.uid(),
+  updated_at  timestamptz not null default now(),
+  primary key (business_id, tid),
+  constraint bk_drafts_size check (pg_column_size(data) < 60000)
+);
+create index if not exists bk_drafts_open_idx on public.bk_drafts (business_id, status, updated_at desc);
+create trigger bk_drafts_fill before insert on public.bk_drafts for each row execute function public.bk_fill_business();
+alter table public.bk_drafts enable row level security;
+create policy bk_drafts_sel on public.bk_drafts for select to authenticated using ((select public.bk_ok(business_id)));
+create policy bk_drafts_ins on public.bk_drafts for insert to authenticated with check ((select public.bk_ok(business_id)));
+create policy bk_drafts_upd on public.bk_drafts for update to authenticated using ((select public.bk_ok(business_id))) with check ((select public.bk_ok(business_id)));
+revoke all on public.bk_drafts from anon;
+grant select, insert, update on public.bk_drafts to authenticated;

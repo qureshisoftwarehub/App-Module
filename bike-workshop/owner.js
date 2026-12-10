@@ -1,6 +1,39 @@
 "use strict";
 /* ===== Maalik ka hissa (PIN): live hisaab, stock, udhaar, hisaab ki file, Excel ===== */
-/* PIN hata diya: ye hissa sirf platform ka malik login kholta hai (needPin -> IS_OWNER). */
+/* ---------- PIN (Maalik ka hissa) ----------
+   PIN ka hash bk_settings.pin mein. Pehli dafa sirf malik login naya PIN banata hai. Demo ka PIN 12345. */
+const sha=async s=>[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode("bk-"+HUB.bid+"-"+s)))].map(x=>x.toString(16).padStart(2,"0")).join("");
+function pinHint(){
+  const h=$("pinHint");
+  if(DEMO)h.textContent=TX("Demo PIN: 12345");
+  else if(!ME.pin)h.textContent=TX(IS_OWNER?"First time: write a new PIN (4 or more digits) and remember it.":"The owner has not made a PIN yet. Ask the owner.");
+  else h.textContent="";
+}
+async function pinSave(v){
+  const h=await sha(v);
+  await db("settings",{method:"POST",headers:MERGE,body:JSON.stringify({name:ME.name||"",pin:h,updated_at:new Date().toISOString()})});
+  ME.pin=h;hubSaveMe(ME);
+}
+$("pinGo").onclick=async()=>{
+  const v=$("pin").value.trim(),h$=$("pinHint");
+  if(v.length<4){h$.textContent=TX("Write at least 4 digits");return}
+  if(DEMO){if(v!=="12345"){h$.textContent=TX("Wrong PIN")+" · "+TX("Demo PIN: 12345");return}}
+  else if(!ME.pin){
+    if(!IS_OWNER){h$.textContent=TX("The owner has not made a PIN yet. Ask the owner.");return}
+    try{await pinSave(v)}catch(e){h$.textContent=TX("PIN not saved: ")+e.message;return}
+    say("New PIN saved ✔. Remember it");
+  }else if(await sha(v)!==ME.pin){h$.textContent=TX("Wrong PIN");return}
+  unlocked=true;$("pin").value="";h$.textContent="";openOwn();
+  if(afterUnlock){const f=afterUnlock;afterUnlock=null;setTimeout(f,350)}
+};
+$("pin").onkeydown=e=>{if(e.key==="Enter")$("pinGo").click()};
+$("lockBtn").onclick=()=>{unlocked=false;$("invBox").hidden=true;$("stList").hidden=true;$("outl").hidden=true;$("ownBody").hidden=true;$("ownLock").hidden=false;pinHint();render();window.scrollTo({top:0,behavior:"smooth"})};
+$("pinChange").onclick=async()=>{
+  if(DEMO){say("Demo PIN cannot be changed");return}
+  const v=(prompt(TX("New PIN (4 or more digits)"))||"").trim();if(!v)return;
+  if(v.length<4){say("Write at least 4 digits");return}
+  try{await pinSave(v);say("New PIN saved ✔. Remember it")}catch(e){say(TX("PIN not saved: ")+e.message)}
+};
 /* ---------- dukaan ki maloomat (bill aur WhatsApp par) ---------- */
 function setFill(){$("setName").value=ME.name||"";$("setPhone").value=ME.phone||"";$("setAddr").value=ME.address||"";$("setWa").value=ME.wa_number||""}
 $("setSave").onclick=async()=>{
@@ -9,7 +42,7 @@ $("setSave").onclick=async()=>{
   catch(e){say(TX("Not saved: ")+e.message)}
 };
 async function refreshOuts(){try{outs=await db("outside?select=*&order=created_at.desc&limit=60")||[]}catch(e){outs=[]}}
-async function openOwn(){$("ownBody").hidden=false;setFill();$("lblSizeBtn").textContent="🏷️ "+TX("Label size")+": "+lblSize().w+"x"+lblSize().h+" mm";$("lblSizeBtn").hidden=ME.label_print===false;$("lim").value=LIM();$("xlMonth").value=dk(new Date()).slice(0,7);await refreshOuts();ownRender(true);render();boxSync().then(()=>ownRender(true))}
+async function openOwn(){$("ownLock").hidden=true;$("ownBody").hidden=false;setFill();$("lblSizeBtn").textContent="🏷️ "+TX("Label size")+": "+lblSize().w+"x"+lblSize().h+" mm";$("lblSizeBtn").hidden=ME.label_print===false;$("lim").value=LIM();$("xlMonth").value=dk(new Date()).slice(0,7);await refreshOuts();ownRender(true);render();boxSync().then(()=>ownRender(true))}
 $("lim").onchange=e=>{ls.set("lim",+e.target.value||5);ownRender(true)};
 
 /* ---------- hisaab ke figures ---------- */
@@ -89,7 +122,7 @@ async function labelPrint(s){
   const copies=Math.min(200,Math.max(1,Math.round(+n)||1));
   const b64=btoa(labelZPL(s,code,copies));
   say(TX("Label sent to RawBT: ")+copies+TX(" labels"));
-  location.href="intent:base64,"+b64+"#Intent;scheme=rawbt;package=ru.a402d.rawbtprinter;end;";
+  flush();location.href="intent:base64,"+b64+"#Intent;scheme=rawbt;package=ru.a402d.rawbtprinter;end;";
 }
 function lblSizeSet(){
   const c=lblSize(),v=prompt(TX("Label size (mm) width x height, e.g. 50x25"),c.w+"x"+c.h);

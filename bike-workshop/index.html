@@ -102,12 +102,12 @@ details{margin-top:8px}summary{font-size:19px}
       <button class="drItem" data-go="home"><i>🏠</i>Home (new bill)</button>
       <button class="drItem" data-go="today"><i>📊</i>Today's Account</button>
       <button class="drItem" data-go="bills"><i>📖</i>Old Bills</button>
-      <div class="drSep ownOnly">Owner</div>
-      <button class="drItem ownOnly" data-go="own"><i>🔒</i>Owner's section</button>
-      <button class="drItem ownOnly" data-go="inv"><i>📦</i>Inventory</button>
-      <button class="drItem ownOnly" data-go="low"><i>🛒</i>To buy</button>
-      <button class="drItem ownOnly" data-go="udh"><i>💳</i>Credit (Udhaar)</button>
-      <button class="drItem ownOnly" data-go="out"><i>🌐</i>Bought from outside</button>
+      <button class="drSep" data-go="own" style="display:block;width:100%;border:0;border-top:1px solid #eee;background:none;text-align:left;font-family:inherit;cursor:pointer">Owner (PIN)</button>
+      <button class="drItem" data-go="own"><i>🔒</i>Owner's section</button>
+      <button class="drItem" data-go="inv"><i>📦</i>Inventory</button>
+      <button class="drItem" data-go="low"><i>🛒</i>To buy</button>
+      <button class="drItem" data-go="udh"><i>💳</i>Credit (Udhaar)</button>
+      <button class="drItem" data-go="out"><i>🌐</i>Bought from outside</button>
       <button class="drItem ownOnly" data-go="set"><i>⚙️</i>Shop details</button>
       <div class="drSep">App</div>
       <button class="drItem" data-go="lang"><i>🌐</i>Language</button>
@@ -182,9 +182,15 @@ details{margin-top:8px}summary{font-size:19px}
     <button class="big k" id="moreDates" hidden>Show older dates</button>
   </div>
 
-  <div class="card ownOnly" id="own">
+  <div class="card" id="own">
     <h2>🔒 Owner's section</h2>
+    <div id="ownLock">
+      <input id="pin" type="password" inputmode="numeric" placeholder="PIN">
+      <button class="big b" id="pinGo">Open</button>
+      <div class="hint" id="pinHint"></div>
+    </div>
     <div id="ownBody" hidden>
+      <button class="big k" id="lockBtn">🔒 Lock</button>
       <button class="big b" id="invBtn">📦 Inventory (Stock)</button>
       <div id="invBox" hidden>
         <div class="row"><button class="mic small needvoice" id="stMic">🎤</button><input id="stIn" placeholder="Item name"><input id="stQty" type="number" inputmode="numeric" placeholder="QTY" style="flex:none;width:84px;padding:10px 6px;text-align:center"><button class="add pl" id="stAdd">+</button></div>
@@ -227,12 +233,15 @@ details{margin-top:8px}summary{font-size:19px}
       <button class="big b needtts" id="lowSay" hidden>🔊 What is running out</button>
       <button class="big g" id="lowWa" hidden>📲 To-buy list on WhatsApp</button>
 
+      <div class="ownOnly">
       <h2 id="setH">⚙️ Shop details (on bill)</h2>
       <input id="setName" placeholder="Shop name">
       <input id="setPhone" type="tel" placeholder="Shop phone">
       <input id="setAddr" placeholder="Address">
       <input id="setWa" type="tel" placeholder="WhatsApp number for to-buy list">
       <button class="big g" id="setSave">💾 Save shop details</button>
+      <button class="big k" id="pinChange">🔑 Change PIN</button>
+      </div>
     </div>
   </div>
 
@@ -250,8 +259,8 @@ details{margin-top:8px}summary{font-size:19px}
 </div></div>
 
 <div class="bar" id="bar">Ready</div>
-<script src="platform.js?v=1"></script>
-<script src="app.js?v=1"></script>
-<script src="owner.js?v=1"></script>
+<script src="platform.js?v=3"></script>
+<script src="app.js?v=3"></script>
+<script src="owner.js?v=3"></script>
 <script>hubBoot()</script>
 </body></html>

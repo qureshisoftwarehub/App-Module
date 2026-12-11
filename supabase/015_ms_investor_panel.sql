@@ -2,6 +2,7 @@
 -- Har investor ka code (INV01, INV02 ...), munafa hissa % (default 50 = aadha aadha), apna login.
 -- Mobile KHAREEDTE waqt investor chuna jata hai (ms_products.data.inv = {id, code}).
 -- Qist account par investor (ms_plans.data.invId, invShare, accNo jaise INV01-0001 / SHOP-0001).
+-- Investor ke liye khareed = mobile ki CASH qeemat (Irum 11 Dec; asal khareed se farq sirf dukan ka, investor ko nazar na aaye).
 -- Munafa (Irum 10 Dec, badla): mobile bikte hi POORA munafa (kul - khareed) x hissa%. Batua (khareed ki wapsi) qist ke saath.
 -- Cash sale: ms_sales.items[].invId, munafa usi din.
 
@@ -46,13 +47,14 @@ begin
   b := i.business_id;
   with
   mobs as (
-    select p.id, p.name, p.imei, p.status, coalesce(p.data->>'added', p.created_at::date::text) added, coalesce(c.cost, 0) cost
+    select p.id, p.name, p.imei, p.status, coalesce(p.data->>'added', p.created_at::date::text) added,
+      coalesce((select nullif((pl.data->>'cashPrice')::numeric, 0) from public.ms_plans pl where pl.business_id = b and pl.status <> 'cancelled' and pl.data->>'mobileId' = p.id::text limit 1), nullif(p.sale_price, 0), c.cost, 0) cost
     from public.ms_products p left join public.ms_costs c on c.ref_type = 'product' and c.ref_id = p.id
     where p.business_id = b and p.kind = 'mobile' and p.status <> 'hidden'
       and p.data->'inv'->>'id' = p_inv::text and coalesce(p.data->>'_deleted', '') <> 'true'),
   plans as (
     select pl.id, pl.data->>'accNo' acc, pl.data->>'mobileId' mob, pl.item_name, pl.total_price tot, pl.advance,
-      coalesce(pl.data->>'date', pl.created_at::date::text)::date d, coalesce(c.cost, 0) cost,
+      coalesce(pl.data->>'date', pl.created_at::date::text)::date d, coalesce(nullif((pl.data->>'cashPrice')::numeric, 0), c.cost, 0) cost,
       coalesce((pl.data->>'invShare')::numeric, i.profit_share) share
     from public.ms_plans pl left join public.ms_costs c on c.ref_type = 'plan' and c.ref_id = pl.id
     where pl.business_id = b and pl.status <> 'cancelled' and pl.data->>'invId' = p_inv::text),
@@ -72,7 +74,7 @@ begin
   sales as (
     select s.sold_on d, (it->>'price')::numeric * coalesce((it->>'qty')::numeric, 1)
              * case when s.total + s.discount > 0 then s.total / (s.total + s.discount) else 1 end amt,
-           coalesce((it->>'cost')::numeric, 0) * coalesce((it->>'qty')::numeric, 1) cost, it->>'mobId' mob
+           coalesce((select nullif(pr.sale_price, 0) from public.ms_products pr where pr.id::text = it->>'mobId'), (it->>'cost')::numeric, 0) * coalesce((it->>'qty')::numeric, 1) cost, it->>'mobId' mob
     from public.ms_sales s, jsonb_array_elements(s.items) it
     where s.business_id = b and not s.cancelled and it->>'invId' = p_inv::text),
   txs as (
@@ -111,13 +113,13 @@ begin
   if p_full then
     with
     plans as (
-      select pl.id, pl.data->>'accNo' acc, pl.data->>'mobileId' mob, pl.total_price tot, pl.advance, coalesce(c.cost, 0) cost,
+      select pl.id, pl.data->>'accNo' acc, pl.data->>'mobileId' mob, pl.total_price tot, pl.advance, coalesce(nullif((pl.data->>'cashPrice')::numeric, 0), c.cost, 0) cost,
         coalesce((pl.data->>'invShare')::numeric, i.profit_share) share
       from public.ms_plans pl left join public.ms_costs c on c.ref_type = 'plan' and c.ref_id = pl.id
       where pl.business_id = b and pl.status <> 'cancelled' and pl.data->>'invId' = p_inv::text),
     pg as (select plans.*, plans.advance + coalesce((select sum(amount) from public.ms_payments y where y.plan_id = plans.id and not y.cancelled), 0) got from plans)
     select coalesce(jsonb_agg(x order by x.added desc), '[]'::jsonb) into mob from (
-      select p.name, p.imei, coalesce(p.data->>'added', p.created_at::date::text) added, coalesce(c.cost, 0) cost,
+      select p.name, p.imei, coalesce(p.data->>'added', p.created_at::date::text) added, coalesce(nullif(pg.cost, 0), nullif(p.sale_price, 0), c.cost, 0) cost,
         case when p.status = 'in_stock' then 'stock' when pg.id is not null then 'qist'
              when exists (select 1 from public.ms_sales s, jsonb_array_elements(s.items) it where s.business_id = b and not s.cancelled and it->>'mobId' = p.id::text) then 'cash' else 'sold' end st,
         pg.acc, round(pg.tot) tot, round(pg.got) got,
@@ -128,7 +130,7 @@ begin
       left join lateral (
         select sum((it->>'price')::numeric * coalesce((it->>'qty')::numeric, 1)
                  * case when s.total + s.discount > 0 then s.total / (s.total + s.discount) else 1 end) amt,
-               sum(coalesce((it->>'cost')::numeric, 0) * coalesce((it->>'qty')::numeric, 1)) cost
+               sum(coalesce(nullif(p.sale_price, 0), (it->>'cost')::numeric, 0) * coalesce((it->>'qty')::numeric, 1)) cost
         from public.ms_sales s, jsonb_array_elements(s.items) it
         where s.business_id = b and not s.cancelled and it->>'mobId' = p.id::text and it->>'invId' = p_inv::text) cs on true
       where p.business_id = b and p.kind = 'mobile' and p.status <> 'hidden' and p.data->'inv'->>'id' = p_inv::text

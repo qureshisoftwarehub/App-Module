@@ -1568,9 +1568,9 @@ const _stockInv=views.stock;views.stock=()=>{_stockInv();if(!isOwner()||HUB.demo
  const row=c.closest('.row');const d=document.createElement('div');d.innerHTML=invField('m_inv',mfInv);row.after(d);
  if(!invCache().length)invRefresh().then(l=>{if(l.length&&$('m_inv'))$('m_inv').innerHTML=invOptions(mfInv)})};
 const _addMobInv=addMob;addMob=function(){const iv=$('m_inv')?invPick('m_inv'):null;
- if(iv){const c=invCache().find(x=>x.id===iv.id);const cost=num('m_c');if(c&&cost>c.wallet&&!confirm(c.code+' '+c.name+' has only '+rs(c.wallet)+' balance, this mobile costs '+rs(cost)+'. Add with this investor\'s money anyway?'))return}
+ if(iv){const c=invCache().find(x=>x.id===iv.id);const cost=num('m_p')||num('m_c');if(c&&cost>c.wallet&&!confirm(c.code+' '+c.name+' has only '+rs(c.wallet)+' balance, this mobile costs '+rs(cost)+'. Add with this investor\'s money anyway?'))return}
  mfInv=iv?iv.id:'';const n=db.mobiles.length;_addMobInv();
- if(db.mobiles.length>n){const m=db.mobiles[db.mobiles.length-1];if(iv){m.inv=iv;const c=invCache().find(x=>x.id===iv.id);if(c){c.wallet-=(+m.cost||0);lsSet(INV_CK(),invCache().map(x=>x.id===c.id?c:x))}save();views.stock();setTimeout(()=>$('m_i')?.focus(),50)}}};
+ if(db.mobiles.length>n){const m=db.mobiles[db.mobiles.length-1];if(iv){m.inv=iv;const c=invCache().find(x=>x.id===iv.id);if(c){c.wallet-=(+m.price||+m.cost||0);lsSet(INV_CK(),invCache().map(x=>x.id===c.id?c:x))}save();views.stock();setTimeout(()=>$('m_i')?.focus(),50)}}};
 const _editMobInv=editMob;editMob=function(id){_editMobInv(id);const m=db.mobiles.find(x=>x.id===id);if(!isOwner()||HUB.demo||!m||m.status!=='stock')return;
  const b=[...$('sheet').querySelectorAll('button')].find(x=>/saveMobEdit/.test(x.getAttribute('onclick')||''));if(b)b.insertAdjacentHTML('beforebegin',invField('em_inv',m.inv?m.inv.id:''))};
 const _saveMobEditInv=saveMobEdit;saveMobEdit=function(id){const m=db.mobiles.find(x=>x.id===id);if(m&&$('em_inv')){const iv=invPick('em_inv');if(iv)m.inv=iv;else delete m.inv}_saveMobEditInv(id)};

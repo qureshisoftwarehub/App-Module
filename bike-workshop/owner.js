@@ -28,6 +28,18 @@ $("pinGo").onclick=async()=>{
 };
 $("pin").onkeydown=e=>{if(e.key==="Enter")$("pinGo").click()};
 $("lockBtn").onclick=()=>{unlocked=false;$("invBox").hidden=true;$("stList").hidden=true;$("outl").hidden=true;$("ownBody").hidden=true;$("ownLock").hidden=false;pinHint();render();window.scrollTo({top:0,behavior:"smooth"})};
+/* PIN bhool gaye: malik apna LOGIN password likh kar naya PIN lagata hai */
+$("pinForgot").onclick=async()=>{
+  if(DEMO){say("Demo PIN: 12345");return}
+  if(!IS_OWNER){say("Only the shop owner can open this");return}
+  const pw=prompt(TX("Write your login password (the one you use to log in to the app)"));if(!pw)return;
+  try{const {data}=await sb.auth.getSession();const em=data&&data.session&&data.session.user.email;
+    const {error}=await sb.auth.signInWithPassword({email:em,password:pw});if(error)throw new Error(TX("Password is wrong"))}
+  catch(e){say(e.message);return}
+  const v=(prompt(TX("New PIN (4 or more digits)"))||"").trim();if(!v)return;
+  if(v.length<4){say("Write at least 4 digits");return}
+  try{await pinSave(v);say("New PIN saved ✔. Remember it");pinHint()}catch(e){say(TX("PIN not saved: ")+e.message)}
+};
 $("pinChange").onclick=async()=>{
   if(DEMO){say("Demo PIN cannot be changed");return}
   const v=(prompt(TX("New PIN (4 or more digits)"))||"").trim();if(!v)return;

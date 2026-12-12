@@ -165,3 +165,8 @@ index.html, style.css, app.js, config.json, sw.js, manifest.json, supabase.min.j
 - Demo (business.demo): namoona data sirf phone par (localStorage `qsh_bk_demo_db`). Trial asli online.
 - Baaqi: Shehbaz Autos ka purana data laana (purane Supabase ki sirf parhne ki rasai chahiye).
 - 10 Dec: Staff panel + Payment accounts (ms/index.html, alag `<script>` block "Staff panel + Payment accounts"). Malik: Menu → Payment Accounts (Cash/EasyPaisa/JazzCash/Bank/Other, title, number; ms_shops.settings.payAccounts), Money Received (har entry: account + staff, period/staff filter), Reports mein "Money by account". Qist wasooli, cash sale aur qist advance par "Payment received in (account)" chunna (entry par acc:{id,label}, byU = login). Staff: Home par "Where my money went today", Menu → My History (sirf apni entries). DB migration nahi lagi.
+
+## Demo IDs aur Dekho (12 Dec 2026, Irum)
+- Super Admin > Demo log > "Naya demo banao": client naam, shop, mobile (yehi username), password, din (7), apps (koi na chuno = sab). hub-admin action `create_demo` (is_trial business, data online save, notes "Super Admin ne demo banaya").
+- Demo log par har demo: username, aakhri login, kul entries, har app ki entries (RPC `hub_trial_entries`, sirf super admin, `<prefix>*` tables se ginti).
+- "Dekho": hub-admin `view_as` (sirf is_trial) magic link token deta hai; app Super Admin ka session `qsh_sa_back` mein rakh kar demo login se khulti hai, neeche peeli patti "Wapas Super Admin". Logout bhi wapas Super Admin. OTP/magiclink login par hub_my_context/hub_module_opened client ka last_seen/open_count NAHI badalte (`ctx.viewing`). SQL: supabase/017_demo_ids_and_view.sql.

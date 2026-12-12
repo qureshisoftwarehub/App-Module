@@ -81,6 +81,7 @@ async function boot() {
     try { if (!fromMod && document.referrer) { const r = new URL(document.referrer); if (r.origin === location.origin) fromMod = (MOD_PATHS.find(x => r.pathname.includes('/' + x[1])) || [])[0]; } } catch {}
     if (MOD_PATHS.some(x => x[0] === fromMod)) { pendingModule = fromMod; adminReturn = fromMod; }
   }
+  if (!data.session && saBack()) { await backToAdmin(); return; }
   if (data.session) await enter(); else { let has = false; try { has = !!localStorage.getItem('qsh_has_account'); } catch {} closeDemo(); show('v-login'); }
 }
 
@@ -180,7 +181,7 @@ $('#trial-form').addEventListener('submit', async e => {
   } catch (x) { err.textContent = x.message; err.hidden = false; }
   busy(b, false);
 });
-document.addEventListener('click', async e => { if (e.target.closest('[data-logout]')) { await sb.auth.signOut({ scope: 'local' }); ctx = A = null; showLoginArea(true); show('v-login'); } });
+document.addEventListener('click', async e => { if (e.target.closest('[data-logout]') && saBack()) { await backToAdmin(); return; } if (e.target.closest('[data-logout]')) { await sb.auth.signOut({ scope: 'local' }); ctx = A = null; showLoginArea(true); show('v-login'); } });
 
 function lock(title, msg, back) {
   $('#lock-title').textContent = title; $('#lock-msg').textContent = msg;
@@ -193,6 +194,7 @@ async function enter() {
   const { data, error } = await sb.rpc('hub_my_context');
   if (error) { lock('Something went wrong', 'Please try again. (' + error.message + ')'); return; }
   ctx = data;
+  viewBar();
   if (ctx.super_admin) {
     const back = MOD_PATHS.find(x => x[0] === adminReturn); adminReturn = null; pendingModule = null;
     if (back) { location.href = back[1]; return; }
@@ -478,22 +480,60 @@ function renderUsers() {
 $('#u-mods').addEventListener('click', e => { const c = e.target.closest('[data-umod]'); if (c) { uMod = c.dataset.umod; renderUsers(); } });
 $('#u-search').addEventListener('input', () => renderUsers());
 
-// ---------- Demo log: website se aaye 7 din ke demo ----------
-function renderTrials() {
+// ---------- Demo log: Super Admin ke banaye + website se aaye demo ----------
+// Irum 12 Dec: apni marzi ka username/password wala demo, har app ki entries, aur "Dekho" (bina password client ki app)
+let trialEntries = {};
+async function loadTrialEntries() {
+  const { data, error } = await sb.rpc('hub_trial_entries');
+  trialEntries = {};
+  if (error) return error.message;
+  for (const r of data || []) (trialEntries[r.business_id] ||= []).push(r);
+  return null;
+}
+async function renderTrials() {
   const tr = A.biz.filter(b => b.is_trial).map(b => {
     const ls = A.lic.filter(l => l.business_id === b.id), ends = ls.map(l => l.expires_on).sort().pop();
     const mem = A.mem.filter(m => m.business_id === b.id), opens = mem.reduce((s, m) => s + Number(m.open_count || 0), 0);
-    return { b, ends, left: ends ? daysLeft(ends) : -1, opens, last: A.lastSeen(b.id) };
+    return { b, ends, left: ends ? daysLeft(ends) : -1, opens, last: A.lastSeen(b.id), user: (mem.find(m => m.role === 'owner') || mem[0] || {}).username, mine: /^Super Admin/.test(b.notes || '') };
   }).sort((x, y) => String(y.b.created_at).localeCompare(String(x.b.created_at)));
   const active = tr.filter(t => t.left >= 0).length;
   const week = tr.filter(t => (Date.now() - new Date(t.b.created_at)) < 7 * 864e5).length;
   $('#t-stats').innerHTML = [[tr.length, 'Kul demo'], [active, 'Chal rahe'], [tr.length - active, 'Khatam'], [week, 'Is hafte naye']].map(([v, t]) => `<div class="stat"><b>${v}</b><span>${t}</span></div>`).join('');
-  $('#t-list').innerHTML = tr.length ? `<div class="card list">${tr.map(t => `<div class="li"><div>${esc(t.b.owner_name || '-')} · <b>${esc(t.b.name)}</b> ${t.left >= 0 ? `<span class="tag ${t.left <= 1 ? 'warn' : 'ok'}">${t.left === 0 ? 'Aaj aakhri din' : t.left + ' din baaqi'}</span>` : '<span class="tag bad">Khatam</span>'}
-      <small>Mobile: ${esc(t.b.phone || '-')} · aaya: ${esc(fmtD(String(t.b.created_at).slice(0, 10)))} · aakhri istemal: ${esc(ago(t.last))} · ${t.opens} dafa khola</small></div>
-      <div class="acts"><button class="btn sm" data-tconvert="${esc(t.b.id)}">Asli client banao</button><button class="btn sm danger" data-tdel="${esc(t.b.id)}">Data mitao</button></div></div>`).join('')}</div>` : '<p class="muted">Abhi tak kisi ne website se demo nahi liya.</p>';
+  const draw = errMsg => {
+    $('#t-list').innerHTML = (errMsg ? `<p class="err">Entries load nahi huin: ${esc(errMsg)}</p>` : '') + (tr.length ? `<div class="card list">${tr.map(t => {
+      const en = (trialEntries[t.b.id] || []).filter(x => Number(x.n) > 0).sort((a, b) => b.n - a.n);
+      const total = en.reduce((s, x) => s + Number(x.n), 0), lastE = en.map(x => x.last_at).filter(Boolean).sort().pop();
+      const chips = en.length ? en.map(x => `<span class="tag ok">${esc(A.modName[x.code] || x.code)}: ${Number(x.n)}</span>`).join(' ') : '<span class="tag mute">Abhi koi entry nahi</span>';
+      return `<div class="li"><div>${esc(t.b.owner_name || '-')} · <b>${esc(t.b.name)}</b> ${t.left >= 0 ? `<span class="tag ${t.left <= 1 ? 'warn' : 'ok'}">${t.left === 0 ? 'Aaj aakhri din' : t.left + ' din baaqi'}</span>` : '<span class="tag bad">Khatam</span>'}
+        <small>Username: <b>${esc(t.user || '-')}</b> · ${t.mine ? 'Aap ne banaya' : 'Website se'} · Mobile: ${esc(t.b.phone || '-')} · aaya: ${esc(fmtD(String(t.b.created_at).slice(0, 10)))}</small>
+        <small>Aakhri login: ${esc(ago(t.last))} · ${t.opens} dafa khola · kul entries: <b>${total}</b>${lastE ? ` · aakhri entry: ${esc(ago(lastE))}` : ''}</small>
+        <div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:6px">${chips}</div></div>
+        <div class="acts"><button class="btn sm" data-tview="${esc(t.b.id)}">👁 Dekho</button><button class="btn sm ghost" data-tconvert="${esc(t.b.id)}">Asli client banao</button><button class="btn sm danger" data-tdel="${esc(t.b.id)}">Data mitao</button></div></div>`;
+    }).join('')}</div>` : '<p class="muted">Abhi koi demo nahi. Upar "Naya demo banao" se banayein.</p>');
+  };
+  draw(); draw(await loadTrialEntries());
 }
+$('#t-new').addEventListener('click', async () => {
+  const mods = A.mods.filter(m => m.app_url && m.is_available);
+  const r = await ask('Naya demo', `
+    <label for="dn">Client ka naam</label><input id="dn" required maxlength="60">
+    <label for="ds">Shop / business ka naam</label><input id="ds" required maxlength="60">
+    <label for="dp">Mobile number (yehi username hoga)</label><input id="dp" inputmode="numeric" required maxlength="15" placeholder="03001234567">
+    <label for="dw">Password (6+ harf/number)</label><input id="dw" type="password" required minlength="6">
+    <label for="dd">Kitne din</label><input id="dd" type="number" min="1" max="60" value="7">
+    <label>Kis app ka demo</label><div style="display:grid;gap:6px">${mods.map(m => `<label style="display:flex;gap:8px;align-items:center;margin:0"><input type="checkbox" id="dm_${esc(m.code)}" style="width:auto"> ${esc(m.name)}</label>`).join('')}</div>
+    <p class="muted small">Koi app na chunein to saari apps ka demo banega.</p>`, 'Banao');
+  if (!r) return;
+  const modules = mods.map(m => m.code).filter(c => r['dm_' + c]);
+  try {
+    const x = await fn({ action: 'create_demo', name: r.dn, shop: r.ds, phone: r.dp, password: r.dw, days: Number(r.dd || 7), modules });
+    await ask('Demo ban gaya', `<p>Client ko ye dein:</p><p>Link: <b>apps.qureshibrothers.digital</b><br>Username (mobile): <b>${esc(x.username)}</b><br>Password: <b>${esc(r.dw)}</b></p><p class="muted small">${esc(fmtD(x.expires_on))} tak chalega.</p>`, 'Theek');
+    refresh();
+  } catch (e) { toast(e.message); }
+});
 $('#t-list').addEventListener('click', async e => {
-  const del = e.target.closest('[data-tdel]'), cv = e.target.closest('[data-tconvert]');
+  const del = e.target.closest('[data-tdel]'), cv = e.target.closest('[data-tconvert]'), vw = e.target.closest('[data-tview]');
+  if (vw) return viewAs(A.bizById[vw.dataset.tview]);
   if (del) { const b = A.bizById[del.dataset.tdel];
     if (!(await ask('Demo ka data mitayein?', `<p>${esc(b.owner_name)} · ${esc(b.name)} · ${esc(b.phone)}</p><p class="muted small">Is ka login aur saara data hamesha ke liye mit jayega. Wapas nahi aayega.</p>`, 'Haan, mitao'))) return;
     try { await fn({ action: 'delete_trial', business_id: b.id }); toast('Demo ka data mita diya'); refresh(); } catch (x) { toast(x.message); } }
@@ -502,6 +542,38 @@ $('#t-list').addEventListener('click', async e => {
     const { error } = await sb.from('hub_businesses').update({ is_trial: false, notes: 'Demo se asli client bana' }).eq('id', b.id);
     if (error) return toast(error.message); toast('Asli client ban gaya'); curClient = b.id; await loadAdmin(); tab('client'); }
 });
+
+// "Dekho": Super Admin ka session phone par rakh kar demo client ke login se app kholo; Logout / Wapas = Super Admin
+const SA_BACK = 'qsh_sa_back';
+function saBack() { try { return JSON.parse(localStorage.getItem(SA_BACK) || 'null'); } catch { return null; } }
+async function viewAs(b) {
+  if (!b) return;
+  try {
+    const { token_hash } = await fn({ action: 'view_as', business_id: b.id });
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session) throw new Error('Pehle login karein');
+    localStorage.setItem(SA_BACK, JSON.stringify({ a: session.access_token, r: session.refresh_token, name: `${b.owner_name || ''} · ${b.name}` }));
+    const { error } = await sb.auth.verifyOtp({ token_hash, type: 'magiclink' });
+    if (error) { await backToAdmin(); return toast('Nahi khula: ' + error.message); }
+    show('v-loading'); await enter();
+  } catch (x) { toast(x.message); }
+}
+async function backToAdmin() {
+  const s = saBack(); localStorage.removeItem(SA_BACK);
+  show('v-loading');
+  try { await sb.auth.signOut({ scope: 'local' }); } catch {}
+  const { error } = s ? await sb.auth.setSession({ access_token: s.a, refresh_token: s.r }) : { error: 1 };
+  if (error) { ctx = A = null; showLoginArea(true); show('v-login'); return toast('Dobara Super Admin login karein'); }
+  curTab = 'trials'; await enter();
+}
+function viewBar() {
+  let bar = $('#view-bar');
+  const s = saBack(), on = !!(ctx && ctx.viewing && s);
+  if (!on) { if (bar) bar.remove(); return; }
+  if (!bar) { bar = document.createElement('div'); bar.id = 'view-bar'; bar.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:999;background:#b8860b;color:#fff;padding:10px 12px;display:flex;gap:10px;align-items:center;justify-content:space-between;font-weight:600;box-shadow:0 -2px 10px rgba(0,0,0,.3)'; document.body.appendChild(bar); }
+  bar.innerHTML = `<span>👁 Aap dekh rahi hain: ${esc(s.name)} (sirf dekhein, kuch na badlein)</span><button class="btn sm" type="button" id="view-back">Wapas Super Admin</button>`;
+  $('#view-back').onclick = backToAdmin;
+}
 
 function renderModules() {
   $('#m-list').innerHTML = A.mods.map(m => {

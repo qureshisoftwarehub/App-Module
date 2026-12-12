@@ -1,17 +1,17 @@
 /* Qureshi Software Hub: Core app (login, client home, license lock, super admin) */
 {
-const VERSION = 'Version 1.22';
+const VERSION = 'Version 1.23';
 const EMAIL_DOMAIN = 'users.qureshibrothers.digital';
 const CFG_KEY = 'qsh_cfg_v1';
-const MOD_ICON = { jw:'JW', ms:'MS', kh:'MA', sc:'SC', ws:'WS', pt:'PT', ss:'SS', dc:'DC', qn:'QN', bk:'BK' };
+const MOD_ICON = { jw:'JW', ms:'MS', kh:'MA', sc:'SC', ws:'WS', pt:'PT', ss:'SS', dc:'DC', qn:'QN', bk:'BK', tm:'TM' };
 const MOD_SHOW = [
   ['jw','gold-bar.svg'],['ss','silver-bar.svg'],['sc','school.png'],['ms','mobile-shop.png'],['ws','water-supply.png'],['pt','profit-tracker.png'],
-  ['dc','death-committee.png'],['kh',''],['bk',''],['qn','qaza-namaz.png'],['bot','']];
-const SHOW_NAME = { ms: 'Mobile Shop &<br>Installment', sc: 'School Management<br>System', bot: 'Chatbot', bk: 'Bike-<br>Workshop' };
-const SHOW_EMOJI = { kh: '📒', bot: '🤖', bk: '🏍️' };
+  ['dc','death-committee.png'],['kh',''],['bk',''],['tm',''],['qn','qaza-namaz.png'],['bot','']];
+const SHOW_NAME = { ms: 'Mobile Shop &<br>Installment', sc: 'School Management<br>System', bot: 'Chatbot', bk: 'Bike-<br>Workshop', tm: 'Transport<br>Management' };
+const SHOW_EMOJI = { kh: '📒', bot: '🤖', bk: '🏍️', tm: '🚚' };
 const DEFAULT_MODULES = [
   ['jw','Jewellers'],['ms','Mobile Shop & Installment'],['kh','My Account (Khata)'],['sc','School Management System'],
-  ['ws','Water Supply Application'],['pt','Profit Tracker (Easy Paisa)'],['ss','Silver Jewellers'],['dc','Death Committee'],['qn','Qaza Namaz Tracker'],['bk','Bike-Workshop']];
+  ['ws','Water Supply Application'],['pt','Profit Tracker (Easy Paisa)'],['ss','Silver Jewellers'],['dc','Death Committee'],['qn','Qaza Namaz Tracker'],['bk','Bike-Workshop'],['tm','Transport Management']];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -113,7 +113,7 @@ document.addEventListener('click', e => {
 addEyes();
 // Login page ke module button: demo account se seedha wo module
 let pendingModule = null, adminReturn = null;
-const MOD_PATHS = [['ms','ms/'],['jw','jewellers/'],['dc','death-committee/'],['qn','qaza-namaz-tracker/'],['kh','khata/'],['sc','school-management-system/'],['ws','water-supply/'],['pt','easy-paisa/'],['ss','silver-jewellers/'],['bk','bike-workshop/']];
+const MOD_PATHS = [['ms','ms/'],['jw','jewellers/'],['dc','death-committee/'],['qn','qaza-namaz-tracker/'],['kh','khata/'],['sc','school-management-system/'],['ws','water-supply/'],['pt','easy-paisa/'],['ss','silver-jewellers/'],['bk','bike-workshop/'],['tm','transport-management/']];
 // Muft demo (7 din): naam, shop, mobile, password
 function openDemo(code) {
   openDemoState(); $('#signup-area').hidden = false; $('#demo-toggle').classList.add('open'); $('#demo-toggle').setAttribute('aria-expanded', 'true');

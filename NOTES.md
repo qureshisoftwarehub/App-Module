@@ -23,7 +23,7 @@ Ek app (PWA), ek login. Account sirf admin banata hai. Client ko sirf wo module 
 - `hub_payments`: fee jama; jama karne par license ki date khud aage (trigger)
 
 ## Module codes aur table prefix
-jw Jewellers · ms Mobile Shop & Installment ("Mobile Shop Module") · kh My Account (Khata) · sc School Management System · ws Water Supply Application · pt Profit Tracker (Easy Paisa) · ss Silver Jewellers · dc Death Committee · qn Qaza Namaz Tracker · bk Bike-Workshop
+jw Jewellers · ms Mobile Shop & Installment ("Mobile Shop Module") · kh My Account (Khata) · sc School Management System · ws Water Supply Application · pt Profit Tracker (Easy Paisa) · ss Silver Jewellers · dc Death Committee · qn Qaza Namaz Tracker · bk Bike-Workshop · tm Transport Management · rs Restaurant Management System
 
 ## Naya module jodne ka tareeqa (har module apni thread mein)
 1. Module ki tables `<code>_` prefix ke saath, har table mein `business_id uuid not null references hub_businesses(id)`.
@@ -115,6 +115,14 @@ jw Jewellers · ms Mobile Shop & Installment ("Mobile Shop Module") · kh My Acc
 - Offline: phone par `qsh_transport_management_data_<business>`, dirty line, sync har 60 sec / online par.
 - Demo: 30 gaadiyan (20 truck, 10 mazda), 30 drivers, 30 companies, ~2 mahine trips; sirf phone par.
 
+### rs: Restaurant Management System (folder `restaurant/`, table `restaurant_records`)
+- Irum (13 Dec): naam "Restaurant Management System", folder restaurant/, tables restaurant_*. hub code `rs`, sort 12. Rang Maroon #7A1F2B / #5A1520 + Gold #D4A24C / #F3E3C3, bg #FBF6EE (namoona maroon-gold-namoona.png jaisa header: ☰ sunehri, beech mein page + restaurant naam, right English/Logout).
+- Part 1 (ye): Dashboard, New Order (Dine-In/Take Away/Delivery, categories chips, item grid photo/emoji, size + add-ons sheet, deals), Tables (free/busy/bill due; transfer, merge, split bill), cart (KOT sirf naye/kam items, cancel line KOT par), Bill & Pay (discount Rs/%, service charge, GST ON/OFF, delivery charges, Cash/JazzCash/EasyPaisa/Card/Udhaar; udhaar par phone zaroori), bill/KOT thermal print (window.print, @page 58/80mm, `#printArea`), WhatsApp (canvas bill PNG logo ke saath navigator.share; na ho to wa.me text), Sales History (din, qism, payment), Deleted Sales (order kabhi mitta nahi: status void + wajah + kis ne; sirf malik), Customers & Udhaar (phone se record, wasooli = kind payment), Menu (malik), Settings (malik: naam, logo, footer, GST, service, delivery, kaghaz, tables list).
+- Table: (business_id, kind, id) PK; kind category/item/deal/rtable/customer/order/payment/setting; data jsonb (tasveer chhoti jpeg dataURL data ke andar); deleted. SQL: supabase/018_restaurant_module.sql. RLS: staff sirf order/customer/payment likhta, mitata nahi.
+- Order status: new (phone par) -> open (KOT/save, bill no 1001.., take/delivery token din ka) -> billed (bill print, payment baqi) -> paid / void / merged.
+- Offline: phone par `qsh_restaurant_data_<business>`, dirty line, sync har 60 sec / online par. Demo: "Shahi Dhaba" (36 items, 4 deals, 12 tables, 30 din sales, chalte tables) sirf phone par.
+- Baad ke hisse (alag threads): logins/kitchen screen, stock/recipe/expenses, dashboard P&L/day close/salary, rider/QR menu.
+
 ## Demo account aur App Admin (9 Dec 2026, Irum)
 - Login **demo / 12345** (business "Demo", `is_demo`, role owner, saare 10 modules 2099 tak, fee 0). Har module mein namoona data sirf phone par; dobara kholne par wapas namoona. Silver Jewellers: namoona store online (link `silver-jewellers/?s=demochandnisilver2026`), panel ki tabdeeli sirf phone par. Khata: demo mein namoona khata (khDemoSeed).
 - hub-admin: demo account se staff banana / password badalna band.
@@ -133,6 +141,7 @@ jw Jewellers · ms Mobile Shop & Installment ("Mobile Shop Module") · kh My Acc
 index.html, style.css, app.js, config.json, sw.js, manifest.json, supabase.min.js (supabase-js 2.45.4), supabase/001_hub_core.sql, supabase/functions/hub-admin/index.ts
 
 ## Aakhri update
+13 Dec 2026: Restaurant Management System v1 Part 1 (restaurant/). Platform v1.24.
 9 Dec 2026: Demo account demo/12345 dobara (saare modules, namoona data) + har module mein Super Admin ka Admin page (module-admin.js, hub_module_admin).
 9 Dec 2026: Bike-Workshop module v1 (bike-workshop/, tables bk_*, edge fn bk-ai). Platform v1.21.
 8 Dec 2026: Water Supply Application module v1 (water-supply/).

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f3d7a">
+<title>Transport Management</title>
+<link rel="icon" href="../icon.svg">
+<link rel="manifest" href="../manifest.json">
+<script src="../supabase.min.js"></script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="block show" id="hubWait"><div class="logo">🚚</div><p>Loading...</p></div>
+<div class="block" id="payBlock"><div class="logo">🚚</div><h3 id="pbT"></h3><p id="pbM"></p>
+  <button class="btn" id="pbRetry">Try again</button><button class="btn ghost" id="pbHome">Home</button></div>
+
+<header class="hero">
+  <div class="topbar">
+    <div class="brand"><button class="qb" id="menuBtn" aria-label="Menu"><i></i></button>
+      <div><h1 id="bizName">Transport Management</h1><small id="todayLbl"></small></div></div>
+    <div class="qrt"><button id="langBtn">🌐 Language</button><button id="topLogout">Logout</button></div>
+  </div>
+  <div class="mbar"><button id="mPrev" aria-label="Previous month">‹</button><b id="mLbl"></b><button id="mNext" aria-label="Next month">›</button></div>
+</header>
+
+<main id="main"></main>
+
+<nav class="bnav">
+  <button data-p="home" class="act"><i>🏠</i><span data-t>Home</span></button>
+  <button data-p="trips"><i>🚚</i><span data-t>Trips</span></button>
+  <button data-p="new" class="plus"><i>＋</i><span data-t>New Trip</span></button>
+  <button data-p="companies"><i>🏢</i><span data-t>Companies</span></button>
+  <button data-p="vehicles"><i>🚛</i><span data-t>Vehicles</span></button>
+</nav>
+
+<div class="dim" id="dimmer"></div>
+<aside class="drawer" id="drawer">
+  <div class="dhead"><b id="dName">Transport Management</b><small id="dUser"></small></div>
+  <button data-m="home">🏠 <span data-t>Home</span></button>
+  <button data-m="new">➕ <span data-t>New Trip</span></button>
+  <button data-m="trips">🚚 <span data-t>Trips &amp; Bills</span></button>
+  <button data-m="companies">🏢 <span data-t>Companies</span></button>
+  <button data-m="vehicles">🚛 <span data-t>Vehicles</span></button>
+  <button data-m="drivers">👤 <span data-t>Drivers</span></button>
+  <button data-m="maint">🔧 <span data-t>Maintenance</span></button>
+  <button data-m="salary" class="own">💵 <span data-t>Driver Salary</span></button>
+  <button data-m="reports" class="own">📊 <span data-t>Reports</span></button>
+  <button data-m="settings" class="own">⚙️ <span data-t>Settings</span></button>
+  <button data-m="lang">🌐 <span data-t>Language</span></button>
+  <button data-m="logout">🚪 <span data-t>Logout</span></button>
+  <div class="ver">Qureshi Software Hub</div>
+</aside>
+
+<div class="ovl" id="sheet"><div class="sheetBox"><div class="shHead"><b id="shTitle"></b><button class="x" data-close>✕</button></div><div id="shBody"></div></div></div>
+<div class="ovl" id="langPop"><div class="sheetBox small"><div class="shHead"><b>Language</b><button class="x" data-close>✕</button></div>
+  <button class="lopt" data-l="en">English</button><button class="lopt" data-l="ur">Roman Urdu</button></div></div>
+
+<div class="billWrap" id="billWrap">
+  <div class="billBar"><button id="billBack">‹ <span data-t>Back</span></button><button id="billPrint">🖨️ <span data-t>Print (A4)</span></button><button id="billWa" class="wa">WhatsApp</button></div>
+  <div class="billPage" id="billPage"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>

@@ -163,6 +163,7 @@ html:has(#v-login:not([hidden])){background:#016c91}
 .sc-kh{background:linear-gradient(180deg,#fb8a02,#db4c09 60%,#ca3b01)}
 .sc-qn{background:linear-gradient(180deg,#5ad02a,#25a82e 60%,#048f24)}
 .sc-bk{background:linear-gradient(180deg,#64748b,#334155 60%,#1e293b)}
+.sc-tm{background:linear-gradient(180deg,#3b8cf0,#1a6fd6 60%,#0f3d7a)}
 .sc-bot{background:linear-gradient(180deg,#3d4b66,#232c40 60%,#161c2b)}
 .sc-qn b{font-size:clamp(11.5px,3.4vw,14px)}
 .sc-ms b{white-space:normal;text-align:left;font-size:clamp(11px,3.2vw,13px)}

@@ -106,6 +106,15 @@ jw Jewellers · ms Mobile Shop & Installment ("Mobile Shop Module") · kh My Acc
 - Online-only (purani app jaisi). Demo (business.demo) mein namoona data sirf phone par.
 - Purani live app digitalwatersupply.qureshibrothers.digital (Supabase doosre account par) ko haath nahi lagaya; data abhi nahi laya.
 
+### tm: Transport Management (folder `transport-management/`, table `transport_management_records`)
+- Irum (10 Dec): naya client transport company (truck, mazda), companies ke contract. Naam Irum ne chuna: "Transport Management", folder transport-management/, tables transport_management_*. hub code `tm`, sort 11.
+- Page: `transport-management/` (index.html, app.js, style.css). Trip (company, gaadi, driver, kahan se/tak, saman, wazan, bilty, kiraya, driver advance) + kharche (Diesel, khana/chai, mazdoori, puncture, police, toll, other; Settings mein badlein; "kis ne diya": driver advance se / office). Munafa = kiraya - kharche. Driver advance hisaab (wapas dega / dena hai, "hisaab saaf").
+- Trip mukammal -> bill (Bill No = trip no TR-1001...), A4 print (window.print, @page A4) + WhatsApp (wa.me company number, bill ka text). Company page: mahine ka statement (print/WhatsApp), payment wasool, baqaya.
+- Gaadiyan (mahine ka munafa = trips - maintenance), Drivers (advance, tankhwah), Maintenance, Driver Salary (malik), Reports (malik), Settings (malik).
+- Table: (business_id, kind, id) PK; kind vehicle/driver/company/trip/payment/maint/salary/setting; data jsonb; deleted. SQL: supabase/017_transport_management_module.sql. RLS: staff salary nahi dekhta, setting/salary nahi likhta, mitata nahi.
+- Offline: phone par `qsh_transport_management_data_<business>`, dirty line, sync har 60 sec / online par.
+- Demo: 30 gaadiyan (20 truck, 10 mazda), 30 drivers, 30 companies, ~2 mahine trips; sirf phone par.
+
 ## Demo account aur App Admin (9 Dec 2026, Irum)
 - Login **demo / 12345** (business "Demo", `is_demo`, role owner, saare 10 modules 2099 tak, fee 0). Har module mein namoona data sirf phone par; dobara kholne par wapas namoona. Silver Jewellers: namoona store online (link `silver-jewellers/?s=demochandnisilver2026`), panel ki tabdeeli sirf phone par. Khata: demo mein namoona khata (khDemoSeed).
 - hub-admin: demo account se staff banana / password badalna band.

@@ -51,7 +51,7 @@ const UR = {
   'KOT sent to kitchen': 'KOT kitchen ko chala gaya', 'Nothing new for kitchen': 'Kitchen ke liye kuch naya nahi', 'Token': 'Token', 'Table': 'Table',
   'Remove': 'Hatayein', 'Are you sure?': 'Pakka?', 'Order cancelled': 'Order cancel', 'Cancel order': 'Order cancel karein', 'Balance': 'Baqaya',
   'Received': 'Wasool', 'Customer': 'Customer', 'Walk-in': 'Aam customer', 'Paid by': 'Payment', 'Waiter / note': 'Waiter / note',
-  'Rs': 'Rs', '%': '%', 'Amount Rs': 'Raqam Rs', 'Only owner can delete': 'Sirf malik mita sakta hai', 'Menu item': 'Menu item'
+  'Rs': 'Rs', '%': '%', 'Fast Food': 'Fast Food', 'Restaurant': 'Restaurant', 'Menu type': 'Menu ki qism', 'Both': 'Dono', 'Amount Rs': 'Raqam Rs', 'Only owner can delete': 'Sirf malik mita sakta hai', 'Menu item': 'Menu item'
 };
 let LANG = lsJ(LS + 'lang', 'en'); if (LANG !== 'ur') LANG = 'en';
 const T = s => LANG === 'ur' ? (UR[s] ?? s) : s;
@@ -64,7 +64,7 @@ function applyStatic() {
 let sb = null, DEMO = false, SEEDING = false, HUB = { bid: '', uid: '', role: 'owner', user: '' }, KEY = '';
 let db = blank();
 function blank() {
-  const d = { setting: { name: '', phone: '', address: '', logo: '', footer: 'Thank you! Come again.', gstOn: false, gstRate: 16, svcOn: false, svcRate: 5, delCharge: 150, paper: '80' }, sync: { dirty: {}, pullAt: null, first: false } };
+  const d = { setting: { name: '', phone: '', address: '', logo: '', footer: 'Thank you! Come again.', gstOn: false, gstRate: 16, svcOn: false, svcRate: 5, delCharge: 150, paper: '80', ffOn: true, rsOn: true }, sync: { dirty: {}, pullAt: null, first: false } };
   KINDS.forEach(k => d[k] = {}); return d;
 }
 function loadDb() { const s = lsJ(KEY, null); db = blank(); if (s) { Object.assign(db, s); KINDS.forEach(k => db[k] = db[k] || {}); db.sync = Object.assign({ dirty: {}, pullAt: null, first: false }, db.sync || {}); db.setting = Object.assign(blank().setting, db.setting || {}); } }
@@ -204,7 +204,7 @@ const parsePairs = s => String(s || '').split('\n').map(x => x.trim()).filter(Bo
 const pairsText = a => (a || []).map(x => x.n + ' = ' + x.p).join('\n');
 
 /* ---------- Pages ---------- */
-let PAGE = 'home', ARG = null, CUR = null, CAT = '', QRY = '', SDAY = dayKey(), STYPE = 'all', MTAB = 'item';
+let GRP = lsJ(LS + 'grp', 'rs'), PAGE = 'home', ARG = null, CUR = null, CAT = '', QRY = '', SDAY = dayKey(), STYPE = 'all', MTAB = 'item';
 const TITLES = { home: 'Dashboard', order: 'New Order', tables: 'Tables', sales: 'Sales History', deleted: 'Deleted Sales', running: 'Running Orders', menu: 'Menu', customers: 'Customers', customer: 'Customer', settings: 'Settings' };
 function go(p, arg) {
   PAGE = p; ARG = arg ?? null; QRY = '';
@@ -241,7 +241,7 @@ const PAGES = {
     const byPay = {}; ps.forEach(o => { const m = o.pay ? o.pay.method : 'Cash'; byPay[m] = (byPay[m] || 0) + oTotal(o); });
     const run = openOrders(), voids = list('order').filter(o => o.status === 'void' && o.date === d).length;
     let src = ps, lbl = ''; if (!ps.length) { const wk = dayKey(new Date(Date.now() - 7 * 864e5)); src = list('order').filter(o => o.status === 'paid' && o.date >= wk); lbl = ' (7 days)'; }
-    const top = {}; src.forEach(o => o.lines.forEach(l => { const k = l.name; top[k] = top[k] || { q: 0, e: l.emoji || '🍽️' }; top[k].q += num(l.qty); }));
+    const top = {}; src.forEach(o => o.lines.forEach(l => { const k = l.name; top[k] = top[k] || { q: 0, e: l.emoji || '🍽️', p: l.photo || '' }; top[k].q += num(l.qty); }));
     const topA = Object.entries(top).sort((a, b) => b[1].q - a[1].q).slice(0, 6);
     return `<div id="syncNote" class="sync" style="display:none"></div>
     <div class="hcard"><span>${T("Today's Sale")}</span><b>${money(tot)}</b><small>${niceDay(d)}</small></div>
@@ -249,13 +249,14 @@ const PAGES = {
     <div class="tile click" data-go="running"><span>${T('Running')}</span><b>${run.length}</b></div><div class="tile click" data-go="customers"><span>${T('Udhaar due')}</span><b>${money(udh)}</b></div></div>
     ${Object.keys(byPay).length ? `<div class="h2">${T('By payment')}</div>${PAYS.filter(m => byPay[m]).map(m => `<div class="lrow"><span>${esc(T(m))}</span><b>${money(byPay[m])}</b></div>`).join('')}` : ''}
     <div class="h2">${T('Top Selling')}${lbl}</div>
-    ${topA.length ? topA.map(([n, v]) => `<div class="lrow"><span>${esc(v.e)} ${esc(n)}</span><b>${v.q}</b></div>`).join('') : `<div class="empty">—</div>`}
+    ${topA.length ? topA.map(([n, v]) => `<div class="lrow"><span class="tp"><i>${v.p ? `<img src="${esc(v.p)}" alt="" loading="lazy">` : esc(v.e)}</i>${esc(n)}</span><b>${v.q}</b></div>`).join('') : `<div class="empty">—</div>`}
     ${voids && isOwner() ? `<div class="lrow click" data-go="deleted"><span>🗑️ ${T('Deleted Sales')} (today)</span><b class="rd">${voids}</b></div>` : ''}
     <div class="btns"><button class="btn gold" data-go="order">＋ ${T('New Order')}</button><button class="btn ghost" data-go="tables">🍽️ ${T('Tables')}</button></div>`;
   },
   order() {
-    const o = CUR, cats = list('category').sort((a, b) => num(a.sort) - num(b.sort));
-    if (!CAT || (CAT !== '_deal' && !db.category[CAT])) CAT = cats[0] ? cats[0].id : '_deal';
+    const o = CUR, cats = list('category').filter(inGrp).sort((a, b) => num(a.sort) - num(b.sort)), dls = list('deal').filter(inGrp);
+    if (!CAT || (CAT !== '_deal' && CAT !== '_all' && !cats.some(c => c.id === CAT))) CAT = '_all';
+    const both = S().ffOn !== false && S().rsOn !== false;
     const saved = o.status !== 'new';
     let info = '';
     if (o.type === 'dine') info = `<span>🍽️ ${T('Table')}: <b>${o.tableId ? esc(TB(o.tableId).name) : '—'}</b>${saved ? ' · #' + o.no : ''}</span><button class="btn sm ghost" data-act="pickTable">${o.tableId ? (saved ? T('Transfer table') : T('Choose table')) : T('Choose table')}</button>`;
@@ -263,16 +264,21 @@ const PAGES = {
     else info = `<span>🛵 <b>${o.name ? esc(o.name) : T('Delivery')}</b>${o.phone ? ' · ' + esc(o.phone) : ''}</span><button class="btn sm ghost" data-act="custInfo">${o.phone ? '✏️' : '＋'} ${T('Customer')}</button>`;
     const q = QRY.trim().toLowerCase(), inCart = {}; o.lines.forEach(l => { const k = l.itemId || l.dealId; inCart[k] = (inCart[k] || 0) + num(l.qty); });
     let cards;
-    if (q) cards = [...list('item'), ...list('deal').map(d => Object.assign({ isDeal: 1 }, d))].filter(x => String(x.name).toLowerCase().includes(q));
-    else if (CAT === '_deal') cards = list('deal').map(d => Object.assign({ isDeal: 1 }, d));
-    else cards = list('item').filter(i => i.catId === CAT);
-    cards.sort((a, b) => num(a.sort) - num(b.sort) || String(a.name).localeCompare(b.name));
+    const catIds = new Set(cats.map(c => c.id)), its = list('item').filter(i => catIds.has(i.catId)), dd = dls.map(d => Object.assign({ isDeal: 1 }, d));
+    const cOrd = id => num((db.category[id] || {}).sort);
+    if (q) cards = [...its, ...dd].filter(x => String(x.name).toLowerCase().includes(q));
+    else if (CAT === '_deal') cards = dd;
+    else if (CAT === '_all') cards = [...dd, ...its];
+    else cards = its.filter(i => i.catId === CAT);
+    cards.sort((a, b) => (a.isDeal ? -1 : 0) - (b.isDeal ? -1 : 0) || cOrd(a.catId) - cOrd(b.catId) || String(a.name).localeCompare(b.name));
     const priceOf = x => x.sizes && x.sizes.length ? Math.min(...x.sizes.map(s => num(s.p))) : num(x.price);
-    return `<div class="modes">${['dine', 'take', 'del'].map(t => `<button data-mode="${t}" class="${o.type === t ? 'on' : ''}">${T(TYPES[t])}</button>`).join('')}</div>
+    const chip = (id, name, ph, em) => `<button data-cat="${id}" class="${CAT === id && !q ? 'on' : ''}"><span class="ci">${ph ? `<img src="${esc(ph)}" alt="" loading="lazy">` : esc(em)}</span>${esc(name)}</button>`;
+    return `${both ? `<div class="grp"><button data-grp="ff" class="${curGrp() === 'ff' ? 'on' : ''}">🍔 ${T('Fast Food')}</button><button data-grp="rs" class="${curGrp() === 'rs' ? 'on' : ''}">🍲 ${T('Restaurant')}</button></div>` : ''}
+    <div class="modes">${['dine', 'take', 'del'].map(t => `<button data-mode="${t}" class="${o.type === t ? 'on' : ''}">${T(TYPES[t])}</button>`).join('')}</div>
     <div class="ordInfo">${info}</div>
-    <div class="chips">${cats.map(c => `<button data-cat="${c.id}" class="${CAT === c.id && !q ? 'on' : ''}">${esc(c.name)}</button>`).join('')}${list('deal').length ? `<button data-cat="_deal" class="${CAT === '_deal' && !q ? 'on' : ''}">${T('Deals')}</button>` : ''}</div>
     <input class="search" id="qry" placeholder="🔍 ${T('Search')}" value="${esc(QRY)}">
-    ${cards.length ? `<div class="grid">${cards.map(x => `<button class="it${x.off ? ' off' : ''}" data-${x.isDeal ? 'deal' : 'item'}="${x.id}">${inCart[x.id] ? `<span class="qn">${inCart[x.id]}</span>` : ''}<div class="ph">${icon(x)}</div><div class="nm"><b>${esc(x.name)}</b><span>${x.sizes && x.sizes.length ? 'from ' : ''}${money(priceOf(x))}</span></div><span class="add">+</span></button>`).join('')}</div>` : `<div class="empty">${isOwner() ? '📋 ' + T('Menu') + ' → ' + T('Add item') : '—'}</div>`}`;
+    <div class="chips">${chip('_all', T('All'), '', '🍽️')}${dls.length ? chip('_deal', T('Deals'), '', '🎁') : ''}${cats.map(c => chip(c.id, c.name, c.photo, c.emoji || '🍽️')).join('')}</div>
+    ${cards.length ? `<div class="grid">${cards.map(x => `<button class="it${x.off ? ' off' : ''}${inCart[x.id] ? ' in' : ''}" data-${x.isDeal ? 'deal' : 'item'}="${x.id}">${inCart[x.id] ? `<span class="qn">${inCart[x.id]}</span>` : ''}${x.isDeal ? '<span class="dl">DEAL</span>' : ''}<div class="ph">${icon(x)}</div><b>${esc(x.name)}</b><span>${money(priceOf(x))}</span></button>`).join('')}</div>` : `<div class="empty">${isOwner() ? '📋 ' + T('Menu') + ' → ' + T('Add item') : '—'}</div>`}`;
   },
   tables() {
     const ts = tables(), others = openOrders().filter(o => o.type !== 'dine');
@@ -308,7 +314,7 @@ const PAGES = {
     if (MTAB === 'item') {
       body = cats.map(c => { const its = list('item').filter(i => i.catId === c.id).sort((a, b) => String(a.name).localeCompare(b.name)); return `<div class="sub">${esc(c.name)} (${its.length})</div>` + its.map(i => `<div class="mitem" data-edit-item="${i.id}"><div class="ic">${icon(i)}</div><div class="l"><b>${esc(i.name)}${i.off ? ' <span class="tag red">' + T('Not available today') + '</span>' : ''}</b><small>${i.sizes && i.sizes.length ? i.sizes.map(s => esc(s.n) + ' ' + money(s.p)).join(' · ') : ''}${i.addons && i.addons.length ? ' · +' + i.addons.length + ' add-ons' : ''}</small></div><div class="r">${i.sizes && i.sizes.length ? '' : money(i.price)}</div></div>`).join(''); }).join('');
       const orphan = list('item').filter(i => !db.category[i.catId]); if (orphan.length) body += `<div class="sub">—</div>` + orphan.map(i => `<div class="mitem" data-edit-item="${i.id}"><div class="ic">${icon(i)}</div><div class="l"><b>${esc(i.name)}</b></div><div class="r">${money(i.price)}</div></div>`).join('');
-    } else if (MTAB === 'cat') body = cats.map(c => `<div class="mitem" data-edit-cat="${c.id}"><div class="ic">${esc(c.emoji || '🍽️')}</div><div class="l"><b>${esc(c.name)}</b><small>${list('item').filter(i => i.catId === c.id).length} ${T('items')}</small></div></div>`).join('');
+    } else if (MTAB === 'cat') body = cats.map(c => `<div class="mitem" data-edit-cat="${c.id}"><div class="ic">${icon(c)}</div><div class="l"><b>${esc(c.name)}</b><small>${list('item').filter(i => i.catId === c.id).length} ${T('items')} · ${T((GROUPS.find(g => g[0] === (c.group || 'all')) || [])[1] || 'Both')}</small></div></div>`).join('');
     else body = list('deal').map(d => `<div class="mitem" data-edit-deal="${d.id}"><div class="ic">${icon(d)}</div><div class="l"><b>${esc(d.name)}</b><small>${esc(d.desc || '')}</small></div><div class="r">${money(d.price)}</div></div>`).join('');
     const addLbl = { item: 'Add item', cat: 'Add category', deal: 'Add deal' }[MTAB];
     return `<div class="seg">${[['item', 'Items'], ['cat', 'Categories'], ['deal', 'Deals']].map(([k, l]) => `<button data-mtab="${k}" class="${MTAB === k ? 'on' : ''}">${T(l)}</button>`).join('')}</div>
@@ -338,6 +344,9 @@ const PAGES = {
     ${fld('stName', 'Restaurant name', s.name)}${fld('stPhone', 'Phone', s.phone)}${fld('stAddr', 'Address', s.address)}
     <div class="fld"><label>${T('Logo')}</label><div class="phbox"><div class="ic" id="stLogoPrev">${s.logo ? `<img src="${esc(s.logo)}" alt="">` : '🍽️'}</div><input type="file" id="stLogo" accept="image/*"></div></div>
     ${fld('stFooter', 'Bill footer', s.footer)}
+    <div class="sub">${T('Menu type')}</div>
+    <label class="sw">🍔 ${T('Fast Food')}<input type="checkbox" id="stFf" ${s.ffOn !== false ? 'checked' : ''}></label>
+    <label class="sw">🍲 ${T('Restaurant')}<input type="checkbox" id="stRs" ${s.rsOn !== false ? 'checked' : ''}></label>
     <label class="sw">${T('GST on bill')}<input type="checkbox" id="stGst" ${s.gstOn ? 'checked' : ''}></label>
     <div class="two">${fld('stGstR', 'GST %', s.gstRate, 'number')}${fld('stSvcR', 'Service charge %', s.svcRate, 'number')}</div>
     <label class="sw">${T('Service charge')} (Dine-In)<input type="checkbox" id="stSvc" ${s.svcOn ? 'checked' : ''}></label>
@@ -347,17 +356,22 @@ const PAGES = {
     <button class="btn full" id="stSave">${T('Save')}</button></div>`;
   }
 };
+const curGrp = () => { const s = S(); if (s.ffOn === false && s.rsOn !== false) return 'rs'; if (s.rsOn === false && s.ffOn !== false) return 'ff'; if (s.ffOn === false && s.rsOn === false) return ''; return GRP === 'ff' ? 'ff' : 'rs'; };
+const inGrp = x => { const g = curGrp(); return !g || !x.group || x.group === 'all' || x.group === g; };
+const itemGrp = i => { const c = db.category[i.catId]; return c ? c : {}; };
+const GROUPS = [['rs', 'Restaurant'], ['ff', 'Fast Food'], ['all', 'Both']];
 const waNum = p => { let n = String(p || '').replace(/\D/g, ''); if (n.startsWith('0')) n = '92' + n.slice(1); return n; };
 
 /* ---------- Clicks ---------- */
 $('main').addEventListener('click', e => {
-  const t = e.target.closest('[data-go],[data-mode],[data-cat],[data-item],[data-deal],[data-table],[data-ord],[data-act],[data-stype],[data-mtab],[data-add],[data-edit-item],[data-edit-cat],[data-edit-deal],[data-cust],[data-newtype]');
+  const t = e.target.closest('[data-go],[data-grp],[data-mode],[data-cat],[data-item],[data-deal],[data-table],[data-ord],[data-act],[data-stype],[data-mtab],[data-add],[data-edit-item],[data-edit-cat],[data-edit-deal],[data-cust],[data-newtype]');
   if (!t) return; const d = t.dataset;
   if (d.go) return go(d.go);
   if (d.mode) return switchMode(d.mode);
   if (d.cat) { CAT = d.cat; QRY = ''; return render(); }
+  if (d.grp) { GRP = d.grp; lsS(LS + 'grp', GRP); CAT = '_all'; return render(); }
   if (d.item) return pickItem(d.item);
-  if (d.deal) { const x = db.deal[d.deal]; addLine(CUR, { dealId: x.id, name: x.name, emoji: x.emoji || '🎁', price: num(x.price), qty: 1, desc: x.desc || '' }); toast('＋ ' + x.name); return render(); }
+  if (d.deal) { const x = db.deal[d.deal]; addLine(CUR, { dealId: x.id, name: x.name, emoji: x.emoji || '🎁', photo: x.photo || '', price: num(x.price), qty: 1, desc: x.desc || '' }); toast('＋ ' + x.name); return render(); }
   if (d.table) return tapTable(d.table);
   if (d.ord) return openOrder(d.ord);
   if (d.newtype) { CUR = newOrder(d.newtype, ''); return go('order'); }
@@ -391,7 +405,7 @@ function pickItem(id) {
   const x = db.item[id]; if (!x) return;
   if (x.off) return toast('Not available today');
   const hasS = x.sizes && x.sizes.length, hasA = x.addons && x.addons.length;
-  if (!hasS && !hasA) { addLine(CUR, { itemId: x.id, name: x.name, emoji: x.emoji || '', price: num(x.price), qty: 1 }); toast('＋ ' + x.name); return render(); }
+  if (!hasS && !hasA) { addLine(CUR, { itemId: x.id, name: x.name, emoji: x.emoji || '', photo: x.photo || '', price: num(x.price), qty: 1 }); toast('＋ ' + x.name); return render(); }
   let size = hasS ? 0 : -1, adds = {}, qty = 1;
   const draw = () => {
     const base = hasS ? num(x.sizes[size].p) : num(x.price), ad = (x.addons || []).filter((a, i) => adds[i]).reduce((s, a) => s + num(a.p), 0);
@@ -405,7 +419,7 @@ function pickItem(id) {
     $('shBody').querySelectorAll('[data-q]').forEach(b => b.onclick = () => { qty = Math.max(1, qty + +b.dataset.q); draw(); });
     $('ioAdd').onclick = () => {
       const an = (x.addons || []).filter((a, i) => adds[i]).map(a => a.n);
-      addLine(CUR, { itemId: x.id, name: x.name + (hasS ? ' (' + x.sizes[size].n + ')' : ''), emoji: x.emoji || '', size: hasS ? x.sizes[size].n : '', addons: an, price: base + ad, qty, note: gv('ioNote') });
+      addLine(CUR, { itemId: x.id, photo: x.photo || '', name: x.name + (hasS ? ' (' + x.sizes[size].n + ')' : ''), emoji: x.emoji || '', size: hasS ? x.sizes[size].n : '', addons: an, price: base + ad, qty, note: gv('ioNote') });
       closeSheet(); toast('＋ ' + x.name); render();
     };
   };
@@ -444,7 +458,7 @@ function custSheet(o, cb) {
 $('obGo').onclick = () => cartSheet();
 function cartSheet() {
   const o = CUR, c = calc(o), saved = o.status !== 'new';
-  const lines = o.lines.map((l, i) => `<div class="cl"><div class="l"><b>${esc(l.name)}</b><small>${money(l.price)}${l.addons && l.addons.length ? ' · + ' + esc(l.addons.join(', ')) : ''}${l.note ? ' · 📝 ' + esc(l.note) : ''}${l.desc ? ' · ' + esc(l.desc) : ''}</small>${l.kot ? `<span class="kotd">✓ KOT ${l.kot}</span>` : ''}</div><div class="qty"><button data-ln="${i}" data-d="-1">−</button><span>${l.qty}</span><button data-ln="${i}" data-d="1">+</button></div><div class="r">${money(l.price * l.qty)}</div></div>`).join('');
+  const lines = o.lines.map((l, i) => `<div class="cl"><span class="th">${l.photo ? `<img src="${esc(l.photo)}" alt="">` : esc(l.emoji || '🍽️')}</span><div class="l"><b>${esc(l.name)}</b><small>${money(l.price)}${l.addons && l.addons.length ? ' · + ' + esc(l.addons.join(', ')) : ''}${l.note ? ' · 📝 ' + esc(l.note) : ''}${l.desc ? ' · ' + esc(l.desc) : ''}</small>${l.kot ? `<span class="kotd">✓ KOT ${l.kot}</span>` : ''}</div><div class="qty"><button data-ln="${i}" data-d="-1">−</button><span>${l.qty}</span><button data-ln="${i}" data-d="1">+</button></div><div class="r">${money(l.price * l.qty)}</div></div>`).join('');
   openSheet(oLabel(o) + (saved ? ' · #' + o.no : ''), `${lines || `<div class="empty">${T('Order is empty')}</div>`}
     ${fld('oNote', 'Waiter / note', o.note)}
     <div class="tot"><div class="gt"><span>${T('Subtotal')} (${c.qty})</span><span>${money(c.sub)}</span></div></div>
@@ -682,18 +696,20 @@ function itemForm(id) {
 }
 function catForm(id) {
   const o = id ? Object.assign({}, db.category[id]) : { sort: list('category').length + 1, emoji: '🍽️' };
-  openSheet(T(id ? 'Category' : 'Add category'), `${fld('fN', 'Name', o.name)}<div class="two">${fld('fE', 'Emoji (if no photo)', o.emoji)}${fld('fO', '#', o.sort, 'number')}</div>
+  openSheet(T(id ? 'Category' : 'Add category'), `${fld('fN', 'Name', o.name)}<div class="fld"><label>${T('Menu type')}</label><select id="fG">${opts(GROUPS.map(([v, l]) => [v, T(l)]), o.group || 'all')}</select></div><div class="two">${fld('fE', 'Emoji (if no photo)', o.emoji)}${fld('fO', '#', o.sort, 'number')}</div>${photoField(o)}
     <div class="btns"><button class="btn" id="fSave">${T('Save')}</button>${id ? `<button class="btn red" id="fDel">${T('Delete')}</button>` : ''}</div>`);
-  $('fSave').onclick = () => { const n = gv('fN'); if (!n) return toast('Fill required fields'); Object.assign(o, { name: n, emoji: gv('fE'), sort: num(gv('fO')) }); put('category', o); closeSheet(); toast('Saved'); render(); };
+  bindPhoto(o);
+  $('fSave').onclick = () => { const n = gv('fN'); if (!n) return toast('Fill required fields'); Object.assign(o, { name: n, emoji: gv('fE'), sort: num(gv('fO')), group: gv('fG') }); if (o._ph !== undefined) o.photo = o._ph; delete o._ph; put('category', o); closeSheet(); toast('Saved'); render(); };
   if (id) $('fDel').onclick = () => { if (list('item').some(i => i.catId === id)) return toast(T('Items') + ' > 0'); if (confirm(T('Are you sure?'))) { del('category', id); closeSheet(); render(); } };
 }
 function dealForm(id) {
   const o = id ? Object.assign({}, db.deal[id]) : { emoji: '🎁' };
   openSheet(T(id ? 'Deals' : 'Add deal'), `${fld('fN', 'Name', o.name)}<div class="two">${fld('fP', 'Price', o.price, 'number')}${fld('fE', 'Emoji (if no photo)', o.emoji)}</div>
+    <div class="fld"><label>${T('Menu type')}</label><select id="fG">${opts(GROUPS.map(([v, l]) => [v, T(l)]), o.group || 'all')}</select></div>
     ${area('fD', 'Deal items (what is included)', o.desc, '2 Zinger + Fries + 1.5L drink')}${photoField(o)}
     <div class="btns"><button class="btn" id="fSave">${T('Save')}</button>${id ? `<button class="btn red" id="fDel">${T('Delete')}</button>` : ''}</div>`);
   bindPhoto(o);
-  $('fSave').onclick = () => { const n = gv('fN'); if (!n || !gv('fP')) return toast('Fill required fields'); Object.assign(o, { name: n, price: num(gv('fP')), emoji: gv('fE') || '🎁', desc: gv('fD') }); if (o._ph !== undefined) o.photo = o._ph; delete o._ph; put('deal', o); closeSheet(); toast('Saved'); render(); };
+  $('fSave').onclick = () => { const n = gv('fN'); if (!n || !gv('fP')) return toast('Fill required fields'); Object.assign(o, { name: n, price: num(gv('fP')), emoji: gv('fE') || '🎁', desc: gv('fD'), group: gv('fG') }); if (o._ph !== undefined) o.photo = o._ph; delete o._ph; put('deal', o); closeSheet(); toast('Saved'); render(); };
   if (id) $('fDel').onclick = () => { if (confirm(T('Are you sure?'))) { del('deal', id); closeSheet(); render(); } };
 }
 function recvUdh(id) {
@@ -708,7 +724,7 @@ function editCust(id) {
 }
 function saveSettings() {
   const s = S();
-  Object.assign(s, { name: gv('stName'), phone: gv('stPhone'), address: gv('stAddr'), footer: gv('stFooter'), gstOn: $('stGst').checked, gstRate: num(gv('stGstR')), svcOn: $('stSvc').checked, svcRate: num(gv('stSvcR')), delCharge: num(gv('stDel')), paper: gv('stPaper') });
+  Object.assign(s, { name: gv('stName'), phone: gv('stPhone'), address: gv('stAddr'), footer: gv('stFooter'), gstOn: $('stGst').checked, gstRate: num(gv('stGstR')), svcOn: $('stSvc').checked, svcRate: num(gv('stSvcR')), delCharge: num(gv('stDel')), paper: gv('stPaper'), ffOn: $('stFf').checked, rsOn: $('stRs').checked });
   if ($('stLogo')._u) s.logo = $('stLogo')._u;
   putSetting();
   const names = gv('stTables').split('\n').map(x => x.trim()).filter(Boolean), have = tables();
@@ -744,35 +760,41 @@ addEventListener('popstate', () => {
 function seedDemo() {
   SEEDING = true; let r = 11; const rnd = n => { r = (r * 9301 + 49297) % 233280; return Math.floor(r / 233280 * n); };
   db = blank(); Object.assign(db.setting, { name: 'Shahi Dhaba', phone: '0300-1234567', address: 'Main GT Road, Gujranwala', footer: 'Shukriya! Phir tashreef layen.', svcOn: true, svcRate: 5, gstOn: false, gstRate: 16, delCharge: 150 });
-  const C = (id, name, emoji, sort) => put('category', { id, name, emoji, sort });
-  C('c1', 'BBQ', '🍗', 1); C('c2', 'Karahi', '🍲', 2); C('c3', 'Fast Food', '🍔', 3); C('c4', 'Pizza', '🍕', 4); C('c5', 'Rice', '🍛', 5); C('c6', 'Bread', '🫓', 6); C('c7', 'Drinks', '🥤', 7); C('c8', 'Desserts', '🍮', 8);
-  const I = (id, catId, name, emoji, price, sizes, addons) => put('item', { id, catId, name, emoji, price, sizes: sizes || [], addons: addons || [] });
+  const U = id => 'https://images.unsplash.com/photo-' + id + '?w=320&h=320&fit=crop&q=70&auto=format';
+  const C = (id, name, emoji, sort, group, ph) => put('category', { id, name, emoji, sort, group, photo: ph ? U(ph) : '' });
+  C('c1', 'BBQ', '🍗', 1, 'rs', '1626074353765-517a681e40be'); C('c2', 'Karahi & Handi', '🍲', 2, 'rs', '1603894584373-5ac82b2ae398'); C('c5', 'Rice', '🍛', 3, 'rs', '1563379091339-03b21ab4a4f8'); C('c6', 'Naan & Roti', '🫓', 4, 'rs', '1655979284091-eea0e93405ee');
+  C('c3', 'Burgers', '🍔', 5, 'ff', '1568901346375-23c9450c58cd'); C('c4', 'Pizza', '🍕', 6, 'ff', '1565299624946-b28f40a0ae38'); C('c9', 'Snacks', '🍟', 7, 'ff', '1573080496219-bb080dd4f877'); C('c10', 'Chinese', '🍜', 8, 'ff', '1585032226651-759b368d7246');
+  C('c7', 'Drinks', '🥤', 9, 'all', '1556679343-c7306c1976bc'); C('c8', 'Desserts', '🍨', 10, 'all', '1497034825429-c343d7c6a68f');
+  const I = (id, catId, name, emoji, price, ph, sizes, addons) => put('item', { id, catId, name, emoji, price, photo: ph ? U(ph) : '', sizes: sizes || [], addons: addons || [] });
   const sz = a => a.map(([n, p]) => ({ n, p }));
-  I('i1', 'c1', 'Chicken Tikka', '🍗', 450); I('i2', 'c1', 'Seekh Kabab (4 pcs)', '🍢', 520); I('i3', 'c1', 'Malai Boti', '🍖', 650); I('i4', 'c1', 'Reshmi Kabab', '🍢', 600); I('i5', 'c1', 'Chicken Wings (6 pcs)', '🍗', 480); I('i6', 'c1', 'Mutton Chops', '🥩', 1400);
-  I('i7', 'c2', 'Chicken Karahi', '🍲', 1600, sz([['Half', 900], ['Full', 1600]])); I('i8', 'c2', 'Mutton Karahi', '🍲', 3200, sz([['Half', 1700], ['Full', 3200]])); I('i9', 'c2', 'Chicken Handi', '🥘', 1500, sz([['Half', 850], ['Full', 1500]])); I('i10', 'c2', 'Daal Mash', '🥣', 450); I('i11', 'c2', 'Chicken White Karahi', '🍲', 1800, sz([['Half', 1000], ['Full', 1800]]));
+  I('i1', 'c1', 'Chicken Tikka', '🍗', 450, '1626074353765-517a681e40be'); I('i2', 'c1', 'Seekh Kabab (4 pcs)', '🍢', 520, '1599487488170-d11ec9c172f0'); I('i3', 'c1', 'Malai Boti', '🍖', 650, '1567188040759-fb8a883dc6d8'); I('i4', 'c1', 'Reshmi Kabab', '🍢', 600, '1610057099443-fde8c4d50f91'); I('i6', 'c1', 'Grilled Chicken', '🍗', 900, '1598515214211-89d3c73ae83b');
+  I('i7', 'c2', 'Chicken Karahi', '🍲', 1600, '1603894584373-5ac82b2ae398', sz([['Half', 900], ['Full', 1600]])); I('i8', 'c2', 'Mutton Karahi', '🍲', 3200, '1596797038530-2c107229654b', sz([['Half', 1700], ['Full', 3200]])); I('i9', 'c2', 'Chicken Handi', '🥘', 1500, '1606471191009-63994c53433b', sz([['Half', 850], ['Full', 1500]])); I('i11', 'c2', 'Chicken Makhni', '🍲', 1400, '1631452180519-c014fe946bc7', sz([['Half', 800], ['Full', 1400]])); I('i10', 'c2', 'Daal Mash', '🥣', 450, '1585937421612-70a008356fbe'); I('i37', 'c2', 'Palak Paneer', '🥬', 650, '1589647363585-f4a7d3877b10');
+  I('i21', 'c5', 'Chicken Biryani', '🍛', 380, '1563379091339-03b21ab4a4f8', sz([['Single', 380], ['Double', 650]]), sz([['Raita', 60], ['Salad', 50]])); I('i22', 'c5', 'Chicken Pulao', '🍚', 350, '1631515243349-e0cb75fb8d3a'); I('i38', 'c5', 'Mutton Pulao', '🍚', 650, '1633945274405-b6c8069047b0'); I('i39', 'c5', 'Thali (Daal, Sabzi, Rice)', '🍱', 550, '1546833999-b9f581a1996d');
+  I('i24', 'c6', 'Naan', '🫓', 40, '1655979284091-eea0e93405ee'); I('i25', 'c6', 'Roghni Naan', '🫓', 70, '1655979284091-eea0e93405ee'); I('i26', 'c6', 'Garlic Naan', '🫓', 90, '1655979284091-eea0e93405ee'); I('i27', 'c6', 'Tandoori Roti', '🫓', 25, '1630409351241-e90e7f5e434d'); I('i28', 'c6', 'Paratha', '🫓', 80, '1630409351241-e90e7f5e434d');
   const bAdd = sz([['Extra Cheese', 80], ['Fries', 150], ['Jalapeno', 50]]);
-  I('i12', 'c3', 'Zinger Burger', '🍔', 550, null, bAdd); I('i13', 'c3', 'Beef Burger', '🍔', 600, null, bAdd); I('i14', 'c3', 'Chicken Shawarma', '🌯', 350, null, sz([['Extra Cheese', 80], ['Garlic Sauce', 40]])); I('i15', 'c3', 'French Fries', '🍟', 250, sz([['Regular', 250], ['Large', 400]]), sz([['Masala', 30], ['Cheese', 100]])); I('i16', 'c3', 'Club Sandwich', '🥪', 520); I('i17', 'c3', 'Nuggets (8 pcs)', '🍗', 450);
+  I('i12', 'c3', 'Zinger Burger', '🍔', 550, '1606755962773-d324e0a13086', null, bAdd); I('i13', 'c3', 'Beef Burger', '🍔', 650, '1568901346375-23c9450c58cd', null, bAdd); I('i40', 'c3', 'Chicken Cheese Burger', '🍔', 600, '1586190848861-99aa4a171e90', null, bAdd); I('i41', 'c3', 'Double Patty Burger', '🍔', 850, '1571091718767-18b5b1457add', null, bAdd);
   const pAdd = sz([['Extra Cheese', 150], ['Extra Topping', 200], ['Stuffed Crust', 250]]);
-  I('i18', 'c4', 'Chicken Tikka Pizza', '🍕', 1200, sz([['Small', 650], ['Medium', 1200], ['Large', 1750]]), pAdd); I('i19', 'c4', 'Fajita Pizza', '🍕', 1250, sz([['Small', 700], ['Medium', 1250], ['Large', 1800]]), pAdd); I('i20', 'c4', 'Cheese Lover Pizza', '🍕', 1300, sz([['Small', 750], ['Medium', 1300], ['Large', 1850]]), pAdd);
-  I('i21', 'c5', 'Chicken Biryani', '🍛', 380, sz([['Single', 380], ['Double', 650]]), sz([['Raita', 60], ['Salad', 50]])); I('i22', 'c5', 'Chicken Pulao', '🍚', 350); I('i23', 'c5', 'Egg Fried Rice', '🍚', 550);
-  I('i24', 'c6', 'Naan', '🫓', 40); I('i25', 'c6', 'Roghni Naan', '🫓', 70); I('i26', 'c6', 'Garlic Naan', '🫓', 90); I('i27', 'c6', 'Tandoori Roti', '🫓', 25); I('i28', 'c6', 'Paratha', '🫓', 80);
-  I('i29', 'c7', 'Cold Drink', '🥤', 120, sz([['Regular', 120], ['1.5 Litre', 250]])); I('i30', 'c7', 'Mineral Water', '💧', 80, sz([['Small', 80], ['Large', 150]])); I('i31', 'c7', 'Lassi', '🥛', 180, sz([['Sweet', 180], ['Salty', 180]])); I('i32', 'c7', 'Doodh Patti Chai', '☕', 100); I('i33', 'c7', 'Fresh Lime', '🍋', 150);
-  I('i34', 'c8', 'Kheer', '🍮', 200); I('i35', 'c8', 'Gulab Jamun (2)', '🍡', 150); I('i36', 'c8', 'Ice Cream', '🍨', 250);
-  put('deal', { id: 'd1', name: 'Family Deal', emoji: '👨‍👩‍👧', price: 3200, desc: 'Full Chicken Karahi + 6 Naan + Raita + 1.5L Drink' });
-  put('deal', { id: 'd2', name: 'Zinger Deal', emoji: '🍔', price: 750, desc: 'Zinger Burger + Fries + Regular Drink' });
-  put('deal', { id: 'd3', name: 'Pizza Party', emoji: '🍕', price: 2600, desc: '2 Medium Pizza + 1.5L Drink' });
-  put('deal', { id: 'd4', name: 'BBQ Platter', emoji: '🍢', price: 2400, desc: 'Tikka + Seekh Kabab + Malai Boti + 4 Naan' });
+  I('i18', 'c4', 'Chicken Tikka Pizza', '🍕', 1200, '1565299624946-b28f40a0ae38', sz([['Small', 650], ['Medium', 1200], ['Large', 1750]]), pAdd); I('i19', 'c4', 'Chicken Fajita Pizza', '🍕', 1250, '1513104890138-7c749659a591', sz([['Small', 700], ['Medium', 1250], ['Large', 1800]]), pAdd); I('i20', 'c4', 'Cheese Lover Pizza', '🍕', 1300, '1574071318508-1cdbab80d002', sz([['Small', 750], ['Medium', 1300], ['Large', 1850]]), pAdd); I('i42', 'c4', 'Pepperoni Pizza', '🍕', 1350, '1628840042765-356cda07504e', sz([['Small', 750], ['Medium', 1350], ['Large', 1900]]), pAdd);
+  I('i15', 'c9', 'French Fries', '🍟', 250, '1573080496219-bb080dd4f877', sz([['Regular', 250], ['Large', 400]]), sz([['Masala', 30], ['Cheese', 100]])); I('i5', 'c9', 'Chicken Wings (6 pcs)', '🍗', 480, '1626082927389-6cd097cdc6ec'); I('i17', 'c9', 'Nuggets (8 pcs)', '🍗', 450, '1562967914-608f82629710'); I('i14', 'c9', 'Chicken Shawarma', '🌯', 350, '1529006557810-274b9b2fc783', null, sz([['Extra Cheese', 80], ['Garlic Sauce', 40]])); I('i16', 'c9', 'Club Sandwich', '🥪', 520, '1528735602780-2552fd46c7af'); I('i43', 'c9', 'Samosa (2 pcs)', '🥟', 120, '1601050690597-df0568f70950');
+  I('i23', 'c10', 'Egg Fried Rice', '🍚', 550, '1603133872878-684f208fb84b'); I('i44', 'c10', 'Chicken Chowmein', '🍜', 600, '1585032226651-759b368d7246'); I('i45', 'c10', 'Spaghetti', '🍝', 700, '1600803907087-f56d462fd26b');
+  I('i29', 'c7', 'Cold Drink', '🥤', 120, '1556679343-c7306c1976bc', sz([['Regular', 120], ['1.5 Litre', 250]])); I('i30', 'c7', 'Mineral Water', '💧', 80, '1523362628745-0c100150b504', sz([['Small', 80], ['Large', 150]])); I('i31', 'c7', 'Strawberry Shake', '🥤', 350, '1568909344668-6f14a07b56a0'); I('i32', 'c7', 'Doodh Patti Chai', '☕', 100, '1571934811356-5cc061b6821f'); I('i33', 'c7', 'Fresh Lime', '🍋', 150, '1551024709-8f23befc6f87'); I('i46', 'c7', 'Mint Margarita', '🍹', 250, '1595981267035-7b04ca84a82d'); I('i47', 'c7', 'Oreo Shake', '🥤', 450, '1563805042-7684c019e1cb');
+  I('i36', 'c8', 'Ice Cream', '🍨', 250, '1497034825429-c343d7c6a68f'); I('i34', 'c8', 'Zarda', '🍚', 200, '1666190092689-e3968aa0c32c'); I('i35', 'c8', 'Tiramisu Cake', '🍰', 400, '1571877227200-a0d98ea607e9'); I('i48', 'c8', 'Chocolate Brownie', '🍫', 350, '1606312619070-d48b4c652a52');
+  put('deal', { id: 'd1', name: 'Family Deal', emoji: '👨‍👩‍👧', price: 3200, photo: U('1546833999-b9f581a1996d'), group: 'rs', desc: 'Full Chicken Karahi + 6 Naan + Raita + 1.5L Drink' });
+  put('deal', { id: 'd2', name: 'Zinger Deal', emoji: '🍔', price: 750, photo: U('1550547660-d9450f859349'), group: 'ff', desc: 'Zinger Burger + Fries + Regular Drink' });
+  put('deal', { id: 'd3', name: 'Pizza Party', emoji: '🍕', price: 2600, photo: U('1600628421055-4d30de868b8f'), group: 'ff', desc: '2 Medium Pizza + 1.5L Drink' });
+  put('deal', { id: 'd4', name: 'BBQ Platter', emoji: '🍢', price: 2400, photo: U('1617692855027-33b14f061079'), group: 'rs', desc: 'Tikka + Seekh Kabab + Malai Boti + 4 Naan' });
+  db.setting.ffOn = true; db.setting.rsOn = true;
   for (let i = 1; i <= 12; i++) put('rtable', { id: 't' + i, name: 'T-' + i, sort: i });
   const cn = ['Ahmed Raza', 'Bilal Hussain', 'Usman Tariq', 'Hamza Ali', 'Saad Qureshi', 'Fahad Iqbal', 'Ali Haider', 'Zain Abbas', 'Kashif Mehmood', 'Imran Shah', 'Nouman Akhtar', 'Waqas Butt'];
   const areas = ['Satellite Town', 'Model Town', 'Peoples Colony', 'DC Colony', 'Civil Lines', 'Gulshan Colony'];
   const cs = cn.map((n, i) => put('customer', { id: 'u' + i, name: n, phone: '03' + (10 + rnd(40)) + '-' + (1000000 + rnd(8999999)), address: 'House ' + (10 + rnd(300)) + ', ' + areas[rnd(areas.length)] }));
   const items = list('item'), deals = list('deal'), staff = ['Cashier Asif', 'Waiter Nadeem', 'Owner'];
   const mkLine = () => {
-    if (!rnd(7)) { const d = deals[rnd(deals.length)]; return { id: uid(), dealId: d.id, name: d.name, emoji: d.emoji, price: d.price, qty: 1, kot: 1, desc: d.desc }; }
+    if (!rnd(7)) { const d = deals[rnd(deals.length)]; return { id: uid(), dealId: d.id, name: d.name, emoji: d.emoji, photo: d.photo, price: d.price, qty: 1, kot: 1, desc: d.desc }; }
     const it = items[rnd(items.length)]; let name = it.name, price = it.price, size = '';
     if (it.sizes.length) { const s = it.sizes[rnd(it.sizes.length)]; name += ' (' + s.n + ')'; price = s.p; size = s.n; }
     const q = it.catId === 'c6' ? 2 + rnd(5) : 1 + (rnd(4) ? 0 : 1);
-    return { id: uid(), itemId: it.id, name, emoji: it.emoji, price, size, qty: q, kot: q };
+    return { id: uid(), itemId: it.id, name, emoji: it.emoji, photo: it.photo, price, size, qty: q, kot: q };
   };
   const now = new Date(); let no = 1000;
   for (let back = 30; back >= 0; back--) {

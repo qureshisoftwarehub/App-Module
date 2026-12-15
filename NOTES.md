@@ -23,7 +23,7 @@ Ek app (PWA), ek login. Account sirf admin banata hai. Client ko sirf wo module 
 - `hub_payments`: fee jama; jama karne par license ki date khud aage (trigger)
 
 ## Module codes aur table prefix
-jw Jewellers · ms Mobile Shop & Installment ("Mobile Shop Module") · kh My Account (Khata) · sc School Management System · ws Water Supply Application · pt Profit Tracker (Easy Paisa) · ss Silver Jewellers · dc Death Committee · qn Qaza Namaz Tracker · bk Bike-Workshop · tm Transport Management · rs Restaurant Management System
+jw Jewellers · ms Mobile Shop & Installment ("Mobile Shop Module") · kh My Account (Khata) · sc School Management System · ws Water Supply Application · pt Profit Tracker (Easy Paisa) · ss Silver Jewellers · dc Death Committee · qn Qaza Namaz Tracker · bk Bike-Workshop · tm Transport Management · rs Restaurant Management System · ph Pharmacy (Medical Store)
 
 ## Naya module jodne ka tareeqa (har module apni thread mein)
 1. Module ki tables `<code>_` prefix ke saath, har table mein `business_id uuid not null references hub_businesses(id)`.
@@ -124,6 +124,17 @@ jw Jewellers · ms Mobile Shop & Installment ("Mobile Shop Module") · kh My Acc
 - Offline: phone par `qsh_restaurant_data_<business>`, dirty line, sync har 60 sec / online par. Demo: "Shahi Dhaba" (36 items, 4 deals, 12 tables, 30 din sales, chalte tables) sirf phone par.
 - Baad ke hisse (alag threads): logins/kitchen screen, stock/recipe/expenses, dashboard P&L/day close/salary, rider/QR menu.
 
+### ph: Pharmacy (Medical Store) (folder `pharmacy-medical-store/`, table `pharmacy_medical_store_records`)
+- Irum (15 Dec): Pharmacy pehle, Clinic baad mein (alag module, dono ON hon to doctor ki parchi -> pharmacy bill). Prefix mein "pharmacy" + "medical store" dono (Irum). hub code `ph`, sort 13, table_prefix 'pharmacy_medical_store_'.
+- Page: `pharmacy-medical-store/` (index.html, app.js, style.css). Rang teal #0E7C6B / #0B4F45 + mint #8FF0D2.
+- Screens: Dashboard (aaj ki sale + munafa (malik), Expired / Expiring soon / Low / Out of stock, udhaar, supplier baqi, top 7 din), New Sale (naam/formula/company/barcode se talash, Enter = barcode scanner, packet ya khuli goli (Strip/Tab), qty), Pay sheet (customer phone/naam, doctor, discount Rs/%, Cash/JazzCash/EasyPaisa/Card/Udhaar, cash -> change), bill thermal print 58/80mm (batch + expiry har line par) + WhatsApp text, Medicines (All/Low/Out; dawa ka page: stock, batches, Add stock, Stock adjust), Expiry & Low Stock (tabs; "Remove from stock" = adjust), Purchases (malik: supplier, invoice, lines: batch, expiry month, packs, free, cost, sale price -> batches; khareed tab mitti hai jab maal na bika ho), Suppliers (baqaya, payment), Customers & Udhaar, Sales History + Deleted Bills (void, wajah, malik), Reports (malik: tareekh se tak sale, munafa, discount, payment, top 10, stock ki maaliyat, expire maal), Settings (malik: naam, phone, pata, drug license no, footer, kaghaz, expiry alert din).
+- Data: (business_id, kind, id) PK; kind medicine/batch/supplier/purchase/customer/sale/payment/adjust/setting; data jsonb; deleted. SQL: supabase/019_pharmacy_medical_store_module.sql (applied 15 Dec, `is_available` abhi false). RLS: staff sirf sale/customer/payment likhta, mitata nahi.
+- Stock kabhi seedha nahi: batch.units - bikri (sale.lines[].take [{b,u,c}]) + adjust.units. Bechte waqt FEFO (pehle expire hone wali, expire wali nahi). Stock na ho to bhi bill banta hai (take b:'' = kam stock), toast.
+- Medicine: pack (ek packet mein kitni), packName/unitName (Strip/Tab, Bottle...), price/cost packet ki, min (kam stock alert, packet), rack, barcode.
+- Offline: phone par `qsh_pharmacy_medical_store_data_<business>`, cart `..._cart_<business>`, adhoori khareed `..._pur_<business>`; sync har 60 sec / online par.
+- Demo: "Al-Shifa Medical Store" (44 dawaen, 4 suppliers, 6 khareed, 30 din bills, kuch expire/kam/khatam) sirf phone par.
+- Baad mein (Irum se poochna): Clinic module se parchi jorna, sale return (partial), staff ko khareed ki ijazat, camera barcode scan.
+
 ## Demo account aur App Admin (9 Dec 2026, Irum)
 - Login **demo / 12345** (business "Demo", `is_demo`, role owner, saare 10 modules 2099 tak, fee 0). Har module mein namoona data sirf phone par; dobara kholne par wapas namoona. Silver Jewellers: namoona store online (link `silver-jewellers/?s=demochandnisilver2026`), panel ki tabdeeli sirf phone par. Khata: demo mein namoona khata (khDemoSeed).
 - hub-admin: demo account se staff banana / password badalna band.
@@ -142,6 +153,7 @@ jw Jewellers · ms Mobile Shop & Installment ("Mobile Shop Module") · kh My Acc
 index.html, style.css, app.js, config.json, sw.js, manifest.json, supabase.min.js (supabase-js 2.45.4), supabase/001_hub_core.sql, supabase/functions/hub-admin/index.ts
 
 ## Aakhri update
+15 Dec 2026: Pharmacy (Medical Store) v1 (pharmacy-medical-store/). Platform v1.25.
 13 Dec 2026: Restaurant Management System v1 Part 1 (restaurant/). Platform v1.24.
 9 Dec 2026: Demo account demo/12345 dobara (saare modules, namoona data) + har module mein Super Admin ka Admin page (module-admin.js, hub_module_admin).
 9 Dec 2026: Bike-Workshop module v1 (bike-workshop/, tables bk_*, edge fn bk-ai). Platform v1.21.

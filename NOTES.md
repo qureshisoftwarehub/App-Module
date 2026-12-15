@@ -124,6 +124,13 @@ jw Jewellers · ms Mobile Shop & Installment ("Mobile Shop Module") · kh My Acc
 - Offline: phone par `qsh_restaurant_data_<business>`, dirty line, sync har 60 sec / online par. Demo: "Shahi Dhaba" (36 items, 4 deals, 12 tables, 30 din sales, chalte tables) sirf phone par.
 - Baad ke hisse (alag threads): logins/kitchen screen, stock/recipe/expenses, dashboard P&L/day close/salary, rider/QR menu.
 
+### tb: Tailor & Boutique (folder `tailor-boutique/`, table `tailor_boutique_records`)
+- Irum (15 Dec): "karo". hub code `tb`, sort 14, table_prefix 'tailor_boutique_'. Rang plum #6A2C70 / #3E1846 + sunehri #F6C177.
+- Screens: Dashboard (aaj ki wasooli, aaj ki delivery, late, tayyar, chal rahe, kul baqaya), Orders (tabs Active/Booked/Cutting/Stitching/Ready/Delivered/All, talash), Order (status Booked > Cutting > Stitching > Ready > Delivered, payment, Deliver, parchi, WhatsApp "tayyar hai", Edit, Cancel (malik, wajah)), New Order (phone se purana customer + us ka naap, items: Shalwar Kameez/Kameez/Shalwar/Pant/Waistcoat/Coat/Ladies Suit/Other, tadaad, silai rate, kapra apna ya dukaan ka (qeemat), design notes, naap (inch) + style notes, order/delivery date, karigar + mazdoori, discount, advance + tareeqa), Delivery (Late/Aaj/Kal/Is hafte/Baad mein), Customers (naap edit, orders history, baqaya), Balance Due, Workers (malik; kamaye = Ready/Delivered orders ki mazdoori, payment), Reports (malik), Settings (malik: naam, phone, pata, parchi footer, kaghaz 58/80, delivery din, Karigar ON/OFF).
+- Data: (business_id, kind, id) PK; kind customer/order/payment/worker/wpay/setting. Advance bhi payment (type advance). Baqaya = total - payments. Order ke saath naap ki copy (order.meas). SQL: supabase/020_tailor_boutique_module.sql (`is_available` false jab tak Irum live ki haan na kare). RLS: staff sirf order/customer/payment.
+- Offline: phone par `qsh_tailor_boutique_data_<business>`, sync har 60 sec / online par.
+- Demo: "Al-Madina Tailors & Boutique" (34 customers naap ke saath, 4 karigar, 46 din ke orders) sirf phone par.
+
 ### ph: Pharmacy (Medical Store) (folder `pharmacy-medical-store/`, table `pharmacy_medical_store_records`)
 - Irum (15 Dec): Pharmacy pehle, Clinic baad mein (alag module, dono ON hon to doctor ki parchi -> pharmacy bill). Prefix mein "pharmacy" + "medical store" dono (Irum). hub code `ph`, sort 13, table_prefix 'pharmacy_medical_store_'.
 - Page: `pharmacy-medical-store/` (index.html, app.js, style.css). Rang teal #0E7C6B / #0B4F45 + mint #8FF0D2.
@@ -153,6 +160,7 @@ jw Jewellers · ms Mobile Shop & Installment ("Mobile Shop Module") · kh My Acc
 index.html, style.css, app.js, config.json, sw.js, manifest.json, supabase.min.js (supabase-js 2.45.4), supabase/001_hub_core.sql, supabase/functions/hub-admin/index.ts
 
 ## Aakhri update
+15 Dec 2026: Tailor & Boutique v1 (tailor-boutique/). Platform v1.26.
 15 Dec 2026: Pharmacy (Medical Store) v1 (pharmacy-medical-store/). Platform v1.25.
 13 Dec 2026: Restaurant Management System v1 Part 1 (restaurant/). Platform v1.24.
 9 Dec 2026: Demo account demo/12345 dobara (saare modules, namoona data) + har module mein Super Admin ka Admin page (module-admin.js, hub_module_admin).

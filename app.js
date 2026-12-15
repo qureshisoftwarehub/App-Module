@@ -1,6 +1,6 @@
 /* Qureshi Software Hub: Core app (login, client home, license lock, super admin) */
 {
-const VERSION = 'Version 1.26';
+const VERSION = 'Version 1.27';
 const EMAIL_DOMAIN = 'users.qureshibrothers.digital';
 const CFG_KEY = 'qsh_cfg_v1';
 const MOD_ICON = { jw:'JW', ms:'MS', kh:'MA', sc:'SC', ws:'WS', pt:'PT', ss:'SS', dc:'DC', qn:'QN', bk:'BK', tm:'TM', rs:'RS', ph:'PH', tb:'TB' };
@@ -56,6 +56,8 @@ async function loadConfig() {
 let sb, cfg, ctx = null, A = null;
 
 async function boot() {
+  if (only === 'ms') { location.replace('ms/app.html'); return; }
+  if (only) onlyLook();
   $$('.ver').forEach(e => e.textContent = VERSION);
   const MN = Object.fromEntries(DEFAULT_MODULES);
   $('#sc-list').innerHTML = MOD_SHOW.map(([c, ic]) => `<button type="button" class="sc sc-${c}${(MN[c] || '').length > 16 ? ' two' : ''}" data-try="${c}"><span class="sc-ic">${ic ? `<img src="login-icons/${ic}" alt="">` : SHOW_EMOJI[c]}</span><b>${SHOW_NAME[c] || esc(MN[c])}</b>${c === 'bot' ? '<i class="sc-tag">Testing Phase</i>' : ''}<svg class="sc-go" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>`).join('');
@@ -115,6 +117,29 @@ addEyes();
 // Login page ke module button: demo account se seedha wo module
 let pendingModule = null, adminReturn = null;
 const MOD_PATHS = [['ms','ms/'],['jw','jewellers/'],['dc','death-committee/'],['qn','qaza-namaz-tracker/'],['kh','khata/'],['sc','school-management-system/'],['ws','water-supply/'],['pt','easy-paisa/'],['ss','silver-jewellers/'],['bk','bike-workshop/'],['tm','transport-management/'],['rs','restaurant/'],['ph','pharmacy-medical-store/'],['tb','tailor-boutique/']];
+
+// ---------- Alag app (Irum 15 Dec): link "/?app=<code>" = sirf wo ek app; platform ki baaqi apps, demo form, branding nazar nahi.
+// Login/data wahi platform wala. Har app ke folder mein app-manifest.json + app-icon-192/512.png (Add to Home screen par usi app ka naam/icon).
+// Naya module: MOD_PATHS + DEFAULT_MODULES mein daalo aur us ke folder mein ye 3 files rakho. Mobile Shop ki apni ms/app.html (4 card login).
+let only = null, installEv = null;
+try { const q = new URLSearchParams(location.search).get('app'); if (q && MOD_PATHS.some(x => x[0] === q)) sessionStorage.setItem('qsh_only', q); only = sessionStorage.getItem('qsh_only'); } catch {}
+if (only && !MOD_PATHS.some(x => x[0] === only)) only = null;
+const onlyPath = () => MOD_PATHS.find(x => x[0] === only)[1];
+addEventListener('beforeinstallprompt', e => { if (!only) return; e.preventDefault(); installEv = e; const b = $('#only-install'); if (b) b.hidden = false; });
+function onlyLook() {
+  const p = onlyPath(), nm = Object.fromEntries(DEFAULT_MODULES)[only] || '';
+  document.body.classList.add('only'); document.title = nm;
+  $('link[rel=manifest]').href = p + 'app-manifest.json';
+  $('link[rel=icon]').href = p + 'app-icon-192.png';
+  const ap = document.createElement('link'); ap.rel = 'apple-touch-icon'; ap.href = p + 'app-icon-192.png'; document.head.append(ap);
+  const ic = `<img src="${p}app-icon-192.png" alt="">`;
+  $('.lg-head').innerHTML = `${ic}<div><b>${esc(nm)}</b><small>Log in to continue</small></div>`;
+  $('#v-loading .brand').innerHTML = `${ic}<div><b>${esc(nm)}</b></div>`;
+  $('#v-reset .brand').innerHTML = `${ic}<div><b>${esc(nm)}</b></div>`;
+  const b = document.createElement('button'); b.type = 'button'; b.id = 'only-install'; b.className = 'lg-btn only-install'; b.hidden = !installEv; b.textContent = '📲 Install app';
+  b.onclick = async () => { if (!installEv) return; installEv.prompt(); try { await installEv.userChoice; } catch {} installEv = null; b.hidden = true; };
+  $('#login-form').append(b);
+}
 // Muft demo (7 din): naam, shop, mobile, password
 function openDemo(code) {
   openDemoState(); $('#signup-area').hidden = false; $('#demo-toggle').classList.add('open'); $('#demo-toggle').setAttribute('aria-expanded', 'true');
@@ -196,17 +221,22 @@ async function enter() {
   ctx = data;
   viewBar();
   if (ctx.super_admin) {
-    const back = MOD_PATHS.find(x => x[0] === adminReturn); adminReturn = null; pendingModule = null;
+    const back = MOD_PATHS.find(x => x[0] === (only || adminReturn)); adminReturn = null; pendingModule = null;
     if (back) { location.href = back[1]; return; }
     return openAdmin();
   }
   if (ctx.no_account) return lock('Account not found', 'This login is not linked to any business. Please contact Qureshi Software Hub.');
   if (!ctx.business.active || !ctx.member_active) return lock('Account is off', 'Your account is off right now. Please contact Qureshi Software Hub.');
+  const om = only && ctx.modules.find(x => x.code === only);
+  if (om && om.status === 'active' && om.app_url) return openModule(om);
   const mine = ctx.modules.filter(m => m.licensed);
   if (!mine.length) return lock('No modules', 'No module has been given to your account yet.');
   if (!mine.some(m => m.status === 'active')) return ctx.business.trial
     ? lock('Your 7-day demo is over', 'We hope you liked the software! To get it for your shop, please contact Qureshi Software Hub: softwarehub.qureshibrothers.digital')
     : lock('License ended', 'Please pay your fee and renew your license.');
+  if (only) return !om || om.status === 'none' ? lock('App not available', 'This app is not on your account.')
+    : om.status === 'off' ? lock('App is off', 'This app is off right now.')
+    : ctx.business.trial ? lock('Your demo is over', 'To get this software, please contact us.') : lock('License ended', 'Please pay your fee and renew your license.');
   renderHome();
 }
 
@@ -225,7 +255,7 @@ function renderHome() {
   $('#h-mods').innerHTML = mine.map(m => modCard(m)).join('') + `<button class="sc sc-bot" data-bot="1"><span class="sc-ic">🤖</span><b>Chatbot</b><i class="sc-tag">Testing Phase</i><svg class="sc-go" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>`;
   $('#h-more-wrap').hidden = !rest.length;
   $('#h-more').innerHTML = rest.map(m => modCard(m)).join('');
-  const demo = !!ctx.business.demo;
+  const demo = !!ctx.business.demo && !ctx.business.trial;
   $('#h-pw').hidden = demo;
   $('#h-staff').hidden = ctx.role !== 'owner' || demo;
   if (ctx.role === 'owner' && !demo) loadStaff();
@@ -583,7 +613,7 @@ function renderModules() {
   if (!curMod) { $('#m-detail').innerHTML = ''; return; }
   const ls = A.realLic.filter(l => l.module_code === curMod);
   const mo = A.mods.find(x => x.code === curMod);
-  $('#m-detail').innerHTML = `<div class="card"><div class="card-h"><h3>${esc(A.modName[curMod])}: clients</h3>${mo?.app_url ? `<a class="btn sm" href="${esc(mo.app_url)}">📊 App ka Admin kholo</a>` : ''}</div><p class="muted" style="margin:0 0 8px">App ke Admin mein: kitne client, kis ne aakhri dafa kab app kholi, aakhri entry kab.</p>${ls.length ? `<div class="list">${ls.map(l => licRow(l, true)).join('')}</div>` : '<p class="muted">Is module ka abhi koi client nahi.</p>'}</div>`;
+  $('#m-detail').innerHTML = `<div class="card"><div class="card-h"><h3>${esc(A.modName[curMod])}: clients</h3>${mo?.app_url ? `<a class="btn sm" href="${esc(mo.app_url)}">📊 App ka Admin kholo</a>` : ''}</div>${mo?.app_url ? `<p class="small" style="margin:0 0 8px">🔗 Alag app ka link (paid client ki marzi par): <b style="user-select:all;word-break:break-all">${esc(location.origin + '/' + (curMod === 'ms' ? 'ms/app.html' : '?app=' + curMod))}</b></p>` : ''}<p class="muted" style="margin:0 0 8px">App ke Admin mein: kitne client, kis ne aakhri dafa kab app kholi, aakhri entry kab.</p>${ls.length ? `<div class="list">${ls.map(l => licRow(l, true)).join('')}</div>` : '<p class="muted">Is module ka abhi koi client nahi.</p>'}</div>`;
 }
 
 boot();

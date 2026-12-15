@@ -239,3 +239,10 @@ html:has(#v-loading:not([hidden])){background:#016c91}
 #v-loading .brand b{color:#fff;font-family:Poppins,Montserrat,sans-serif}
 #v-loading .brand small{color:#ffd23f;font-weight:700}
 #v-loading .muted{color:#e8fbff}
+/* Alag app (?app=<code>): sirf wo app, platform ki baaqi cheezein chhupi */
+body.only #demo-toggle,body.only #signup-area,body.only #sc-list,body.only .lg-foot{display:none!important}
+body.only .lg-head img{border-color:#fff}
+body.only .only-install{margin-top:10px;background:#16a34a}
+body.only .lg-art{display:none}
+body.only .lg-card{padding:18px 16px;min-height:0;margin-top:24px}
+body.only .lg-form{width:auto;max-width:none}

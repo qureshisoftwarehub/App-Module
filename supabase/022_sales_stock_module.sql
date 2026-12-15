@@ -1,4 +1,4 @@
--- 021: Sales & Stock module (hub code sk, table sales_stock_records). 15 Dec 2026.
+-- 022: Sales & Stock module (hub code sk, table sales_stock_records). 15 Dec 2026.
 -- Irum (15 Dec): har qisam ki dukan ke liye sales + stock POS. Naam "Sales & Stock" (Irum ne chuna) -> prefix sales_stock_, folder sales-stock/.
 -- Ek table: kind + id + data jsonb.
 -- kinds: item, supplier, purchase, customer, sale (bill), payment (customer se wasooli / supplier ko adayegi),

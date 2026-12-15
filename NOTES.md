@@ -33,6 +33,8 @@ jw Jewellers · ms Mobile Shop & Installment ("Mobile Shop Module") · kh My Acc
 5. Feature switch: `hub_licenses.features` (jaise `{"sms": true}`), app `hub_my_context()` se parhti hai.
 6. Super Admin (qureshi) module kholay to module ka **Admin** page khule: module ke boot mein `if(ctx.super_admin)return import('../module-admin.js').then(m=>m.show(sb,'<code>'));`. Data RPC `hub_module_admin('<code>')` khud `<prefix>*` tables (business_id + created_at/updated_at/edited_at/recorded_at/synced_at) se ginti aur aakhri entry nikalta hai. Is liye naye module ki tables mein `business_id` aur `created_at`/`updated_at` zaroor hon.
 7. **Demo account (demo / 12345)**: Irum clients ko isi se app dikhati hai (apna admin nahi). Naya module banao to: (a) demo business ko us module ka license do (`insert into hub_licenses ... where is_demo`, 2099), (b) `ctx.business.demo` par module mein asli jaisa namoona (farzi naam/number) data dikhe aur demo ki tabdeeli online client data mein na jaye (sirf phone par), (c) koi asli client data demo mein na aaye.
+   - 15 Dec (Irum): 7 din wale demo (`is_trial`, website + Super Admin "Naya demo banao") ko bhi `ctx.business.demo = true` milta hai (SQL 021), yaani wo bhi saari apps namoona data ke saath dekhte hain (sirf phone par). Naya module: bas `ctx.business.demo` par namoona data. Website wale chalte demo ko nayi app (is_available=true) khud mil jati hai (trigger `hub_module_to_trials`).
+8. **Alag app link (15 Dec, Irum)**: har module ka apna link `https://apps.qureshibrothers.digital/?app=<code>` (Mobile Shop: `ms/app.html`). Sirf usi app ka login (platform ki baaqi apps, demo form, branding nahi), login ke baad seedha app; Logout/Home phir usi app ki login. Paid client ko sirf us ki marzi par. Naye module ke liye: `MOD_PATHS` + `DEFAULT_MODULES` (app.js) mein code, aur module folder mein `app-manifest.json` (id `/?app=<code>`, start_url `../?app=<code>`, scope `../`) + `app-icon-192.png` + `app-icon-512.png` (card wala rang + icon). Super Admin > Modules > module mein link likha aata hai.
 
 ## Modules jo ban chuke
 ### ms: Mobile Shop & Installment ("Mobile Shop Module")
@@ -130,7 +132,7 @@ jw Jewellers · ms Mobile Shop & Installment ("Mobile Shop Module") · kh My Acc
 - Features: size (item.variants [{v,n}], bechte waqt size chunna), expiry (item.exp, alerts), serial (item.serial + wty, bill line par SN + warranty kab tak, Sales History mein serial se talash), weight (kg/gram/litre/meter decimal qty, "Rs se" qty), wholesale (item.wprice, bill par Retail/Wholesale), branch (setting.branches, har record par br, stock branch ke hisaab se, Transfer = do adjust), udhaar (Udhaar + Paid now, WhatsApp Remind / Remind all), expenses.
 - Screens: Dashboard, New Sale (search/barcode Enter/📷 camera BarcodeDetector), Items (category tabs), Item (variants, branch stock, Add stock, Stock adjust, Transfer), Stock Alerts, Purchases (malik), Suppliers, Customers & Udhaar, Expenses, Cash Drawer (opening = pichle din ka gina hua cash; cash sale + udhaar wasooli - cash kharche - supplier cash = hona chahiye; gin kar Close day, kind close id `<date>_<br>`), Sales History, Deleted Bills, Reports (sale, gross/net munafa, kharche, staff, top 10, stock maaliyat), Settings.
 - Stock = khareed lines + adjust - bikri (void nahi), key branch|variant. Sale line par cost (item.cost) munafe ke liye.
-- SQL: supabase/021_sales_stock_module.sql (`is_available` false jab tak Irum live ki haan na kare). RLS: staff sirf sale/customer/payment/expense/close.
+- SQL: supabase/022_sales_stock_module.sql (`is_available` false jab tak Irum live ki haan na kare). RLS: staff sirf sale/customer/payment/expense/close.
 - Offline: `qsh_sales_stock_data_<business>`, cart `..._cart_`, branch `..._br_`. Demo: "Al-Noor Super Store" (saare features ON, 2 branches, 30 items, 30 din sales) sirf phone par. Test flag `window.SK_TEST`.
 
 ### tb: Tailor & Boutique (folder `tailor-boutique/`, table `tailor_boutique_records`)
@@ -169,7 +171,7 @@ jw Jewellers · ms Mobile Shop & Installment ("Mobile Shop Module") · kh My Acc
 index.html, style.css, app.js, config.json, sw.js, manifest.json, supabase.min.js (supabase-js 2.45.4), supabase/001_hub_core.sql, supabase/functions/hub-admin/index.ts
 
 ## Aakhri update
-15 Dec 2026: Sales & Stock v1 (sales-stock/). Platform v1.27.
+15 Dec 2026: Sales & Stock v1 (sales-stock/). Platform v1.28.
 15 Dec 2026: Tailor & Boutique v1 (tailor-boutique/). Platform v1.26.
 15 Dec 2026: Pharmacy (Medical Store) v1 (pharmacy-medical-store/). Platform v1.25.
 13 Dec 2026: Restaurant Management System v1 Part 1 (restaurant/). Platform v1.24.

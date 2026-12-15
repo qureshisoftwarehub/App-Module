@@ -29,6 +29,8 @@
     if (old && !localStorage.getItem('qsh_ms_who') && !localStorage.getItem('ms_app_old_backup')) localStorage.setItem('ms_app_old_backup', old);
   } catch (e) {}
   if (!onPlatform && 'serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('app-sw.js').catch(function () {});
+  // Chrome ka "install" mauqa yahin pakdo, page badalne ke baad ms ka "Install app" button isay use karta hai
+  addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); window.__bip = e; });
   function run(html) {
     html = html.replace(/<head>/i, '<head><base href="' + SRC + '"><script>window.MS_APP=1<\/script>' +
       '<link rel="manifest" href="' + new URL('app-manifest.json', location.href).href + '">' +

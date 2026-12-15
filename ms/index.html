@@ -1411,6 +1411,24 @@ const _invNeedHub=invNeedNet;invNeedNet=function(){if(HUB.demo){$('main').innerH
 
 const _badgeHub=cloudBadge;cloudBadge=function(){if(HUB.demo){const e=$('cloudst');if(e){e.textContent='🧪 Demo';e.title='Demo: data sirf is phone par'}return}return _badgeHub()};
 
+// ---------- Alag app (Irum 15 Dec): ms/app.html se khule to sirf Mobile Shop ----------
+// Platform ka dashboard, link aur naam nazar nahi aata; seedha 4 card login. Data/login wahi platform wala.
+const MS_APP=!!window.MS_APP;
+if(MS_APP){
+  document.title='Mobile Shop & Installment';
+  const _hubMsgApp=hubMsg;
+  hubMsg=function(title,msg,btn){
+    msg=String(msg||'').replace(/Qureshi Software Hub se rabta karein/g,'Apne software provider se rabta karein');
+    _hubMsgApp(title,msg,btn||'<button class="btn full" onclick="location.reload()">Try again</button><button class="btn sec full" style="margin-top:8px" onclick="cloudLogout().catch(()=>location.replace(location.pathname))">Logout</button>');
+    const s=document.querySelector('#app .brand small');if(s)s.remove();
+  };
+  renderCloudLogin=function(){portalView()};
+  renderInvestorPortal=function(){portalView()};
+  // Menu se "Qureshi Software Hub" (platform dashboard) wala link hatao
+  {let q=0;new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;
+    document.querySelectorAll('#sheet a.mitem[href="../"],#main a[href="../"]').forEach(a=>a.remove())})}).observe(document.documentElement,{childList:true,subtree:true})}
+}
+
 // ---------- 4 panel login (Irum 10 Dec): Admin, Customer, Investor, Salesman ----------
 const SHOPNAME_KEY_HUB='qsh_ms_shopname',EMAIL_DOMAIN_HUB='users.qureshibrothers.digital';
 const PT_IC={

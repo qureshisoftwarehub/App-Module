@@ -3,7 +3,7 @@
 -- Mobile KHAREEDTE waqt investor chuna jata hai (ms_products.data.inv = {id, code}).
 -- Qist account par investor (ms_plans.data.invId, invShare, accNo jaise INV01-0001 / SHOP-0001).
 -- Investor ke liye khareed = mobile ki CASH qeemat (Irum 11 Dec; asal khareed se farq sirf dukan ka, investor ko nazar na aaye).
--- Munafa (Irum 10 Dec, badla): mobile bikte hi POORA munafa (kul - khareed) x hissa%. Batua (khareed ki wapsi) qist ke saath.
+-- Munafa (Irum 15 Dec, wapas): jaise jaise qist aaye; har aamad x (kul - cash qeemat) / kul x hissa%. Cash sale par foran.
 -- Cash sale: ms_sales.items[].invId, munafa usi din.
 
 alter table public.ms_investors add column if not exists code text;
@@ -89,10 +89,10 @@ begin
       (select count(*) from mobs) bought_n, (select coalesce(sum(cost), 0) from mobs) bought,
       (select count(*) from mobs where status = 'in_stock') stock_n, (select coalesce(sum(cost), 0) from mobs where status = 'in_stock') stock_cost,
       (select coalesce(sum(back), 0) from pcalc) + (select coalesce(sum(cost), 0) from sales) back,
-      (select coalesce(sum(tot - cost), 0) from pcalc) + (select coalesce(sum(amt - cost), 0) from sales) profit_all,
-      (select coalesce(sum((tot - cost) * share / 100), 0) from pcalc) + (select coalesce(sum(amt - cost), 0) * i.profit_share / 100 from sales) inv_profit,
-      (select coalesce(sum((tot - cost) * share / 100) filter (where d >= t_month), 0) from pcalc) + (select coalesce(sum(amt - cost) filter (where d >= t_month), 0) * i.profit_share / 100 from sales) inv_profit_month,
-      (select coalesce(sum((tot - cost) * share / 100) filter (where d = t_today), 0) from pcalc) + (select coalesce(sum(amt - cost) filter (where d = t_today), 0) * i.profit_share / 100 from sales) inv_profit_today,
+      (select coalesce(sum(got * rr), 0) from pcalc) + (select coalesce(sum(amt - cost), 0) from sales) profit_all,
+      (select coalesce(sum(got * rr * share / 100), 0) from pcalc) + (select coalesce(sum(amt - cost), 0) * i.profit_share / 100 from sales) inv_profit,
+      (select coalesce(sum(got_m * rr * share / 100), 0) from pcalc) + (select coalesce(sum(amt - cost) filter (where d >= t_month), 0) * i.profit_share / 100 from sales) inv_profit_month,
+      (select coalesce(sum(got_t * rr * share / 100), 0) from pcalc) + (select coalesce(sum(amt - cost) filter (where d = t_today), 0) * i.profit_share / 100 from sales) inv_profit_today,
       (select coalesce(sum(cost) filter (where d = t_today), 0) from plans) + (select coalesce(sum(cost) filter (where d = t_today), 0) from sales) given_today,
       (select coalesce(sum(cost) filter (where d >= t_month), 0) from plans) + (select coalesce(sum(cost) filter (where d >= t_month), 0) from sales) given_month,
       (select count(*) from plans) plans_n,
@@ -123,7 +123,7 @@ begin
         case when p.status = 'in_stock' then 'stock' when pg.id is not null then 'qist'
              when exists (select 1 from public.ms_sales s, jsonb_array_elements(s.items) it where s.business_id = b and not s.cancelled and it->>'mobId' = p.id::text) then 'cash' else 'sold' end st,
         pg.acc, round(pg.tot) tot, round(pg.got) got,
-        case when pg.tot > 0 then round((pg.tot - pg.cost) * pg.share / 100)
+        case when pg.tot > 0 then round(pg.got * (pg.tot - pg.cost) / pg.tot * pg.share / 100)
              when cs.amt is not null then round((cs.amt - cs.cost) * i.profit_share / 100) end my_profit
       from public.ms_products p left join public.ms_costs c on c.ref_type = 'product' and c.ref_id = p.id
       left join pg on pg.mob = p.id::text

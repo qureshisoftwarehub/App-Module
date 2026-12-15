@@ -1160,19 +1160,44 @@ function sideMenu(){const o=isOwner();const it=(t,ic,l)=>`<button class="mitem $
 const INV_TYPES={investment:'Investment (money in)',withdrawal:'Withdrawal (money back)',profit_earned:'Profit Earned',profit_paid:'Profit Paid',adjust:'Adjustment'};
 function invNeedNet(){if(!cloudOn()||!CL.sb){$('main').innerHTML='<div class="card"><h2>🤝 Investors</h2><p class="muted">Investors work online only. Please log in with internet.</p></div>';return true}
  if(!navigator.onLine){$('main').innerHTML='<div class="card"><h2>🤝 Investors</h2><p class="muted">No internet. Investors need internet.</p></div>';return true}return false}
+function invBox(x){const r=(l,v,c)=>`<div><span class="muted">${l}</span><br><b${c?` style="color:${c}"`:''}>${v}</b></div>`;
+ return`<div class="card" style="border:1px solid #e2e8f0;cursor:pointer${x.active?'':';opacity:.55'}" onclick="invDetail('${x.id}')"><div style="display:flex;justify-content:space-between;align-items:center"><div><span class="tag">${esc(x.code)}</span> <b>${esc(x.name)}</b>${x.active?'':' <span class="tag late">Closed</span>'}</div><span class="muted">share ${+x.share}% ›</span></div>
+ <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:8px;font-size:14px">${r('Invested',rs(x.invested))}${r('Used ('+x.bought_n+' mobiles)',rs(x.bought))}${r('Balance with shop',rs(x.wallet),x.wallet<0?'#dc2626':'#166534')}
+ ${r('In market',rs(x.in_market))}${r('Profit made',rs(x.inv_profit+(+x.earned_manual||0)))}${r('Profit paid',rs(x.profit_paid))}</div>
+ <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px"><div><span class="muted">Profit to pay</span> <b style="color:#dc2626">${rs(x.profit_due)}</b></div>${x.profit_due>0?`<button class="btn sm" onclick="event.stopPropagation();invPayProfit('${x.id}',${Math.round(x.profit_due)})">Pay profit</button>`:''}</div></div>`}
+async function invPayProfit(id,due){const v=prompt('Profit paid to investor (Rs):',due);if(v===null)return;const a=parseFloat(v)||0;if(!(a>0))return alert('Enter amount');
+ const{error}=await CL.sb.from('ms_investor_tx').insert({business_id:shopId(),investor_id:id,type:'profit_paid',amount:a,tx_date:today(),note:'Profit paid'});if(error)return alert(error.message);toast('Saved');views.investors()}
+// Dukan ka khata (sirf malik): apne mobiles ka munafa + investor mobiles se dukan ka hissa + cash/asal khareed ka farq. Munafa jaise jaise qist aaye.
+function shopAccount(list){const sh={};(list||[]).forEach(x=>sh[x.id]=+x.share);const ym=today().slice(0,7);
+ const o={all:0,month:0,own:0,fromInv:0,ownStockN:0,ownStock:0};
+ const add=(v,d,inv)=>{o.all+=v;if((d||'').startsWith(ym))o.month+=v;if(inv)o.fromInv+=v;else o.own+=v};
+ db.plans.forEach(p=>{const tot=+p.total||0,cost=+p.cost||0;if(!(tot>0&&cost>0))return;const inv=p.invId;const cash=+p.cashPrice||cost;
+  const share=inv?(p.invShare!=null?+p.invShare:(sh[inv]!=null?sh[inv]:50)):0;const f=((tot-cost)-(inv?(tot-cash)*share/100:0))/tot;
+  if(+p.advance)add(+p.advance*f,p.date,inv);(p.payments||[]).forEach(x=>add((+x.amount||0)*f,x.date,inv))});
+ db.sales.forEach(s=>{const k=(+s.total+(+s.discount||0))>0?(+s.total)/(+s.total+(+s.discount||0)):1;(s.items||[]).forEach(c=>{const q=+c.qty||1,amt=(+c.price||0)*q*k,real=amt-(+c.cost||0)*q;
+  let v=real;if(c.invId){const m=db.mobiles.find(z=>z.id===c.mobId);const base=(m&&+m.price)||+c.cost||0;const share=sh[c.invId]!=null?sh[c.invId]:50;v=real-(amt-base*q)*share/100}add(v,s.date,c.invId)})});
+ db.mobiles.forEach(m=>{if(m.status==='stock'&&!m.inv){o.ownStockN++;o.ownStock+=+m.cost||0}});return o}
 views.investors=async()=>{
  if(!isOwner())return go('home');if(invNeedNet())return;
- $('main').innerHTML=`<div class="card"><h2>🤝 Add New Investor</h2>
+ $('main').innerHTML=`<div id="iv_list"><div class="card"><p class="muted">⏳ Loading...</p></div></div>
+  <div class="card"><h2>🤝 Add New Investor</h2><p class="muted">Code is given automatically (INV01, INV02 ...). Choose the investor when you buy a mobile (Add Stock); the mobile's cash price is taken from that investor's balance.</p>
   <div class="row"><div><label>Name</label><input id="iv_n" placeholder="e.g. Ali Raza"></div><div><label>Phone</label><input id="iv_p" inputmode="tel"></div></div>
-  <div class="row"><div><label>CNIC</label><input id="iv_c" inputmode="numeric"></div><div><label>First investment amount</label><input id="iv_a" type="number" placeholder="e.g. 500000"></div></div>
-  <div class="row"><div><label>Profit type</label><select id="iv_t"><option value="percent">Percent (%) of investment, per month</option><option value="fixed">Fixed amount per month</option></select></div><div><label>Profit value (% or Rs)</label><input id="iv_v" type="number" placeholder="e.g. 5"></div></div>
-  <button class="btn" onclick="invAdd()">Add Investor</button></div>
-  <div class="card"><h2>Investors</h2><div id="iv_list"><p class="muted">⏳ Loading...</p></div></div>`;
- const{data,error}=await CL.sb.from('ms_investor_summary').select('*').eq('business_id',shopId()).order('name');
- if(error){$('iv_list').innerHTML='<p class="muted">'+esc(error.message)+'</p>';return}
- const T=k=>data.reduce((a,x)=>a+(+x[k]||0),0);
- $('iv_list').innerHTML=(data.length?`<div class="stats"><div class="stat"><span>Total investment (balance)</span><b>${rs(T('capital_balance'))}</b></div><div class="stat"><span>Profit to pay</span><b style="color:#dc2626">${rs(T('profit_remaining'))}</b></div><div class="stat"><span>Profit paid</span><b>${rs(T('profit_paid'))}</b></div></div>`:'')+
-  data.map(x=>`<div class="item" onclick="invDetail('${x.investor_id}')" style="cursor:pointer"><div><b>${esc(x.name)}</b><br><span class="muted">Investment: ${rs(x.capital_balance)} · Profit ${x.profit_type==='percent'?(+x.profit_value)+'%':rs(x.profit_value)}/month</span></div><div style="text-align:right"><span class="muted">Profit to pay</span><br><b>${rs(x.profit_remaining)}</b></div></div>`).join('')||'<p class="muted">No investors yet</p>';
+  <div class="row"><div><label>CNIC</label><input id="iv_c" inputmode="numeric"></div><div><label>First investment (Rs)</label><input id="iv_a" type="number" placeholder="e.g. 100000"></div></div>
+  <label>Investor share of profit % (rest is shop's)</label><input id="iv_s" type="number" value="50" min="0" max="100">
+  <p class="muted">50% = half-half. Example: mobile cash price 1,00,000, given on instalments for 1,25,000. Profit 25,000: investor 12,500, shop 12,500 — counted as each instalment comes in.</p>
+  <button class="btn" onclick="invAdd()">Add Investor</button></div>`;
+ try{await cloudSync()}catch(e){}
+ const{data,error}=await CL.sb.rpc('ms_investor_list');
+ if(error){$('iv_list').innerHTML='<div class="card"><p class="muted">'+esc(error.message)+'</p></div>';return}
+ const L=data||[];lsSet(INV_CK(),L.map(x=>({id:x.id,code:x.code,name:x.name,share:+x.share,wallet:+x.wallet,active:x.active})));
+ const T=k=>L.reduce((a,x)=>a+(+x[k]||0),0);const st=(l,v,c)=>`<div class="stat"><span>${l}</span><b${c?` style="color:${c}"`:''}>${v}</b></div>`;
+ const S=shopAccount(L);
+ $('iv_list').innerHTML=`<div class="card" style="background:#eef2ff"><h2>📊 All investors</h2><div class="stats">${st('Total invested',rs(T('invested')))}${st('Used for mobiles',rs(T('bought')))}${st('Balance with shop',rs(T('wallet')),'#166534')}
+  ${st('In market',rs(T('in_market')))}${st('Profit made',rs(T('inv_profit')+T('earned_manual')))}${st('Profit paid',rs(T('profit_paid')))}${st('Profit to pay',rs(T('profit_due')),'#dc2626')}</div></div>
+  <div class="card" style="background:#fff7ed"><h2>🏪 Shop account</h2><p class="muted">Only you see this. Counted as instalments come in.</p><div class="stats">${st('Shop profit (so far)',rs(S.all),'#166534')}${st('This month',rs(S.month))}
+  ${st('From own mobiles',rs(S.own))}${st('From investor mobiles',rs(S.fromInv))}${st('Own mobiles in stock',rs(S.ownStock)+' · '+S.ownStockN)}</div>
+  <p class="muted">"From investor mobiles" = shop's share of profit + difference between cash price and real buying price.</p></div>
+  <h3 style="margin:14px 4px 6px">Investors (${L.length})</h3>${L.map(invBox).join('')||'<div class="card"><p class="muted">No investors yet</p></div>'}`;
 };
 async function invAdd(){const n=val('iv_n');if(!n)return alert('Enter investor name');const a=num('iv_a');
  const{data,error}=await CL.sb.from('ms_investors').insert({business_id:shopId(),name:n,phone:val('iv_p')||null,cnic:val('iv_c')||null,profit_type:val('iv_t'),profit_value:num('iv_v')}).select('id').single();
@@ -1616,25 +1641,8 @@ function invStats(x,me){const st=(l,v,c)=>`<div class="stat"><span>${l}</span><b
  const w=(+x.invested||0)+(+x.profit_due||0);
  return`<div class="card" style="background:#ecfdf5;border:1px solid #a7f3d0;margin:6px 0 10px"><span class="muted">${me?'My total wealth':'Total wealth'} (investment + profit not yet paid)</span><br><b style="font-size:24px;color:#166534">${rs(w)}</b><br><span class="muted">${rs(x.invested)} + ${rs(x.profit_due)}</span></div><div class="stats">${st('Invested',rs(x.invested))}${st('Used for mobiles',rs(x.bought)+' · '+x.bought_n)}${st('Returned (cost)',rs(x.back))}
  ${st('In market / stock',rs(x.in_market))}${st('Balance left',rs(x.wallet),x.wallet<0?'#dc2626':'#166534')}${st('Mobiles given today',rs(x.given_today))}
- ${st('Given this month',rs(x.given_month))}${st('Total profit',rs(x.profit_all))}${st('Investor profit ('+(+x.share)+'%)',rs(x.inv_profit),'#166534')}
- ${st('Shop profit',rs(x.shop_profit))}${st('Investor profit this month',rs(x.inv_profit_month))}${st(me?'Profit to receive':'Profit to pay',rs(x.profit_due),me?'#166534':'#dc2626')}</div>`}
-views.investors=async()=>{
- if(!isOwner())return go('home');if(invNeedNet())return;
- $('main').innerHTML=`<div class="card"><h2>🤝 Add New Investor</h2><p class="muted">Code is given automatically (INV01, INV02 ...). Choose the investor when you buy a mobile (Add Stock); the cost is taken from that investor's balance. Instalment account numbers start with the investor code, e.g. INV01-0001 (shop's own money: SHOP-0001).</p>
-  <div class="row"><div><label>Name</label><input id="iv_n" placeholder="e.g. Ali Raza"></div><div><label>Phone</label><input id="iv_p" inputmode="tel"></div></div>
-  <div class="row"><div><label>CNIC</label><input id="iv_c" inputmode="numeric"></div><div><label>First investment (Rs)</label><input id="iv_a" type="number" placeholder="e.g. 100000"></div></div>
-  <label>Investor share of profit % (rest is shop's)</label><input id="iv_s" type="number" value="50" min="0" max="100">
-  <p class="muted">50% = half-half. Example: mobile bought for 1,00,000 and given on instalments for 1,25,000. Profit 25,000: investor 12,500, shop 12,500 — counted in full on the day the mobile is sold.</p>
-  <button class="btn" onclick="invAdd()">Add Investor</button></div>
-  <div class="card"><h2>Investors</h2><div id="iv_list"><p class="muted">⏳ Loading...</p></div></div>`;
- try{await cloudSync()}catch(e){}
- const{data,error}=await CL.sb.rpc('ms_investor_list');
- if(error){$('iv_list').innerHTML='<p class="muted">'+esc(error.message)+'</p>';return}
- lsSet(INV_CK(),(data||[]).map(x=>({id:x.id,code:x.code,name:x.name,share:+x.share,wallet:+x.wallet,active:x.active})));
- const T=k=>(data||[]).reduce((a,x)=>a+(+x[k]||0),0);
- $('iv_list').innerHTML=((data||[]).length?`<div class="stats"><div class="stat"><span>Total invested</span><b>${rs(T('invested'))}</b></div><div class="stat"><span>Balance left</span><b>${rs(T('wallet'))}</b></div><div class="stat"><span>Investors' profit</span><b>${rs(T('inv_profit'))}</b></div><div class="stat"><span>Shop profit</span><b>${rs(T('shop_profit'))}</b></div><div class="stat"><span>Profit to pay</span><b style="color:#dc2626">${rs(T('profit_due'))}</b></div></div>`:'')+
-  (data||[]).map(x=>`<div class="item" onclick="invDetail('${x.id}')" style="cursor:pointer${x.active?'':';opacity:.5'}"><div><span class="tag">${esc(x.code)}</span> <b>${esc(x.name)}</b>${x.active?'':' <span class="tag late">Closed</span>'}<br><span class="muted">Invested ${rs(x.invested)} · balance ${rs(x.wallet)} · ${x.bought_n} mobiles · share ${+x.share}%</span></div><div style="text-align:right"><span class="muted">Profit to pay</span><br><b>${rs(x.profit_due)}</b></div></div>`).join('')||'<p class="muted">No investors yet</p>';
-};
+ ${st('Given this month',rs(x.given_month))}${me?'':st('Total profit',rs(x.profit_all))}${st((me?'My profit':'Investor profit')+' ('+(+x.share)+'%)',rs(x.inv_profit),'#166534')}
+ ${me?'':st('Shop profit',rs(x.shop_profit))}${st('Investor profit this month',rs(x.inv_profit_month))}${st(me?'Profit to receive':'Profit to pay',rs(x.profit_due),me?'#166534':'#dc2626')}</div>`}
 async function invAdd(){const n=val('iv_n');if(!n)return alert('Enter investor name');const a=num('iv_a'),sh=$('iv_s').value===''?50:num('iv_s');if(sh<0||sh>100)return alert('Share must be 0 to 100 %');
  const{data,error}=await CL.sb.from('ms_investors').insert({business_id:shopId(),name:n,phone:val('iv_p')||null,cnic:val('iv_c')||null,profit_share:sh}).select('id,code').single();
  if(error)return alert(error.message);
@@ -1699,7 +1707,7 @@ async function invPortalBoot(){
 }
 function renderInvPanel(x){
  $('app').innerHTML=`<header><div><b>${esc(x.shop||'Mobile Shop')}</b><br><small>${esc(x.name)} · ${esc(x.code)} (Investor)</small></div><div style="display:flex;flex-direction:column;gap:4px">${langBtn()}<button class="btn sec sm" onclick="cloudLogout()">Logout</button></div></header>
- <main id="main"><div class="card"><h2>🤝 My Investment</h2>${invStats(x,1)}<p class="muted">Your profit is counted in full as soon as a mobile is sold. Your share is ${+x.share}% of the profit.</p><button class="btn sec" onclick="invPortalReload()">🔄 Refresh</button></div>
+ <main id="main"><div class="card"><h2>🤝 My Investment</h2>${invStats(x,1)}<p class="muted">Your profit is added as each instalment comes in. Your share is ${+x.share}% of the profit.</p><button class="btn sec" onclick="invPortalReload()">🔄 Refresh</button></div>
  <div class="card"><h2>📱 Mobiles from my money</h2>${invMobList(x)}</div>
  <div class="card"><h2>History</h2>${(x.tx||[]).filter(e=>!e.cancelled).map(e=>`<div class="item"><div><b>${INV_TYPES[e.type]||e.type}</b> · ${fmtD(e.date)}<br><span class="muted">${esc(e.note||'')}</span></div><b>${rs(e.amount)}</b></div>`).join('')||'<p class="muted">No entries yet</p>'}</div>
  <div class="card"><h2>🔑 Change my password</h2><div class="row"><div><label>New password</label><input id="ip_1" type="password"></div><div><label>Repeat</label><input id="ip_2" type="password"></div></div><button class="btn" onclick="invMyPw()">Change password</button></div></main>`;

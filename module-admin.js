@@ -21,6 +21,7 @@ const fresh = (t, days) => t && (Date.now() - new Date(t)) < days * 864e5;
 // Client ke ON/OFF switches (Irum 10 Dec): hub_licenses.features.hide_<key> = true matlab OFF.
 const FEATURES = {
   ms: [['installments', 'Installments (Qist)'], ['investors', 'Investors'], ['dealers', 'Dealers'], ['staff', 'Staff (Salesman)'], ['accessories', 'Accessories']],
+  sk: [['size', 'Size & Colour'], ['expiry', 'Expiry date'], ['serial', 'Serial / IMEI / Warranty'], ['weight', 'Sale by weight (kg / gram)'], ['wholesale', 'Wholesale rate'], ['branch', 'Branches'], ['udhaar', 'Customer Udhaar'], ['expenses', 'Expenses']],
 };
 
 const CSS = `

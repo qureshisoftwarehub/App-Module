@@ -23,7 +23,7 @@ Ek app (PWA), ek login. Account sirf admin banata hai. Client ko sirf wo module 
 - `hub_payments`: fee jama; jama karne par license ki date khud aage (trigger)
 
 ## Module codes aur table prefix
-jw Jewellers · ms Mobile Shop & Installment ("Mobile Shop Module") · kh My Account (Khata) · sc School Management System · ws Water Supply Application · pt Profit Tracker (Easy Paisa) · ss Silver Jewellers · dc Death Committee · qn Qaza Namaz Tracker · bk Bike-Workshop · tm Transport Management · rs Restaurant Management System · ph Pharmacy (Medical Store)
+jw Jewellers · ms Mobile Shop & Installment ("Mobile Shop Module") · kh My Account (Khata) · sc School Management System · ws Water Supply Application · pt Profit Tracker (Easy Paisa) · ss Silver Jewellers · dc Death Committee · qn Qaza Namaz Tracker · bk Bike-Workshop · tm Transport Management · rs Restaurant Management System · ph Pharmacy (Medical Store) · tb Tailor & Boutique · sk Sales & Stock
 
 ## Naya module jodne ka tareeqa (har module apni thread mein)
 1. Module ki tables `<code>_` prefix ke saath, har table mein `business_id uuid not null references hub_businesses(id)`.
@@ -124,6 +124,15 @@ jw Jewellers · ms Mobile Shop & Installment ("Mobile Shop Module") · kh My Acc
 - Offline: phone par `qsh_restaurant_data_<business>`, dirty line, sync har 60 sec / online par. Demo: "Shahi Dhaba" (36 items, 4 deals, 12 tables, 30 din sales, chalte tables) sirf phone par.
 - Baad ke hisse (alag threads): logins/kitchen screen, stock/recipe/expenses, dashboard P&L/day close/salary, rider/QR menu.
 
+### sk: Sales & Stock (folder `sales-stock/`, table `sales_stock_records`)
+- Irum (15 Dec): har qisam ki dukan ke liye sales + stock. Naam "Sales & Stock" Irum ne chuna. hub code `sk`, sort 15, table_prefix 'sales_stock_'. Rang indigo #3A3FB8 / #1F2266 + amber #FFC857.
+- Pehli dafa malik se dukan ki qisam (Grocery, Cosmetics, Clothes, Shoes, Hardware, Electronics, Bakery, Stationery, Other) -> features khud ON (setting.feat), Settings mein badal sakte. Super Admin module Admin page > Features ON/OFF (`hide_<key>`) se chhupa sakta; feature = setting ON aur hide nahi.
+- Features: size (item.variants [{v,n}], bechte waqt size chunna), expiry (item.exp, alerts), serial (item.serial + wty, bill line par SN + warranty kab tak, Sales History mein serial se talash), weight (kg/gram/litre/meter decimal qty, "Rs se" qty), wholesale (item.wprice, bill par Retail/Wholesale), branch (setting.branches, har record par br, stock branch ke hisaab se, Transfer = do adjust), udhaar (Udhaar + Paid now, WhatsApp Remind / Remind all), expenses.
+- Screens: Dashboard, New Sale (search/barcode Enter/📷 camera BarcodeDetector), Items (category tabs), Item (variants, branch stock, Add stock, Stock adjust, Transfer), Stock Alerts, Purchases (malik), Suppliers, Customers & Udhaar, Expenses, Cash Drawer (opening = pichle din ka gina hua cash; cash sale + udhaar wasooli - cash kharche - supplier cash = hona chahiye; gin kar Close day, kind close id `<date>_<br>`), Sales History, Deleted Bills, Reports (sale, gross/net munafa, kharche, staff, top 10, stock maaliyat), Settings.
+- Stock = khareed lines + adjust - bikri (void nahi), key branch|variant. Sale line par cost (item.cost) munafe ke liye.
+- SQL: supabase/021_sales_stock_module.sql (`is_available` false jab tak Irum live ki haan na kare). RLS: staff sirf sale/customer/payment/expense/close.
+- Offline: `qsh_sales_stock_data_<business>`, cart `..._cart_`, branch `..._br_`. Demo: "Al-Noor Super Store" (saare features ON, 2 branches, 30 items, 30 din sales) sirf phone par. Test flag `window.SK_TEST`.
+
 ### tb: Tailor & Boutique (folder `tailor-boutique/`, table `tailor_boutique_records`)
 - Irum (15 Dec): "karo". hub code `tb`, sort 14, table_prefix 'tailor_boutique_'. Rang plum #6A2C70 / #3E1846 + sunehri #F6C177.
 - Screens: Dashboard (aaj ki wasooli, aaj ki delivery, late, tayyar, chal rahe, kul baqaya), Orders (tabs Active/Booked/Cutting/Stitching/Ready/Delivered/All, talash), Order (status Booked > Cutting > Stitching > Ready > Delivered, payment, Deliver, parchi, WhatsApp "tayyar hai", Edit, Cancel (malik, wajah)), New Order (phone se purana customer + us ka naap, items: Shalwar Kameez/Kameez/Shalwar/Pant/Waistcoat/Coat/Ladies Suit/Other, tadaad, silai rate, kapra apna ya dukaan ka (qeemat), design notes, naap (inch) + style notes, order/delivery date, karigar + mazdoori, discount, advance + tareeqa), Delivery (Late/Aaj/Kal/Is hafte/Baad mein), Customers (naap edit, orders history, baqaya), Balance Due, Workers (malik; kamaye = Ready/Delivered orders ki mazdoori, payment), Reports (malik), Settings (malik: naam, phone, pata, parchi footer, kaghaz 58/80, delivery din, Karigar ON/OFF).
@@ -160,6 +169,7 @@ jw Jewellers · ms Mobile Shop & Installment ("Mobile Shop Module") · kh My Acc
 index.html, style.css, app.js, config.json, sw.js, manifest.json, supabase.min.js (supabase-js 2.45.4), supabase/001_hub_core.sql, supabase/functions/hub-admin/index.ts
 
 ## Aakhri update
+15 Dec 2026: Sales & Stock v1 (sales-stock/). Platform v1.27.
 15 Dec 2026: Tailor & Boutique v1 (tailor-boutique/). Platform v1.26.
 15 Dec 2026: Pharmacy (Medical Store) v1 (pharmacy-medical-store/). Platform v1.25.
 13 Dec 2026: Restaurant Management System v1 Part 1 (restaurant/). Platform v1.24.

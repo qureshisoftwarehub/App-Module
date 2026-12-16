@@ -1614,6 +1614,17 @@ function featApply(){const pats=[];for(const k in FEAT_PAT)if(featOff(k))pats.pu
 
 // 10 Dec hifazat: isi phone par doosri tab/window mein ID badli to ye purani tab apna purana data online na bheje
 window.addEventListener('storage',e=>{if(e.key===WHO_KEY_HUB){CL.sb=null;try{location.reload()}catch(_){}}});
+// Irum 16 Dec: Qist Calculator (default 35%, badal sakte hain)
+function calcOpen(){$('sheet').innerHTML=`<h2>🧮 Instalment Calculator</h2>
+ <label>Mobile price</label><input id="cc_p" type="number" inputmode="numeric" placeholder="e.g. 50000" oninput="calcRun()">
+ <div class="row"><div><label>Profit %</label><input id="cc_r" type="number" inputmode="decimal" value="35" oninput="calcRun()"></div><div><label>Advance</label><input id="cc_a" type="number" inputmode="numeric" value="0" oninput="calcRun()"></div></div>
+ <label>How many months</label><input id="cc_m" type="number" inputmode="numeric" value="6" oninput="calcRun()">
+ <div class="card" style="background:#eef2ff;margin-top:10px" id="cc_out">Enter mobile price</div>
+ <button class="btn sec full" onclick="closeM()">Close</button>`;$('modal').classList.add('show');setTimeout(()=>{try{$('cc_p').focus()}catch(e){}},150)}
+function calcRun(){const p=num('cc_p'),r=num('cc_r'),a=num('cc_a'),m=Math.max(1,num('cc_m'));if(!p){$('cc_out').textContent='Enter mobile price';return}
+ const t=Math.round(p*(1+r/100)),rest=Math.max(0,t-a),per=Math.ceil(rest/m/10)*10;
+ $('cc_out').innerHTML=`Total instalment price: <b>${rs(t)}</b><br>Profit: <b>${rs(t-p)}</b><br>After advance: <b>${rs(rest)}</b><br>Monthly instalment: <b style="font-size:1.25em">${rs(per)}</b> x ${m}`}
+{const _mm=moreMenu;moreMenu=function(){_mm();const t=$('sheet').querySelector('.tiles');if(t&&!t.querySelector('.tile-calc'))t.insertAdjacentHTML('beforeend','<button class="tile tile-calc" onclick="calcOpen()"><span>🧮</span>Calculator</button>')}}
 async function hubBoot(){
   let cfg=null;
   try{const r=await fetch('../config.json?'+Date.now(),{cache:'no-store'});if(r.ok){cfg=await r.json();try{localStorage.setItem(CFG_KEY_HUB,JSON.stringify(cfg))}catch(e){}}}catch(e){}

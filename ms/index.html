@@ -1228,14 +1228,14 @@ async function invPayProfit(id,due){const v=prompt('Profit paid to investor (Rs)
  const{error}=await CL.sb.from('ms_investor_tx').insert({business_id:shopId(),investor_id:id,type:'profit_paid',amount:a,tx_date:today(),note:'Profit paid'});if(error)return alert(error.message);toast('Saved');views.investors()}
 // Dukan ka khata (sirf malik): apne mobiles ka munafa + investor mobiles se dukan ka hissa + cash/asal khareed ka farq. Munafa jaise jaise qist aaye.
 function shopAccount(list){const sh={};(list||[]).forEach(x=>sh[x.id]=+x.share);const ym=today().slice(0,7);
- const o={all:0,month:0,own:0,fromInv:0,ownStockN:0,ownStock:0,staff:{}};
- const add=(v,d,inv)=>{o.all+=v;if((d||'').startsWith(ym))o.month+=v;if(inv)o.fromInv+=v;else o.own+=v};
+ const o={all:0,month:0,own:0,fromInv:0,diff:0,ownStockN:0,ownStock:0,staff:{}};
+ const add=(v,d,inv,df)=>{df=df||0;o.all+=v;if((d||'').startsWith(ym))o.month+=v;if(inv){o.fromInv+=v-df;o.diff+=df}else o.own+=v};
  db.plans.forEach(p=>{const tot=+p.total||0,cost=+p.cost||0;if(!(tot>0&&cost>0))return;const inv=p.invId;const cash=+p.cashPrice||cost;
   const share=inv?(p.invShare!=null?+p.invShare:(sh[inv]!=null?sh[inv]:50)):0;const base=Math.min(+p.invBase||tot,tot);
   const sf=p.commStaff?(tot-base)*(+p.commPct||0)/100/tot:0;const f=((tot-cost)-(inv?(base-cash)*share/100:0))/tot-sf;
-  const rc=(a,d)=>{add(a*f,d,inv);if(sf){const k=p.commStaff.n||p.commStaff.u;o.staff[k]=(o.staff[k]||0)+a*sf}};if(+p.advance)rc(+p.advance,p.date);(p.payments||[]).forEach(x=>rc(+x.amount||0,x.date))});
+  const fd=inv?(cash-cost)/tot:0;const rc=(a,d)=>{add(a*f,d,inv,a*fd);if(sf){const k=p.commStaff.n||p.commStaff.u;o.staff[k]=(o.staff[k]||0)+a*sf}};if(+p.advance)rc(+p.advance,p.date);(p.payments||[]).forEach(x=>rc(+x.amount||0,x.date))});
  db.sales.forEach(s=>{const k=(+s.total+(+s.discount||0))>0?(+s.total)/(+s.total+(+s.discount||0)):1;(s.items||[]).forEach(c=>{const q=+c.qty||1,amt=(+c.price||0)*q*k,real=amt-(+c.cost||0)*q;
-  let v=real;if(c.invId){const m=db.mobiles.find(z=>z.id===c.mobId);const base=(m&&+m.price)||+c.cost||0;const share=sh[c.invId]!=null?sh[c.invId]:50;v=real-(amt-base*q)*share/100}add(v,s.date,c.invId)})});
+  let v=real,df=0;if(c.invId){const m=db.mobiles.find(z=>z.id===c.mobId);const base=(m&&+m.price)||+c.cost||0;const share=sh[c.invId]!=null?sh[c.invId]:50;v=real-(amt-base*q)*share/100;df=(base-(+c.cost||0))*q}add(v,s.date,c.invId,df)})});
  db.mobiles.forEach(m=>{if(m.status==='stock'&&!m.inv){o.ownStockN++;o.ownStock+=+m.cost||0}});return o}
 views.investors=async()=>{
  if(!isOwner())return go('home');if(invNeedNet())return;
@@ -1255,8 +1255,8 @@ views.investors=async()=>{
  $('iv_list').innerHTML=`<div class="card" style="background:#eef2ff"><h2>📊 All investors</h2><div class="stats">${st('Total invested',rs(T('invested')))}${st('Used for mobiles',rs(T('bought')))}${st('Balance with shop',rs(T('wallet')),'#166534')}
   ${st('In market',rs(T('in_market')))}${st('Profit made',rs(T('inv_profit')+T('earned_manual')))}${st('Profit paid',rs(T('profit_paid')))}${st('Profit to pay',rs(T('profit_due')),'#dc2626')}</div></div>
   <div class="card" style="background:#fff7ed"><h2>🏪 Shop account</h2><p class="muted">Only you see this. Counted as instalments come in.</p><div class="stats">${st('Shop profit (so far)',rs(S.all),'#166534')}${st('This month',rs(S.month))}
-  ${st('From own mobiles',rs(S.own))}${st('From investor mobiles',rs(S.fromInv))}${st('Own mobiles in stock',rs(S.ownStock)+' · '+S.ownStockN)}</div>
-  <p class="muted">"From investor mobiles" = shop's share of profit + difference between cash price and real buying price.</p>
+  ${st('From own mobiles',rs(S.own))}${st('Shop share (investor mobiles)',rs(S.fromInv))}${st('Cash price difference',rs(S.diff))}${st('Own mobiles in stock',rs(S.ownStock)+' · '+S.ownStockN)}</div>
+  <p class="muted">Cash price difference = cash price given to investor − real buying price (e.g. 1,03,000 − 1,01,000 = 2,000). Staff commission is separate below.</p>
   ${Object.keys(S.staff).length?`<h3>Staff commission (so far)</h3>${Object.entries(S.staff).map(([k,v])=>`<div class="item"><span>🧑‍💼 ${esc(k)}</span><b>${rs(v)}</b></div>`).join('')}`:''}</div>
   <h3 style="margin:14px 4px 6px">Investors (${L.length})</h3>${L.map(invBox).join('')||'<div class="card"><p class="muted">No investors yet</p></div>'}`;
 };

@@ -1141,7 +1141,7 @@ async function cloudAddStaff(){const n=val('sf_n'),l=val('sf_l').toLowerCase(),p
 async function cloudStaffToggle(id,on){if(!on&&!confirm('Disable this staff login?'))return;try{await usersFn({action:'set_active',member_id:id,active:on});cloudStaffView()}catch(e){alert(e.message)}}
 async function cloudStaffPw(id){const pw=prompt('New password (min 6)');if(!pw)return;if(pw.length<6)return alert('At least 6');try{await usersFn({action:'set_password',member_id:id,password:pw});toast('Password changed')}catch(e){alert(e.message)}}
 async function cloudMyPw(){const a=val('st_pw1'),b=val('st_pw2');if(a.length<6)return alert('Password must be at least 6');if(a!==b)return alert('Both passwords must match');const{error}=await CL.sb.auth.updateUser({password:a});if(error)return alert(error.message);$('st_pw1').value='';$('st_pw2').value='';toast('Password changed')}
-async function cloudSaveShop(){if(role!=='owner'||!CL.sb)return;const s=db.settings;const{error}=await CL.sb.from('ms_shops').upsert({business_id:shopId(),updated_at:new Date().toISOString(),name:s.shop||'',phone:s.phone||null,address:s.address||null,settings:{defaultPercent:s.defaultPercent,defaultFine:s.defaultFine,printerWidth:s.printerWidth,terms:s.terms,webItems:s.webItems||{},site:s.site||{}}});if(error)toast('Shop details not uploaded')}
+async function cloudSaveShop(){if(role!=='owner'||!CL.sb)return;const s=db.settings;const{error}=await CL.sb.from('ms_shops').upsert({business_id:shopId(),updated_at:new Date().toISOString(),name:s.shop||'',phone:s.phone||null,address:s.address||null,settings:{defaultPercent:s.defaultPercent,defaultFine:s.defaultFine,printerWidth:s.printerWidth,terms:s.terms,webItems:s.webItems||{},site:s.site||{},invCap:s.invCap||0,staffExtraPct:s.staffExtraPct==null?100:s.staffExtraPct}});if(error)toast('Shop details not uploaded')}
 
 
 // =====================================================================
@@ -1169,11 +1169,12 @@ async function invPayProfit(id,due){const v=prompt('Profit paid to investor (Rs)
  const{error}=await CL.sb.from('ms_investor_tx').insert({business_id:shopId(),investor_id:id,type:'profit_paid',amount:a,tx_date:today(),note:'Profit paid'});if(error)return alert(error.message);toast('Saved');views.investors()}
 // Dukan ka khata (sirf malik): apne mobiles ka munafa + investor mobiles se dukan ka hissa + cash/asal khareed ka farq. Munafa jaise jaise qist aaye.
 function shopAccount(list){const sh={};(list||[]).forEach(x=>sh[x.id]=+x.share);const ym=today().slice(0,7);
- const o={all:0,month:0,own:0,fromInv:0,ownStockN:0,ownStock:0};
+ const o={all:0,month:0,own:0,fromInv:0,ownStockN:0,ownStock:0,staff:{}};
  const add=(v,d,inv)=>{o.all+=v;if((d||'').startsWith(ym))o.month+=v;if(inv)o.fromInv+=v;else o.own+=v};
  db.plans.forEach(p=>{const tot=+p.total||0,cost=+p.cost||0;if(!(tot>0&&cost>0))return;const inv=p.invId;const cash=+p.cashPrice||cost;
-  const share=inv?(p.invShare!=null?+p.invShare:(sh[inv]!=null?sh[inv]:50)):0;const f=((tot-cost)-(inv?(tot-cash)*share/100:0))/tot;
-  if(+p.advance)add(+p.advance*f,p.date,inv);(p.payments||[]).forEach(x=>add((+x.amount||0)*f,x.date,inv))});
+  const share=inv?(p.invShare!=null?+p.invShare:(sh[inv]!=null?sh[inv]:50)):0;const base=Math.min(+p.invBase||tot,tot);
+  const sf=p.commStaff?(tot-base)*(+p.commPct||0)/100/tot:0;const f=((tot-cost)-(inv?(base-cash)*share/100:0))/tot-sf;
+  const rc=(a,d)=>{add(a*f,d,inv);if(sf){const k=p.commStaff.n||p.commStaff.u;o.staff[k]=(o.staff[k]||0)+a*sf}};if(+p.advance)rc(+p.advance,p.date);(p.payments||[]).forEach(x=>rc(+x.amount||0,x.date))});
  db.sales.forEach(s=>{const k=(+s.total+(+s.discount||0))>0?(+s.total)/(+s.total+(+s.discount||0)):1;(s.items||[]).forEach(c=>{const q=+c.qty||1,amt=(+c.price||0)*q*k,real=amt-(+c.cost||0)*q;
   let v=real;if(c.invId){const m=db.mobiles.find(z=>z.id===c.mobId);const base=(m&&+m.price)||+c.cost||0;const share=sh[c.invId]!=null?sh[c.invId]:50;v=real-(amt-base*q)*share/100}add(v,s.date,c.invId)})});
  db.mobiles.forEach(m=>{if(m.status==='stock'&&!m.inv){o.ownStockN++;o.ownStock+=+m.cost||0}});return o}
@@ -1196,7 +1197,8 @@ views.investors=async()=>{
   ${st('In market',rs(T('in_market')))}${st('Profit made',rs(T('inv_profit')+T('earned_manual')))}${st('Profit paid',rs(T('profit_paid')))}${st('Profit to pay',rs(T('profit_due')),'#dc2626')}</div></div>
   <div class="card" style="background:#fff7ed"><h2>🏪 Shop account</h2><p class="muted">Only you see this. Counted as instalments come in.</p><div class="stats">${st('Shop profit (so far)',rs(S.all),'#166534')}${st('This month',rs(S.month))}
   ${st('From own mobiles',rs(S.own))}${st('From investor mobiles',rs(S.fromInv))}${st('Own mobiles in stock',rs(S.ownStock)+' · '+S.ownStockN)}</div>
-  <p class="muted">"From investor mobiles" = shop's share of profit + difference between cash price and real buying price.</p></div>
+  <p class="muted">"From investor mobiles" = shop's share of profit + difference between cash price and real buying price.</p>
+  ${Object.keys(S.staff).length?`<h3>Staff commission (so far)</h3>${Object.entries(S.staff).map(([k,v])=>`<div class="item"><span>🧑‍💼 ${esc(k)}</span><b>${rs(v)}</b></div>`).join('')}`:''}</div>
   <h3 style="margin:14px 4px 6px">Investors (${L.length})</h3>${L.map(invBox).join('')||'<div class="card"><p class="muted">No investors yet</p></div>'}`;
 };
 async function invAdd(){const n=val('iv_n');if(!n)return alert('Enter investor name');const a=num('iv_a');
@@ -1613,7 +1615,19 @@ async function invRefresh(){if(!isOwner()||HUB.demo||!CL.sb||!shopId()||!navigat
 function accNos(cid){return db.plans.filter(p=>p.customerId===cid&&p.accNo).map(p=>p.accNo).join(' ')}
 function nextAccNo(prefix){let n=0;const re=new RegExp('^'+prefix+'-(\\d+)$');db.plans.forEach(p=>{const m=re.exec(p.accNo||'');if(m)n=Math.max(n,+m[1])});return prefix+'-'+String(n+1).padStart(4,'0')}
 function invStamp(p,m){const iv=m&&m.inv;if(iv&&iv.id){p.invId=iv.id;p.invCode=iv.code;const c=invCache().find(x=>x.id===iv.id);if(c&&c.share!=null)p.invShare=c.share}
- const a=($('q_acc')?val('q_acc'):'').toUpperCase();if(a)p.accNo=a}
+ const a=($('q_acc')?val('q_acc'):'').toUpperCase();if(a)p.accNo=a;
+ const cap=+db.settings.invCap||0,cash=+p.cashPrice||0;if(cap>0&&cash>0&&(+p.percent||0)>cap){p.invBase=Math.round(cash*(1+cap/100));
+  const st=isStaff()&&HUB.ctx?{u:HUB.ctx.username||'',n:whoName()}:($('q_comm')&&val('q_comm')?JSON.parse(val('q_comm')):null);if(st){p.commStaff=st;p.commPct=db.settings.staffExtraPct==null?100:+db.settings.staffExtraPct}}}
+// Hadd se upar ka munafa (Irum 16 Dec): Settings > invCap (jaise 25%). Hadd tak investor/dukan, upar wala staff (commission) ya dukan.
+let STAFF_LIST=null;async function staffListLoad(){if(STAFF_LIST)return STAFF_LIST;try{const{members}=await invHubFn({action:'list_staff'});STAFF_LIST=(members||[]).filter(m=>m.role==='staff'&&m.is_active).map(m=>({u:m.username,n:m.full_name||m.username}))}catch(e){STAFF_LIST=[]}return STAFF_LIST}
+const _qistViewComm=views.qist;views.qist=()=>{_qistViewComm();if(!isOwner()||HUB.demo||!(+db.settings.invCap>0))return;const r=$('q_cash')&&$('q_cash').closest('.row');if(!r||$('q_comm'))return;
+ const d=document.createElement('div');d.innerHTML=`<label>Staff (commission) — who brought this customer?</label><select id="q_comm"><option value="">No staff (profit above ${+db.settings.invCap}% goes to shop)</option></select>`;r.before(d);
+ staffListLoad().then(l=>{const e=$('q_comm');if(e)l.forEach(x=>e.insertAdjacentHTML('beforeend',`<option value='${esc(JSON.stringify(x))}'>${esc(x.n)}</option>`))})};
+const _settingsInv=views.settings;views.settings=()=>{_settingsInv();if(!isOwner()||!$('main'))return;const S=db.settings;
+ $('main').insertAdjacentHTML('afterbegin',`<div class="card"><h2>🤝 Investor profit limit</h2><p class="muted">Example 25: customer at 20% or 25% → whole profit shared investor/shop. Customer at 30% → profit up to 25% shared, the extra 5% goes to the staff who sold (commission) or to the shop. Leave 0 for no limit.</p>
+ <div class="row"><div><label>Investor profit limit %</label><input id="ic_cap" type="number" min="0" value="${+S.invCap||0}"></div><div><label>Extra profit to staff %</label><input id="ic_sp" type="number" min="0" max="100" value="${S.staffExtraPct==null?100:+S.staffExtraPct}"></div></div>
+ <button class="btn" onclick="invCapSave()">Save</button></div>`)};
+async function invCapSave(){const c=num('ic_cap'),sp=$('ic_sp').value===''?100:num('ic_sp');if(c<0||sp<0||sp>100)return alert('Check the numbers');db.settings.invCap=c;db.settings.staffExtraPct=sp;save();await cloudSaveShop();toast('Saved')}
 // Account/code no. ab haath se (client, Irum 10 Dec): auto wala band. Mobile investor ka ho to us ka code misaal ke taur par dikhta hai.
 const _qistViewAcc=views.qist;views.qist=()=>{_qistViewAcc();const r=$('q_cash')&&$('q_cash').closest('.row');if(!r||$('q_acc'))return;
  const d=document.createElement('div');d.innerHTML=`<label>Account / code no. (write yourself)</label><input id="q_acc" autocapitalize="characters" placeholder="e.g. INV01-0005 or SHOP-0001">`;r.before(d)};

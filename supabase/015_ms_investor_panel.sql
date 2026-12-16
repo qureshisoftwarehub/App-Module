@@ -3,6 +3,7 @@
 -- Mobile KHAREEDTE waqt investor chuna jata hai (ms_products.data.inv = {id, code}).
 -- Qist account par investor (ms_plans.data.invId, invShare, accNo jaise INV01-0001 / SHOP-0001).
 -- Investor ke liye khareed = mobile ki CASH qeemat (Irum 11 Dec; asal khareed se farq sirf dukan ka, investor ko nazar na aaye).
+-- Hadd (Irum 16 Dec): plan data.invBase = cash x (1 + hadd%); us se upar ka munafa investor ka nahi (staff/dukan).
 -- Munafa (Irum 15 Dec, wapas): jaise jaise qist aaye; har aamad x (kul - cash qeemat) / kul x hissa%. Cash sale par foran.
 -- Cash sale: ms_sales.items[].invId, munafa usi din.
 
@@ -55,7 +56,8 @@ begin
   plans as (
     select pl.id, pl.data->>'accNo' acc, pl.data->>'mobileId' mob, pl.item_name, pl.total_price tot, pl.advance,
       coalesce(pl.data->>'date', pl.created_at::date::text)::date d, coalesce(nullif((pl.data->>'cashPrice')::numeric, 0), c.cost, 0) cost,
-      coalesce((pl.data->>'invShare')::numeric, i.profit_share) share
+      coalesce((pl.data->>'invShare')::numeric, i.profit_share) share,
+      least(coalesce((pl.data->>'invBase')::numeric, pl.total_price), pl.total_price) base
     from public.ms_plans pl left join public.ms_costs c on c.ref_type = 'plan' and c.ref_id = pl.id
     where pl.business_id = b and pl.status <> 'cancelled' and pl.data->>'invId' = p_inv::text),
   rec as ( -- har aamad: advance + wasooliyan
@@ -66,9 +68,9 @@ begin
     select pl.*, coalesce(sum(rec.amt), 0) got,
       coalesce(sum(rec.amt) filter (where rec.d >= t_month), 0) got_m,
       coalesce(sum(rec.amt) filter (where rec.d = t_today), 0) got_t
-    from plans pl left join rec on rec.plan_id = pl.id group by pl.id, pl.acc, pl.mob, pl.item_name, pl.tot, pl.advance, pl.d, pl.cost, pl.share),
+    from plans pl left join rec on rec.plan_id = pl.id group by pl.id, pl.acc, pl.mob, pl.item_name, pl.tot, pl.advance, pl.d, pl.cost, pl.share, pl.base),
   pcalc as (
-    select *, case when tot > 0 then (tot - cost) / tot else 0 end rr,
+    select *, case when tot > 0 then (base - cost) / tot else 0 end rr,
       case when tot > 0 then least(got * cost / tot, cost) else 0 end back
     from precv),
   sales as (
@@ -114,7 +116,8 @@ begin
     with
     plans as (
       select pl.id, pl.data->>'accNo' acc, pl.data->>'mobileId' mob, pl.total_price tot, pl.advance, coalesce(nullif((pl.data->>'cashPrice')::numeric, 0), c.cost, 0) cost,
-        coalesce((pl.data->>'invShare')::numeric, i.profit_share) share
+        coalesce((pl.data->>'invShare')::numeric, i.profit_share) share,
+        least(coalesce((pl.data->>'invBase')::numeric, pl.total_price), pl.total_price) base
       from public.ms_plans pl left join public.ms_costs c on c.ref_type = 'plan' and c.ref_id = pl.id
       where pl.business_id = b and pl.status <> 'cancelled' and pl.data->>'invId' = p_inv::text),
     pg as (select plans.*, plans.advance + coalesce((select sum(amount) from public.ms_payments y where y.plan_id = plans.id and not y.cancelled), 0) got from plans)
@@ -123,7 +126,7 @@ begin
         case when p.status = 'in_stock' then 'stock' when pg.id is not null then 'qist'
              when exists (select 1 from public.ms_sales s, jsonb_array_elements(s.items) it where s.business_id = b and not s.cancelled and it->>'mobId' = p.id::text) then 'cash' else 'sold' end st,
         pg.acc, round(pg.tot) tot, round(pg.got) got,
-        case when pg.tot > 0 then round(pg.got * (pg.tot - pg.cost) / pg.tot * pg.share / 100)
+        case when pg.tot > 0 then round(pg.got * (pg.base - pg.cost) / pg.tot * pg.share / 100)
              when cs.amt is not null then round((cs.amt - cs.cost) * i.profit_share / 100) end my_profit
       from public.ms_products p left join public.ms_costs c on c.ref_type = 'product' and c.ref_id = p.id
       left join pg on pg.mob = p.id::text

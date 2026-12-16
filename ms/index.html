@@ -186,6 +186,44 @@ body .pt-c:nth-child(2){animation-delay:.07s}body .pt-c:nth-child(3){animation-d
 body .pt-ic{background:var(--t2g);border-radius:16px;box-shadow:0 8px 18px rgba(168,85,247,.35)}body .pt-ic svg{stroke:#fff}
 body .pt-c button,body .pt-f .go{background:var(--t2ink);border-radius:14px}
 body .pt-f .lnk{color:var(--t2a)}body .pt-foot{color:#6b7280;opacity:1}
+/* ===== Theme 2+ (Irum 16 Dec): saare boxes rangeen 3D (VIP look) ===== */
+main .stats .statbtn:nth-child(n),main .stats .statbtn.light:nth-child(n){color:#fff!important;border:0!important;border-radius:22px;position:relative;overflow:hidden;transform:perspective(600px) rotateX(5deg);transform-origin:bottom;transition:transform .2s;box-shadow:0 14px 26px -8px var(--sh,#7c3aed88),inset 0 1px 0 #ffffff55!important}
+main .stats .statbtn:nth-child(n):active{transform:perspective(600px) rotateX(0) scale(.97)}
+main .stats .statbtn:nth-child(n):before{content:"";position:absolute;inset:0 0 auto 0;width:auto;height:55%;background:linear-gradient(180deg,#ffffff33,#ffffff00)!important;border-radius:22px 22px 60% 60%/22px 22px 30px 30px;pointer-events:none}
+main .stats .statbtn:after{content:"";position:absolute;width:110px;height:110px;border-radius:50%;right:-36px;bottom:-46px;background:#ffffff1f;pointer-events:none}
+main .stats .statbtn>*{position:relative;z-index:1}
+main .stats .statbtn span,main .stats .statbtn small,main .stats .statbtn .sub{color:#ffffffd9!important;font-weight:600}
+main .stats .statbtn b{color:#fff!important;text-shadow:0 2px 8px #0000002e}
+main .stats .statbtn i{color:#fff!important;opacity:.9;font-weight:700}
+main .stats .statbtn:nth-child(6n+1){background:linear-gradient(135deg,#059669,#10b981 55%,#6ee7b7)!important;--sh:#05966999}
+main .stats .statbtn:nth-child(6n+2){background:linear-gradient(135deg,#ea580c,#f59e0b 60%,#fcd34d)!important;--sh:#ea580c99}
+main .stats .statbtn:nth-child(6n+3){background:linear-gradient(135deg,#4f46e5,#7c3aed 60%,#a78bfa)!important;--sh:#4f46e599}
+main .stats .statbtn:nth-child(6n+4){background:linear-gradient(135deg,#e11d48,#ec4899 60%,#f9a8d4)!important;--sh:#e11d4899}
+main .stats .statbtn:nth-child(6n+5){background:linear-gradient(135deg,#0284c7,#06b6d4 60%,#67e8f9)!important;--sh:#0284c799}
+main .stats .statbtn:nth-child(6n+6){background:linear-gradient(135deg,#7e22ce,#c026d3 60%,#f0abfc)!important;--sh:#7e22ce99}
+main .stats .statbtn.light:nth-child(6n+1){background:linear-gradient(135deg,#7c3aed,#a855f7 60%,#e879f9)!important;--sh:#7c3aed99}
+main .stats .statbtn.light:nth-child(6n+2){background:linear-gradient(135deg,#0284c7,#06b6d4 60%,#67e8f9)!important;--sh:#0284c799}
+main .stats .statbtn.light:nth-child(6n+3){background:linear-gradient(135deg,#059669,#10b981 55%,#6ee7b7)!important;--sh:#05966999}
+main .stats .statbtn.light:nth-child(6n+4){background:linear-gradient(135deg,#db2777,#f43f5e 60%,#fda4af)!important;--sh:#db277799}
+main .stats .statbtn.light:nth-child(6n+5){background:linear-gradient(135deg,#ea580c,#f59e0b 60%,#fcd34d)!important;--sh:#ea580c99}
+main .stats .statbtn.light:nth-child(6n+6){background:linear-gradient(135deg,#4f46e5,#6366f1 60%,#93c5fd)!important;--sh:#4f46e599}
+/* More / + menu ke tiles */
+.sheet .tiles{gap:12px}
+.sheet .tile{color:#fff!important;border-radius:22px;position:relative;overflow:hidden;padding:18px 6px 14px;font-weight:700;text-shadow:0 1px 4px #0003;transform:perspective(500px) rotateX(6deg);box-shadow:0 12px 22px -8px var(--sh,#7c3aed99),inset 0 1px 0 #ffffff55;background:linear-gradient(135deg,#4f46e5,#7c3aed 60%,#a78bfa);--sh:#4f46e599}
+.sheet .tile:before{content:"";position:absolute;inset:0 0 auto 0;height:50%;background:linear-gradient(180deg,#ffffff38,#ffffff00);pointer-events:none}
+.sheet .tile span{width:50px;height:50px;border-radius:16px;background:#ffffff2e;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 1px 0 #ffffff66,0 6px 12px #0000001f;backdrop-filter:blur(4px)}
+.sheet .tile:active{transform:scale(.95)}
+.sheet .tile:nth-child(6n+2){background:linear-gradient(135deg,#059669,#10b981 55%,#6ee7b7);--sh:#05966999}
+.sheet .tile:nth-child(6n+3){background:linear-gradient(135deg,#ea580c,#f59e0b 60%,#fcd34d);--sh:#ea580c99}
+.sheet .tile:nth-child(6n+4){background:linear-gradient(135deg,#e11d48,#ec4899 60%,#f9a8d4);--sh:#e11d4899}
+.sheet .tile:nth-child(6n+5){background:linear-gradient(135deg,#0284c7,#06b6d4 60%,#67e8f9);--sh:#0284c799}
+.sheet .tile:nth-child(6n+6){background:linear-gradient(135deg,#7e22ce,#c026d3 60%,#f0abfc);--sh:#7e22ce99}
+/* Calculator */
+#cc_out{background:linear-gradient(135deg,#4f46e5,#a855f7 55%,#ec4899)!important;color:#fff;border-radius:22px;line-height:1.9;box-shadow:0 14px 28px -8px #7c3aed99}
+#cc_out b{color:#fff}
+/* baaqi safed cards par halka rangeen kinara */
+main .card{background:linear-gradient(#fff,#fff) padding-box,linear-gradient(135deg,#c7d2fe,#f5d0fe,#fbcfe8) border-box;border:1.5px solid transparent}
+main .card:has(>.stats){background:transparent;border:0}
 @media (prefers-reduced-motion:reduce){main>*,body .pt-c,body .pt-f{animation:none}.hello{transform:none}}
 </style>
 </head>

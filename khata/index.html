@@ -740,6 +740,7 @@ function waOpen(phone,msg){let ph=(phone||'').replace(/\D/g,'');if(ph.startsWith
 
 /* ================= COMMITTEE ================= */
 function cActive(c,m){const end=addM(c.start,c.members-1);return m>=c.start&&m<=end}
+function comPaidTag(c,m){const t=D.tx.find(x=>x.id===(c.paid||{})[m]),pi=(c.pinfo||{})[m];if(!t)return'';const ic={cash:'💵',jazz:'📱',easy:'📱',bank:'🏦',other:'➕'}[(pi||{}).way]||'';return `<br><small>${+t.date.slice(8,10)} ${MN[+t.date.slice(5,7)-1]} ${ic}</small>`}
 function cMonthNo(c,m){let[y1,m1]=c.start.split('-').map(Number),[y2,m2]=m.split('-').map(Number);return (y2-y1)*12+(m2-m1)+1}
 function vCommittee(v){
   const nowM=ym(new Date());
@@ -754,8 +755,8 @@ function vCommittee(v){
         <div class="stat s-out"><small>Ada ki (${paidN}/${c.members})</small><b>${rs(paidN*c.amount)}</b></div>
         <div class="stat s-in"><small>Meri baari: ${mLabel(myM)}</small><b>${c.received?'Mil gayi ✓':'Baqi'}</b></div>
       </div>
-      <div class="hint">${mNo<1?'Abhi shuru nahi hui':mNo>c.members?'Committee mukammal ho gayi':'Abhi mahina '+mNo+' / '+c.members+' chal raha hai'} · Mahine pe tap = qist ada ✓</div>
-      <div class="months">${months.map(m=>`<button class="${(c.paid||{})[m]?'on':''} ${m===myM?'me':''}" onclick="toggleComPay('${c.id}','${m}')">${MN[+m.split('-')[1]-1]} ${m.slice(2,4)}${(c.paid||{})[m]?' ✓':''}</button>`).join('')}</div>
+      <div class="hint">${mNo<1?'Abhi shuru nahi hui':mNo>c.members?'Committee mukammal ho gayi':'Abhi mahina '+mNo+' / '+c.members+' chal raha hai'} · Mahine pe tap = qist ada (tareekh, cash / JazzCash / Easypaisa / bank)</div>
+      <div class="months">${months.map(m=>`<button class="${(c.paid||{})[m]?'on':''} ${m===myM?'me':''}" onclick="toggleComPay('${c.id}','${m}')">${MN[+m.split('-')[1]-1]} ${m.slice(2,4)}${(c.paid||{})[m]?' ✓'+comPaidTag(c,m):''}</button>`).join('')}</div>
       <button class="btn full ${c.received?'light':'g'}" onclick="toggleComRecv('${c.id}')">${c.received?'↩ "Mil gayi" wapis lein':'🎉 Committee mil gayi ('+rs(totalPay)+')'}</button>
     </div>`}).join('')+'<div class="hint" style="text-align:center">Peeli line wala mahina = aap ki baari</div>':`<div class="card empty">Koi committee nahi.<br>Neeche <b>+</b> daba kar committee add karein.</div>`;
 }
@@ -776,11 +777,36 @@ function committeeForm(id){
     save();closeM();toast('Save ho gaya ✓');render()};
   if(id)$('cDel').onclick=()=>{{const _u=snapU();D.committees=D.committees.filter(x=>x.id!==id);save();closeM();render();offerUndo(_u)}};
 }
-function toggleComPay(id,m){const c=D.committees.find(x=>x.id===id);c.paid=c.paid||{};
-  if(c.paid[m]){if(!confirm(mLabel(m)+' ki qist "ada nahi" karein? Kharche ki entry bhi hat jayegi.'))return;
-    D.tx=D.tx.filter(t=>t.id!==c.paid[m]);delete c.paid[m]}
-  else{const t={id:uid(),ts:Date.now(),type:'out',cat:'Committee Qist',amount:c.amount,acc:c.acc??'cash',date:m===ym(new Date())?today():m+'-01',note:c.name+' qist'};D.tx.push(t);c.paid[m]=t.id;toast('Qist ada ✓ (kharche mein likh di)')}
-  save();render()}
+const PAYW={cash:'💵 Cash (haath mein)',jazz:'📱 JazzCash',easy:'📱 Easypaisa',bank:'🏦 Bank account',other:'➕ Koi aur'};
+function toggleComPay(id,m){const c=D.committees.find(x=>x.id===id);c.paid=c.paid||{};c.pinfo=c.pinfo||{};
+  const done=!!c.paid[m],t=done?D.tx.find(x=>x.id===c.paid[m]):null,pi=c.pinfo[m]||{};
+  const def={date:t?t.date:(m===ym(new Date())?today():m+'-01'),amount:t?t.amount:c.amount,way:pi.way||c.lastWay||'cash',to:pi.to??(c.lastTo||''),num:pi.num??(c.lastNum||''),bank:pi.bank??(c.lastBank||''),acc:t?t.acc:(c.acc??'cash'),note:pi.note||''};
+  sheet(`<h2>${esc(c.name)}: ${mLabel(m)} ki qist<button class="x" onclick="closeM()">✕</button></h2>
+  ${done?'<div class="hint" style="color:var(--green)">✓ Ye qist ada ho chuki. Tafseel badal sakte hain.</div>':''}
+  <div class="grid2"><div><label>Kis tareekh ko di</label><input id="qpD" type="date" value="${def.date}"></div>
+  <div><label>Raqam (Rs)</label><input id="qpA" type="number" inputmode="decimal" value="${def.amount}"></div></div>
+  <label>Kaise di</label><div class="chips" id="qpW">${Object.entries(PAYW).map(([k,l])=>`<button type="button" class="chip ${def.way===k?'on':''}" data-w="${k}">${l}</button>`).join('')}</div>
+  <label>Kis ko di (naam)</label><input id="qpT" value="${esc(def.to)}" placeholder="Maslan: Baji Shazia">
+  <div id="qpBankBox"><label>Bank ka naam</label><input id="qpB" value="${esc(def.bank)}" placeholder="Maslan: HBL, ABL, Meezan" list="qpBL"><datalist id="qpBL">${['HBL','ABL','UBL','MCB','Meezan','Bank Alfalah','Allied Bank','Bank Islami','Faysal Bank','Askari','JS Bank','Standard Chartered','National Bank'].map(b=>`<option value="${b}">`).join('')}</datalist></div>
+  <div id="qpNumBox"><label id="qpNL">Number</label><input id="qpN" value="${esc(def.num)}" placeholder="Mobile / account number (zaroori nahi)"></div>
+  <label>Mere kis account se gayi</label><select id="qpAc">${accOpts(def.acc,'— koi nahi —')}</select>
+  <label>Note (zaroori nahi)</label><input id="qpNo" value="${esc(def.note)}" placeholder="Maslan: TID 12345">
+  <button class="btn full g" id="qpSave">${done?'Save karein':'✓ Qist ada'}</button>
+  ${done?`<button class="btn full light" style="color:var(--red)" id="qpUndo">↩ Qist "ada nahi" karein</button>`:''}`);
+  let way=def.way;const upd=()=>{document.querySelectorAll('#qpW .chip').forEach(b=>b.classList.toggle('on',b.dataset.w===way));
+    $('qpBankBox').style.display=way==='bank'||way==='other'?'block':'none';$('qpNumBox').style.display=way==='cash'?'none':'block';
+    $('qpNL').textContent=way==='bank'?'Account number / IBAN':way==='other'?'Number':(PAYW[way].slice(3)+' number')};
+  document.querySelectorAll('#qpW .chip').forEach(b=>b.onclick=()=>{way=b.dataset.w;upd()});upd();
+  $('qpSave').onclick=()=>{const amt=+$('qpA').value;if(!amt)return toast('Raqam likhein');
+    const info={way,to:$('qpT').value.trim(),num:way==='cash'?'':$('qpN').value.trim(),bank:(way==='bank'||way==='other')?$('qpB').value.trim():'',note:$('qpNo').value.trim()};
+    const how=PAYW[way].slice(3)+(info.bank?' '+info.bank:'')+(info.num?' '+info.num:'');
+    const note=c.name+' qist ('+mLabel(m)+')'+(info.to?' → '+info.to:'')+' · '+how+(info.note?' · '+info.note:'');
+    const o={type:'out',cat:'Committee Qist',amount:amt,acc:$('qpAc').value,date:$('qpD').value||today(),note};
+    if(t)Object.assign(t,o);else{const nt={id:uid(),ts:Date.now(),...o};D.tx.push(nt);c.paid[m]=nt.id}
+    c.pinfo[m]=info;c.lastWay=way;c.lastTo=info.to;c.lastNum=info.num;c.lastBank=info.bank;
+    save();closeM();toast(done?'Save ✓':'Qist ada ✓ (kharche mein likh di)');render()};
+  if(done)$('qpUndo').onclick=()=>{if(!confirm(mLabel(m)+' ki qist "ada nahi" karein? Kharche ki entry bhi hat jayegi.'))return;
+    D.tx=D.tx.filter(x=>x.id!==c.paid[m]);delete c.paid[m];delete c.pinfo[m];save();closeM();render()}}
 function toggleComRecv(id){const c=D.committees.find(x=>x.id===id);
   if(c.received){if(!confirm('"Mil gayi" wapis lein? Aamdani entry bhi hat jayegi.'))return;D.tx=D.tx.filter(t=>t.id!==c.recvTx);c.received=false;c.recvTx=null}
   else{const t={id:uid(),ts:Date.now(),type:'in',cat:'Committee Mili',amount:c.amount*c.members,acc:c.acc??'cash',date:today(),note:c.name};D.tx.push(t);c.received=true;c.recvTx=t.id;toast('Mubarak ho! Aamdani mein likh di ✓')}

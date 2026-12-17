@@ -1256,9 +1256,23 @@ function invBox(x){const r=(l,v,c)=>`<div><span class="muted">${l}</span><br><b$
  return`<div class="card" style="border:1px solid #e2e8f0;cursor:pointer${x.active?'':';opacity:.55'}" onclick="invDetail('${x.id}')"><div style="display:flex;justify-content:space-between;align-items:center"><div><span class="tag">${esc(x.code)}</span> <b>${esc(x.name)}</b>${x.active?'':' <span class="tag late">Closed</span>'}</div><span class="muted">share ${+x.share}% ›</span></div>
  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:8px;font-size:14px">${r('Invested',rs(x.invested))}${r('Used ('+x.bought_n+' mobiles)',rs(x.bought))}${r('Balance with shop',rs(x.wallet),x.wallet<0?'#dc2626':'#166534')}
  ${r('In market',rs(x.in_market))}${r('Profit made',rs(x.inv_profit+(+x.earned_manual||0)))}${r('Profit paid',rs(x.profit_paid))}</div>
+ <div class="muted" style="font-size:12px;background:#f8fafc;border-radius:8px;padding:6px 8px;margin-top:6px">Balance = ${rs(x.invested)} invested − ${rs(x.bought)} used + ${rs(x.back)} returned = <b>${rs(x.wallet)}</b><br>In market = ${rs(x.bought)} used − ${rs(x.back)} returned = <b>${rs(x.in_market)}</b><br>Profit to pay = ${rs(x.inv_profit+(+x.earned_manual||0))} made − ${rs(x.profit_paid)} paid = <b>${rs(x.profit_due)}</b></div>
  <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px"><div><span class="muted">Profit to pay</span> <b style="color:#dc2626">${rs(x.profit_due)}</b></div>${x.profit_due>0?`<button class="btn sm" onclick="event.stopPropagation();invPayProfit('${x.id}',${Math.round(x.profit_due)})">Pay profit</button>`:''}</div></div>`}
 async function invPayProfit(id,due){const v=prompt('Profit paid to investor (Rs):',due);if(v===null)return;const a=parseFloat(v)||0;if(!(a>0))return alert('Enter amount');
  const{error}=await CL.sb.from('ms_investor_tx').insert({business_id:shopId(),investor_id:id,type:'profit_paid',amount:a,tx_date:today(),note:'Profit paid'});if(error)return alert(error.message);toast('Saved');views.investors()}
+// Har investor qist account ka hisaab (Irum 17 Dec): kaise bana, chhote dabbon mein
+function invHowTable(L){const sh={};(L||[]).forEach(x=>sh[x.id]={s:+x.share,c:x.code});const R=n=>rs(Math.round(n));
+ const rows=db.plans.filter(p=>p.invId&&+p.total>0).map(p=>{const tot=+p.total,cost=+p.cost||0,cash=+p.cashPrice||cost,base=Math.min(+p.invBase||tot,tot);
+  const share=p.invShare!=null?+p.invShare:((sh[p.invId]||{}).s??50);const got=(+p.advance||0)+(p.payments||[]).reduce((a,x)=>a+(+x.amount||0),0);
+  const pr=got*(base-cash)/tot,inv=pr*share/100,shop=pr-inv,stf=p.commStaff?got*(tot-base)*(+p.commPct||0)/100/tot:0,extra=got*(tot-base)/tot-stf,diff=got*(cash-cost)/tot;const c=cust(p.customerId);
+  const b=(l,v,c2)=>`<div style="background:#f8fafc;border-radius:8px;padding:6px 8px"><span class="muted" style="font-size:12px">${l}</span><br><b${c2?` style="color:${c2}"`:''}>${v}</b></div>`;
+  return`<div class="card" style="border:1px solid #e2e8f0;margin-top:8px"><b>${esc(p.accNo||((sh[p.invId]||{}).c||'')+' account')}</b> · ${esc(c?c.name:'')}<br><span class="muted">${esc(p.item||'')}</span>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px;font-size:14px">
+  ${b('Real buying price',R(cost))}${b('Cash price (investor)',R(cash))}${b('Qist total ('+(+p.months||0)+' months)',R(tot))}${b('Received so far',R(got))}
+  ${b('Profit in received = '+R(got)+' × ('+R(base)+' − '+R(cash)+') ÷ '+R(tot),R(pr))}${b('Investor '+share+'% of that',R(inv),'#166534')}
+  ${b('Shop '+(100-share)+'% of that',R(shop))}${b('Cash price difference = '+R(got)+' × ('+R(cash)+' − '+R(cost)+') ÷ '+R(tot),R(diff))}
+  ${base<tot?b('Above limit → staff '+(p.commStaff?esc(p.commStaff.n||p.commStaff.u):'(none)'),R(stf))+b('Above limit → shop',R(extra)):b('Months limit','not set on this account')}</div></div>`}).join('');
+ return rows?`<h3>How it is calculated (each investor qist account)</h3>${rows}`:''}
 // Dukan ka khata (sirf malik): apne mobiles ka munafa + investor mobiles se dukan ka hissa + cash/asal khareed ka farq. Munafa jaise jaise qist aaye.
 function shopAccount(list){const sh={};(list||[]).forEach(x=>sh[x.id]=+x.share);const ym=today().slice(0,7);
  const o={all:0,month:0,own:0,fromInv:0,diff:0,ownStockN:0,ownStock:0,staff:{}};
@@ -1290,7 +1304,8 @@ views.investors=async()=>{
   <div class="card" style="background:#fff7ed"><h2>🏪 Shop account</h2><p class="muted">Only you see this. Counted as instalments come in.</p><div class="stats">${st('Shop profit (so far)',rs(S.all),'#166534')}${st('This month',rs(S.month))}
   ${st('From own mobiles',rs(S.own))}${st('Shop share (investor mobiles)',rs(S.fromInv))}${st('Cash price difference',rs(S.diff))}${st('Own mobiles in stock',rs(S.ownStock)+' · '+S.ownStockN)}</div>
   <p class="muted">Cash price difference = cash price given to investor − real buying price (e.g. 1,03,000 − 1,01,000 = 2,000). Staff commission is separate below.</p>
-  ${Object.keys(S.staff).length?`<h3>Staff commission (so far)</h3>${Object.entries(S.staff).map(([k,v])=>`<div class="item"><span>🧑‍💼 ${esc(k)}</span><b>${rs(v)}</b></div>`).join('')}`:''}</div>
+  <h3>Staff commission (so far)</h3>${Object.keys(S.staff).length?'':'<p class="muted">None yet. Commission comes only when a qist account is above the months limit (Settings) and a staff is chosen.</p>'}${invHowTable(L)}
+  ${Object.keys(S.staff).length?`${Object.entries(S.staff).map(([k,v])=>`<div class="item"><span>🧑‍💼 ${esc(k)}</span><b>${rs(v)}</b></div>`).join('')}`:''}</div>
   <h3 style="margin:14px 4px 6px">Investors (${L.length})</h3>${L.map(invBox).join('')||'<div class="card"><p class="muted">No investors yet</p></div>'}`;
 };
 async function invAdd(){const n=val('iv_n');if(!n)return alert('Enter investor name');const a=num('iv_a');
@@ -1745,7 +1760,7 @@ const _settingsInv=views.settings;views.settings=()=>{_settingsInv();if(!isOwner
  <div class="row">${CAP_T.map(t=>`<div><label>${t} months %</label><input id="ic_c${t}" type="number" min="0" value="${+((S.invCaps||{})[t])||0}"></div>`).join('')}</div>
  <div class="row"><div><label>Other months (default) %</label><input id="ic_cap" type="number" min="0" value="${+S.invCap||0}"></div><div><label>Extra profit to staff %</label><input id="ic_sp" type="number" min="0" max="100" value="${S.staffExtraPct==null?100:+S.staffExtraPct}"></div></div>
  <button class="btn" onclick="invCapSave()">Save</button></div>`)};
-async function invCapSave(){const c=num('ic_cap'),sp=$('ic_sp').value===''?100:num('ic_sp');if(c<0||sp<0||sp>100)return alert('Check the numbers');db.settings.invCap=c;db.settings.staffExtraPct=sp;db.settings.invCaps={};CAP_T.forEach(t=>{const v=num('ic_c'+t);if(v>0)db.settings.invCaps[t]=v});save();await cloudSaveShop();toast('Saved')}
+async function invCapSave(){const c=num('ic_cap'),sp=$('ic_sp').value===''?100:num('ic_sp');if(c<0||sp<0||sp>100)return alert('Check the numbers');db.settings.invCap=c;db.settings.staffExtraPct=sp;db.settings.invCaps={};CAP_T.forEach(t=>{const v=num('ic_c'+t);if(v>0)db.settings.invCaps[t]=v});const old=db.plans.filter(p=>p.invId&&!p.invBase&&+p.cashPrice>0&&remaining(p)>0&&(+p.percent||0)>invCapFor(+p.months||0)&&invCapFor(+p.months||0)>0);if(old.length&&confirm('Apply this limit to '+old.length+' old investor qist account(s) too? (Extra profit above the limit will go to the shop.)'))old.forEach(p=>{p.invBase=Math.round(+p.cashPrice*(1+invCapFor(+p.months||0)/100))});save();await cloudSaveShop();toast('Saved')}
 // Account/code no. ab haath se (client, Irum 10 Dec): auto wala band. Mobile investor ka ho to us ka code misaal ke taur par dikhta hai.
 const _qistViewAcc=views.qist;views.qist=()=>{_qistViewAcc();const r=$('q_cash')&&$('q_cash').closest('.row');if(!r||$('q_acc'))return;
  const d=document.createElement('div');d.innerHTML=`<label>Account / code no. (write yourself)</label><input id="q_acc" autocapitalize="characters" placeholder="e.g. INV01-0005 or SHOP-0001">`;r.before(d)};

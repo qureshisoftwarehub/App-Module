@@ -1276,7 +1276,7 @@ function invHowTable(L){const sh={};(L||[]).forEach(x=>sh[x.id]={s:+x.share,c:x.
 // Dukan ka khata (sirf malik): apne mobiles ka munafa + investor mobiles se dukan ka hissa + cash/asal khareed ka farq. Munafa jaise jaise qist aaye.
 function shopAccount(list){const sh={};(list||[]).forEach(x=>sh[x.id]=+x.share);const ym=today().slice(0,7);
  const o={all:0,month:0,own:0,fromInv:0,diff:0,ownStockN:0,ownStock:0,staff:{}};
- const add=(v,d,inv,df)=>{df=df||0;o.all+=v;if((d||'').startsWith(ym))o.month+=v;if(inv){o.fromInv+=v-df;o.diff+=df}else o.own+=v};
+ const add=(v,d,inv,df)=>{df=df||0;o.all+=v-df;if((d||'').startsWith(ym))o.month+=v-df;if(inv){o.fromInv+=v-df;o.diff+=df}else o.own+=v};
  db.plans.forEach(p=>{const tot=+p.total||0,cost=+p.cost||0;if(!(tot>0&&cost>0))return;const inv=p.invId;const cash=+p.cashPrice||cost;
   const share=inv?(p.invShare!=null?+p.invShare:(sh[inv]!=null?sh[inv]:50)):0;const base=Math.min(+p.invBase||tot,tot);
   const sf=p.commStaff?(tot-base)*(+p.commPct||0)/100/tot:0;const f=((tot-cost)-(inv?(base-cash)*share/100:0))/tot-sf;
@@ -1302,9 +1302,9 @@ views.investors=async()=>{
  $('iv_list').innerHTML=`<div class="card" style="background:#eef2ff"><h2>📊 All investors</h2><div class="stats">${st('Total invested',rs(T('invested')))}${st('Used for mobiles',rs(T('bought')))}${st('Balance with shop',rs(T('wallet')),'#166534')}
   ${st('In market',rs(T('in_market')))}${st('Profit made',rs(T('inv_profit')+T('earned_manual')))}${st('Profit paid',rs(T('profit_paid')))}${st('Profit to pay',rs(T('profit_due')),'#dc2626')}</div></div>
   <div class="card" style="background:#fff7ed"><h2>🏪 Shop account</h2><p class="muted">Only you see this. Counted as instalments come in.</p><div class="stats">${st('Shop profit (so far)',rs(S.all),'#166534')}${st('This month',rs(S.month))}
-  ${st('From own mobiles',rs(S.own))}${st('Shop share (investor mobiles)',rs(S.fromInv))}${st('Cash price difference',rs(S.diff))}${st('Own mobiles in stock',rs(S.ownStock)+' · '+S.ownStockN)}</div>
-  <p class="muted">Cash price difference = cash price given to investor − real buying price (e.g. 1,03,000 − 1,01,000 = 2,000). Staff commission is separate below.</p>
-  <h3>Staff commission (so far)</h3>${Object.keys(S.staff).length?'':'<p class="muted">None yet. Commission comes only when a qist account is above the months limit (Settings) and a staff is chosen.</p>'}${invHowTable(L)}
+  ${st('From own mobiles',rs(S.own))}${st('Shop share (investor mobiles)',rs(S.fromInv))}${st('Own mobiles in stock',rs(S.ownStock)+' · '+S.ownStockN)}</div>
+  </div><div class="card" style="background:#f0fdf4"><h2>💵 Cash price difference account</h2><p class="muted">Kept separate. Cash price given to investor − real buying price (e.g. 60,000 − 58,000 = 2,000), counted as instalments come in.</p><div class="stats">${st('Difference so far',rs(S.diff),'#166534')}</div></div><div class="card" style="background:#eff6ff"><h2>🧑‍💼 Staff commission account</h2>
+  ${Object.keys(S.staff).length?'':'<p class="muted">None yet. Commission comes only when a qist account is above the months limit (Settings) and a staff is chosen.</p>'}${invHowTable(L)}
   ${Object.keys(S.staff).length?`${Object.entries(S.staff).map(([k,v])=>`<div class="item"><span>🧑‍💼 ${esc(k)}</span><b>${rs(v)}</b></div>`).join('')}`:''}</div>
   <h3 style="margin:14px 4px 6px">Investors (${L.length})</h3>${L.map(invBox).join('')||'<div class="card"><p class="muted">No investors yet</p></div>'}`;
 };
@@ -1752,9 +1752,9 @@ const CAP_T=[3,6,9,12];function invCapFor(mon){const c=db.settings.invCaps||{};f
 function invCapOn(){const c=db.settings.invCaps||{};return +db.settings.invCap>0||CAP_T.some(t=>+c[t]>0)}
 // Hadd se upar ka munafa (Irum 16 Dec): Settings > invCap (jaise 25%). Hadd tak investor/dukan, upar wala staff (commission) ya dukan.
 let STAFF_LIST=null;async function staffListLoad(){if(STAFF_LIST)return STAFF_LIST;try{const{members}=await invHubFn({action:'list_staff'});STAFF_LIST=(members||[]).filter(m=>m.role==='staff'&&m.is_active).map(m=>({u:m.username,n:m.full_name||m.username}))}catch(e){STAFF_LIST=[]}return STAFF_LIST}
-const _qistViewComm=views.qist;views.qist=()=>{_qistViewComm();if(!isOwner()||HUB.demo||!invCapOn())return;const r=$('q_cash')&&$('q_cash').closest('.row');if(!r||$('q_comm'))return;
+const _qistViewComm=views.qist;views.qist=()=>{_qistViewComm();if(!isOwner()||HUB.demo)return;const r=$('q_cash')&&$('q_cash').closest('.row');if(!r||$('q_comm'))return;
  const d=document.createElement('div');d.innerHTML=`<label>Staff (commission) — who brought this customer?</label><select id="q_comm"><option value="">No staff (profit above the limit goes to shop)</option></select>`;r.before(d);
- staffListLoad().then(l=>{const e=$('q_comm');if(e)l.forEach(x=>e.insertAdjacentHTML('beforeend',`<option value='${esc(JSON.stringify(x))}'>${esc(x.n)}</option>`))})};
+ staffListLoad().then(l=>{const e=$('q_comm');if(e&&!l.length)e.insertAdjacentHTML('beforeend','<option disabled>No staff logins yet (add staff first)</option>');if(e)l.forEach(x=>e.insertAdjacentHTML('beforeend',`<option value='${esc(JSON.stringify(x))}'>${esc(x.n)}</option>`))})};
 const _settingsInv=views.settings;views.settings=()=>{_settingsInv();if(!isOwner()||!$('main'))return;const S=db.settings;
  $('main').insertAdjacentHTML('afterbegin',`<div class="card"><h2>🤝 Investor profit limit (by months)</h2><p class="muted">Profit up to the limit is shared investor/shop. Profit above the limit goes to the staff who sold (commission), or to the shop if no staff. Example 6 months, limit 25%: customer at 30% → 25% shared, extra 5% to staff. Leave 0 for no limit.</p>
  <div class="row">${CAP_T.map(t=>`<div><label>${t} months %</label><input id="ic_c${t}" type="number" min="0" value="${+((S.invCaps||{})[t])||0}"></div>`).join('')}</div>

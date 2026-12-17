@@ -120,12 +120,18 @@ begin
         least(coalesce((pl.data->>'invBase')::numeric, pl.total_price), pl.total_price) base
       from public.ms_plans pl left join public.ms_costs c on c.ref_type = 'plan' and c.ref_id = pl.id
       where pl.business_id = b and pl.status <> 'cancelled' and pl.data->>'invId' = p_inv::text),
-    pg as (select plans.*, plans.advance + coalesce((select sum(amount) from public.ms_payments y where y.plan_id = plans.id and not y.cancelled), 0) got from plans)
+    pg as (select plans.*, plans.advance + coalesce((select sum(amount) from public.ms_payments y where y.plan_id = plans.id and not y.cancelled), 0) got,
+      (select count(*) from jsonb_array_elements(coalesce(pl2.data->'schedule', '[]'::jsonb)) e where coalesce((e->>'paid')::numeric, 0) >= coalesce((e->>'amount')::numeric, 0)) q_paid,
+      (select count(*) from jsonb_array_elements(coalesce(pl2.data->'schedule', '[]'::jsonb)) e) q_total,
+      (coalesce((select is_defaulter from public.ms_customers cu where cu.id = pl2.customer_id), false)
+        or exists (select 1 from jsonb_array_elements(coalesce(pl2.data->'schedule', '[]'::jsonb)) e
+                   where (e->>'due')::date < t_today and coalesce((e->>'paid')::numeric, 0) < coalesce((e->>'amount')::numeric, 0))) late
+      from plans join public.ms_plans pl2 on pl2.id = plans.id)
     select coalesce(jsonb_agg(x order by x.added desc), '[]'::jsonb) into mob from (
       select p.name, p.imei, coalesce(p.data->>'added', p.created_at::date::text) added, coalesce(nullif(pg.cost, 0), nullif(p.sale_price, 0), c.cost, 0) cost,
         case when p.status = 'in_stock' then 'stock' when pg.id is not null then 'qist'
              when exists (select 1 from public.ms_sales s, jsonb_array_elements(s.items) it where s.business_id = b and not s.cancelled and it->>'mobId' = p.id::text) then 'cash' else 'sold' end st,
-        pg.acc, round(pg.tot) tot, round(pg.got) got,
+        pg.acc, round(pg.tot) tot, round(pg.got) got, pg.q_paid, pg.q_total, pg.q_total - pg.q_paid q_left, coalesce(pg.late, false) late,
         case when pg.tot > 0 then round(pg.got * (pg.base - pg.cost) / pg.tot * pg.share / 100)
              when cs.amt is not null then round((cs.amt - cs.cost) * i.profit_share / 100) end my_profit
       from public.ms_products p left join public.ms_costs c on c.ref_type = 'product' and c.ref_id = p.id

@@ -369,6 +369,7 @@ views.home=()=>{
    if(!featOff('investors')&&cloudOn()&&!HUB.demo){const L=(typeof invCache==='function'?invCache():[])||[];B.push(bx('inv','🤝 Investors',L.length+' investor','Baqi: '+rs(L.reduce((a,x)=>a+(+x.wallet||0),0))));const S=typeof shopAccount==='function'?shopAccount(L):{all:0,diff:0,staff:{}},stt=Object.values(S.staff||{}).reduce((a,v)=>a+v,0);B.push(bx('shopacc','🏪 Shop ka munafa',rs(S.all),'Is mahine: '+rs(S.month||0)),bx('shopacc','💵 Cash price farq',rs(S.diff)),bx('shopacc','🧑‍💼 Staff commission',rs(stt),Object.keys(S.staff||{}).length+' staff'))}
    B.push(bx('maal','📦 Dukaan ka maal',rs(stockValue().cost),db.mobiles.filter(m=>m.status==='stock').length+' mobile'),bx('low','⚠️ Stock kam',h.low.length+(h.low.length===1?' cheez':' cheezein')));
    if(!featOff('dealers'))B.push(bx('dealer','🚚 Dealers ko dena',rs(dealerTotal())));
+   if(!featOff('udhaar')&&typeof shopKs==='function'&&shopKs().length)B.push(bx('udhaar','🏪 Shopkeepers owe',rs(udTotal()),udLateN()+' late'));
    html+=`<h3 class="hsh">👑 Malik ka hisaab</h3><div class="card"><div class="stats">${even(B)}</div></div>`}
   $('main').innerHTML=html;
 };
@@ -433,7 +434,7 @@ views.sale=()=>{
 };
 function saleAdd(r){
   if(r.a){const a=r.a;const ex=cart.find(c=>c.accId===a.id);if(ex){if(ex.qty+1>a.qty)return alert('Stock mein sirf '+a.qty+' hain');ex.qty++}else cart.push({accId:a.id,name:a.name,qty:1,price:a.price,cost:a.cost||0,max:a.qty})}
-  if(r.m){const m=r.m;if(cart.some(c=>c.mobId===m.id))return toast('Pehle se bill mein hai');cart.push({mobId:m.id,name:m.model+' ('+m.imei+')',qty:1,price:m.price,cost:m.cost||0,max:1})}
+  if(r.m){const m=r.m;if(cart.some(c=>c.mobId===m.id))return toast('Pehle se bill mein hai');cart.push({mobId:m.id,name:m.model+(m.used?' [Used]':'')+' ('+m.imei+')',qty:1,price:m.price,cost:m.cost||0,max:1})}
   $('cs_s').value='';$('cs_l').innerHTML='';renderCart();
 }
 function cartQty(i,d){const c=cart[i];const n=c.qty+d;if(n<1)return;if(c.max&&n>c.max)return alert('Stock mein sirf '+c.max+' hain');c.qty=n;renderCart()}
@@ -576,9 +577,9 @@ views.stock=()=>{
   <p class="muted" id="m_info"></p>
   <label>Model (RAM/storage/colour ke saath)</label><input id="m_m" value="${esc(mf.m)}" placeholder="Jaise: Tecno Spark 10 8/128 Black">
   <label>IMEI — scan karein</label><div class="scanrow"><input id="m_i" inputmode="numeric" oninput="tacLookup()" onkeydown="if(event.key==='Enter')addMob()"><button class="btn sec" onclick="scan(v=>{$('m_i').value=v;tacLookup()},true)">📷 Scan</button></div>
-  <div class="row"><div><label>Khareed qeemat</label><input id="m_c" type="number" value="${mf.c||''}"></div><div><label>Cash qeemat</label><input id="m_p" type="number" value="${mf.p||''}"></div></div>${dealerFields('m',mf.dl,mf.pm)}
+  <div class="row"><div><label>Khareed qeemat</label><input id="m_c" type="number" value="${mf.c||''}"></div><div><label>Cash qeemat</label><input id="m_p" type="number" value="${mf.p||''}"></div></div>${dealerFields('m',mf.dl,mf.pm)}${usedFields()}
   <button class="btn" onclick="addMob()">Add</button> <button class="btn sec" onclick="mf={};views.stock()">Form saaf</button>
-  <p class="muted">Ek hi model ke kai mobile: Add ke baad sirf agla IMEI scan karte jayein.</p></div>`:''}<div class="card"><h2>Mobiles (stock mein)</h2>${db.mobiles.filter(m=>m.status==='stock').map(m=>`<div class="item"><div><b>${esc(m.model)}</b> <span class="tag">${esc(m.inv?m.inv.code:'SHOP')}</span><br><span class="muted">IMEI ${esc(m.imei)} · ${rs(m.price)}${o?' · khareed '+rs(m.cost):''}</span></div>${o?`<div><button class="btn sec sm" onclick="editMob('${m.id}')">Edit</button><button class="btn red sm" onclick="delMob('${m.id}')">x</button></div>`:''}</div>`).join('')||'<p class="muted">Khali</p>'}
+  <p class="muted">Ek hi model ke kai mobile: Add ke baad sirf agla IMEI scan karte jayein.</p></div>`:''}<div class="card"><h2>Mobiles (stock mein)</h2>${db.mobiles.filter(m=>m.status==='stock').map(m=>`<div class="item"><div><b>${esc(m.model)}</b> <span class="tag">${esc(m.inv?m.inv.code:'SHOP')}</span>${m.used?` <span class="tag" style="cursor:pointer" onclick="usedInfo('${m.id}')">♻️ Used ›</span>`:''}<br><span class="muted">IMEI ${esc(m.imei)} · ${rs(m.price)}${o?' · khareed '+rs(m.cost):''}</span></div>${o?`<div><button class="btn sec sm" onclick="editMob('${m.id}')">Edit</button><button class="btn red sm" onclick="delMob('${m.id}')">x</button></div>`:''}</div>`).join('')||'<p class="muted">Khali</p>'}
   <h3>Bik chuke</h3>${db.mobiles.filter(m=>m.status==='sold').slice(-20).reverse().map(m=>`<div class="item muted">${esc(m.model)} · ${esc(m.imei)} → ${esc(m.soldTo)}</div>`).join('')||'<p class="muted">Koi nahi</p>'}</div>`:`${o?`<div class="card"><h2>Accessory add karein</h2><label>Naam</label><input id="a_n" placeholder="Jaise: Type-C charger"><div class="row"><div><label>Tadaad</label><input id="a_q" type="number"></div><div><label>Khareed qeemat</label><input id="a_c" type="number"></div><div><label>Bechne ki qeemat</label><input id="a_p" type="number"></div></div>${dealerFields('a',af.dl,af.pm)}<button class="btn" onclick="addAcc()">Add</button></div>
   `:''}<div class="card"><h2>Accessories</h2>${db.accessories.map(a=>`<div class="item"><div><b>${esc(a.name)}</b><br><span class="muted">${rs(a.price)}${o?' · khareed '+rs(a.cost):''}</span></div><div><span class="tag ${a.qty<=3?'late':''}">${a.qty}</span>${o?` <button class="btn sec sm" onclick="editAcc('${a.id}')">+/-</button><button class="btn sec sm" onclick="editAccFull('${a.id}')">Edit</button><button class="btn red sm" onclick="delAcc('${a.id}')">x</button>`:''}</div></div>`).join('')||'<p class="muted">Khali</p>'}</div>
   `}`;
@@ -1668,6 +1669,59 @@ function featApply(){const pats=[];for(const k in FEAT_PAT)if(featOff(k))pats.pu
 
 // 10 Dec hifazat: isi phone par doosri tab/window mein ID badli to ye purani tab apna purana data online na bheje
 window.addEventListener('storage',e=>{if(e.key===WHO_KEY_HUB){CL.sb=null;try{location.reload()}catch(_){}}});
+// ===== Irum 18 Dec: Shopkeepers ko udhaar (dealers table mein kind:'shop'; tx 'buy' = maal diya, 'pay' = payment li) =====
+FEAT_PAT.udhaar=["'udhaar'","homeOpen('udhaar')"];FEAT_TAB.udhaar=['udhaar'];
+const isShopK=d=>!!d&&d.kind==='shop';
+function shopKs(){return db.dealers.filter(isShopK)}
+function udTotal(){return shopKs().reduce((a,d)=>a+dealerBal(d.id),0)}
+function udDue(id){const tx=db.dealerTx.filter(t=>t.dealerId===id);let paid=tx.filter(t=>t.type==='pay').reduce((a,t)=>a+(+t.amount||0),0);
+ for(const t of tx.filter(t=>t.type==='buy').sort((a,b)=>(a.date||'').localeCompare(b.date||''))){if(paid>=t.amount){paid-=t.amount;continue}return t.due||t.date}return null}
+function udLateN(){return shopKs().filter(d=>dealerBal(d.id)>0&&(udDue(d.id)||'9')<today()).length}
+function udDueDate(n){const x=new Date(today()+'T12:00:00');x.setDate(x.getDate()+n);return x.toISOString().slice(0,10)}
+// Suppliers wali jagah shopkeepers nazar na aayein
+function suppOnly(fn){return function(){const all=db.dealers;db.dealers=all.filter(d=>!isShopK(d));try{return fn.apply(this,arguments)}finally{db.dealers=all}}}
+dealerTotal=suppOnly(dealerTotal);dealerFields=suppOnly(dealerFields);views.dealers=suppOnly(views.dealers);
+{const _ho=homeOpen;homeOpen=function(k){if(k==='udhaar'){closeM();return go('udhaar')}if(k==='dealer')return suppOnly(_ho).apply(this,arguments);return _ho.apply(this,arguments)}}
+views.udhaar=()=>{const t=today(),L=shopKs().map(d=>({d,b:dealerBal(d.id),due:udDue(d.id)})).sort((a,b)=>b.b-a.b);
+ $('main').innerHTML=`<div class="card"><h2>🏪 Shopkeepers (udhaar)</h2><p class="muted">Shopkeepers who take mobiles now and pay later. In Cash Sale choose "Udhaar" and it is written here by itself.</p>
+ <div class="stats"><div class="stat"><span>Total to receive</span><b>${rs(udTotal())}</b></div><div class="stat"><span>Late</span><b style="color:#dc2626">${udLateN()}</b></div></div>
+ ${L.map(x=>`<div class="item" onclick="udDetail('${x.d.id}')" style="cursor:pointer"><div><b>${esc(x.d.name)}</b><br><span class="muted">${esc(x.d.phone||'')}${x.b>0&&x.due?' · pay by '+fmtD(x.due):''}</span></div><div style="text-align:right"><b>${rs(x.b)}</b>${x.b>0&&x.due&&x.due<t?'<br><span class="tag late">Late</span>':''}</div></div>`).join('')||'<p class="muted">None yet</p>'}</div>
+ <div class="card"><h2>➕ New shopkeeper</h2><div class="row"><div><label>Name / shop</label><input id="uk_n" placeholder="e.g. Ali Mobile (Hall Road)"></div><div><label>Phone</label><input id="uk_p" inputmode="tel"></div></div><button class="btn" onclick="udAdd()">Add</button></div>`};
+function udAdd(){if(!val('uk_n'))return alert('Enter name');db.dealers.push({id:uid(),name:val('uk_n'),phone:val('uk_p'),kind:'shop'});save();toast('Added');views.udhaar()}
+function udDetail(id){const d=db.dealers.find(x=>x.id===id);if(!d)return;const tx=db.dealerTx.filter(t=>t.dealerId===id).slice().reverse(),b=dealerBal(id),due=udDue(id);
+ $('sheet').innerHTML=`<h2>🏪 ${esc(d.name)}</h2><p class="muted">${esc(d.phone||'')}</p>
+ <div class="stats"><div class="stat"><span>Balance to receive</span><b style="color:${b>0?'#dc2626':'#166534'}">${rs(b)}</b></div><div class="stat"><span>Pay by</span><b>${b>0&&due?fmtD(due):'-'}</b></div></div>
+ <label>Amount</label><input id="ut_a" type="number"><label>Note</label><input id="ut_n" placeholder="e.g. cash, JazzCash">
+ <button class="btn" onclick="udTx('${id}','pay')">💵 Payment received</button><button class="btn sec" onclick="udTx('${id}','buy')">📦 Goods given on udhaar</button>
+ <h3>Ledger</h3>${tx.map(t=>`<div class="item"><div><b>${t.type==='buy'?'📦 Goods given':'💵 Payment received'}</b> · ${fmtD(t.date)}<br><span class="muted">${esc(t.note||'')}${t.type==='buy'&&t.due?' · pay by '+fmtD(t.due):''}</span></div><div><b>${rs(t.amount)}</b>${isOwner()&&!t.saleId?` <button class="btn red sm" onclick="udDel('${id}','${t.id}')">x</button>`:''}</div></div>`).join('')||'<p class="muted">None yet</p>'}
+ ${b>0&&d.phone?`<button class="btn wa" onclick="udRemind('${id}')">WhatsApp reminder</button>`:''}${d.phone?`<a class="btn sec" href="tel:${esc(d.phone)}">Call</a>`:''}<button class="btn sec full" onclick="closeM();render()">Close</button>`;$('modal').classList.add('show')}
+function udTx(id,type){const a=num('ut_a');if(!(a>0))return alert('Enter amount');const t={id:uid(),dealerId:id,date:today(),type,amount:a,note:val('ut_n')||(type==='pay'?'Payment':'Goods on udhaar'),by:whoName()};if(type==='buy')t.due=udDueDate(7);db.dealerTx.push(t);save();toast('Saved');udDetail(id)}
+function udDel(id,tid){if(!confirm('Delete this entry?'))return;db.dealerTx=db.dealerTx.filter(t=>t.id!==tid);save();udDetail(id)}
+function udRemind(id){const d=db.dealers.find(x=>x.id===id),b=dealerBal(id),due=udDue(id);const msg=`Assalam o Alaikum ${d.name}, ${db.settings.shop||''} ki taraf se yaad-dihani: aap ke zimme ${rs(b)} baqi hain${due?' (tareekh '+fmtD(due)+')':''}. Shukriya.`;window.open('https://wa.me/'+waNum(d.phone)+'?text='+encodeURIComponent(msg),'_blank')}
+// Cash Sale: Cash ya Udhaar
+{const _rc=renderCart;renderCart=function(){_rc.apply(this,arguments);if(featOff('udhaar')||!cart.length)return;const btn=document.querySelector('#cartbox button[onclick="finishSale()"]');if(!btn)return;const u=window._ud||{};
+ btn.insertAdjacentHTML('beforebegin',`<div style="background:#fff7ed;border-radius:12px;padding:10px;margin:10px 0"><label>Cash or udhaar?</label><select id="c_ud" onchange="udPick(this.value)"><option value="">💵 Cash (paid now)</option>${shopKs().map(d=>`<option value="${d.id}" ${u.id===d.id?'selected':''}>🏪 Udhaar: ${esc(d.name)}</option>`).join('')}<option value="+">➕ New shopkeeper (udhaar)</option></select>
+ ${u.id?`<label>Pay back by</label><div class="row"><button class="btn ${u.days===7?'':'sec'} sm" onclick="udDays(7)">1 week</button><button class="btn ${u.days===30?'':'sec'} sm" onclick="udDays(30)">1 month</button><input id="c_udd" type="date" value="${u.due||''}" onchange="window._ud.due=this.value;window._ud.days=0"></div>`:''}</div>`)}}
+function udPick(v){if(v==='+'){const n=prompt('Shopkeeper name / shop');if(!n){renderCart();return}const ph=prompt('Phone (optional)')||'';const d={id:uid(),name:n,phone:ph,kind:'shop'};db.dealers.push(d);save();v=d.id}
+ window._ud=v?{id:v,days:7,due:udDueDate(7)}:{};renderCart()}
+function udDays(n){window._ud.days=n;window._ud.due=udDueDate(n);renderCart()}
+{const _ss=saleSave;saleSave=function(){const s=window._pendSale,u=window._ud||{};_ss.apply(this,arguments);
+ if(s&&u.id&&db.sales.includes(s)){const d=db.dealers.find(x=>x.id===u.id);s.udhaar={id:u.id,name:d?d.name:'',due:u.due};if(d&&!s.cname)s.cname=d.name;
+  db.dealerTx.push({id:uid(),dealerId:u.id,date:s.date,type:'buy',amount:s.total,note:(s.items||[]).map(i=>i.name).join(', '),due:u.due||udDueDate(7),saleId:s.id,by:whoName()});window._ud={};save();toast('Written in '+(d?d.name:'')+' udhaar khata')}}}
+{const _sd=saleDelete;saleDelete=function(id){const n=db.sales.length;_sd.apply(this,arguments);if(db.sales.length<n){db.dealerTx=db.dealerTx.filter(t=>t.saleId!==id);save()}}}
+{const _sm=sideMenu;sideMenu=function(){_sm.apply(this,arguments);if(featOff('udhaar'))return;const a=document.querySelector('#sheet .mlist a');if(a)a.insertAdjacentHTML('beforebegin',`<button class="mitem ${tab==='udhaar'?'on':''}" onclick="sheetGo('udhaar')"><span>🏪</span>Shopkeepers (udhaar)</button>`)}}
+{const _mm=moreMenu;moreMenu=function(){_mm.apply(this,arguments);if(featOff('udhaar'))return;const t=document.querySelector('#sheet .tiles');if(t)t.insertAdjacentHTML('afterbegin',`<button class="tile" onclick="sheetGo('udhaar')"><span>🏪</span>Udhaar</button>`)}}
+// ===== Irum 18 Dec: Used mobile (bechne wale ka record) =====
+function usedFields(){return`<label>Condition</label><select id="m_u" onchange="$('m_ub').style.display=this.value?'block':'none'"><option value="">New (box pack)</option><option value="used">♻️ Used (bought from a person)</option></select>
+ <div id="m_ub" style="display:none;background:#f8fafc;border-radius:12px;padding:10px"><div class="row"><div><label>Seller name</label><input id="m_sn"></div><div><label>Seller phone</label><input id="m_sp" inputmode="tel"></div></div>
+ <div class="row"><div><label>Seller CNIC</label><input id="m_sc" inputmode="numeric" placeholder="35202-1234567-1"></div><div><label>PTA</label><select id="m_pta"><option value="PTA approved">PTA approved</option><option value="Non-PTA">Non-PTA</option></select></div></div>
+ <label>Condition note</label><input id="m_cn" placeholder="e.g. 9/10, screen scratch, no box">
+ <label class="phslot" style="display:flex;max-width:160px;margin-top:8px"><img id="m_ph_cnic" alt=""><span>📷 Seller CNIC photo</span><input type="file" accept="image/*" capture="environment" style="display:none" onchange="pendingPhotos.m=pendingPhotos.m||{};pickPhoto('m','cnic',this)"></label></div>`}
+{const _am=addMob;addMob=function(){const used=$('m_u')&&val('m_u')==='used';let U=null;
+ if(used){U={name:val('m_sn'),phone:val('m_sp'),cnic:val('m_sc'),pta:val('m_pta'),note:val('m_cn'),date:today()};if(!U.name||!U.cnic)return alert('Used mobile: enter seller name and CNIC')}
+ const n=db.mobiles.length;_am.apply(this,arguments);if(U&&db.mobiles.length>n){const m=db.mobiles[db.mobiles.length-1];m.used=U;save();commitPhotos('m',m.id).catch(()=>{});views.stock()}}}
+async function usedInfo(id){const m=db.mobiles.find(x=>x.id===id);if(!m||!m.used)return;const u=m.used;let img='';try{img=await photoGet(id+'_cnic')||''}catch(e){}
+ $('sheet').innerHTML=`<h2>♻️ ${esc(m.model)}</h2><p class="muted">IMEI ${esc(m.imei)}</p><div class="item"><span>Seller</span><b>${esc(u.name)}</b></div><div class="item"><span>Phone</span><b>${esc(u.phone||'-')}</b></div><div class="item"><span>CNIC</span><b>${esc(u.cnic)}</b></div><div class="item"><span>PTA</span><b>${esc(u.pta||'')}</b></div><div class="item"><span>Condition</span><b>${esc(u.note||'-')}</b></div><div class="item"><span>Bought on</span><b>${fmtD(u.date)}</b></div>${img?`<img src="${img}" style="width:100%;border-radius:12px;margin-top:8px">`:''}<button class="btn sec full" onclick="closeM()">Close</button>`;$('modal').classList.add('show')}
 // Irum 16 Dec: Qist Calculator (default 35%, badal sakte hain)
 // Irum 17 Dec (client): sirf 3/6/9/12 mahine, % andar fix aur chhupa
 const CALC_R={3:15,6:30,9:40,12:45};let calcM=6;

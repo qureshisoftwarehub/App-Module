@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#5A1520">
+<title>Menu</title>
+<link rel="icon" href="app-icon-192.png">
+<!-- Table QR Menu (Restaurant Management System, hissa 5, 20 Dec 2026). Bina login: ?r=<token>&t=<table> (RPC restaurant_public_menu).
+     Demo: ?demo=1 (isi phone ka namoona data). Sirf menu dikhata hai; order waiter ko. -->
+<style>
+*{box-sizing:border-box}html,body{margin:0}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#FBF6EE;color:#2b1a1c;padding-bottom:70px}
+.hd{background:linear-gradient(135deg,#7A1F2B,#5A1520);color:#fff;padding:18px 16px 16px;padding-top:calc(18px + env(safe-area-inset-top));text-align:center}
+.lg{width:72px;height:72px;border-radius:50%;background:#D4A24C;margin:0 auto 8px;display:flex;align-items:center;justify-content:center;overflow:hidden;border:3px solid #D4A24C;font-size:32px;font-weight:800;color:#5A1520}
+.lg img{width:100%;height:100%;object-fit:cover;background:#fff}
+.hd h1{margin:0;font-size:22px;color:#D4A24C}.hd p{margin:4px 0 0;font-size:13px;opacity:.85}
+.tb{display:inline-block;margin-top:10px;background:#D4A24C;color:#5A1520;font-weight:800;border-radius:20px;padding:5px 16px;font-size:15px}
+.wrap{max-width:900px;margin:0 auto;padding:12px}
+.grp{display:flex;gap:8px;margin-bottom:10px}.grp button{flex:1;border:2px solid #D4A24C;background:#fff;color:#5A1520;border-radius:12px;padding:10px;font-weight:700;font-size:15px}
+.grp button.on{background:#7A1F2B;border-color:#7A1F2B;color:#fff}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px;position:sticky;top:0;background:#FBF6EE;z-index:5;scrollbar-width:none}
+.chips button{flex:none;border:1.5px solid #F3E3C3;background:#fff;border-radius:20px;padding:8px 14px;font-weight:600;color:#5A1520;font-size:14px;white-space:nowrap}
+.chips button.on{background:#7A1F2B;color:#fff;border-color:#7A1F2B}
+h2{font-size:17px;color:#7A1F2B;margin:16px 2px 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.it{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 1px 6px rgba(90,21,32,.08);display:flex;flex-direction:column}
+.ph{aspect-ratio:1/1;background:#F3E3C3;display:flex;align-items:center;justify-content:center;font-size:54px;position:relative}
+.ph img{width:100%;height:100%;object-fit:cover}
+.dl{position:absolute;top:8px;left:8px;background:#D4A24C;color:#5A1520;font-size:11px;font-weight:800;border-radius:8px;padding:2px 8px}
+.in{padding:10px 10px 12px}.in b{display:block;font-size:14.5px}.in .p{color:#7A1F2B;font-weight:800;font-size:15px;margin-top:3px}
+.in small{display:block;color:#8a7470;font-size:12px;margin-top:3px;line-height:1.35}
+.ft{position:fixed;bottom:0;left:0;right:0;background:#fff;box-shadow:0 -2px 10px rgba(90,21,32,.1);padding:10px 14px calc(10px + env(safe-area-inset-bottom));text-align:center;font-size:13.5px;color:#5A1520;font-weight:600}
+.ft small{display:block;color:#8a7470;font-weight:400;font-size:11px;margin-top:2px}
+.msg{text-align:center;padding:80px 20px;color:#8a7470}
+.tax{text-align:center;font-size:12px;color:#8a7470;margin:14px 0}
+</style>
+</head>
+<body>
+<div id="app"><div class="msg">Loading menu...</div></div>
+<script src="../supabase.min.js"></script>
+<script>
+'use strict';
+const q = new URLSearchParams(location.search), TBL = q.get('t') || '', esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const num = v => { const n = Number(v); return isFinite(n) ? n : 0; }, money = n => 'Rs ' + Math.round(num(n)).toLocaleString('en-PK');
+let M = null, GRP = 'rs', CAT = '_all';
+async function load() {
+  if (q.get('demo')) {
+    for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith('qsh_restaurant_data_demo_')) { const d = JSON.parse(localStorage.getItem(k)); return { setting: d.setting, categories: Object.values(d.category || {}), items: Object.values(d.item || {}).filter(x => !x.off), deals: Object.values(d.deal || {}) }; } }
+    return null;
+  }
+  const tok = q.get('r'); if (!tok) return null;
+  const r = await fetch('../config.json', { cache: 'no-store' }); const cfg = await r.json(); const c = cfg.core;
+  const sb = window.supabase.createClient(c.url, c.key, { auth: { persistSession: false } });
+  const { data, error } = await sb.rpc('restaurant_public_menu', { p_token: tok }); if (error) throw error; return data;
+}
+const grpOn = () => { const s = M.setting || {}; const ff = s.ffOn !== false, rs = s.rsOn !== false; return ff && rs ? GRP : rs ? 'rs' : ff ? 'ff' : ''; };
+const inG = x => { const g = grpOn(); return !g || !x.group || x.group === 'all' || x.group === g; };
+function draw() {
+  const s = M.setting || {}, both = s.ffOn !== false && s.rsOn !== false;
+  const cats = M.categories.filter(inG).sort((a, b) => num(a.sort) - num(b.sort)), cid = new Set(cats.map(c => c.id)), deals = M.deals.filter(inG);
+  const pic = x => x.photo ? `<img src="${esc(x.photo)}" alt="" loading="lazy">` : esc(x.emoji || '🍽️');
+  const card = (x, d) => { const sz = x.sizes && x.sizes.length; return `<div class="it"><div class="ph">${pic(x)}${d ? '<span class="dl">DEAL</span>' : ''}</div><div class="in"><b>${esc(x.name)}</b><div class="p">${sz ? x.sizes.map(z => esc(z.n) + ' ' + money(z.p)).join(' · ') : money(x.price)}</div>${d && x.desc ? `<small>${esc(x.desc)}</small>` : ''}${x.addons && x.addons.length ? `<small>+ ${x.addons.map(a => esc(a.n) + ' ' + money(a.p)).join(', ')}</small>` : ''}</div></div>`; };
+  let body = '';
+  if (CAT === '_all' || CAT === '_deal') { if (deals.length) body += `<h2>🎁 Deals</h2><div class="grid">${deals.map(d => card(d, 1)).join('')}</div>`; }
+  if (CAT !== '_deal') cats.filter(c => CAT === '_all' || c.id === CAT).forEach(c => { const its = M.items.filter(i => i.catId === c.id).sort((a, b) => String(a.name).localeCompare(b.name)); if (its.length) body += `<h2>${esc(c.emoji || '')} ${esc(c.name)}</h2><div class="grid">${its.map(i => card(i)).join('')}</div>`; });
+  document.title = (s.name || 'Restaurant') + ' · Menu';
+  document.getElementById('app').innerHTML = `<div class="hd"><div class="lg">${s.logo ? `<img src="${esc(s.logo)}" alt="">` : esc((s.name || 'R').trim().charAt(0).toUpperCase())}</div><h1>${esc(s.name || 'Restaurant')}</h1>${s.address ? `<p>${esc(s.address)}</p>` : ''}${TBL ? `<div class="tb">🍽️ Table ${esc(TBL)}</div>` : ''}</div>
+  <div class="wrap">${both ? `<div class="grp"><button data-g="rs" class="${GRP === 'rs' ? 'on' : ''}">🍲 Restaurant</button><button data-g="ff" class="${GRP === 'ff' ? 'on' : ''}">🍔 Fast Food</button></div>` : ''}
+  <div class="chips"><button data-c="_all" class="${CAT === '_all' ? 'on' : ''}">All</button>${deals.length ? `<button data-c="_deal" class="${CAT === '_deal' ? 'on' : ''}">🎁 Deals</button>` : ''}${cats.filter(c => M.items.some(i => i.catId === c.id)).map(c => `<button data-c="${esc(c.id)}" class="${CAT === c.id ? 'on' : ''}">${esc(c.emoji || '')} ${esc(c.name)}</button>`).join('')}</div>
+  ${body || '<div class="msg">—</div>'}
+  ${s.gstOn || s.svcOn ? `<div class="tax">${s.gstOn ? 'GST ' + num(s.gstRate) + '% ' : ''}${s.gstOn && s.svcOn ? '+ ' : ''}${s.svcOn ? 'Service charge ' + num(s.svcRate) + '% (Dine-In)' : ''} will be added to the bill.</div>` : ''}</div>
+  <div class="ft">🙋 Please give your order to the waiter · Order waiter ko dein${s.phone ? ' · 📞 ' + esc(s.phone) : ''}<small>Qureshi Software Hub</small></div>`;
+  document.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { GRP = b.dataset.g; CAT = '_all'; draw(); });
+  document.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { CAT = b.dataset.c; draw(); scrollTo(0, document.querySelector('.wrap').offsetTop); });
+}
+load().then(d => { if (!d) { document.getElementById('app').innerHTML = '<div class="msg">🍽️<br>Menu not found. Please ask the waiter.</div>'; return; } M = d; M.categories = M.categories || []; M.items = M.items || []; M.deals = M.deals || []; draw(); })
+  .catch(() => { document.getElementById('app').innerHTML = '<div class="msg">🍽️<br>Please check your internet and scan again.</div>'; });
+</script>
+</body>
+</html>

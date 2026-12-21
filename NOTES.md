@@ -124,7 +124,13 @@ jw Jewellers · ms Mobile Shop & Installment ("Mobile Shop Module") · kh My Acc
 - Table: (business_id, kind, id) PK; kind category/item/deal/rtable/customer/order/payment/setting; data jsonb (tasveer chhoti jpeg dataURL data ke andar); deleted. SQL: supabase/018_restaurant_module.sql. RLS: staff sirf order/customer/payment likhta, mitata nahi.
 - Order status: new (phone par) -> open (KOT/save, bill no 1001.., take/delivery token din ka) -> billed (bill print, payment baqi) -> paid / void / merged.
 - Offline: phone par `qsh_restaurant_data_<business>`, dirty line, sync har 60 sec / online par. Demo: "Shahi Dhaba" (36 items, 4 deals, 12 tables, 30 din sales, chalte tables) sirf phone par.
-- Baad ke hisse (alag threads): logins/kitchen screen, stock/recipe/expenses, dashboard P&L/day close/salary, rider/QR menu.
+- Hisse 2-5 (20 Dec, Irum "poora karo, dummy data ke saath"; SQL 023 nayi kinds + staff ki ijazat + `restaurant_public_menu`):
+  - Roles: malik = owner; staff ka kaam (cashier/waiter/kitchen) setting row id `roles` (`data.map` user_id -> role), Settings > Staff & Roles (hub-admin list_staff/create_user). Na chuna = cashier. `allowed(page)` har role ke pages; waiter: Tables/Order/Running/Menu, Bill & Pay nahi; kitchen: Kitchen Screen + Stock; cashier: malik wale (Settings, Deleted, P&L, Staff, QR) nahi. Demo: drawer "View as" se har login dekho.
+  - Kitchen: kind `kot` (orderId, no, n, label, type, items, note, sent, by, status new/cooking/ready/served/void, readyAt, done[]). Send KOT par banta hai (print setting `kotPrint`). Sync har 5 sec (kitchen) / 15 sec (baaqi); nayi KOT par kitchen ko awaaz, Ready par waiter/cashier ko awaaz + Tables par "Ready to serve" + 🔔.
+  - Stock: kind ingredient (unit, cost, min, from), purchase (lines ingId/qty/amt, method Cash/Bank/Credit...; rate khud update), adjust (waste/stock ginti/opening). Recipe `item.recipe[size|'']`, `deal.recipe['']`. Stock = khareed + adjust - recipe kharch (order paid/open/billed, created >= ingredient.from).
+  - Kharche: kind expense (cat, amount, method). P&L: sale - GST - khareed - kharche - tankhwah; saath food cost (recipe) wala munafa. Day Close: kind close id = date (opening = pichla gina - nikala; cash sale - rider ke paas + udhaar cash - cash kharche/khareed/tankhwah).
+  - Staff: kind staff (post, salary, off), spay (type salary/advance, month). Rider = staff post Rider; delivery order `riderId` (cart mein chunna), kind rsub (rider se cash), setting riderFee.
+  - QR menu: `menu.html?r=<setting.qrToken>&t=<table>` bina login (RPC), demo `?demo=1` (isi phone ka data). QR lib `qrcode.js` (Kazuhiko Arase, MIT).
 
 ### sk: Sales & Stock (folder `sales-stock/`, table `sales_stock_records`)
 - Irum (15 Dec): har qisam ki dukan ke liye sales + stock. Naam "Sales & Stock" Irum ne chuna. hub code `sk`, sort 15, table_prefix 'sales_stock_'. Rang indigo #3A3FB8 / #1F2266 + amber #FFC857.

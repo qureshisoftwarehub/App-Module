@@ -269,3 +269,20 @@ body { font-family: Poppins, system-ui, -apple-system, "Segoe UI", Roboto, sans-
 .last-open { background: var(--surface); border-radius: 14px; padding: 10px 14px; font-size: 13px; box-shadow: 0 2px 10px rgba(20,60,35,.06); border-left: 4px solid var(--green); }
 .last-open small { display: block; margin-top: 2px; color: #9a5b00; font-size: 12px; }
 .last-open.late { border-left-color: #f0a020; background: #fff8ec; }
+
+/* 23 Dec: moti gol chart + beech mein naam/ginti/% ; rangin namaz dabbe; Edit/Delete */
+.donut { width: 150px; height: 150px; cursor: pointer; }
+.donut-c { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; line-height: 1.15; pointer-events: none; }
+.donut-c small { font-size: 11px; opacity: .92; }
+.donut-c b { font-size: 17px; font-weight: 700; }
+.hero-num { font-size: 32px; }
+.item.pr { background: color-mix(in srgb, var(--pc) 9%, #fff); border-left: 5px solid var(--pc); }
+.item.pr .pr-name { color: var(--pc); font-size: 16px; }
+.item.pr .bar { background: color-mix(in srgb, var(--pc) 18%, #fff); }
+.item.pr .bar > div { background: var(--pc); }
+.item.pr .plus { background: var(--pc); box-shadow: 0 3px 8px color-mix(in srgb, var(--pc) 40%, transparent); }
+.acts { display: flex; gap: 6px; flex: none; }
+.mini.danger { color: var(--error); border-color: #f3c2bd; }
+.mini.ok { background: var(--green); color: #fff; border-color: var(--green); }
+.edit-box { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
+.edit-box input { width: 90px; height: 36px; padding: 4px 8px; }

@@ -425,27 +425,38 @@ function flushPending(id) {
 function flushAll() { Object.keys(state.pending).forEach(flushPending); flush(); }
 
 // Upar hero mein gol chart: har namaz kitni baqi + % mukammal
-const DONUT_COLORS = { fajr: "#7ee08f", zuhr: "#ffd166", asr: "#ff9f6b", maghrib: "#ff7aa8", isha: "#9ab8ff" };
+// Har namaz ka apna rang (chart, dabbe, naam) – Irum 23 Dec
+const COLORS = { fajr: "#1fa2d6", zuhr: "#f2a900", asr: "#f26b38", maghrib: "#e0457b", isha: "#5b6cf0", roza: "#2db14a" };
+// Gol chart: moti patti; beech mein naam + kitni baqi + % ada. Khud badalta rahe (Kul -> Fajr -> ... -> Isha), tap se agla.
+let donutIdx = 0, donutTimer = null, donutData = null;
 function renderDonut(b, rem, pct) {
-  const svg = $("d-donut"), R = 40, C = 2 * Math.PI * R;
-  let off = 0, html = `<circle cx="50" cy="50" r="${R}" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="12"/>`;
+  donutData = { b, rem, pct };
+  drawDonut();
+  if (!donutTimer) {
+    donutTimer = setInterval(() => { if (!$("view-dashboard").hidden && !document.hidden) { donutIdx = (donutIdx + 1) % (PRAYERS.length + 1); drawDonut(); } }, 3500);
+    $("d-donut-box").addEventListener("click", () => { donutIdx = (donutIdx + 1) % (PRAYERS.length + 1); drawDonut(); });
+  }
+}
+function drawDonut() {
+  const { b, rem, pct } = donutData;
+  const sel = donutIdx === 0 ? null : PRAYERS[donutIdx - 1].id;
+  const svg = $("d-donut"), R = 38, C = 2 * Math.PI * R, W = 17;
+  let off = 0, html = `<circle cx="50" cy="50" r="${R}" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="${W}"/>`;
   for (const p of PRAYERS) {
     const v = Math.max(0, b[p.id].remaining);
     if (!rem || !v) continue;
-    const len = (v / rem) * C, gap = len > 3 ? 1.5 : 0;
-    html += `<circle cx="50" cy="50" r="${R}" fill="none" stroke="${DONUT_COLORS[p.id]}" stroke-width="12" stroke-dasharray="${Math.max(0, len - gap)} ${C}" stroke-dashoffset="${-off}" transform="rotate(-90 50 50)"/>`;
+    const len = (v / rem) * C, gap = len > 3 ? 1.2 : 0;
+    const op = 1, w = sel === p.id ? W + 6 : W;
+    html += `<circle cx="50" cy="50" r="${R}" fill="none" stroke="${COLORS[p.id]}" stroke-opacity="${op}" stroke-width="${w}" stroke-dasharray="${Math.max(0, len - gap)} ${C}" stroke-dashoffset="${-off}" transform="rotate(-90 50 50)"/>`;
     off += len;
   }
   svg.innerHTML = html;
-  $("d-donut-pct").textContent = (Math.round(pct * 10) / 10) + "%";
-  const leg = $("d-legend"); leg.replaceChildren();
-  for (const p of PRAYERS) {
-    const r = b[p.id], pp = r.initial > 0 ? Math.round((r.done / r.initial) * 1000) / 10 : 0;
-    const row = el("div", "lg");
-    const dot = el("i"); dot.style.background = DONUT_COLORS[p.id];
-    row.append(dot, el("span", "lg-n", p.name), el("b", null, fmt(r.remaining)), el("small", null, pp + "%"));
-    leg.append(row);
-  }
+  let name, qty, pp;
+  if (!sel) { name = L("Total", "Kul"); qty = rem; pp = pct; }
+  else { const r = b[sel]; name = nameOf(sel); qty = r.remaining; pp = r.initial > 0 ? (r.done / r.initial) * 100 : 0; }
+  $("d-c-name").textContent = name;
+  $("d-c-qty").textContent = fmt(qty);
+  $("d-c-pct").textContent = (Math.round(pp * 10) / 10) + L("% prayed", "% ada");
 }
 
 function renderDashboard() {
@@ -468,11 +479,12 @@ function renderDashboard() {
   for (const it of ITEMS) {
     const r = b[it.id];
     if (it.id === "roza" && r.initial === 0) continue;
-    const card = el("div", "item");
+    const card = el("div", "item pr");
+    card.style.setProperty("--pc", COLORS[it.id] || "#2db14a");
     const top = el("div", "item-top");
     const grow = el("div", "grow");
     const row = el("div", "item-row");
-    row.append(el("b", null, it.name));
+    row.append(el("b", "pr-name", it.name));
     const right = el("span");
     right.append(el("b", null, fmt(r.remaining)), document.createTextNode(L(" Left · ", " Baqi · ")), el("b", null, fmt(r.done)), document.createTextNode(L(" Done", " Ada")));
     row.append(right);
@@ -577,7 +589,7 @@ function entryText(e) {
   const rel = e.related_entry_id ? state.entries.find((x) => x.id === e.related_entry_id) : null;
   const nm = nameOf(e.item);
   if (e.kind === "initial") return { t: L(`Starting count: ${nm} ${fmt(e.delta)}`, `Shuru ka hisaab: ${nm} ${fmt(e.delta)}`), fix: false };
-  if (e.kind === "completed") return { t: `${nm} +${fmt(-e.delta)}`, fix: false };
+  if (e.kind === "completed") { const v = effectiveOf(e); return { t: `${nm} +${fmt(v || -e.delta)}${v && v !== -e.delta ? L(" (edited)", " (badla gaya)") : ""}`, fix: false }; }
   if (e.kind === "missed") return { t: L(`${nm} added to qaza (missed ${e.for_day ? dateLabel(e.for_day) : ""})`, `${nm} qaza mein shamil (${e.for_day ? dateLabel(e.for_day) : ""} ada nahi hui)`), fix: true };
   if (e.kind === "undo" && rel && rel.kind === "missed") return { t: L(`Undo: ${nm} (${rel.for_day ? dateLabel(rel.for_day) : ""}) prayed, removed from qaza`, `Undo: ${nm} (${rel.for_day ? dateLabel(rel.for_day) : ""}) ada ki, qaza se nikali`), fix: true };
   if (e.kind === "undo") return { t: `Undo: ${nm} ${rel && rel.kind === "completed" ? "+" + fmt(-rel.delta) : ""} ${L("back to remaining", "wapas baqi mein")}`, fix: true };
@@ -594,26 +606,55 @@ function entryCard(e, withUndo, showDate) {
   const left = el("div", "grow");
   left.append(el("b", "t", t));
   let meta = timeOf(e.recorded_at) + (withUndo && !showDate ? "" : " · " + dateLabel(dateKey(e.recorded_at)));
-  if (e.kind === "completed") meta += ` · ${L("effect on remaining", "baqi par asar")}: −${fmt(-e.delta)}`;
+  if (e.kind === "completed") meta += ` · ${L("effect on remaining", "baqi par asar")}: −${fmt(effectiveOf(e) || -e.delta)}`;
   if (e.kind === "undo" || e.kind === "correction" || e.kind === "missed") meta += ` · ${L("effect on remaining", "baqi par asar")}: ${e.delta > 0 ? "+" : ""}${fmt(e.delta)}`;
   if (undone) meta += L(" · undone", " · undo ho chuka");
   left.append(el("span", "muted", meta));
   row.append(left);
   if (withUndo && (e.kind === "completed" || e.kind === "missed") && !undone) {
-    const u = el("button", "mini", "Undo"); u.type = "button";
-    u.setAttribute("aria-label", "Undo " + t);
-    u.addEventListener("click", () => busy(u, async () => {
+    const acts = el("div", "acts");
+    if (e.kind === "completed") {
+      const ed = el("button", "mini", L("Edit", "Edit")); ed.type = "button";
+      ed.addEventListener("click", () => openEdit(e, card));
+      acts.append(ed);
+    }
+    const del = el("button", "mini danger", L("Delete", "Delete")); del.type = "button";
+    del.addEventListener("click", () => busy(del, async () => {
       const amt = e.kind === "completed" ? effectiveOf(e) : -e.delta;
       if (e.kind === "completed" && amt <= 0) return;
+      if (!confirm(L("Delete this entry? The count goes back to remaining.", "Ye entry delete karein? Ginti wapas baqi mein chali jayegi."))) return;
       if (e.kind === "missed" && e.for_day) setDaily(e.for_day, e.item, "prayed");
-      await insertEntries([{ item: e.item, kind: "undo", delta: e.kind === "completed" ? amt : -e.delta, related_entry_id: e.id, note: "Undo" }]);
+      await insertEntries([{ item: e.item, kind: "undo", delta: e.kind === "completed" ? amt : -e.delta, related_entry_id: e.id, note: "Delete" }]);
       refresh();
-      say(e.kind === "missed" ? L("Undone ✓ " + nameOf(e.item) + " removed from qaza.", "Undo ho gaya ✓ " + nameOf(e.item) + " qaza se nikal di gayi.") : L("Undone ✓ " + nameOf(e.item) + " " + fmt(amt) + " back to remaining.", "Undo ho gaya ✓ " + nameOf(e.item) + " " + fmt(amt) + " wapas baqi mein."));
+      say(e.kind === "missed" ? L("Deleted ✓ " + nameOf(e.item) + " removed from qaza.", "Delete ho gaya ✓ " + nameOf(e.item) + " qaza se nikal di gayi.") : L("Deleted ✓ " + nameOf(e.item) + " " + fmt(amt) + " back to remaining.", "Delete ho gaya ✓ " + nameOf(e.item) + " " + fmt(amt) + " wapas baqi mein."));
     }));
-    row.append(u);
+    acts.append(del);
+    row.append(acts);
   }
   card.append(row);
   return card;
+}
+
+// Edit: ada ki hui ginti badlo (purani entry wahi, farq "correction" ke taur par)
+function openEdit(e, card) {
+  const eff = effectiveOf(e), max = eff + Math.max(0, state.bal.items[e.item].remaining);
+  const box = el("div", "edit-box");
+  const inp = el("input"); inp.type = "number"; inp.inputMode = "numeric"; inp.min = "0"; inp.max = String(max); inp.value = eff;
+  const save = el("button", "mini ok", L("Save", "Save")); save.type = "button";
+  const cancel = el("button", "mini", L("Cancel", "Wapas")); cancel.type = "button";
+  box.append(el("span", "muted", nameOf(e.item) + ":"), inp, save, cancel);
+  card.append(box); inp.focus();
+  cancel.addEventListener("click", () => box.remove());
+  save.addEventListener("click", () => busy(save, async () => {
+    const m = parseInt(inp.value, 10);
+    if (!(m >= 0)) return say(L("Write a number.", "Number likhein."), "error");
+    if (m > max) return say(L(`Only ${fmt(max)} possible.`, `Zyada se zyada ${fmt(max)} ho sakti hain.`), "error");
+    if (m === eff) { box.remove(); return; }
+    if (m === 0) await insertEntries([{ item: e.item, kind: "undo", delta: eff, related_entry_id: e.id, note: "Delete" }]);
+    else await insertEntries([{ item: e.item, kind: "correction", delta: eff - m, related_entry_id: e.id, note: "Edit" }]);
+    refresh();
+    say(L(`Saved ✓ ${nameOf(e.item)}: ${fmt(eff)} → ${fmt(m)}`, `Save ho gaya ✓ ${nameOf(e.item)}: ${fmt(eff)} → ${fmt(m)}`));
+  }));
 }
 
 // Ek completed entry mein se kitna abhi baqi hai (undo/ghalti-theek ke baad)
@@ -631,7 +672,7 @@ function isHiddenUndo(e) {
   if (e.kind === "completed" && effectiveOf(e) === 0) return true;
   if (e.kind === "correction") {
     const rel = state.entries.find((x) => x.id === e.related_entry_id);
-    if (rel && rel.kind === "completed" && effectiveOf(rel) === 0) return true;
+    if (rel && rel.kind === "completed") return true;
   }
   return false;
 }

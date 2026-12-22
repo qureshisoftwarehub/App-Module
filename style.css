@@ -163,6 +163,11 @@ html:has(#v-login:not([hidden])){background:#016c91}
 .sc-kh{background:linear-gradient(180deg,#fb8a02,#db4c09 60%,#ca3b01)}
 .sc-qn{background:linear-gradient(180deg,#5ad02a,#25a82e 60%,#048f24)}
 .sc-bk{background:linear-gradient(180deg,#64748b,#334155 60%,#1e293b)}
+.sc-tm{background:linear-gradient(180deg,#3b8cf0,#1a6fd6 60%,#0f3d7a)}
+.sc-rs{background:linear-gradient(180deg,#9b2d3b,#7A1F2B 60%,#5A1520)}
+.sc-ph{background:linear-gradient(180deg,#14a58e,#0E7C6B 60%,#0B4F45)}
+.sc-tb{background:linear-gradient(180deg,#8e3f95,#6A2C70 60%,#3E1846)}
+.sc-sk{background:linear-gradient(180deg,#5a5fd6,#3A3FB8 60%,#1F2266)}
 .sc-bot{background:linear-gradient(180deg,#3d4b66,#232c40 60%,#161c2b)}
 .sc-qn b{font-size:clamp(11.5px,3.4vw,14px)}
 .sc-ms b{white-space:normal;text-align:left;font-size:clamp(11px,3.2vw,13px)}
@@ -234,3 +239,10 @@ html:has(#v-loading:not([hidden])){background:#016c91}
 #v-loading .brand b{color:#fff;font-family:Poppins,Montserrat,sans-serif}
 #v-loading .brand small{color:#ffd23f;font-weight:700}
 #v-loading .muted{color:#e8fbff}
+/* Alag app (?app=<code>): sirf wo app, platform ki baaqi cheezein chhupi */
+body.only #demo-toggle,body.only #signup-area,body.only #sc-list,body.only .lg-foot{display:none!important}
+body.only .lg-head img{border-color:#fff}
+body.only .only-install{margin-top:10px;background:#16a34a}
+body.only .lg-art{display:none}
+body.only .lg-card{padding:18px 16px;min-height:0;margin-top:24px}
+body.only .lg-form{width:auto;max-width:none}

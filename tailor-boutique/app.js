@@ -1,0 +1,685 @@
+/* Tailor & Boutique (Qureshi Software Hub module, hub code tb, table tailor_boutique_records). 15 Dec 2026.
+   Customers + naap (Kameez, Shalwar, Pant, Waistcoat, Coat, Ladies Suit), order (tadaad, kapra, design, order/delivery date),
+   total / advance / baqaya, status (Booked > Cutting > Stitching > Ready > Delivered), delivery dates (late / aaj / kal),
+   order slip (thermal print + WhatsApp, naap ke saath), karigar ko kaam aur mazdoori (Settings se ON/OFF), reports.
+   Offline-first: data phone par, internet par sync. Demo (business.demo): namoona data sirf phone par. */
+'use strict';
+const CODE = 'tb', TBL = 'tailor_boutique_records', LS = 'qsh_tailor_boutique_';
+const KINDS = ['customer', 'order', 'payment', 'worker', 'wpay'];
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const num = v => { const n = Number(v); return isFinite(n) ? n : 0; };
+const money = n => 'Rs ' + Math.round(num(n)).toLocaleString('en-PK');
+const pad = n => String(n).padStart(2, '0');
+const dayKey = (d = new Date()) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const monKey = (d = new Date()) => d.getFullYear() + '-' + pad(d.getMonth() + 1);
+const addDays = (k, n) => { const [y, m, d] = k.split('-').map(Number); return dayKey(new Date(y, m - 1, d + n)); };
+const diffDays = (a, b) => { const p = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d).getTime(); }; return Math.round((p(a) - p(b)) / 864e5); };
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const lsJ = (k, d) => { try { const s = localStorage.getItem(k); return s ? JSON.parse(s) : d; } catch (e) { return d; } };
+const lsS = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const niceDay = s => { if (!s) return ''; const [y, m, d] = s.split('-'); return +d + ' ' + MONTHS[+m - 1] + ' ' + y; };
+const weekDay = s => { if (!s) return ''; const [y, m, d] = s.split('-').map(Number); return DAYS[new Date(y, m - 1, d).getDay()]; };
+const PAYS = ['Cash', 'JazzCash', 'EasyPaisa', 'Bank'];
+
+/* Naap ke hisse (inch). Har item kin hisson ka naap leta hai. */
+const MEAS = {
+  kameez: ['Kameez', ['Length', 'Shoulder', 'Chest', 'Waist', 'Daman', 'Sleeve', 'Collar', 'Cuff', 'Armhole']],
+  shalwar: ['Shalwar', ['Length', 'Paincha', 'Hip (Asan)']],
+  pant: ['Pant / Trouser', ['Length', 'Waist', 'Hip', 'Thigh', 'Bottom']],
+  waistcoat: ['Waistcoat', ['Length', 'Shoulder', 'Chest', 'Waist', 'Hip', 'Collar']],
+  coat: ['Coat', ['Length', 'Shoulder', 'Chest', 'Waist', 'Hip', 'Sleeve', 'Collar']],
+  ladies: ['Ladies Suit', ['Shirt Length', 'Shoulder', 'Bust', 'Waist', 'Hip', 'Sleeve', 'Armhole', 'Neck Front', 'Neck Back', 'Trouser Length', 'Bottom']]
+};
+// item: [naam, emoji, naap ke hisse, aam silai rate]
+const ITEMS = {
+  suit: ['Shalwar Kameez', '👔', ['kameez', 'shalwar'], 1500], kameez: ['Kameez only', '👕', ['kameez'], 1000], shalwar: ['Shalwar only', '👖', ['shalwar'], 600],
+  pant: ['Pant / Trouser', '👖', ['pant'], 900], waistcoat: ['Waistcoat', '🦺', ['waistcoat'], 2000], coat: ['Coat / Sherwani', '🧥', ['coat'], 6000],
+  ladies: ['Ladies Suit', '👗', ['ladies'], 1800], other: ['Other', '🧵', [], 0]
+};
+const STATUS = ['booked', 'cutting', 'stitching', 'ready', 'delivered'];
+const ST_NAME = { booked: 'Booked', cutting: 'Cutting', stitching: 'Stitching', ready: 'Ready', delivered: 'Delivered', cancelled: 'Cancelled' };
+
+/* ---------- Zaban: English default, Roman Urdu ---------- */
+const UR = {
+  'Dashboard': 'Dashboard', 'Orders': 'Orders', 'New Order': 'Naya Order', 'Delivery': 'Delivery', 'Customers': 'Customers', 'Delivery Dates': 'Delivery ki Tareekhen',
+  'Customers & Measurements': 'Customers aur Naap', 'Balance Due': 'Baqaya', 'Workers (Karigar)': 'Karigar', 'Reports': 'Reports', 'Settings': 'Settings', 'Language': 'Zaban',
+  'Logout': 'Logout', 'Back': 'Wapas', 'Print': 'Print', 'Booked': 'Book hua', 'Cutting': 'Cutting', 'Stitching': 'Silai', 'Ready': 'Tayyar', 'Delivered': 'De diya',
+  'Cancelled': 'Cancel', 'Late': 'Late', 'Today': 'Aaj', 'Tomorrow': 'Kal', 'This week': 'Is hafte', 'Later': 'Baad mein', 'All': 'Sab', 'Active': 'Chal rahe',
+  "Today's delivery": 'Aaj ki delivery', 'Late orders': 'Late orders', 'Ready to deliver': 'Dene ke liye tayyar', "Today's collection": 'Aaj ki wasooli',
+  'Total balance due': 'Kul baqaya', 'Active orders': 'Chal rahe orders', 'New orders today': 'Aaj naye order', 'Search name, phone or order no': 'Naam, phone ya order no likhein',
+  'Customer phone': 'Customer ka phone', 'Customer name': 'Customer ka naam', 'Address': 'Pata', 'Phone': 'Phone', 'Name': 'Naam', 'Item': 'Cheez', 'Qty': 'Tadaad',
+  'Rate (stitching)': 'Silai rate', 'Cloth': 'Kapra', "Customer's own": 'Customer ka apna', 'From shop': 'Dukaan ka', 'Cloth price': 'Kapre ki qeemat',
+  'Design / notes': 'Design / notes', 'Add item': 'Cheez add karein', 'Order date': 'Order ki tareekh', 'Delivery date': 'Delivery ki tareekh', 'Total': 'Total',
+  'Discount': 'Discount', 'Advance': 'Advance', 'Balance': 'Baqaya', 'Paid': 'Diye', 'Payment method': 'Payment ka tareeqa', 'Save order': 'Order save karein',
+  'Save': 'Save karein', 'Cancel': 'Wapas', 'Delete': 'Mitayein', 'Edit': 'Badlein', 'Measurements': 'Naap', 'Style notes': 'Style notes (collar, jeb waghera)',
+  'Saved': 'Save ho gaya', 'Fill required fields': 'Zaroori khaane bharein', 'Add at least one item': 'Kam az kam ek cheez add karein', 'Status': 'Haalat',
+  'Receive payment': 'Raqam wasool karein', 'Amount': 'Raqam', 'Deliver': 'Deliver karein', 'Mark delivered': 'Delivered kar dein', 'Order slip': 'Order parchi',
+  'Tell customer: ready': 'Customer ko batayein: tayyar', 'Cancel order': 'Order cancel karein', 'Reason': 'Wajah', 'Are you sure?': 'Pakka?', 'Worker': 'Karigar',
+  'Wage': 'Mazdoori', 'Add worker': 'Karigar add karein', 'Earned': 'Kamaye', 'Pay worker': 'Karigar ko payment', 'Due to worker': 'Karigar ka baqi',
+  'Nothing here': 'Yahan kuch nahi', 'No orders yet': 'Abhi koi order nahi', 'Add customer': 'Customer add karein', 'New customer': 'Naya customer',
+  'Orders history': 'Orders ki history', 'Order': 'Order', 'Customer': 'Customer', 'From': 'Se', 'To': 'Tak', 'Orders booked': 'Book hue orders',
+  'Booking amount': 'Booking ki raqam', 'Collected': 'Wasool hua', 'Delivered orders': 'Diye gaye orders', 'Wages': 'Mazdoori', 'By item': 'Cheez ke hisaab se',
+  'By payment': 'Payment ke hisaab se', 'Shop name': 'Dukaan ka naam', 'Slip footer': 'Parchi ke neeche likhai', 'Printer paper': 'Printer ka kaghaz',
+  'Default delivery days': 'Delivery kitne din mein (aam)', 'Workers feature': 'Karigar wala hissa', 'ON': 'ON', 'OFF': 'OFF', 'Only owner': 'Sirf malik',
+  'DEMO: sample data, saved only on this phone': 'DEMO: ye sirf namoona hai, data sirf is phone mein', '☁️ All entries are safe online': '☁️ Sab entries online mehfooz hain',
+  '☁️ Waiting to send online': '☁️ Online bhejni baqi', 'Walk-in': 'Aam customer', 'days late': 'din late', 'Use saved measurement': 'Purana naap', 'Order saved': 'Order save ho gaya',
+  'Payment saved': 'Raqam save ho gayi', 'Delivered!': 'De diya!', 'Old customer found': 'Purana customer mil gaya', 'Not assigned': 'Kisi ko nahi diya',
+  'Customer total due': 'Customer ka kul baqaya', 'Suits': 'Suit', 'Note': 'Note', 'Done': 'Ho gaya', 'Date': 'Tareekh', 'This month': 'Is mahine', 'Pending': 'Baqi',
+  'each': 'har ek', 'Show cancelled': 'Cancel wale dikhayein', 'Phone is needed': 'Phone zaroori hai', 'Overpaid': 'Zyada diye'
+};
+let LANG = lsJ(LS + 'lang', 'en'); if (LANG !== 'ur') LANG = 'en';
+const T = s => LANG === 'ur' ? (UR[s] ?? s) : s;
+function applyStatic() {
+  document.querySelectorAll('[data-t]').forEach(el => { if (el._o === undefined) el._o = el.textContent.trim(); el.textContent = T(el._o); });
+  $('langBtn').textContent = LANG === 'ur' ? 'Roman Urdu' : 'English';
+}
+
+/* ---------- Data ---------- */
+let sb = null, DEMO = false, SEEDING = false, HUB = { bid: '', uid: '', role: 'owner', user: '' }, KEY = '', VER = 0;
+let db = blank();
+function blank() {
+  const d = { setting: { name: '', phone: '', address: '', footer: 'Please bring this slip at delivery. Thank you!', paper: '80', days: 7, workers: true }, sync: { dirty: {}, pullAt: null, first: false } };
+  KINDS.forEach(k => d[k] = {}); return d;
+}
+function loadDb() { const s = lsJ(KEY, null); db = blank(); if (s) { Object.assign(db, s); KINDS.forEach(k => db[k] = db[k] || {}); db.sync = Object.assign({ dirty: {}, pullAt: null, first: false }, db.sync || {}); db.setting = Object.assign(blank().setting, db.setting || {}); } VER++; }
+function save() { VER++; if (SEEDING) return; if (!lsS(KEY, db)) toast('Phone memory full! Data not saved'); Cloud.later(); }
+function list(kind) { return Object.values(db[kind]); }
+function put(kind, o) { if (!o.id) o.id = uid(); o.at = Date.now(); if (!o.by) o.by = HUB.user; db[kind][o.id] = o; db.sync.dirty[kind + '|' + o.id] = Date.now(); save(); return o; }
+function del(kind, id) { const o = db[kind][id]; if (!o) return; delete db[kind][id]; db.sync.dirty[kind + '|' + id] = -Date.now(); (db.sync.gone = db.sync.gone || {})[kind + '|' + id] = o; save(); }
+function putSetting() { db.sync.dirty['setting|main'] = Date.now(); save(); }
+const isOwner = () => HUB.role === 'owner';
+const S = () => db.setting;
+const wkOn = () => S().workers !== false;
+
+/* ---------- Cloud sync (Pharmacy jaisa) ---------- */
+const Cloud = (() => {
+  let ready = false, busy = false, tm = null;
+  async function pull() {
+    const S = db.sync; let q = sb.from(TBL).select('kind,id,data,deleted,updated_at').eq('business_id', HUB.bid).order('updated_at', { ascending: true }).limit(1000);
+    if (S.pullAt) q = q.gt('updated_at', S.pullAt);
+    let ch = 0, more = true;
+    while (more) {
+      const { data, error } = await q; if (error) throw error;
+      (data || []).forEach(r => {
+        S.pullAt = r.updated_at; const k = r.kind + '|' + r.id;
+        if (S.dirty[k]) return;
+        if (r.kind === 'setting') { if (r.id === 'main') { db.setting = Object.assign(blank().setting, r.data || {}); ch++; } return; }
+        if (!db[r.kind]) return;
+        if (r.deleted) { if (db[r.kind][r.id]) { delete db[r.kind][r.id]; ch++; } return; }
+        const o = Object.assign({}, r.data, { id: r.id });
+        if (JSON.stringify(db[r.kind][r.id]) !== JSON.stringify(o)) { db[r.kind][r.id] = o; ch++; }
+      });
+      more = data && data.length === 1000;
+      if (more) q = sb.from(TBL).select('kind,id,data,deleted,updated_at').eq('business_id', HUB.bid).gt('updated_at', S.pullAt).order('updated_at', { ascending: true }).limit(1000);
+    }
+    if (ch) VER++;
+    return ch;
+  }
+  async function sync() {
+    if (DEMO || !ready || busy || !navigator.onLine) { note(); return; }
+    busy = true; const S = db.sync;
+    try {
+      const snap = Object.assign({}, S.dirty), rows = [];
+      Object.keys(snap).forEach(k => {
+        const i = k.indexOf('|'), kind = k.slice(0, i), id = k.slice(i + 1);
+        if (kind === 'setting') { if (isOwner()) rows.push({ business_id: HUB.bid, kind, id, data: db.setting, deleted: false }); return; }
+        const o = db[kind] && db[kind][id];
+        if (snap[k] > 0 && o) { const d = Object.assign({}, o); delete d.id; rows.push({ business_id: HUB.bid, kind, id, data: d, deleted: false }); }
+        else if (snap[k] < 0) { const g = (S.gone || {})[k] || {}; const d = Object.assign({}, g); delete d.id; rows.push({ business_id: HUB.bid, kind, id, data: d, deleted: true }); }
+      });
+      for (let i = 0; i < rows.length; i += 300) {
+        const part = rows.slice(i, i + 300);
+        const { error } = await sb.from(TBL).upsert(part, { onConflict: 'business_id,kind,id' });
+        if (error) { let bad = 0; for (const r of part) { const { error: e2 } = await sb.from(TBL).upsert([r], { onConflict: 'business_id,kind,id' }); if (e2) { bad++; console.log('push', r.kind, e2.message); } } if (bad === part.length) throw error; }
+      }
+      Object.keys(snap).forEach(k => { if (S.dirty[k] === snap[k]) { delete S.dirty[k]; if (S.gone) delete S.gone[k]; } });
+      const ch = await pull(); S.first = true; lsS(KEY, db); if (ch && !document.querySelector('.ovl.show') && PAGE !== 'newOrder') render();
+    } catch (e) { console.log('sync', e); }
+    finally { busy = false; note(); }
+  }
+  function note() {
+    const el = $('syncNote'); if (!el) return; if (!ready || DEMO) { el.style.display = 'none'; return; }
+    const p = Object.keys(db.sync.dirty).length; el.style.display = 'block';
+    el.textContent = (p || !db.sync.first) ? T('☁️ Waiting to send online') + (p ? ' (' + p + ')' : '') : T('☁️ All entries are safe online');
+  }
+  function later() { if (DEMO || !ready) return; clearTimeout(tm); tm = setTimeout(sync, 1500); }
+  function start() { ready = true; addEventListener('online', sync); document.addEventListener('visibilitychange', () => { if (!document.hidden) sync(); }); setInterval(sync, 60000); sync(); }
+  return { start, sync, later, note };
+})();
+
+/* ---------- Hisaab ---------- */
+const orders = () => list('order');
+const live = o => o.status !== 'cancelled';
+const open = o => live(o) && o.status !== 'delivered';
+const paidOf = id => list('payment').filter(p => p.orderId === id).reduce((a, p) => a + num(p.amount), 0);
+const balOf = o => live(o) ? num(o.total) - paidOf(o.id) : 0;
+const pcs = o => (o.items || []).reduce((a, i) => a + num(i.qty), 0);
+const itemTxt = o => (o.items || []).map(i => num(i.qty) + ' ' + (ITEMS[i.type] ? ITEMS[i.type][0] : i.type)).join(', ');
+const custOrders = id => orders().filter(o => o.custId === id).sort((a, b) => num(b.no) - num(a.no));
+const custBal = id => custOrders(id).reduce((a, o) => a + balOf(o), 0);
+function nextNo() { let m = 100; orders().forEach(o => { if (num(o.no) > m) m = num(o.no); }); return m + 1; }
+const normPh = p => String(p || '').replace(/\D/g, '').replace(/^92/, '0');
+const waNum = p => { let n = String(p || '').replace(/\D/g, ''); if (n.startsWith('0')) n = '92' + n.slice(1); return n; };
+function custByPhone(ph) { const n = normPh(ph); if (n.length < 7) return null; return list('customer').find(c => normPh(c.phone) === n) || null; }
+function wkStats(id) {
+  const os = orders().filter(o => live(o) && o.workerId === id);
+  const earned = os.filter(o => o.status === 'ready' || o.status === 'delivered').reduce((a, o) => a + num(o.wage), 0);
+  const paid = list('wpay').filter(p => p.workerId === id).reduce((a, p) => a + num(p.amount), 0);
+  return { os, earned, paid, bal: earned - paid, open: os.filter(open).length };
+}
+function dueTag(o) {
+  if (!open(o) || !o.due) return '';
+  if (o.status === 'ready') return `<span class="due g">✅ ${T('Ready')}</span>`;
+  const d = diffDays(o.due, dayKey());
+  if (d < 0) return `<span class="due late">⚠ ${-d} ${T('days late')}</span>`;
+  if (d === 0) return `<span class="due today">📅 ${T('Today')}</span>`;
+  if (d === 1) return `<span class="due">📅 ${T('Tomorrow')}</span>`;
+  return `<span class="due mu">📅 ${niceDay(o.due)}</span>`;
+}
+const stTag = s => `<span class="st ${s}">${esc(T(ST_NAME[s] || s))}</span>`;
+
+/* ---------- UI helpers ---------- */
+function toast(t) { const el = $('toast'); el.textContent = T(t); el.style.display = 'block'; clearTimeout(el._t); el._t = setTimeout(() => el.style.display = 'none', 2600); }
+function opts(arr, sel) { return arr.map(([v, l]) => `<option value="${esc(v)}"${String(v) === String(sel ?? '') ? ' selected' : ''}>${esc(l)}</option>`).join(''); }
+function openSheet(title, html) { $('shTitle').textContent = T(title); $('shBody').innerHTML = html; $('sheet').classList.add('show'); $('sheet').querySelector('.sheetBox').scrollTop = 0; }
+function closeSheet() { $('sheet').classList.remove('show'); }
+document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('.ovl').classList.remove('show'));
+document.querySelectorAll('.ovl').forEach(o => o.addEventListener('click', e => { if (e.target === o) o.classList.remove('show'); }));
+const fld = (id, label, val, type = 'text', ph = '') => `<div class="fld"><label for="${id}">${esc(T(label))}</label><input id="${id}" type="${type}" ${type === 'number' ? 'inputmode="decimal" step="any"' : ''} ${type === 'tel' ? 'inputmode="tel"' : ''} value="${esc(val ?? '')}" placeholder="${esc(ph)}"></div>`;
+const sel = (id, label, arr, val) => `<div class="fld"><label for="${id}">${esc(T(label))}</label><select id="${id}">${opts(arr, val)}</select></div>`;
+const gv = id => { const e = $(id); return e ? e.value.trim() : ''; };
+const seg = (name, arr, cur) => `<div class="seg" data-seg="${name}">${arr.map(([v, l]) => `<button type="button" data-v="${esc(v)}" class="${String(v) === String(cur) ? 'on' : ''}">${esc(T(l))}</button>`).join('')}</div>`;
+function segVal(name) { const b = document.querySelector(`[data-seg="${name}"] .on`); return b ? b.dataset.v : ''; }
+function wireSeg(root, cb) { root.querySelectorAll('[data-seg] button').forEach(b => b.onclick = () => { b.parentNode.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); cb && cb(b); }); }
+function orderRow(o) {
+  const bal = balOf(o);
+  return `<div class="row click" data-ord="${o.id}"><div class="l"><b>#${esc(o.no)} · ${esc(o.name || T('Walk-in'))}</b><small>${esc(itemTxt(o))}</small><small>${dueTag(o) || niceDay(o.due)}</small></div><div class="r">${stTag(o.status)}<b>${money(o.total)}</b>${bal > 0 ? `<small class="rd">${T('Balance')} ${money(bal)}</small>` : ''}</div></div>`;
+}
+function measView(m) {
+  let h = '';
+  Object.keys(MEAS).forEach(g => {
+    const v = m && m[g]; if (!v) return; const f = MEAS[g][1].filter(k => v[k]); if (!f.length && !v._note) return;
+    h += `<div class="mbox"><h4>${esc(T(MEAS[g][0]))}</h4><div class="mview">${f.map(k => `<div><small>${esc(T(k))}</small><b>${esc(v[k])}</b></div>`).join('')}</div>${v._note ? `<div class="hint" style="margin:8px 0 0">📝 ${esc(v._note)}</div>` : ''}</div>`;
+  });
+  return h || `<div class="empty">${T('Nothing here')}</div>`;
+}
+function measForm(groups, m, pre = 'm') {
+  return groups.map(g => {
+    const v = (m && m[g]) || {};
+    return `<div class="mbox"><h4>${esc(T(MEAS[g][0]))}</h4><div class="mgrid">${MEAS[g][1].map((k, i) => `<div class="fld"><label>${esc(T(k))}</label><input data-mg="${g}" data-mk="${esc(k)}" inputmode="decimal" value="${esc(v[k] || '')}"></div>`).join('')}</div>
+      <div class="fld" style="margin-top:6px"><input data-mg="${g}" data-mk="_note" placeholder="${esc(T('Style notes'))}" value="${esc(v._note || '')}"></div></div>`;
+  }).join('');
+}
+function readMeas(root, into) {
+  root.querySelectorAll('[data-mg]').forEach(i => { const g = i.dataset.mg, k = i.dataset.mk; into[g] = into[g] || {}; const v = i.value.trim(); if (v) into[g][k] = v; else delete into[g][k]; });
+  Object.keys(into).forEach(g => { if (!Object.keys(into[g]).length) delete into[g]; });
+  return into;
+}
+
+/* ---------- Pages ---------- */
+let PAGE = 'home', ARG = null, QRY = '', OTAB = 'active', RFROM = monKey() + '-01', RTO = dayKey(), DRAFT = null;
+const TITLES = { home: 'Dashboard', orders: 'Orders', order: 'Order', newOrder: 'New Order', delivery: 'Delivery Dates', customers: 'Customers', customer: 'Customer', dues: 'Balance Due', workers: 'Workers (Karigar)', worker: 'Worker', reports: 'Reports', settings: 'Settings' };
+const OWN_PAGES = ['workers', 'worker', 'reports', 'settings'];
+function go(p, arg) {
+  if (OWN_PAGES.includes(p) && !isOwner()) { toast('Only owner'); return; }
+  if (p === 'newOrder' && PAGE !== 'newOrder') DRAFT = null;
+  PAGE = p; ARG = arg ?? null; QRY = '';
+  render(); scrollTo(0, 0);
+}
+function render() {
+  if (!KEY) return;
+  const nb = { home: 'home', orders: 'orders', order: 'orders', newOrder: 'newOrder', delivery: 'delivery', customers: 'customers', customer: 'customers' }[PAGE];
+  document.querySelectorAll('.bnav button').forEach(b => b.classList.toggle('act', b.dataset.p === nb));
+  $('pgTitle').textContent = T(PAGE === 'newOrder' && ARG && db.order[ARG] ? 'Edit' : (TITLES[PAGE] || 'Dashboard'));
+  $('bizName').textContent = S().name || 'Tailor & Boutique'; $('dName').textContent = S().name || 'Tailor & Boutique';
+  document.querySelectorAll('.drawer .wk').forEach(b => b.style.display = isOwner() && wkOn() ? '' : 'none');
+  const fn = PAGES[PAGE] || PAGES.home; $('main').innerHTML = fn(ARG); applyStatic(); Cloud.note();
+  const w = WIRE[PAGE]; if (w) w(ARG);
+  $('main').querySelectorAll('[data-ord]').forEach(r => r.onclick = () => go('order', r.dataset.ord));
+  $('main').querySelectorAll('[data-cust]').forEach(r => r.onclick = () => go('customer', r.dataset.cust));
+  $('main').querySelectorAll('[data-go]').forEach(r => r.onclick = () => { const [p, a] = r.dataset.go.split(':'); if (p === 'orders' && a) OTAB = a; go(p); });
+}
+const syncBox = () => `<div class="sync" id="syncNote" style="display:none"></div>`;
+
+const PAGES = {
+  home() {
+    const t = dayKey(), os = orders(), op = os.filter(open);
+    const late = op.filter(o => o.due && o.due < t && o.status !== 'ready'), today = op.filter(o => o.due === t), ready = os.filter(o => o.status === 'ready');
+    const coll = list('payment').filter(p => p.date === t).reduce((a, p) => a + num(p.amount), 0);
+    const dueAll = os.reduce((a, o) => a + Math.max(0, balOf(o)), 0), newT = os.filter(o => live(o) && o.date === t);
+    const sorted = a => a.sort((x, y) => String(x.due).localeCompare(y.due) || num(x.no) - num(y.no));
+    return syncBox() + `<div class="hcard"><span>${T("Today's collection")}</span><b>${money(coll)}</b><small>${newT.length} ${T('New orders today')} · ${money(newT.reduce((a, o) => a + num(o.total), 0))}</small></div>
+    <div class="tiles">
+      <div class="tile ${today.length ? 'warn' : ''} click" data-go="delivery"><span>${T("Today's delivery")}</span><b>${today.length}</b></div>
+      <div class="tile ${late.length ? 'bad' : ''} click" data-go="delivery"><span>${T('Late orders')}</span><b>${late.length}</b></div>
+      <div class="tile click" data-go="orders:ready"><span>${T('Ready to deliver')}</span><b>${ready.length}</b></div>
+      <div class="tile click" data-go="orders:active"><span>${T('Active orders')}</span><b>${op.length}</b></div>
+    </div>
+    <div class="lrow click" data-go="dues"><span>💰 ${T('Total balance due')}</span><b class="rd">${money(dueAll)}</b></div>
+    ${late.length ? `<div class="h2">⚠ ${T('Late orders')}</div><div class="card">${sorted(late).map(orderRow).join('')}</div>` : ''}
+    <div class="h2">📅 ${T("Today's delivery")}</div><div class="card">${today.length ? sorted(today).map(orderRow).join('') : `<div class="empty">${T('Nothing here')}</div>`}</div>
+    ${ready.length ? `<div class="h2">✅ ${T('Ready to deliver')}</div><div class="card">${sorted(ready).slice(0, 15).map(orderRow).join('')}</div>` : ''}`;
+  },
+  orders() {
+    const tabs = [['active', 'Active'], ['booked', 'Booked'], ['cutting', 'Cutting'], ['stitching', 'Stitching'], ['ready', 'Ready'], ['delivered', 'Delivered'], ['all', 'All']];
+    const f = { active: open, all: () => true }[OTAB] || (o => o.status === OTAB);
+    const cnt = k => orders().filter({ active: open, all: () => true }[k] || (o => o.status === k)).length;
+    return `<input class="search" id="q" placeholder="${esc(T('Search name, phone or order no'))}" value="${esc(QRY)}">
+    <div class="tabs">${tabs.map(([k, l]) => `<button data-tab="${k}" class="${OTAB === k ? 'on' : ''}">${esc(T(l))}<i>${cnt(k)}</i></button>`).join('')}</div>
+    <div class="card" id="olist">${orderList(f)}</div>`;
+  },
+  order(id) {
+    const o = db.order[id]; if (!o) return `<div class="empty">${T('Nothing here')}</div>`;
+    const paid = paidOf(o.id), bal = balOf(o), w = o.workerId && db.worker[o.workerId], pays = list('payment').filter(p => p.orderId === o.id).sort((a, b) => a.at - b.at);
+    const idx = STATUS.indexOf(o.status);
+    return syncBox() + `<div class="card"><h2><span>#${esc(o.no)} · ${esc(o.name || T('Walk-in'))}</span>${stTag(o.status)}</h2>
+      <div class="row"><div class="l"><small>${T('Phone')}</small><b>${esc(o.phone || '-')}</b></div><div class="r"><small>${T('Delivery date')}</small><b>${niceDay(o.due)}</b>${dueTag(o)}</div></div>
+      <div class="row"><div class="l"><small>${T('Order date')}</small><b>${niceDay(o.date)}</b></div><div class="r">${o.custId ? `<button class="btn sm ghost" data-cust="${o.custId}">👤 ${T('Customer')}</button>` : ''}</div></div>
+      ${o.status !== 'cancelled' ? `<div class="sub">${T('Status')}</div><div class="flow">${STATUS.map((s, i) => `<button data-st="${s}" class="${s === o.status ? 'on' : i < idx ? 'done' : ''}">${esc(T(ST_NAME[s]))}</button>`).join('')}</div>` : `<div class="hint">${T('Reason')}: ${esc(o.cancelReason || '')}</div>`}
+    </div>
+    <div class="card"><h2>${T('Item')}</h2>${(o.items || []).map(i => `<div class="row"><div class="l"><b>${ITEMS[i.type] ? ITEMS[i.type][1] : '🧵'} ${num(i.qty)} × ${esc(ITEMS[i.type] ? T(ITEMS[i.type][0]) : i.type)}</b><small>${T('Cloth')}: ${i.cloth === 'shop' ? T('From shop') + ' (' + money(i.clothPrice) + ')' : T("Customer's own")}</small>${i.notes ? `<small>📝 ${esc(i.notes)}</small>` : ''}</div><div class="r"><b>${money(num(i.qty) * num(i.rate) + (i.cloth === 'shop' ? num(i.clothPrice) : 0))}</b><small>${money(i.rate)} ${T('each')}</small></div></div>`).join('')}
+      <div class="tot">${num(o.disc) ? `<div><span>${T('Total')}</span><b>${money(num(o.total) + num(o.disc))}</b></div><div><span>${T('Discount')}</span><b>-${money(o.disc)}</b></div>` : ''}
+      <div class="gt"><span>${T('Total')}</span><span>${money(o.total)}</span></div><div><span>${T('Paid')}</span><b class="g">${money(paid)}</b></div><div><span>${T('Balance')}</span><b class="${bal > 0 ? 'rd' : 'g'}">${money(bal)}</b></div></div>
+      ${pays.length ? `<div class="sub">${T('Paid')}</div>${pays.map(p => `<div class="row"><div class="l"><small>${niceDay(p.date)} · ${esc(p.method || '')}${p.type === 'advance' ? ' · ' + T('Advance') : ''}${p.by ? ' · ' + esc(p.by) : ''}</small></div><div class="r"><b>${money(p.amount)}</b></div></div>`).join('')}` : ''}
+    </div>
+    ${wkOn() && isOwner() ? `<div class="card"><div class="row"><div class="l"><small>${T('Worker')}</small><b>${w ? esc(w.name) : T('Not assigned')}</b></div><div class="r"><small>${T('Wage')}</small><b>${money(o.wage)}</b></div></div></div>` : ''}
+    <div class="card"><h2>${T('Measurements')}</h2>${measView(o.meas)}</div>
+    <div class="btns">
+      ${open(o) && bal > 0 ? `<button class="btn" id="bPay">💵 ${T('Receive payment')}</button>` : ''}
+      ${open(o) ? `<button class="btn gold" id="bDel">✅ ${T('Deliver')}</button>` : ''}
+      <button class="btn ghost" id="bSlip">🧾 ${T('Order slip')}</button>
+      ${o.status === 'ready' && o.phone ? `<button class="btn wa" id="bReady">📲 ${T('Tell customer: ready')}</button>` : ''}
+      ${open(o) ? `<button class="btn ghost" id="bEdit">✏️ ${T('Edit')}</button>` : ''}
+      ${open(o) && isOwner() ? `<button class="btn red" id="bCancel">✕ ${T('Cancel order')}</button>` : ''}
+    </div>`;
+  },
+  newOrder(id) {
+    if (!DRAFT) {
+      const o = id && db.order[id];
+      DRAFT = o ? JSON.parse(JSON.stringify(o)) : { date: dayKey(), due: addDays(dayKey(), num(S().days) || 7), items: [{ id: uid(), type: 'suit', qty: 1, rate: ITEMS.suit[3], cloth: 'own', clothPrice: 0, notes: '' }], disc: 0, adv: '', method: 'Cash', meas: {}, workerId: '', wage: 0, status: 'booked' };
+      if (!o && ARG && ARG.startsWith && ARG.startsWith('c:')) { const c = db.customer[ARG.slice(2)]; if (c) { Object.assign(DRAFT, { custId: c.id, name: c.name, phone: c.phone, meas: JSON.parse(JSON.stringify(c.meas || {})) }); } DRAFT._edit = false; }
+      else DRAFT._edit = !!o;
+    }
+    const d = DRAFT, groups = [...new Set(d.items.flatMap(i => (ITEMS[i.type] || ITEMS.other)[2]))];
+    const sub = d.items.reduce((a, i) => a + num(i.qty) * num(i.rate) + (i.cloth === 'shop' ? num(i.clothPrice) : 0), 0);
+    const itemOpts = Object.keys(ITEMS).map(k => [k, ITEMS[k][1] + ' ' + T(ITEMS[k][0])]);
+    const wk = list('worker').filter(w => !w.off).sort((a, b) => String(a.name).localeCompare(b.name));
+    return `<div class="card"><h2>👤 ${T('Customer')}</h2>
+      <div class="two">${fld('fPhone', 'Customer phone', d.phone, 'tel', '03xx-xxxxxxx')}${fld('fName', 'Customer name', d.name)}</div><div id="custHit"></div></div>
+    <div class="card"><h2>🧵 ${T('Item')}</h2>${d.items.map((i, n) => `<div class="bline" data-it="${i.id}">
+        <div class="hd"><b>${n + 1}.</b>${d.items.length > 1 ? `<button class="btn sm red" data-rm="${i.id}">✕</button>` : ''}</div>
+        <div class="two">${sel('iT_' + i.id, 'Item', itemOpts, i.type)}${fld('iQ_' + i.id, 'Qty', i.qty, 'number')}</div>
+        <div class="two">${fld('iR_' + i.id, 'Rate (stitching)', i.rate, 'number')}${sel('iC_' + i.id, 'Cloth', [['own', T("Customer's own")], ['shop', T('From shop')]], i.cloth)}</div>
+        ${i.cloth === 'shop' ? fld('iP_' + i.id, 'Cloth price', i.clothPrice, 'number') : ''}
+        ${fld('iN_' + i.id, 'Design / notes', i.notes, 'text', 'Ban collar, 2 pockets...')}</div>`).join('')}
+      <button class="btn ghost full" id="addIt">＋ ${T('Add item')}</button></div>
+    ${groups.length ? `<div class="card"><h2>📏 ${T('Measurements')} <small class="mu">inch</small></h2>${measForm(groups, d.meas)}</div>` : ''}
+    <div class="card"><div class="two">${fld('fDate', 'Order date', d.date, 'date')}${fld('fDue', 'Delivery date', d.due, 'date')}</div>
+      ${wkOn() && isOwner() ? `<div class="two">${sel('fWk', 'Worker', [['', T('Not assigned')]].concat(wk.map(w => [w.id, w.name])), d.workerId)}${fld('fWage', 'Wage', d.wage || '', 'number')}</div>` : ''}
+      <div class="tot"><div><span>${T('Total')}</span><b id="tSub">${money(sub)}</b></div></div>
+      <div class="two">${fld('fDisc', 'Discount', d.disc || '', 'number')}${d._edit ? '' : fld('fAdv', 'Advance', d.adv, 'number')}</div>
+      ${d._edit ? '' : seg('fMeth', PAYS.map(p => [p, p]), d.method)}
+      <div class="tot"><div class="gt"><span>${T('Balance')}</span><span id="tBal"></span></div></div>
+      <div class="btns"><button class="btn full" id="saveOrd">✔ ${T('Save order')}</button></div></div>`;
+  },
+  delivery() {
+    const t = dayKey(), op = orders().filter(open).sort((a, b) => String(a.due).localeCompare(b.due) || num(a.no) - num(b.no));
+    const grp = [['⚠ ' + T('Late'), op.filter(o => o.due < t && o.status !== 'ready')], ['📅 ' + T('Today'), op.filter(o => o.due === t)], ['📅 ' + T('Tomorrow'), op.filter(o => o.due === addDays(t, 1))],
+      ['🗓 ' + T('This week'), op.filter(o => o.due > addDays(t, 1) && o.due <= addDays(t, 7))], ['🗓 ' + T('Later'), op.filter(o => o.due > addDays(t, 7))]];
+    return syncBox() + grp.map(([h, a]) => `<div class="h2">${h} <span class="pill">${a.length}</span></div><div class="card">${a.length ? a.map(o => orderRow(o).replace('<small>' + dueTag(o), `<small>${weekDay(o.due)} ${niceDay(o.due)} ` + dueTag(o))).join('') : `<div class="empty">${T('Nothing here')}</div>`}</div>`).join('');
+  },
+  customers() {
+    return `<input class="search" id="q" placeholder="${esc(T('Search name, phone or order no'))}" value="${esc(QRY)}"><div class="card" id="clist">${custList()}</div>
+      <button class="fab" id="addCust">＋ ${T('Add customer')}</button>`;
+  },
+  customer(id) {
+    const c = db.customer[id]; if (!c) return `<div class="empty">${T('Nothing here')}</div>`;
+    const os = custOrders(id), bal = custBal(id);
+    return `<div class="card"><h2><span>👤 ${esc(c.name)}</span><button class="btn sm ghost" id="cEdit">✏️ ${T('Edit')}</button></h2>
+      <div class="row"><div class="l"><small>${T('Phone')}</small><b>${esc(c.phone || '-')}</b>${c.address ? `<small>${esc(c.address)}</small>` : ''}</div><div class="r"><small>${T('Customer total due')}</small><b class="${bal > 0 ? 'rd' : 'g'}">${money(bal)}</b></div></div>
+      <div class="btns"><button class="btn" id="cNew">＋ ${T('New Order')}</button>${c.phone ? `<button class="btn wa" id="cWa">WhatsApp</button>` : ''}</div></div>
+    <div class="card"><h2><span>📏 ${T('Measurements')}</span><button class="btn sm ghost" id="cMeas">✏️ ${T('Edit')}</button></h2>${measView(c.meas)}</div>
+    <div class="h2">${T('Orders history')} <span class="pill">${os.length}</span></div><div class="card">${os.length ? os.map(orderRow).join('') : `<div class="empty">${T('No orders yet')}</div>`}</div>`;
+  },
+  dues() {
+    const map = {};
+    orders().forEach(o => { const b = balOf(o); if (b <= 0) return; const k = o.custId || 'o_' + o.id; (map[k] = map[k] || { name: o.name, phone: o.phone, custId: o.custId, bal: 0, n: 0 }); map[k].bal += b; map[k].n++; });
+    const a = Object.values(map).sort((x, y) => y.bal - x.bal), tot = a.reduce((s, x) => s + x.bal, 0);
+    return `<div class="hcard"><span>${T('Total balance due')}</span><b>${money(tot)}</b><small>${a.length} ${T('Customers')}</small></div>
+      <div class="card">${a.length ? a.map(x => `<div class="row ${x.custId ? 'click' : ''}" ${x.custId ? `data-cust="${x.custId}"` : ''}><div class="l"><b>${esc(x.name || T('Walk-in'))}</b><small>${esc(x.phone || '')} · ${x.n} ${T('Orders')}</small></div><div class="r"><b class="rd">${money(x.bal)}</b></div></div>`).join('') : `<div class="empty">${T('Nothing here')}</div>`}</div>`;
+  },
+  workers() {
+    const ws = list('worker').sort((a, b) => String(a.name).localeCompare(b.name));
+    return `<div class="card">${ws.length ? ws.map(w => { const s = wkStats(w.id); return `<div class="row click" data-wk="${w.id}"><div class="l"><b>✂️ ${esc(w.name)}${w.off ? ' <span class="tag red">OFF</span>' : ''}</b><small>${esc(w.phone || '')} · ${s.open} ${T('Active orders')}</small></div><div class="r"><small>${T('Due to worker')}</small><b>${money(s.bal)}</b></div></div>`; }).join('') : `<div class="empty">${T('Nothing here')}</div>`}</div>
+      <button class="fab" id="addWk">＋ ${T('Add worker')}</button>`;
+  },
+  worker(id) {
+    const w = db.worker[id]; if (!w) return `<div class="empty">${T('Nothing here')}</div>`;
+    const s = wkStats(id), pays = list('wpay').filter(p => p.workerId === id).sort((a, b) => b.at - a.at);
+    return `<div class="card"><h2><span>✂️ ${esc(w.name)}</span><button class="btn sm ghost" id="wEdit">✏️ ${T('Edit')}</button></h2>
+      <div class="tot"><div><span>${T('Earned')}</span><b>${money(s.earned)}</b></div><div><span>${T('Paid')}</span><b class="g">${money(s.paid)}</b></div><div class="gt"><span>${T('Due to worker')}</span><span>${money(s.bal)}</span></div></div>
+      <div class="btns"><button class="btn" id="wPay">💵 ${T('Pay worker')}</button></div></div>
+    <div class="h2">${T('Orders')}</div><div class="card">${s.os.length ? s.os.sort((a, b) => num(b.no) - num(a.no)).slice(0, 60).map(o => orderRow(o).replace('<div class="r">', `<div class="r"><small>${T('Wage')} ${money(o.wage)}</small>`)).join('') : `<div class="empty">${T('Nothing here')}</div>`}</div>
+    ${pays.length ? `<div class="h2">${T('Paid')}</div><div class="card">${pays.map(p => `<div class="row"><div class="l"><b>${niceDay(p.date)}</b><small>${esc(p.note || '')}</small></div><div class="r"><b>${money(p.amount)}</b>${isOwner() ? `<button class="btn sm red" data-dwp="${p.id}">✕</button>` : ''}</div></div>`).join('')}</div>` : ''}`;
+  },
+  reports() {
+    const inR = d => d >= RFROM && d <= RTO, os = orders().filter(o => live(o) && inR(o.date)), ps = list('payment').filter(p => inR(p.date));
+    const byItem = {}, byPay = {};
+    os.forEach(o => (o.items || []).forEach(i => { byItem[i.type] = (byItem[i.type] || 0) + num(i.qty); }));
+    ps.forEach(p => { byPay[p.method || 'Cash'] = (byPay[p.method || 'Cash'] || 0) + num(p.amount); });
+    const dl = orders().filter(o => o.status === 'delivered' && o.deliveredAt && inR(o.deliveredAt));
+    const wages = orders().filter(o => live(o) && o.workerId && inR(o.date)).reduce((a, o) => a + num(o.wage), 0);
+    const wpaid = list('wpay').filter(p => inR(p.date)).reduce((a, p) => a + num(p.amount), 0);
+    return `<div class="card"><div class="two">${fld('rF', 'From', RFROM, 'date')}${fld('rT', 'To', RTO, 'date')}</div></div>
+    <div class="tiles"><div class="tile"><span>${T('Orders booked')}</span><b>${os.length}</b></div><div class="tile"><span>${T('Booking amount')}</span><b>${money(os.reduce((a, o) => a + num(o.total), 0))}</b></div>
+      <div class="tile"><span>${T('Collected')}</span><b>${money(ps.reduce((a, p) => a + num(p.amount), 0))}</b></div><div class="tile"><span>${T('Delivered orders')}</span><b>${dl.length}</b></div></div>
+    <div class="card"><div class="row"><div class="l"><b>${T('Discount')}</b></div><div class="r"><b>${money(os.reduce((a, o) => a + num(o.disc), 0))}</b></div></div>
+      ${wkOn() ? `<div class="row"><div class="l"><b>${T('Wages')}</b><small>${T('Pay worker')}: ${money(wpaid)}</small></div><div class="r"><b>${money(wages)}</b></div></div>` : ''}
+      <div class="row"><div class="l"><b>${T('Total balance due')}</b></div><div class="r"><b class="rd">${money(orders().reduce((a, o) => a + Math.max(0, balOf(o)), 0))}</b></div></div></div>
+    <div class="h2">${T('By item')}</div><div class="card">${Object.keys(byItem).length ? Object.keys(byItem).sort((a, b) => byItem[b] - byItem[a]).map(k => `<div class="row"><div class="l"><b>${ITEMS[k] ? ITEMS[k][1] + ' ' + esc(T(ITEMS[k][0])) : esc(k)}</b></div><div class="r"><b>${byItem[k]}</b></div></div>`).join('') : `<div class="empty">${T('Nothing here')}</div>`}</div>
+    <div class="h2">${T('By payment')}</div><div class="card">${Object.keys(byPay).length ? Object.keys(byPay).map(k => `<div class="row"><div class="l"><b>${esc(k)}</b></div><div class="r"><b>${money(byPay[k])}</b></div></div>`).join('') : `<div class="empty">${T('Nothing here')}</div>`}</div>`;
+  },
+  settings() {
+    const s = S();
+    return `<div class="card">${fld('sN', 'Shop name', s.name)}${fld('sP', 'Phone', s.phone, 'tel')}${fld('sA', 'Address', s.address)}${fld('sF', 'Slip footer', s.footer)}
+      <div class="two">${sel('sW', 'Printer paper', [['80', '80 mm'], ['58', '58 mm']], s.paper)}${fld('sD', 'Default delivery days', s.days, 'number')}</div>
+      <div class="sub">${T('Workers feature')}</div>${seg('sWk', [['1', 'ON'], ['0', 'OFF']], wkOn() ? '1' : '0')}
+      <div class="btns"><button class="btn full" id="sSave">✔ ${T('Save')}</button></div></div>`;
+  }
+};
+function orderList(f) {
+  const q = QRY.trim().toLowerCase();
+  let a = orders().filter(f);
+  if (q) a = a.filter(o => String(o.no) === q.replace('#', '') || String(o.name || '').toLowerCase().includes(q) || normPh(o.phone).includes(normPh(q) || '@@'));
+  a.sort((x, y) => (OTAB === 'delivered' || OTAB === 'all') ? num(y.no) - num(x.no) : String(x.due).localeCompare(y.due) || num(x.no) - num(y.no));
+  return a.length ? a.slice(0, 200).map(orderRow).join('') : `<div class="empty">${T('Nothing here')}</div>`;
+}
+function custList() {
+  const q = QRY.trim().toLowerCase();
+  let a = list('customer');
+  if (q) a = a.filter(c => String(c.name || '').toLowerCase().includes(q) || normPh(c.phone).includes(normPh(q) || '@@'));
+  a.sort((x, y) => String(x.name).localeCompare(y.name));
+  return a.length ? a.slice(0, 300).map(c => { const b = custBal(c.id), n = custOrders(c.id).length; return `<div class="row click" data-cust="${c.id}"><div class="l"><b>${esc(c.name)}</b><small>${esc(c.phone || '')} · ${n} ${T('Orders')}</small></div><div class="r">${b > 0 ? `<b class="rd">${money(b)}</b>` : ''}</div></div>`; }).join('') : `<div class="empty">${T('Nothing here')}</div>`;
+}
+
+/* ---------- Wiring ---------- */
+const WIRE = {
+  orders() {
+    $('q').oninput = e => { QRY = e.target.value; const f = { active: open, all: () => true }[OTAB] || (o => o.status === OTAB); $('olist').innerHTML = orderList(f); $('olist').querySelectorAll('[data-ord]').forEach(r => r.onclick = () => go('order', r.dataset.ord)); };
+    document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { OTAB = b.dataset.tab; const q = QRY; render(); QRY = q; });
+  },
+  customers() {
+    $('q').oninput = e => { QRY = e.target.value; $('clist').innerHTML = custList(); $('clist').querySelectorAll('[data-cust]').forEach(r => r.onclick = () => go('customer', r.dataset.cust)); };
+    $('addCust').onclick = () => custSheet();
+  },
+  customer(id) {
+    const c = db.customer[id]; if (!c) return;
+    $('cEdit').onclick = () => custSheet(c);
+    $('cNew').onclick = () => { DRAFT = null; PAGE = 'x'; go('newOrder', 'c:' + c.id); };
+    if ($('cWa')) $('cWa').onclick = () => window.open('https://wa.me/' + waNum(c.phone), '_blank');
+    $('cMeas').onclick = () => {
+      openSheet('Measurements', `<div id="mw">${measForm(Object.keys(MEAS), c.meas)}</div><div class="btns"><button class="btn full" id="mSave">✔ ${T('Save')}</button></div>`);
+      $('mSave').onclick = () => { c.meas = readMeas($('mw'), {}); put('customer', c); closeSheet(); toast('Saved'); render(); };
+    };
+  },
+  order(id) {
+    const o = db.order[id]; if (!o) return;
+    document.querySelectorAll('[data-st]').forEach(b => b.onclick = () => {
+      const s = b.dataset.st; if (s === o.status) return;
+      if (s === 'delivered') return deliverSheet(o);
+      o.status = s; if (s === 'ready' && !o.readyAt) o.readyAt = Date.now(); put('order', o); toast('Saved'); render();
+    });
+    if ($('bPay')) $('bPay').onclick = () => paySheet(o);
+    if ($('bDel')) $('bDel').onclick = () => deliverSheet(o);
+    $('bSlip').onclick = () => showSlip(o);
+    if ($('bReady')) $('bReady').onclick = () => window.open('https://wa.me/' + waNum(o.phone) + '?text=' + encodeURIComponent(readyText(o)), '_blank');
+    if ($('bEdit')) $('bEdit').onclick = () => { DRAFT = null; PAGE = 'x'; go('newOrder', o.id); };
+    if ($('bCancel')) $('bCancel').onclick = () => {
+      openSheet('Cancel order', `${fld('xR', 'Reason', '')}<div class="btns"><button class="btn red full" id="xGo">✕ ${T('Cancel order')}</button></div>`);
+      $('xGo').onclick = () => { const r = gv('xR'); if (!r) return toast('Fill required fields'); o.status = 'cancelled'; o.cancelReason = r; o.cancelBy = HUB.user; o.cancelAt = Date.now(); put('order', o); closeSheet(); toast('Saved'); render(); };
+    };
+  },
+  newOrder() {
+    const d = DRAFT, m = $('main');
+    const read = () => {
+      d.phone = gv('fPhone'); d.name = gv('fName'); d.date = gv('fDate') || dayKey(); d.due = gv('fDue') || d.date;
+      d.items.forEach(i => { i.type = gv('iT_' + i.id) || i.type; i.qty = num(gv('iQ_' + i.id)) || 1; i.rate = num(gv('iR_' + i.id)); i.cloth = gv('iC_' + i.id) || 'own'; if ($('iP_' + i.id)) i.clothPrice = num(gv('iP_' + i.id)); i.notes = gv('iN_' + i.id); });
+      readMeas(m, d.meas); d.disc = num(gv('fDisc')); if ($('fAdv')) d.adv = gv('fAdv'); if ($('fWk')) { d.workerId = gv('fWk'); d.wage = num(gv('fWage')); }
+      const sm = segVal('fMeth'); if (sm) d.method = sm;
+    };
+    const totals = () => {
+      read(); const sub = d.items.reduce((a, i) => a + num(i.qty) * num(i.rate) + (i.cloth === 'shop' ? num(i.clothPrice) : 0), 0);
+      const tot = Math.max(0, sub - d.disc), paid = d._edit ? paidOf(d.id) : num(d.adv);
+      $('tSub').textContent = money(sub); $('tBal').textContent = money(tot - paid); return { sub, tot };
+    };
+    const rerender = () => { const y = scrollY; render(); scrollTo(0, y); };
+    m.querySelectorAll('input').forEach(i => i.addEventListener('input', totals));
+    m.querySelectorAll('select[id^="iT_"]').forEach(s => s.onchange = () => { const i = d.items.find(x => 'iT_' + x.id === s.id); const old = i.type; read(); if (ITEMS[i.type] && (!i.rate || i.rate === (ITEMS[old] || [])[3])) i.rate = ITEMS[i.type][3]; rerender(); });
+    m.querySelectorAll('select[id^="iC_"]').forEach(s => s.onchange = () => { read(); rerender(); });
+    m.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { read(); d.items = d.items.filter(i => i.id !== b.dataset.rm); rerender(); });
+    $('addIt').onclick = () => { read(); d.items.push({ id: uid(), type: 'suit', qty: 1, rate: ITEMS.suit[3], cloth: 'own', clothPrice: 0, notes: '' }); rerender(); };
+    if ($('fWk')) $('fWk').onchange = () => { totals(); const w = db.worker[d.workerId]; if (w && !num(gv('fWage'))) { const r = num((w.rates || {})[d.items[0] && d.items[0].type]) || num(w.rate); if (r) $('fWage').value = d.items.reduce((a, i) => a + num(i.qty) * (num((w.rates || {})[i.type]) || num(w.rate)), 0); } };
+    wireSeg(m, totals);
+    const hit = () => {
+      const c = custByPhone(gv('fPhone')); const el = $('custHit');
+      if (c && c.id !== d.custId) {
+        el.innerHTML = `<div class="opt on" id="useC"><span>👤 <b>${esc(c.name)}</b> · ${T('Old customer found')}</span><b>${T('Use saved measurement')} ›</b></div>`;
+        $('useC').onclick = () => { read(); d.custId = c.id; d.name = c.name; d.phone = c.phone; d.meas = JSON.parse(JSON.stringify(c.meas || {})); rerender(); };
+      } else el.innerHTML = '';
+    };
+    $('fPhone').addEventListener('input', hit); hit(); totals();
+    $('saveOrd').onclick = () => {
+      const { tot } = totals();
+      if (!d.name && !d.phone) return toast('Fill required fields');
+      if (!d.items.length) return toast('Add at least one item');
+      // customer: phone se dhoondo ya banao, naap us mein save
+      let c = (d.custId && db.customer[d.custId]) || custByPhone(d.phone);
+      if (!c && (d.name || d.phone)) c = { name: d.name || d.phone, phone: d.phone, address: '', meas: {} };
+      if (c) { if (d.name) c.name = d.name; if (d.phone) c.phone = d.phone; c.meas = Object.assign({}, c.meas || {}, JSON.parse(JSON.stringify(d.meas))); c = put('customer', c); d.custId = c.id; }
+      const o = d._edit ? db.order[d.id] : { no: nextNo(), status: 'booked', created: Date.now() };
+      Object.assign(o, { custId: d.custId || '', name: d.name, phone: d.phone, date: d.date, due: d.due, items: d.items, disc: d.disc, total: tot, meas: Object.fromEntries(Object.entries(JSON.parse(JSON.stringify(d.meas))).filter(([g]) => d.items.some(i => (ITEMS[i.type] || ITEMS.other)[2].includes(g)))), workerId: d.workerId || '', wage: num(d.wage) });
+      const so = put('order', o);
+      if (!d._edit && num(d.adv) > 0) put('payment', { orderId: so.id, custId: so.custId, amount: num(d.adv), method: d.method || 'Cash', date: d.date, type: 'advance' });
+      DRAFT = null; toast('Order saved');
+      if (d._edit) go('order', so.id); else { PAGE = 'order'; ARG = so.id; render(); showSlip(so, true); }
+    };
+  },
+  workers() { $('addWk').onclick = () => wkSheet(); document.querySelectorAll('[data-wk]').forEach(r => r.onclick = () => go('worker', r.dataset.wk)); },
+  worker(id) {
+    const w = db.worker[id]; if (!w) return;
+    $('wEdit').onclick = () => wkSheet(w);
+    $('wPay').onclick = () => {
+      const s = wkStats(id);
+      openSheet('Pay worker', `${fld('pA', 'Amount', s.bal > 0 ? s.bal : '', 'number')}${fld('pD', 'Date', dayKey(), 'date')}${fld('pN', 'Note', '')}<div class="btns"><button class="btn full" id="pGo">✔ ${T('Save')}</button></div>`);
+      $('pGo').onclick = () => { const a = num(gv('pA')); if (a <= 0) return toast('Fill required fields'); put('wpay', { workerId: id, amount: a, date: gv('pD') || dayKey(), note: gv('pN') }); closeSheet(); toast('Saved'); render(); };
+    };
+    document.querySelectorAll('[data-dwp]').forEach(b => b.onclick = e => { e.stopPropagation(); if (confirm(T('Are you sure?'))) { del('wpay', b.dataset.dwp); render(); } });
+  },
+  reports() { ['rF', 'rT'].forEach(i => $(i).onchange = () => { RFROM = gv('rF') || RFROM; RTO = gv('rT') || RTO; render(); }); },
+  settings() {
+    wireSeg($('main'));
+    $('sSave').onclick = () => { Object.assign(S(), { name: gv('sN'), phone: gv('sP'), address: gv('sA'), footer: gv('sF'), paper: gv('sW'), days: num(gv('sD')) || 7, workers: segVal('sWk') !== '0' }); putSetting(); toast('Saved'); render(); };
+  }
+};
+function custSheet(c) {
+  const n = !c; c = c || { name: '', phone: '', address: '', meas: {} };
+  openSheet(n ? 'New customer' : 'Edit', `${fld('cN', 'Name', c.name)}${fld('cP', 'Phone', c.phone, 'tel')}${fld('cA', 'Address', c.address)}<div class="btns"><button class="btn full" id="cGo">✔ ${T('Save')}</button></div>`);
+  $('cGo').onclick = () => {
+    const name = gv('cN'); if (!name) return toast('Fill required fields');
+    const dup = custByPhone(gv('cP')); if (dup && dup.id !== c.id) { closeSheet(); toast('Old customer found'); return go('customer', dup.id); }
+    Object.assign(c, { name, phone: gv('cP'), address: gv('cA') }); const s = put('customer', c);
+    custOrders(s.id).forEach(o => { if (o.name !== s.name || o.phone !== s.phone) { o.name = s.name; o.phone = s.phone; put('order', o); } });
+    closeSheet(); toast('Saved'); go('customer', s.id);
+  };
+}
+function wkSheet(w) {
+  const n = !w; w = w || { name: '', phone: '', rate: '', off: false };
+  openSheet(n ? 'Add worker' : 'Edit', `${fld('wN', 'Name', w.name)}${fld('wP', 'Phone', w.phone, 'tel')}${fld('wR', 'Wage', w.rate, 'number')}<div class="hint">${T('Wage')} / ${T('Suits')}</div>
+    ${n ? '' : seg('wOff', [['0', 'ON'], ['1', 'OFF']], w.off ? '1' : '0')}<div class="btns"><button class="btn full" id="wGo">✔ ${T('Save')}</button></div>`);
+  wireSeg($('shBody'));
+  $('wGo').onclick = () => { const name = gv('wN'); if (!name) return toast('Fill required fields'); Object.assign(w, { name, phone: gv('wP'), rate: num(gv('wR')), off: segVal('wOff') === '1' }); const s = put('worker', w); closeSheet(); toast('Saved'); go('worker', s.id); };
+}
+function paySheet(o, after) {
+  const bal = balOf(o);
+  openSheet('Receive payment', `<div class="lrow"><span>${T('Balance')}</span><b class="rd">${money(bal)}</b></div>${fld('pA', 'Amount', bal > 0 ? bal : '', 'number')}${seg('pM', PAYS.map(p => [p, p]), 'Cash')}${fld('pD', 'Date', dayKey(), 'date')}
+    <div class="btns"><button class="btn full" id="pGo">✔ ${T('Save')}</button></div>`);
+  wireSeg($('shBody'));
+  $('pGo').onclick = () => { const a = num(gv('pA')); if (a <= 0) return toast('Fill required fields'); put('payment', { orderId: o.id, custId: o.custId, amount: a, method: segVal('pM') || 'Cash', date: gv('pD') || dayKey(), type: 'payment' }); closeSheet(); toast('Payment saved'); after ? after() : render(); };
+}
+function deliverSheet(o) {
+  const bal = balOf(o);
+  openSheet('Deliver', `<div class="lrow"><span>#${esc(o.no)} · ${esc(o.name || '')}</span><b>${esc(itemTxt(o))}</b></div><div class="lrow"><span>${T('Balance')}</span><b class="${bal > 0 ? 'rd' : 'g'}">${money(bal)}</b></div>
+    ${bal > 0 ? fld('dA', 'Amount', bal, 'number') + seg('dM', PAYS.map(p => [p, p]), 'Cash') : ''}<div class="btns"><button class="btn gold full" id="dGo">✅ ${T('Mark delivered')}</button></div>`);
+  wireSeg($('shBody'));
+  $('dGo').onclick = () => {
+    const a = num(gv('dA')); if (a > 0) put('payment', { orderId: o.id, custId: o.custId, amount: a, method: segVal('dM') || 'Cash', date: dayKey(), type: 'payment' });
+    o.status = 'delivered'; o.deliveredAt = dayKey(); o.deliveredBy = HUB.user; put('order', o); closeSheet(); toast('Delivered!'); render();
+  };
+}
+
+/* ---------- Order parchi (print + WhatsApp) ---------- */
+const W = () => S().paper === '58' ? 'w58' : 'w80';
+function slipHtml(o) {
+  const st = S(), paid = paidOf(o.id), bal = balOf(o);
+  const meas = Object.keys(o.meas || {}).filter(g => MEAS[g]).map(g => { const v = o.meas[g]; return `<b>${esc(MEAS[g][0])}</b><br>` + MEAS[g][1].filter(k => v[k]).map(k => `${esc(k)}: ${esc(v[k])}`).join(' · ') + (v._note ? `<br>${esc(v._note)}` : ''); }).join('<br>');
+  return `<div class="rc ${W()}"><div class="c"><h3>${esc(st.name || 'Tailor & Boutique')}</h3>${st.address ? esc(st.address) + '<br>' : ''}${st.phone ? '📞 ' + esc(st.phone) : ''}</div><hr>
+  <div class="c big">ORDER # ${esc(o.no)}</div>${o.status === 'cancelled' ? '<div class="void">CANCELLED</div>' : ''}
+  <table><tr><td>${esc(o.name || '')}</td><td class="n">${esc(o.phone || '')}</td></tr><tr><td>Order: ${niceDay(o.date)}</td><td class="n"></td></tr></table>
+  <div class="c big">Delivery: ${weekDay(o.due)} ${niceDay(o.due)}</div><hr>
+  <table>${(o.items || []).map(i => `<tr><td>${num(i.qty)} × ${esc(ITEMS[i.type] ? ITEMS[i.type][0] : i.type)}${i.cloth === 'shop' ? '<br>&nbsp;+ Cloth ' + money(i.clothPrice) : ''}${i.notes ? '<br>&nbsp;<small>' + esc(i.notes) + '</small>' : ''}</td><td class="n">${money(num(i.qty) * num(i.rate) + (i.cloth === 'shop' ? num(i.clothPrice) : 0))}</td></tr>`).join('')}</table><hr>
+  <table>${num(o.disc) ? `<tr><td>Discount</td><td class="n">-${money(o.disc)}</td></tr>` : ''}<tr class="big"><td>TOTAL</td><td class="n">${money(o.total)}</td></tr>
+  <tr><td>Paid</td><td class="n">${money(paid)}</td></tr><tr class="big"><td>BALANCE</td><td class="n">${money(bal)}</td></tr></table>
+  ${meas ? `<hr><div>${meas}</div>` : ''}<hr>
+  <div class="c">${esc(st.footer || '')}<br><small>Qureshi Software Hub · 0315-1088246</small></div></div>`;
+}
+function slipText(o) {
+  const st = S();
+  return `*${st.name || 'Tailor & Boutique'}*\nOrder #${o.no} · ${niceDay(o.date)}\n${o.name || ''}\n\n` + (o.items || []).map(i => `${num(i.qty)} × ${ITEMS[i.type] ? ITEMS[i.type][0] : i.type}`).join('\n') +
+    `\n\n*Delivery: ${weekDay(o.due)} ${niceDay(o.due)}*\nTotal: ${money(o.total)}\nPaid: ${money(paidOf(o.id))}\n*Balance: ${money(balOf(o))}*\n\n${st.footer || ''}`;
+}
+const readyText = o => `Assalam o Alaikum ${o.name || ''},\nAap ka order #${o.no} (${itemTxt(o)}) tayyar hai. Meherbani kar ke le jayein.\n${balOf(o) > 0 ? 'Baqaya: ' + money(balOf(o)) + '\n' : ''}\n${S().name || ''}${S().phone ? ' · ' + S().phone : ''}`;
+function printNow(html) {
+  const mm = S().paper === '58' ? '58mm' : '80mm';
+  $('printArea').innerHTML = `<style>@page{size:${mm} auto;margin:0}</style>` + html;
+  setTimeout(() => { try { window.print(); } catch (e) { } }, 60);
+}
+let SLIP = null;
+function showSlip(o, fresh) {
+  SLIP = o;
+  $('billPage').innerHTML = slipHtml(o) + (fresh ? `<div class="btns" style="max-width:80mm;margin:0 auto 30px"><button class="btn gold" id="slNew">＋ ${T('New Order')}</button></div>` : '');
+  $('billWrap').classList.add('show');
+  if (fresh) $('slNew').onclick = () => { $('billWrap').classList.remove('show'); DRAFT = null; PAGE = 'x'; go('newOrder'); };
+}
+$('billBack').onclick = () => { $('billWrap').classList.remove('show'); render(); };
+$('billPrint').onclick = () => SLIP && printNow(slipHtml(SLIP));
+$('billWa').onclick = () => SLIP && window.open('https://wa.me/' + (SLIP.phone ? waNum(SLIP.phone) : '') + '?text=' + encodeURIComponent(slipText(SLIP)), '_blank');
+
+/* ---------- Menu / drawer / zaban ---------- */
+document.querySelectorAll('.bnav button').forEach(b => b.onclick = () => go(b.dataset.p));
+function menu(open) { $('drawer').classList.toggle('show', open); $('dimmer').classList.toggle('show', open); }
+$('menuBtn').onclick = () => menu(true); $('dimmer').onclick = () => menu(false);
+document.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { menu(false); const m = b.dataset.m; if (m === 'lang') openLang(); else if (m === 'logout') hubLogout(); else go(m); });
+function openLang() { document.querySelectorAll('.lopt').forEach(b => b.classList.toggle('on', b.dataset.l === LANG)); $('langPop').classList.add('show'); }
+$('langBtn').onclick = openLang;
+document.querySelectorAll('.lopt').forEach(b => b.onclick = () => { LANG = b.dataset.l; lsS(LS + 'lang', LANG); $('langPop').classList.remove('show'); render(); });
+$('topLogout').onclick = hubLogout;
+
+/* Back: pehle popup/parchi/menu band, phir app ka Home. App se bahar/logout nahi (Irum 10 Dec). */
+function armBack() { try { if (!(history.state && history.state.qshBack)) history.pushState({ qshBack: 1 }, ''); } catch (e) { } }
+const PARENT = { order: 'orders', customer: 'customers', worker: 'workers' };
+addEventListener('popstate', () => {
+  if ($('langPop').classList.contains('show')) { $('langPop').classList.remove('show'); return armBack(); }
+  if ($('sheet').classList.contains('show')) { closeSheet(); return armBack(); }
+  if ($('billWrap').classList.contains('show')) { $('billWrap').classList.remove('show'); render(); return armBack(); }
+  if ($('drawer').classList.contains('show')) { menu(false); return armBack(); }
+  if (PARENT[PAGE]) { go(PARENT[PAGE]); return armBack(); }
+  if (PAGE !== 'home') { go('home'); return armBack(); }
+  armBack();
+});
+
+/* ---------- Demo: Al-Madina Tailors & Boutique (farzi data, sirf phone par) ---------- */
+function seedDemo() {
+  SEEDING = true; let r = 11; const rnd = n => { r = (r * 9301 + 49297) % 233280; return Math.floor(r / 233280 * n); };
+  db = blank(); Object.assign(db.setting, { name: 'Al-Madina Tailors & Boutique', phone: '0300-1234567', address: 'Kapra Market, Faisalabad', footer: 'Please bring this slip at delivery. Shukriya!', days: 7, workers: true });
+  const wk = [['w1', 'Ustad Rafiq', 450], ['w2', 'Karigar Saleem', 400], ['w3', 'Karigar Shabbir', 400], ['w4', 'Nazia (Ladies)', 500]];
+  wk.forEach(([id, name, rate]) => put('worker', { id, name, rate, phone: '03' + (10 + rnd(40)) + '-' + (1000000 + rnd(8999999)) }));
+  const men = ['Ahmed Raza', 'Bilal Hussain', 'Usman Tariq', 'Hamza Ali', 'Saad Qureshi', 'Fahad Iqbal', 'Ali Haider', 'Zain Abbas', 'Kashif Mehmood', 'Imran Shah', 'Waqas Ahmed', 'Naveed Akhtar', 'Asif Javed', 'Shahid Mehmood', 'Tariq Aziz', 'Junaid Khan', 'Haris Butt', 'Adnan Sial', 'Rizwan Ali', 'Faisal Nawaz', 'Umar Farooq', 'Danish Ali', 'Arslan Malik', 'Shoaib Akram'];
+  const women = ['Ayesha Bibi', 'Fatima Noor', 'Sana Khalid', 'Hina Tariq', 'Rabia Aslam', 'Maryam Ali', 'Nimra Shah', 'Iqra Javed', 'Saima Riaz', 'Kiran Iqbal'];
+  const r1 = (a, b) => a + rnd((b - a) * 2 + 1) / 2;
+  const mMeas = () => ({ kameez: { Length: String(r1(38, 44)), Shoulder: String(r1(17, 20)), Chest: String(r1(38, 46)), Waist: String(r1(34, 42)), Daman: String(r1(22, 26)), Sleeve: String(r1(22, 25)), Collar: String(r1(14.5, 17)), Cuff: String(r1(9, 10.5)), _note: ['Ban collar', 'Shirt collar', 'Ban collar, 2 side pockets', 'Front pocket', ''][rnd(5)] }, shalwar: { Length: String(r1(38, 42)), Paincha: String(r1(8, 10)), 'Hip (Asan)': String(r1(42, 50)) } });
+  const lMeas = () => ({ ladies: { 'Shirt Length': String(r1(36, 42)), Shoulder: String(r1(13.5, 15.5)), Bust: String(r1(34, 42)), Waist: String(r1(30, 38)), Hip: String(r1(38, 46)), Sleeve: String(r1(18, 22)), Armhole: String(r1(8, 9.5)), 'Neck Front': String(r1(6, 8)), 'Neck Back': String(r1(4, 6)), 'Trouser Length': String(r1(37, 40)), Bottom: String(r1(6, 8)), _note: ['Round neck, lace on sleeves', 'V neck', 'Boat neck, side cut', ''][rnd(4)] } });
+  const cs = men.map((n, i) => put('customer', { id: 'c' + i, name: n, phone: '03' + (10 + rnd(40)) + '-' + (1000000 + rnd(8999999)), address: 'Faisalabad', meas: mMeas() }))
+    .concat(women.map((n, i) => put('customer', { id: 'cl' + i, name: n, phone: '03' + (10 + rnd(40)) + '-' + (1000000 + rnd(8999999)), address: 'Faisalabad', meas: lMeas() })));
+  cs.slice(0, 5).forEach(c => { if (c.meas.kameez) { c.meas.waistcoat = { Length: String(r1(26, 29)), Shoulder: c.meas.kameez.Shoulder, Chest: c.meas.kameez.Chest, Waist: c.meas.kameez.Waist, Hip: String(r1(40, 46)), Collar: c.meas.kameez.Collar }; } });
+  const notes = ['', '', 'Ban collar', 'Double stitching', 'Embroidery on collar', 'Wedding suit, urgent', 'Kurta style', 'Front pleats'];
+  const t = dayKey(), staff = ['Owner', 'Salesman Adeel'];
+  let no = 100;
+  for (let back = 45; back >= 0; back--) {
+    const dk = addDays(t, -back), cnt = 2 + rnd(4);
+    for (let k = 0; k < cnt; k++) {
+      const c = cs[rnd(cs.length)], lady = !!c.meas.ladies, items = [];
+      if (lady) items.push({ id: uid(), type: 'ladies', qty: 1 + rnd(3), rate: [1800, 2200, 2500][rnd(3)], cloth: 'own', clothPrice: 0, notes: notes[rnd(notes.length)] });
+      else {
+        items.push({ id: uid(), type: 'suit', qty: 1 + rnd(3), rate: [1400, 1500, 1800][rnd(3)], cloth: rnd(6) ? 'own' : 'shop', clothPrice: 3500 + rnd(5) * 500, notes: notes[rnd(notes.length)] });
+        if (c.meas.waistcoat && !rnd(3)) items.push({ id: uid(), type: 'waistcoat', qty: 1, rate: 2500, cloth: 'own', clothPrice: 0, notes: '' });
+      }
+      const sub = items.reduce((a, i) => a + i.qty * i.rate + (i.cloth === 'shop' ? i.clothPrice : 0), 0), disc = rnd(6) ? 0 : 200;
+      const due = addDays(dk, 5 + rnd(6)), w = lady ? 'w4' : ['w1', 'w2', 'w3'][rnd(3)], wr = db.worker[w].rate;
+      const left = diffDays(due, t);
+      let status = left < -2 ? 'delivered' : left < 0 ? (rnd(3) ? 'delivered' : 'stitching') : left === 0 ? ['ready', 'stitching', 'delivered'][rnd(3)] : left <= 2 ? ['stitching', 'cutting', 'ready'][rnd(3)] : left <= 5 ? ['cutting', 'booked'][rnd(2)] : 'booked';
+      if (left < -2 && !rnd(30)) status = 'ready';
+      const o = put('order', { id: 'o' + (no + 1), no: ++no, custId: c.id, name: c.name, phone: c.phone, date: dk, due, items, disc, total: sub - disc, meas: JSON.parse(JSON.stringify(c.meas)), workerId: w, wage: items.reduce((a, i) => a + i.qty * wr, 0), status, created: Date.now(), by: staff[rnd(2)] });
+      if (!rnd(40)) Object.assign(o, { status: 'cancelled', cancelReason: 'Customer changed mind' });
+      if (status === 'delivered') o.deliveredAt = due < t ? due : t;
+      const adv = Math.round(o.total * [0, 0.3, 0.5, 0.5, 1][rnd(5)] / 100) * 100;
+      if (adv) put('payment', { id: 'pa' + o.no, orderId: o.id, custId: c.id, amount: adv, method: ['Cash', 'Cash', 'JazzCash', 'EasyPaisa'][rnd(4)], date: dk, type: 'advance' });
+      if (status === 'delivered' && rnd(6)) { const b = o.total - adv; if (b > 0) put('payment', { id: 'pd' + o.no, orderId: o.id, custId: c.id, amount: b, method: 'Cash', date: o.deliveredAt, type: 'payment' }); }
+    }
+  }
+  wk.forEach(([id], i) => { const s = wkStats(id); if (s.earned) put('wpay', { id: 'wp' + i, workerId: id, amount: Math.round(s.earned * 0.7 / 500) * 500, date: addDays(t, -3), note: 'Weekly' }); });
+  db.sync.dirty = {}; SEEDING = false; VER++; lsS(KEY, db);
+}
+
+/* ---------- Platform login ---------- */
+function hubMsg(title, text, retry) { $('pbT').textContent = title; $('pbM').textContent = text; $('pbRetry').style.display = retry ? '' : 'none'; $('payBlock').classList.add('show'); }
+$('pbRetry').onclick = () => location.reload(); $('pbHome').onclick = () => location.replace('../');
+async function initSb() {
+  let cfg = null;
+  try { const r = await fetch('../config.json?' + Date.now(), { cache: 'no-store' }); if (r.ok) { cfg = await r.json(); lsS('qsh_cfg', cfg); } } catch (e) { }
+  if (!cfg) cfg = lsJ('qsh_cfg', null);
+  const mc = cfg && ((cfg.modules && cfg.modules[CODE] && cfg.modules[CODE].url && cfg.modules[CODE]) || cfg.core);
+  if (!mc || !mc.url || !mc.key || !window.supabase) return false;
+  sb = window.supabase.createClient(mc.url, mc.key, { auth: { persistSession: true, autoRefreshToken: true } });
+  return true;
+}
+async function hubBoot() {
+  if (!(await initSb())) return hubMsg('Check your internet', 'App settings did not load. Turn on internet and open again.', true);
+  const { data: ss } = await sb.auth.getSession();
+  if (!ss || !ss.session) return location.replace('../?m=' + CODE);
+  const uidv = ss.session.user.id, ck = LS + 'ctx_' + uidv;
+  let ctx = null;
+  try { const { data, error } = await sb.rpc('hub_my_context'); if (!error && data) { ctx = data; lsS(ck, data); } } catch (e) { }
+  if (!ctx) ctx = lsJ(ck, null);
+  if (!ctx) return hubMsg('Check your internet', 'Internet is needed the first time.', true);
+  if (ctx.super_admin) return import('../module-admin.js').then(m => m.show(sb, CODE)).catch(e => alert('Admin page did not open: ' + e.message));
+  if (ctx.no_account || !ctx.business) return location.replace('../');
+  const m = (ctx.modules || []).find(x => x.code === CODE);
+  if (!ctx.business.active || ctx.member_active === false) return hubMsg('Account is off', 'Your account is off. Please contact Qureshi Software Hub.');
+  if (!m || m.status === 'none') return hubMsg('Module not available', 'Contact Qureshi Software Hub to get this module.');
+  if (m.status !== 'active') return hubMsg('Module is off', 'Please contact Qureshi Software Hub.');
+  HUB = { bid: ctx.business.id, uid: uidv, role: ctx.role || 'owner', user: ctx.username || ctx.full_name || '' };
+  DEMO = !!ctx.business.demo;
+  KEY = LS + 'data_' + (DEMO ? 'demo_' : '') + HUB.bid;
+  if (DEMO) { seedDemo(); document.body.insertAdjacentHTML('afterbegin', '<div class="demoBar">' + T('DEMO: sample data, saved only on this phone') + '</div>'); }
+  else { loadDb(); if (!db.setting.name && ctx.business.name) db.setting.name = ctx.business.name; }
+  $('dUser').textContent = ctx.business.name || '';
+  if (!isOwner()) document.querySelectorAll('.drawer .own').forEach(b => b.style.display = 'none');
+  render(); $('hubWait').classList.remove('show'); armBack();
+  if (!DEMO) Cloud.start();
+}
+async function hubLogout() { menu(false); if (!DEMO) { try { await Cloud.sync(); } catch (e) { } try { await sb.auth.signOut({ scope: 'local' }); } catch (e) { } } location.replace('../'); }
+applyStatic();
+if (!window.TB_TEST) hubBoot();

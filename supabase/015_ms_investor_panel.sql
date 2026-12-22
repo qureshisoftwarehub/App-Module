@@ -3,7 +3,8 @@
 -- Mobile KHAREEDTE waqt investor chuna jata hai (ms_products.data.inv = {id, code}).
 -- Qist account par investor (ms_plans.data.invId, invShare, accNo jaise INV01-0001 / SHOP-0001).
 -- Investor ke liye khareed = mobile ki CASH qeemat (Irum 11 Dec; asal khareed se farq sirf dukan ka, investor ko nazar na aaye).
--- Munafa (Irum 10 Dec, badla): mobile bikte hi POORA munafa (kul - khareed) x hissa%. Batua (khareed ki wapsi) qist ke saath.
+-- Hadd (Irum 16 Dec): plan data.invBase = cash x (1 + hadd%); us se upar ka munafa investor ka nahi (staff/dukan).
+-- Munafa (Irum 15 Dec, wapas): jaise jaise qist aaye; har aamad x (kul - cash qeemat) / kul x hissa%. Cash sale par foran.
 -- Cash sale: ms_sales.items[].invId, munafa usi din.
 
 alter table public.ms_investors add column if not exists code text;
@@ -55,7 +56,8 @@ begin
   plans as (
     select pl.id, pl.data->>'accNo' acc, pl.data->>'mobileId' mob, pl.item_name, pl.total_price tot, pl.advance,
       coalesce(pl.data->>'date', pl.created_at::date::text)::date d, coalesce(nullif((pl.data->>'cashPrice')::numeric, 0), c.cost, 0) cost,
-      coalesce((pl.data->>'invShare')::numeric, i.profit_share) share
+      coalesce((pl.data->>'invShare')::numeric, i.profit_share) share,
+      least(coalesce((pl.data->>'invBase')::numeric, pl.total_price), pl.total_price) base
     from public.ms_plans pl left join public.ms_costs c on c.ref_type = 'plan' and c.ref_id = pl.id
     where pl.business_id = b and pl.status <> 'cancelled' and pl.data->>'invId' = p_inv::text),
   rec as ( -- har aamad: advance + wasooliyan
@@ -66,9 +68,9 @@ begin
     select pl.*, coalesce(sum(rec.amt), 0) got,
       coalesce(sum(rec.amt) filter (where rec.d >= t_month), 0) got_m,
       coalesce(sum(rec.amt) filter (where rec.d = t_today), 0) got_t
-    from plans pl left join rec on rec.plan_id = pl.id group by pl.id, pl.acc, pl.mob, pl.item_name, pl.tot, pl.advance, pl.d, pl.cost, pl.share),
+    from plans pl left join rec on rec.plan_id = pl.id group by pl.id, pl.acc, pl.mob, pl.item_name, pl.tot, pl.advance, pl.d, pl.cost, pl.share, pl.base),
   pcalc as (
-    select *, case when tot > 0 then (tot - cost) / tot else 0 end rr,
+    select *, case when tot > 0 then (base - cost) / tot else 0 end rr,
       case when tot > 0 then least(got * cost / tot, cost) else 0 end back
     from precv),
   sales as (
@@ -89,10 +91,10 @@ begin
       (select count(*) from mobs) bought_n, (select coalesce(sum(cost), 0) from mobs) bought,
       (select count(*) from mobs where status = 'in_stock') stock_n, (select coalesce(sum(cost), 0) from mobs where status = 'in_stock') stock_cost,
       (select coalesce(sum(back), 0) from pcalc) + (select coalesce(sum(cost), 0) from sales) back,
-      (select coalesce(sum(tot - cost), 0) from pcalc) + (select coalesce(sum(amt - cost), 0) from sales) profit_all,
-      (select coalesce(sum((tot - cost) * share / 100), 0) from pcalc) + (select coalesce(sum(amt - cost), 0) * i.profit_share / 100 from sales) inv_profit,
-      (select coalesce(sum((tot - cost) * share / 100) filter (where d >= t_month), 0) from pcalc) + (select coalesce(sum(amt - cost) filter (where d >= t_month), 0) * i.profit_share / 100 from sales) inv_profit_month,
-      (select coalesce(sum((tot - cost) * share / 100) filter (where d = t_today), 0) from pcalc) + (select coalesce(sum(amt - cost) filter (where d = t_today), 0) * i.profit_share / 100 from sales) inv_profit_today,
+      (select coalesce(sum(got * rr), 0) from pcalc) + (select coalesce(sum(amt - cost), 0) from sales) profit_all,
+      (select coalesce(sum(got * rr * share / 100), 0) from pcalc) + (select coalesce(sum(amt - cost), 0) * i.profit_share / 100 from sales) inv_profit,
+      (select coalesce(sum(got_m * rr * share / 100), 0) from pcalc) + (select coalesce(sum(amt - cost) filter (where d >= t_month), 0) * i.profit_share / 100 from sales) inv_profit_month,
+      (select coalesce(sum(got_t * rr * share / 100), 0) from pcalc) + (select coalesce(sum(amt - cost) filter (where d = t_today), 0) * i.profit_share / 100 from sales) inv_profit_today,
       (select coalesce(sum(cost) filter (where d = t_today), 0) from plans) + (select coalesce(sum(cost) filter (where d = t_today), 0) from sales) given_today,
       (select coalesce(sum(cost) filter (where d >= t_month), 0) from plans) + (select coalesce(sum(cost) filter (where d >= t_month), 0) from sales) given_month,
       (select count(*) from plans) plans_n,
@@ -114,16 +116,23 @@ begin
     with
     plans as (
       select pl.id, pl.data->>'accNo' acc, pl.data->>'mobileId' mob, pl.total_price tot, pl.advance, coalesce(nullif((pl.data->>'cashPrice')::numeric, 0), c.cost, 0) cost,
-        coalesce((pl.data->>'invShare')::numeric, i.profit_share) share
+        coalesce((pl.data->>'invShare')::numeric, i.profit_share) share,
+        least(coalesce((pl.data->>'invBase')::numeric, pl.total_price), pl.total_price) base
       from public.ms_plans pl left join public.ms_costs c on c.ref_type = 'plan' and c.ref_id = pl.id
       where pl.business_id = b and pl.status <> 'cancelled' and pl.data->>'invId' = p_inv::text),
-    pg as (select plans.*, plans.advance + coalesce((select sum(amount) from public.ms_payments y where y.plan_id = plans.id and not y.cancelled), 0) got from plans)
+    pg as (select plans.*, plans.advance + coalesce((select sum(amount) from public.ms_payments y where y.plan_id = plans.id and not y.cancelled), 0) got,
+      (select count(*) from jsonb_array_elements(coalesce(pl2.data->'schedule', '[]'::jsonb)) e where coalesce((e->>'paid')::numeric, 0) >= coalesce((e->>'amount')::numeric, 0)) q_paid,
+      (select count(*) from jsonb_array_elements(coalesce(pl2.data->'schedule', '[]'::jsonb)) e) q_total,
+      (coalesce((select is_defaulter from public.ms_customers cu where cu.id = pl2.customer_id), false)
+        or exists (select 1 from jsonb_array_elements(coalesce(pl2.data->'schedule', '[]'::jsonb)) e
+                   where (e->>'due')::date < t_today and coalesce((e->>'paid')::numeric, 0) < coalesce((e->>'amount')::numeric, 0))) late
+      from plans join public.ms_plans pl2 on pl2.id = plans.id)
     select coalesce(jsonb_agg(x order by x.added desc), '[]'::jsonb) into mob from (
       select p.name, p.imei, coalesce(p.data->>'added', p.created_at::date::text) added, coalesce(nullif(pg.cost, 0), nullif(p.sale_price, 0), c.cost, 0) cost,
         case when p.status = 'in_stock' then 'stock' when pg.id is not null then 'qist'
              when exists (select 1 from public.ms_sales s, jsonb_array_elements(s.items) it where s.business_id = b and not s.cancelled and it->>'mobId' = p.id::text) then 'cash' else 'sold' end st,
-        pg.acc, round(pg.tot) tot, round(pg.got) got,
-        case when pg.tot > 0 then round((pg.tot - pg.cost) * pg.share / 100)
+        pg.acc, round(pg.tot) tot, round(pg.got) got, pg.q_paid, pg.q_total, pg.q_total - pg.q_paid q_left, coalesce(pg.late, false) late,
+        case when pg.tot > 0 then round(pg.got * (pg.base - pg.cost) / pg.tot * pg.share / 100)
              when cs.amt is not null then round((cs.amt - cs.cost) * i.profit_share / 100) end my_profit
       from public.ms_products p left join public.ms_costs c on c.ref_type = 'product' and c.ref_id = p.id
       left join pg on pg.mob = p.id::text

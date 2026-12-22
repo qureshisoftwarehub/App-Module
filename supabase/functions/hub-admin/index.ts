@@ -176,6 +176,65 @@ Deno.serve(async (req) => {
     return json({ ok: true, username });
   }
 
+  if (action === "create_demo") {
+    // Irum 12 Dec: Super Admin client ke liye apni marzi ka username/password wala demo banaye (is_trial, data online save)
+    if (!isSuper) return json({ error: "Not allowed" }, 403);
+    const name = String(body.name || "").trim().slice(0, 60);
+    const shop = String(body.shop || "").trim().slice(0, 60);
+    // Irum 12 Dec: demo ka username = client ka mobile number
+    const phone = String(body.phone || "").replace(/[^0-9]/g, "").replace(/^92/, "0");
+    const username = phone;
+    const password = String(body.password || "");
+    const days = Math.min(Math.max(Math.round(Number(body.days) || 7), 1), 60);
+    const codes = Array.isArray(body.modules) ? (body.modules as unknown[]).map(String) : [];
+    if (name.length < 2) return json({ error: "Client ka naam likhein" }, 400);
+    if (shop.length < 2) return json({ error: "Shop ka naam likhein" }, 400);
+    if (!/^03\d{9}$/.test(phone)) return json({ error: "Mobile number aise likhein: 03001234567 (11 hindse)" }, 400);
+    if (password.length < 6) return json({ error: "Password kam se kam 6 harf/number" }, 400);
+    const { data: mods } = await admin.from("hub_modules").select("code").eq("is_available", true);
+    const pick = (mods || []).map((m) => m.code).filter((c) => !codes.length || codes.includes(c));
+    if (!pick.length) return json({ error: "Kam se kam ek app chunein" }, 400);
+    const { data: taken } = await admin.from("hub_members").select("user_id").eq("username", username).maybeSingle();
+    if (taken) return json({ error: "Is mobile number se pehle se login bana hua hai" }, 409);
+    const { data: biz, error: bErr } = await admin.from("hub_businesses")
+      .insert({ name: shop, owner_name: name, phone, is_trial: true, notes: `Super Admin ne demo banaya (${days} din)` }).select("id").single();
+    if (bErr || !biz) return json({ error: bErr?.message || "Demo nahi bana" }, 400);
+    const { data: created, error: uErr } = await admin.auth.admin.createUser({
+      email: `${username}@${EMAIL_DOMAIN}`, password, email_confirm: true,
+      user_metadata: { full_name: name, username, hub: true, trial: true },
+    });
+    if (uErr || !created.user) {
+      await admin.from("hub_businesses").delete().eq("id", biz.id);
+      return json({ error: /already/i.test(uErr?.message || "") ? "Is mobile number se pehle se login bana hua hai" : (uErr?.message || "Login nahi bana") }, 400);
+    }
+    const exp = new Date(Date.now() + 5 * 3600e3 + days * 864e5).toISOString().slice(0, 10);
+    const { error: mErr } = await admin.from("hub_members").insert({ user_id: created.user.id, business_id: biz.id, role: "owner", full_name: name, username });
+    const { error: lErr } = mErr ? { error: null } : await admin.from("hub_licenses").insert(pick.map((c) => ({ business_id: biz.id, module_code: c, plan: "monthly", fee_amount: 0, expires_on: exp })));
+    if (mErr || lErr) {
+      await admin.auth.admin.deleteUser(created.user.id);
+      await admin.from("hub_businesses").delete().eq("id", biz.id);
+      return json({ error: (mErr || lErr)!.message }, 400);
+    }
+    return json({ ok: true, business_id: biz.id, username, expires_on: exp });
+  }
+
+  if (action === "view_as") {
+    // Irum 12 Dec: "Dekho" — Super Admin demo client ki app bina password khol kar dekhe. Sirf demo (is_trial) business.
+    // Magic link (OTP) wala login: hub_my_context / hub_module_opened is par client ka "aakhri istemal" nahi badalte.
+    if (!isSuper) return json({ error: "Not allowed" }, 403);
+    const bid = String(body.business_id || "");
+    const { data: b } = await admin.from("hub_businesses").select("id, is_trial").eq("id", bid).maybeSingle();
+    if (!b) return json({ error: "Business not found" }, 400);
+    if (!b.is_trial) return json({ error: "Sirf demo client ko yahan se dekh sakte hain" }, 400);
+    const { data: m } = await admin.from("hub_members").select("user_id").eq("business_id", bid).eq("role", "owner").order("created_at").limit(1).maybeSingle();
+    if (!m) return json({ error: "Is demo ka login nahi mila" }, 400);
+    const { data: u } = await admin.auth.admin.getUserById(m.user_id);
+    if (!u?.user?.email) return json({ error: "Is demo ka login nahi mila" }, 400);
+    const { data: link, error } = await admin.auth.admin.generateLink({ type: "magiclink", email: u.user.email });
+    if (error || !link?.properties?.hashed_token) return json({ error: error?.message || "Nahi khula" }, 400);
+    return json({ ok: true, token_hash: link.properties.hashed_token });
+  }
+
   if (action === "delete_trial") {
     // Sirf demo (is_trial) business ka saara data aur us ke logins mitao
     if (!isSuper) return json({ error: "Not allowed" }, 403);

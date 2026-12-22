@@ -23,7 +23,7 @@ Ek app (PWA), ek login. Account sirf admin banata hai. Client ko sirf wo module 
 - `hub_payments`: fee jama; jama karne par license ki date khud aage (trigger)
 
 ## Module codes aur table prefix
-jw Jewellers · ms Mobile Shop & Installment ("Mobile Shop Module") · kh My Account (Khata) · sc School Management System · ws Water Supply Application · pt Profit Tracker (Easy Paisa) · ss Silver Jewellers · dc Death Committee · qn Qaza Namaz Tracker · bk Bike-Workshop
+jw Jewellers · ms Mobile Shop & Installment ("Mobile Shop Module") · kh My Account (Khata) · sc School Management System · ws Water Supply Application · pt Profit Tracker (Easy Paisa) · ss Silver Jewellers · dc Death Committee · qn Qaza Namaz Tracker · bk Bike-Workshop · tm Transport Management · rs Restaurant Management System · ph Pharmacy (Medical Store) · tb Tailor & Boutique · sk Sales & Stock
 
 ## Naya module jodne ka tareeqa (har module apni thread mein)
 1. Module ki tables `<code>_` prefix ke saath, har table mein `business_id uuid not null references hub_businesses(id)`.
@@ -33,6 +33,8 @@ jw Jewellers · ms Mobile Shop & Installment ("Mobile Shop Module") · kh My Acc
 5. Feature switch: `hub_licenses.features` (jaise `{"sms": true}`), app `hub_my_context()` se parhti hai.
 6. Super Admin (qureshi) module kholay to module ka **Admin** page khule: module ke boot mein `if(ctx.super_admin)return import('../module-admin.js').then(m=>m.show(sb,'<code>'));`. Data RPC `hub_module_admin('<code>')` khud `<prefix>*` tables (business_id + created_at/updated_at/edited_at/recorded_at/synced_at) se ginti aur aakhri entry nikalta hai. Is liye naye module ki tables mein `business_id` aur `created_at`/`updated_at` zaroor hon.
 7. **Demo account (demo / 12345)**: Irum clients ko isi se app dikhati hai (apna admin nahi). Naya module banao to: (a) demo business ko us module ka license do (`insert into hub_licenses ... where is_demo`, 2099), (b) `ctx.business.demo` par module mein asli jaisa namoona (farzi naam/number) data dikhe aur demo ki tabdeeli online client data mein na jaye (sirf phone par), (c) koi asli client data demo mein na aaye.
+   - 15 Dec (Irum): 7 din wale demo (`is_trial`, website + Super Admin "Naya demo banao") ko bhi `ctx.business.demo = true` milta hai (SQL 021), yaani wo bhi saari apps namoona data ke saath dekhte hain (sirf phone par). Naya module: bas `ctx.business.demo` par namoona data. Website wale chalte demo ko nayi app (is_available=true) khud mil jati hai (trigger `hub_module_to_trials`).
+8. **Alag app link (15 Dec, Irum)**: har module ka apna link `https://apps.qureshibrothers.digital/?app=<code>` (Mobile Shop: `ms/app.html`). Sirf usi app ka login (platform ki baaqi apps, demo form, branding nahi), login ke baad seedha app; Logout/Home phir usi app ki login. Paid client ko sirf us ki marzi par. Naye module ke liye: `MOD_PATHS` + `DEFAULT_MODULES` (app.js) mein code, aur module folder mein `app-manifest.json` (id `/?app=<code>`, start_url `../?app=<code>`, scope `../`) + `app-icon-192.png` + `app-icon-512.png` (card wala rang + icon). Super Admin > Modules > module mein link likha aata hai.
 
 ## Modules jo ban chuke
 ### ms: Mobile Shop & Installment ("Mobile Shop Module")
@@ -47,6 +49,7 @@ jw Jewellers · ms Mobile Shop & Installment ("Mobile Shop Module") · kh My Acc
 - 10 Dec: purane client "Easy Instalment" ka data (Irum ki ijazat) naye business 745d6203-... mein copy (SQL se, repo mein nahi kyunke client ka data hai). ms_shops settings mein purane webItems (website catalog) nahi laaye.
 - 10 Dec: 4 panel login (Admin, Customer, Investor, Salesman) `ms/` ke andar hi (portalView): bina login ms khule to ye screen, Hub login par nahi bhejta. Admin card = owner/super admin, Salesman card = staff. Customer/Investor abhi "coming soon" (un ki alag threads). Logout ke baad wapas yahi screen; dukan ka naam `qsh_ms_shopname` se upar dikhta hai.
 - 10 Dec: Customer panel (`ms/customer.js`, SQL 016, edge fn `ms-customer-signup`). Customer apna login khud banata hai: mobile + CNIC dono dukan ke record se milne chahiye (13 hindse), phir password. Login email `c<mobile>@users.qureshibrothers.digital`. Customer hub_members mein NAHI (is liye ms_* tables seedhi nahi parh sakta); `ms_customer_logins` (user_id, business_id, customer_id) + RPC `ms_customer_panel()` sirf apni qisten, ada, baqaya, schedule, payments (cost kabhi nahi). Password bhoolay to wahi form (mobile+CNIC) naya password rakhta hai. Ghalat koshishen `ms_customer_login_attempts` (8/ghanta ek number, 200 sab). Demo business ke customers ka login nahi banta.
+- 15 Dec: Alag Mobile Shop app (`ms/app.html`, Irum): sirf Mobile Shop, seedha 4 card login, platform dashboard/link/naam nahi. app.html `apps.qureshibrothers.digital/ms/index.html` fetch kar ke `<base>` + `window.MS_APP=1` ke saath likhta hai, is liye code ek hi (ms ka har badlaav khud aata hai). ms/index.html mein `MS_APP` block: menu se "../" link hatao, hubMsg mein platform ka naam nahi. Kisi aur link (jaise easyinstalment) par chalane ke liye app.html, app-manifest.json, app-sw.js, app-icon.svg, app-icon-192/512.png wahan rakho. app-sw.js sirf platform ke bahar lagta hai. Purani app ka phone data (`mobileShopDB_v1`) pehli dafa `ms_app_old_backup` mein copy. Aage: har client ka logo/naam alag link par.
 
 ### jw: Jewellers (folder `jewellers/`, tables `jewellers_*`)
 - Irum ka faisla: naam poore likhne hain (jw_ nahi). hub module code `jw` hi hai; hub_modules.table_prefix = 'jewellers_'.
@@ -106,6 +109,56 @@ jw Jewellers · ms Mobile Shop & Installment ("Mobile Shop Module") · kh My Acc
 - Online-only (purani app jaisi). Demo (business.demo) mein namoona data sirf phone par.
 - Purani live app digitalwatersupply.qureshibrothers.digital (Supabase doosre account par) ko haath nahi lagaya; data abhi nahi laya.
 
+### tm: Transport Management (folder `transport-management/`, table `transport_management_records`)
+- Irum (10 Dec): naya client transport company (truck, mazda), companies ke contract. Naam Irum ne chuna: "Transport Management", folder transport-management/, tables transport_management_*. hub code `tm`, sort 11.
+- Page: `transport-management/` (index.html, app.js, style.css). Trip (company, gaadi, driver, kahan se/tak, saman, wazan, bilty, kiraya, driver advance) + kharche (Diesel, khana/chai, mazdoori, puncture, police, toll, other; Settings mein badlein; "kis ne diya": driver advance se / office). Munafa = kiraya - kharche. Driver advance hisaab (wapas dega / dena hai, "hisaab saaf").
+- Trip mukammal -> bill (Bill No = trip no TR-1001...), A4 print (window.print, @page A4) + WhatsApp (wa.me company number, bill ka text). Company page: mahine ka statement (print/WhatsApp), payment wasool, baqaya.
+- Gaadiyan (mahine ka munafa = trips - maintenance), Drivers (advance, tankhwah), Maintenance, Driver Salary (malik), Reports (malik), Settings (malik).
+- Table: (business_id, kind, id) PK; kind vehicle/driver/company/trip/payment/maint/salary/setting; data jsonb; deleted. SQL: supabase/017_transport_management_module.sql. RLS: staff salary nahi dekhta, setting/salary nahi likhta, mitata nahi.
+- Offline: phone par `qsh_transport_management_data_<business>`, dirty line, sync har 60 sec / online par.
+- Demo: 30 gaadiyan (20 truck, 10 mazda), 30 drivers, 30 companies, ~2 mahine trips; sirf phone par.
+
+### rs: Restaurant Management System (folder `restaurant/`, table `restaurant_records`)
+- Irum (13 Dec): naam "Restaurant Management System", folder restaurant/, tables restaurant_*. hub code `rs`, sort 12. Rang Maroon #7A1F2B / #5A1520 + Gold #D4A24C / #F3E3C3, bg #FBF6EE (namoona maroon-gold-namoona.png jaisa header: ☰ sunehri, beech mein page + restaurant naam, right English/Logout).
+- Part 1 (ye): Dashboard, New Order (Dine-In/Take Away/Delivery, categories chips, item grid photo/emoji, size + add-ons sheet, deals), Tables (free/busy/bill due; transfer, merge, split bill), cart (KOT sirf naye/kam items, cancel line KOT par), Bill & Pay (discount Rs/%, service charge, GST ON/OFF, delivery charges, Cash/JazzCash/EasyPaisa/Card/Udhaar; udhaar par phone zaroori), bill/KOT thermal print (window.print, @page 58/80mm, `#printArea`), WhatsApp (canvas bill PNG logo ke saath navigator.share; na ho to wa.me text), Sales History (din, qism, payment), Deleted Sales (order kabhi mitta nahi: status void + wajah + kis ne; sirf malik), Customers & Udhaar (phone se record, wasooli = kind payment), Menu (malik), Settings (malik: naam, logo, footer, GST, service, delivery, kaghaz, tables list).
+- Table: (business_id, kind, id) PK; kind category/item/deal/rtable/customer/order/payment/setting; data jsonb (tasveer chhoti jpeg dataURL data ke andar); deleted. SQL: supabase/018_restaurant_module.sql. RLS: staff sirf order/customer/payment likhta, mitata nahi.
+- Order status: new (phone par) -> open (KOT/save, bill no 1001.., take/delivery token din ka) -> billed (bill print, payment baqi) -> paid / void / merged.
+- Offline: phone par `qsh_restaurant_data_<business>`, dirty line, sync har 60 sec / online par. Demo: "Shahi Dhaba" (36 items, 4 deals, 12 tables, 30 din sales, chalte tables) sirf phone par.
+- Hisse 2-5 (20 Dec, Irum "poora karo, dummy data ke saath"; SQL 023 nayi kinds + staff ki ijazat + `restaurant_public_menu`):
+  - Roles: malik = owner; staff ka kaam (cashier/waiter/kitchen) setting row id `roles` (`data.map` user_id -> role), Settings > Staff & Roles (hub-admin list_staff/create_user). Na chuna = cashier. `allowed(page)` har role ke pages; waiter: Tables/Order/Running/Menu, Bill & Pay nahi; kitchen: Kitchen Screen + Stock; cashier: malik wale (Settings, Deleted, P&L, Staff, QR) nahi. Demo: drawer "View as" se har login dekho.
+  - Kitchen: kind `kot` (orderId, no, n, label, type, items, note, sent, by, status new/cooking/ready/served/void, readyAt, done[]). Send KOT par banta hai (print setting `kotPrint`). Sync har 5 sec (kitchen) / 15 sec (baaqi); nayi KOT par kitchen ko awaaz, Ready par waiter/cashier ko awaaz + Tables par "Ready to serve" + 🔔.
+  - Stock: kind ingredient (unit, cost, min, from), purchase (lines ingId/qty/amt, method Cash/Bank/Credit...; rate khud update), adjust (waste/stock ginti/opening). Recipe `item.recipe[size|'']`, `deal.recipe['']`. Stock = khareed + adjust - recipe kharch (order paid/open/billed, created >= ingredient.from).
+  - Kharche: kind expense (cat, amount, method). P&L: sale - GST - khareed - kharche - tankhwah; saath food cost (recipe) wala munafa. Day Close: kind close id = date (opening = pichla gina - nikala; cash sale - rider ke paas + udhaar cash - cash kharche/khareed/tankhwah).
+  - Staff: kind staff (post, salary, off), spay (type salary/advance, month). Rider = staff post Rider; delivery order `riderId` (cart mein chunna), kind rsub (rider se cash), setting riderFee.
+  - QR menu: `menu.html?r=<setting.qrToken>&t=<table>` bina login (RPC), demo `?demo=1` (isi phone ka data). QR lib `qrcode.js` (Kazuhiko Arase, MIT).
+
+### sk: Sales & Stock (folder `sales-stock/`, table `sales_stock_records`)
+- Irum (15 Dec): har qisam ki dukan ke liye sales + stock. Naam "Sales & Stock" Irum ne chuna. hub code `sk`, sort 15, table_prefix 'sales_stock_'. Rang indigo #3A3FB8 / #1F2266 + amber #FFC857.
+- Pehli dafa malik se dukan ki qisam (Grocery, Cosmetics, Clothes, Shoes, Hardware, Electronics, Bakery, Stationery, Other) -> features khud ON (setting.feat), Settings mein badal sakte. Super Admin module Admin page > Features ON/OFF (`hide_<key>`) se chhupa sakta; feature = setting ON aur hide nahi.
+- Features: size (item.variants [{v,n}], bechte waqt size chunna), expiry (item.exp, alerts), serial (item.serial + wty, bill line par SN + warranty kab tak, Sales History mein serial se talash), weight (kg/gram/litre/meter decimal qty, "Rs se" qty), wholesale (item.wprice, bill par Retail/Wholesale), branch (setting.branches, har record par br, stock branch ke hisaab se, Transfer = do adjust), udhaar (Udhaar + Paid now, WhatsApp Remind / Remind all), expenses.
+- Screens: Dashboard, New Sale (search/barcode Enter/📷 camera BarcodeDetector), Items (category tabs), Item (variants, branch stock, Add stock, Stock adjust, Transfer), Stock Alerts, Purchases (malik), Suppliers, Customers & Udhaar, Expenses, Cash Drawer (opening = pichle din ka gina hua cash; cash sale + udhaar wasooli - cash kharche - supplier cash = hona chahiye; gin kar Close day, kind close id `<date>_<br>`), Sales History, Deleted Bills, Reports (sale, gross/net munafa, kharche, staff, top 10, stock maaliyat), Settings.
+- Stock = khareed lines + adjust - bikri (void nahi), key branch|variant. Sale line par cost (item.cost) munafe ke liye.
+- SQL: supabase/022_sales_stock_module.sql (`is_available` false jab tak Irum live ki haan na kare). RLS: staff sirf sale/customer/payment/expense/close.
+- Offline: `qsh_sales_stock_data_<business>`, cart `..._cart_`, branch `..._br_`. Demo: "Al-Noor Super Store" (saare features ON, 2 branches, 30 items, 30 din sales) sirf phone par. Test flag `window.SK_TEST`.
+
+### tb: Tailor & Boutique (folder `tailor-boutique/`, table `tailor_boutique_records`)
+- Irum (15 Dec): "karo". hub code `tb`, sort 14, table_prefix 'tailor_boutique_'. Rang plum #6A2C70 / #3E1846 + sunehri #F6C177.
+- Screens: Dashboard (aaj ki wasooli, aaj ki delivery, late, tayyar, chal rahe, kul baqaya), Orders (tabs Active/Booked/Cutting/Stitching/Ready/Delivered/All, talash), Order (status Booked > Cutting > Stitching > Ready > Delivered, payment, Deliver, parchi, WhatsApp "tayyar hai", Edit, Cancel (malik, wajah)), New Order (phone se purana customer + us ka naap, items: Shalwar Kameez/Kameez/Shalwar/Pant/Waistcoat/Coat/Ladies Suit/Other, tadaad, silai rate, kapra apna ya dukaan ka (qeemat), design notes, naap (inch) + style notes, order/delivery date, karigar + mazdoori, discount, advance + tareeqa), Delivery (Late/Aaj/Kal/Is hafte/Baad mein), Customers (naap edit, orders history, baqaya), Balance Due, Workers (malik; kamaye = Ready/Delivered orders ki mazdoori, payment), Reports (malik), Settings (malik: naam, phone, pata, parchi footer, kaghaz 58/80, delivery din, Karigar ON/OFF).
+- Data: (business_id, kind, id) PK; kind customer/order/payment/worker/wpay/setting. Advance bhi payment (type advance). Baqaya = total - payments. Order ke saath naap ki copy (order.meas). SQL: supabase/020_tailor_boutique_module.sql (`is_available` false jab tak Irum live ki haan na kare). RLS: staff sirf order/customer/payment.
+- Offline: phone par `qsh_tailor_boutique_data_<business>`, sync har 60 sec / online par.
+- Demo: "Al-Madina Tailors & Boutique" (34 customers naap ke saath, 4 karigar, 46 din ke orders) sirf phone par.
+
+### ph: Pharmacy (Medical Store) (folder `pharmacy-medical-store/`, table `pharmacy_medical_store_records`)
+- Irum (15 Dec): Pharmacy pehle, Clinic baad mein (alag module, dono ON hon to doctor ki parchi -> pharmacy bill). Prefix mein "pharmacy" + "medical store" dono (Irum). hub code `ph`, sort 13, table_prefix 'pharmacy_medical_store_'.
+- Page: `pharmacy-medical-store/` (index.html, app.js, style.css). Rang teal #0E7C6B / #0B4F45 + mint #8FF0D2.
+- Screens: Dashboard (aaj ki sale + munafa (malik), Expired / Expiring soon / Low / Out of stock, udhaar, supplier baqi, top 7 din), New Sale (naam/formula/company/barcode se talash, Enter = barcode scanner, packet ya khuli goli (Strip/Tab), qty), Pay sheet (customer phone/naam, doctor, discount Rs/%, Cash/JazzCash/EasyPaisa/Card/Udhaar, cash -> change), bill thermal print 58/80mm (batch + expiry har line par) + WhatsApp text, Medicines (All/Low/Out; dawa ka page: stock, batches, Add stock, Stock adjust), Expiry & Low Stock (tabs; "Remove from stock" = adjust), Purchases (malik: supplier, invoice, lines: batch, expiry month, packs, free, cost, sale price -> batches; khareed tab mitti hai jab maal na bika ho), Suppliers (baqaya, payment), Customers & Udhaar, Sales History + Deleted Bills (void, wajah, malik), Reports (malik: tareekh se tak sale, munafa, discount, payment, top 10, stock ki maaliyat, expire maal), Settings (malik: naam, phone, pata, drug license no, footer, kaghaz, expiry alert din).
+- Data: (business_id, kind, id) PK; kind medicine/batch/supplier/purchase/customer/sale/payment/adjust/setting; data jsonb; deleted. SQL: supabase/019_pharmacy_medical_store_module.sql (applied 15 Dec, `is_available` abhi false). RLS: staff sirf sale/customer/payment likhta, mitata nahi.
+- Stock kabhi seedha nahi: batch.units - bikri (sale.lines[].take [{b,u,c}]) + adjust.units. Bechte waqt FEFO (pehle expire hone wali, expire wali nahi). Stock na ho to bhi bill banta hai (take b:'' = kam stock), toast.
+- Medicine: pack (ek packet mein kitni), packName/unitName (Strip/Tab, Bottle...), price/cost packet ki, min (kam stock alert, packet), rack, barcode.
+- Offline: phone par `qsh_pharmacy_medical_store_data_<business>`, cart `..._cart_<business>`, adhoori khareed `..._pur_<business>`; sync har 60 sec / online par.
+- Demo: "Al-Shifa Medical Store" (44 dawaen, 4 suppliers, 6 khareed, 30 din bills, kuch expire/kam/khatam) sirf phone par.
+- Baad mein (Irum se poochna): Clinic module se parchi jorna, sale return (partial), staff ko khareed ki ijazat, camera barcode scan.
+
 ## Demo account aur App Admin (9 Dec 2026, Irum)
 - Login **demo / 12345** (business "Demo", `is_demo`, role owner, saare 10 modules 2099 tak, fee 0). Har module mein namoona data sirf phone par; dobara kholne par wapas namoona. Silver Jewellers: namoona store online (link `silver-jewellers/?s=demochandnisilver2026`), panel ki tabdeeli sirf phone par. Khata: demo mein namoona khata (khDemoSeed).
 - hub-admin: demo account se staff banana / password badalna band.
@@ -124,6 +177,10 @@ jw Jewellers · ms Mobile Shop & Installment ("Mobile Shop Module") · kh My Acc
 index.html, style.css, app.js, config.json, sw.js, manifest.json, supabase.min.js (supabase-js 2.45.4), supabase/001_hub_core.sql, supabase/functions/hub-admin/index.ts
 
 ## Aakhri update
+15 Dec 2026: Sales & Stock v1 (sales-stock/). Platform v1.28.
+15 Dec 2026: Tailor & Boutique v1 (tailor-boutique/). Platform v1.26.
+15 Dec 2026: Pharmacy (Medical Store) v1 (pharmacy-medical-store/). Platform v1.25.
+13 Dec 2026: Restaurant Management System v1 Part 1 (restaurant/). Platform v1.24.
 9 Dec 2026: Demo account demo/12345 dobara (saare modules, namoona data) + har module mein Super Admin ka Admin page (module-admin.js, hub_module_admin).
 9 Dec 2026: Bike-Workshop module v1 (bike-workshop/, tables bk_*, edge fn bk-ai). Platform v1.21.
 8 Dec 2026: Water Supply Application module v1 (water-supply/).
@@ -165,3 +222,8 @@ index.html, style.css, app.js, config.json, sw.js, manifest.json, supabase.min.j
 - Demo (business.demo): namoona data sirf phone par (localStorage `qsh_bk_demo_db`). Trial asli online.
 - Baaqi: Shehbaz Autos ka purana data laana (purane Supabase ki sirf parhne ki rasai chahiye).
 - 10 Dec: Staff panel + Payment accounts (ms/index.html, alag `<script>` block "Staff panel + Payment accounts"). Malik: Menu → Payment Accounts (Cash/EasyPaisa/JazzCash/Bank/Other, title, number; ms_shops.settings.payAccounts), Money Received (har entry: account + staff, period/staff filter), Reports mein "Money by account". Qist wasooli, cash sale aur qist advance par "Payment received in (account)" chunna (entry par acc:{id,label}, byU = login). Staff: Home par "Where my money went today", Menu → My History (sirf apni entries). DB migration nahi lagi.
+
+## Demo IDs aur Dekho (12 Dec 2026, Irum)
+- Super Admin > Demo log > "Naya demo banao": client naam, shop, mobile (yehi username), password, din (7), apps (koi na chuno = sab). hub-admin action `create_demo` (is_trial business, data online save, notes "Super Admin ne demo banaya").
+- Demo log par har demo: username, aakhri login, kul entries, har app ki entries (RPC `hub_trial_entries`, sirf super admin, `<prefix>*` tables se ginti).
+- "Dekho": hub-admin `view_as` (sirf is_trial) magic link token deta hai; app Super Admin ka session `qsh_sa_back` mein rakh kar demo login se khulti hai, neeche peeli patti "Wapas Super Admin". Logout bhi wapas Super Admin. OTP/magiclink login par hub_my_context/hub_module_opened client ka last_seen/open_count NAHI badalte (`ctx.viewing`). SQL: supabase/017_demo_ids_and_view.sql.

@@ -1,17 +1,17 @@
 /* Qureshi Software Hub: Core app (login, client home, license lock, super admin) */
 {
-const VERSION = 'Version 1.22';
+const VERSION = 'Version 1.28';
 const EMAIL_DOMAIN = 'users.qureshibrothers.digital';
 const CFG_KEY = 'qsh_cfg_v1';
-const MOD_ICON = { jw:'JW', ms:'MS', kh:'MA', sc:'SC', ws:'WS', pt:'PT', ss:'SS', dc:'DC', qn:'QN', bk:'BK' };
+const MOD_ICON = { jw:'JW', ms:'MS', kh:'MA', sc:'SC', ws:'WS', pt:'PT', ss:'SS', dc:'DC', qn:'QN', bk:'BK', tm:'TM', rs:'RS', ph:'PH', tb:'TB', sk:'SK' };
 const MOD_SHOW = [
   ['jw','gold-bar.svg'],['ss','silver-bar.svg'],['sc','school.png'],['ms','mobile-shop.png'],['ws','water-supply.png'],['pt','profit-tracker.png'],
-  ['dc','death-committee.png'],['kh',''],['bk',''],['qn','qaza-namaz.png'],['bot','']];
-const SHOW_NAME = { ms: 'Mobile Shop &<br>Installment', sc: 'School Management<br>System', bot: 'Chatbot', bk: 'Bike-<br>Workshop' };
-const SHOW_EMOJI = { kh: '📒', bot: '🤖', bk: '🏍️' };
+  ['dc','death-committee.png'],['kh',''],['bk',''],['tm',''],['rs',''],['ph',''],['tb',''],['sk',''],['qn','qaza-namaz.png'],['bot','']];
+const SHOW_NAME = { ms: 'Mobile Shop &<br>Installment', sc: 'School Management<br>System', bot: 'Chatbot', bk: 'Bike-<br>Workshop', tm: 'Transport<br>Management', rs: 'Restaurant<br>Management System', ph: 'Pharmacy<br>(Medical Store)', tb: 'Tailor &amp;<br>Boutique', sk: 'Sales &amp;<br>Stock' };
+const SHOW_EMOJI = { kh: '📒', bot: '🤖', bk: '🏍️', tm: '🚚', rs: '🍽️', ph: '💊', tb: '🧵', sk: '🛒' };
 const DEFAULT_MODULES = [
   ['jw','Jewellers'],['ms','Mobile Shop & Installment'],['kh','My Account (Khata)'],['sc','School Management System'],
-  ['ws','Water Supply Application'],['pt','Profit Tracker (Easy Paisa)'],['ss','Silver Jewellers'],['dc','Death Committee'],['qn','Qaza Namaz Tracker'],['bk','Bike-Workshop']];
+  ['ws','Water Supply Application'],['pt','Profit Tracker (Easy Paisa)'],['ss','Silver Jewellers'],['dc','Death Committee'],['qn','Qaza Namaz Tracker'],['bk','Bike-Workshop'],['tm','Transport Management'],['rs','Restaurant Management System'],['ph','Pharmacy (Medical Store)'],['tb','Tailor & Boutique'],['sk','Sales & Stock']];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -56,6 +56,8 @@ async function loadConfig() {
 let sb, cfg, ctx = null, A = null;
 
 async function boot() {
+  if (only === 'ms') { location.replace('ms/app.html'); return; }
+  if (only) onlyLook();
   $$('.ver').forEach(e => e.textContent = VERSION);
   const MN = Object.fromEntries(DEFAULT_MODULES);
   $('#sc-list').innerHTML = MOD_SHOW.map(([c, ic]) => `<button type="button" class="sc sc-${c}${(MN[c] || '').length > 16 ? ' two' : ''}" data-try="${c}"><span class="sc-ic">${ic ? `<img src="login-icons/${ic}" alt="">` : SHOW_EMOJI[c]}</span><b>${SHOW_NAME[c] || esc(MN[c])}</b>${c === 'bot' ? '<i class="sc-tag">Testing Phase</i>' : ''}<svg class="sc-go" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>`).join('');
@@ -81,6 +83,7 @@ async function boot() {
     try { if (!fromMod && document.referrer) { const r = new URL(document.referrer); if (r.origin === location.origin) fromMod = (MOD_PATHS.find(x => r.pathname.includes('/' + x[1])) || [])[0]; } } catch {}
     if (MOD_PATHS.some(x => x[0] === fromMod)) { pendingModule = fromMod; adminReturn = fromMod; }
   }
+  if (!data.session && saBack()) { await backToAdmin(); return; }
   if (data.session) await enter(); else { let has = false; try { has = !!localStorage.getItem('qsh_has_account'); } catch {} closeDemo(); show('v-login'); }
 }
 
@@ -113,7 +116,30 @@ document.addEventListener('click', e => {
 addEyes();
 // Login page ke module button: demo account se seedha wo module
 let pendingModule = null, adminReturn = null;
-const MOD_PATHS = [['ms','ms/'],['jw','jewellers/'],['dc','death-committee/'],['qn','qaza-namaz-tracker/'],['kh','khata/'],['sc','school-management-system/'],['ws','water-supply/'],['pt','easy-paisa/'],['ss','silver-jewellers/'],['bk','bike-workshop/']];
+const MOD_PATHS = [['ms','ms/'],['jw','jewellers/'],['dc','death-committee/'],['qn','qaza-namaz-tracker/'],['kh','khata/'],['sc','school-management-system/'],['ws','water-supply/'],['pt','easy-paisa/'],['ss','silver-jewellers/'],['bk','bike-workshop/'],['tm','transport-management/'],['rs','restaurant/'],['ph','pharmacy-medical-store/'],['tb','tailor-boutique/'],['sk','sales-stock/']];
+
+// ---------- Alag app (Irum 15 Dec): link "/?app=<code>" = sirf wo ek app; platform ki baaqi apps, demo form, branding nazar nahi.
+// Login/data wahi platform wala. Har app ke folder mein app-manifest.json + app-icon-192/512.png (Add to Home screen par usi app ka naam/icon).
+// Naya module: MOD_PATHS + DEFAULT_MODULES mein daalo aur us ke folder mein ye 3 files rakho. Mobile Shop ki apni ms/app.html (4 card login).
+let only = null, installEv = null;
+try { const q = new URLSearchParams(location.search).get('app'); if (q && MOD_PATHS.some(x => x[0] === q)) sessionStorage.setItem('qsh_only', q); only = sessionStorage.getItem('qsh_only'); } catch {}
+if (only && !MOD_PATHS.some(x => x[0] === only)) only = null;
+const onlyPath = () => MOD_PATHS.find(x => x[0] === only)[1];
+addEventListener('beforeinstallprompt', e => { if (!only) return; e.preventDefault(); installEv = e; const b = $('#only-install'); if (b) b.hidden = false; });
+function onlyLook() {
+  const p = onlyPath(), nm = Object.fromEntries(DEFAULT_MODULES)[only] || '';
+  document.body.classList.add('only'); document.title = nm;
+  $('link[rel=manifest]').href = p + 'app-manifest.json';
+  $('link[rel=icon]').href = p + 'app-icon-192.png';
+  const ap = document.createElement('link'); ap.rel = 'apple-touch-icon'; ap.href = p + 'app-icon-192.png'; document.head.append(ap);
+  const ic = `<img src="${p}app-icon-192.png" alt="">`;
+  $('.lg-head').innerHTML = `${ic}<div><b>${esc(nm)}</b><small>Log in to continue</small></div>`;
+  $('#v-loading .brand').innerHTML = `${ic}<div><b>${esc(nm)}</b></div>`;
+  $('#v-reset .brand').innerHTML = `${ic}<div><b>${esc(nm)}</b></div>`;
+  const b = document.createElement('button'); b.type = 'button'; b.id = 'only-install'; b.className = 'lg-btn only-install'; b.hidden = !installEv; b.textContent = '📲 Install app';
+  b.onclick = async () => { if (!installEv) return; installEv.prompt(); try { await installEv.userChoice; } catch {} installEv = null; b.hidden = true; };
+  $('#login-form').append(b);
+}
 // Muft demo (7 din): naam, shop, mobile, password
 function openDemo(code) {
   openDemoState(); $('#signup-area').hidden = false; $('#demo-toggle').classList.add('open'); $('#demo-toggle').setAttribute('aria-expanded', 'true');
@@ -180,7 +206,7 @@ $('#trial-form').addEventListener('submit', async e => {
   } catch (x) { err.textContent = x.message; err.hidden = false; }
   busy(b, false);
 });
-document.addEventListener('click', async e => { if (e.target.closest('[data-logout]')) { await sb.auth.signOut({ scope: 'local' }); ctx = A = null; showLoginArea(true); show('v-login'); } });
+document.addEventListener('click', async e => { if (e.target.closest('[data-logout]') && saBack()) { await backToAdmin(); return; } if (e.target.closest('[data-logout]')) { await sb.auth.signOut({ scope: 'local' }); ctx = A = null; showLoginArea(true); show('v-login'); } });
 
 function lock(title, msg, back) {
   $('#lock-title').textContent = title; $('#lock-msg').textContent = msg;
@@ -193,18 +219,24 @@ async function enter() {
   const { data, error } = await sb.rpc('hub_my_context');
   if (error) { lock('Something went wrong', 'Please try again. (' + error.message + ')'); return; }
   ctx = data;
+  viewBar();
   if (ctx.super_admin) {
-    const back = MOD_PATHS.find(x => x[0] === adminReturn); adminReturn = null; pendingModule = null;
+    const back = MOD_PATHS.find(x => x[0] === (only || adminReturn)); adminReturn = null; pendingModule = null;
     if (back) { location.href = back[1]; return; }
     return openAdmin();
   }
   if (ctx.no_account) return lock('Account not found', 'This login is not linked to any business. Please contact Qureshi Software Hub.');
   if (!ctx.business.active || !ctx.member_active) return lock('Account is off', 'Your account is off right now. Please contact Qureshi Software Hub.');
+  const om = only && ctx.modules.find(x => x.code === only);
+  if (om && om.status === 'active' && om.app_url) return openModule(om);
   const mine = ctx.modules.filter(m => m.licensed);
   if (!mine.length) return lock('No modules', 'No module has been given to your account yet.');
   if (!mine.some(m => m.status === 'active')) return ctx.business.trial
     ? lock('Your 7-day demo is over', 'We hope you liked the software! To get it for your shop, please contact Qureshi Software Hub: softwarehub.qureshibrothers.digital')
     : lock('License ended', 'Please pay your fee and renew your license.');
+  if (only) return !om || om.status === 'none' ? lock('App not available', 'This app is not on your account.')
+    : om.status === 'off' ? lock('App is off', 'This app is off right now.')
+    : ctx.business.trial ? lock('Your demo is over', 'To get this software, please contact us.') : lock('License ended', 'Please pay your fee and renew your license.');
   renderHome();
 }
 
@@ -223,7 +255,7 @@ function renderHome() {
   $('#h-mods').innerHTML = mine.map(m => modCard(m)).join('') + `<button class="sc sc-bot" data-bot="1"><span class="sc-ic">🤖</span><b>Chatbot</b><i class="sc-tag">Testing Phase</i><svg class="sc-go" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>`;
   $('#h-more-wrap').hidden = !rest.length;
   $('#h-more').innerHTML = rest.map(m => modCard(m)).join('');
-  const demo = !!ctx.business.demo;
+  const demo = !!ctx.business.demo && !ctx.business.trial;
   $('#h-pw').hidden = demo;
   $('#h-staff').hidden = ctx.role !== 'owner' || demo;
   if (ctx.role === 'owner' && !demo) loadStaff();
@@ -478,22 +510,60 @@ function renderUsers() {
 $('#u-mods').addEventListener('click', e => { const c = e.target.closest('[data-umod]'); if (c) { uMod = c.dataset.umod; renderUsers(); } });
 $('#u-search').addEventListener('input', () => renderUsers());
 
-// ---------- Demo log: website se aaye 7 din ke demo ----------
-function renderTrials() {
+// ---------- Demo log: Super Admin ke banaye + website se aaye demo ----------
+// Irum 12 Dec: apni marzi ka username/password wala demo, har app ki entries, aur "Dekho" (bina password client ki app)
+let trialEntries = {};
+async function loadTrialEntries() {
+  const { data, error } = await sb.rpc('hub_trial_entries');
+  trialEntries = {};
+  if (error) return error.message;
+  for (const r of data || []) (trialEntries[r.business_id] ||= []).push(r);
+  return null;
+}
+async function renderTrials() {
   const tr = A.biz.filter(b => b.is_trial).map(b => {
     const ls = A.lic.filter(l => l.business_id === b.id), ends = ls.map(l => l.expires_on).sort().pop();
     const mem = A.mem.filter(m => m.business_id === b.id), opens = mem.reduce((s, m) => s + Number(m.open_count || 0), 0);
-    return { b, ends, left: ends ? daysLeft(ends) : -1, opens, last: A.lastSeen(b.id) };
+    return { b, ends, left: ends ? daysLeft(ends) : -1, opens, last: A.lastSeen(b.id), user: (mem.find(m => m.role === 'owner') || mem[0] || {}).username, mine: /^Super Admin/.test(b.notes || '') };
   }).sort((x, y) => String(y.b.created_at).localeCompare(String(x.b.created_at)));
   const active = tr.filter(t => t.left >= 0).length;
   const week = tr.filter(t => (Date.now() - new Date(t.b.created_at)) < 7 * 864e5).length;
   $('#t-stats').innerHTML = [[tr.length, 'Kul demo'], [active, 'Chal rahe'], [tr.length - active, 'Khatam'], [week, 'Is hafte naye']].map(([v, t]) => `<div class="stat"><b>${v}</b><span>${t}</span></div>`).join('');
-  $('#t-list').innerHTML = tr.length ? `<div class="card list">${tr.map(t => `<div class="li"><div>${esc(t.b.owner_name || '-')} · <b>${esc(t.b.name)}</b> ${t.left >= 0 ? `<span class="tag ${t.left <= 1 ? 'warn' : 'ok'}">${t.left === 0 ? 'Aaj aakhri din' : t.left + ' din baaqi'}</span>` : '<span class="tag bad">Khatam</span>'}
-      <small>Mobile: ${esc(t.b.phone || '-')} · aaya: ${esc(fmtD(String(t.b.created_at).slice(0, 10)))} · aakhri istemal: ${esc(ago(t.last))} · ${t.opens} dafa khola</small></div>
-      <div class="acts"><button class="btn sm" data-tconvert="${esc(t.b.id)}">Asli client banao</button><button class="btn sm danger" data-tdel="${esc(t.b.id)}">Data mitao</button></div></div>`).join('')}</div>` : '<p class="muted">Abhi tak kisi ne website se demo nahi liya.</p>';
+  const draw = errMsg => {
+    $('#t-list').innerHTML = (errMsg ? `<p class="err">Entries load nahi huin: ${esc(errMsg)}</p>` : '') + (tr.length ? `<div class="card list">${tr.map(t => {
+      const en = (trialEntries[t.b.id] || []).filter(x => Number(x.n) > 0).sort((a, b) => b.n - a.n);
+      const total = en.reduce((s, x) => s + Number(x.n), 0), lastE = en.map(x => x.last_at).filter(Boolean).sort().pop();
+      const chips = en.length ? en.map(x => `<span class="tag ok">${esc(A.modName[x.code] || x.code)}: ${Number(x.n)}</span>`).join(' ') : '<span class="tag mute">Abhi koi entry nahi</span>';
+      return `<div class="li"><div>${esc(t.b.owner_name || '-')} · <b>${esc(t.b.name)}</b> ${t.left >= 0 ? `<span class="tag ${t.left <= 1 ? 'warn' : 'ok'}">${t.left === 0 ? 'Aaj aakhri din' : t.left + ' din baaqi'}</span>` : '<span class="tag bad">Khatam</span>'}
+        <small>Username: <b>${esc(t.user || '-')}</b> · ${t.mine ? 'Aap ne banaya' : 'Website se'} · Mobile: ${esc(t.b.phone || '-')} · aaya: ${esc(fmtD(String(t.b.created_at).slice(0, 10)))}</small>
+        <small>Aakhri login: ${esc(ago(t.last))} · ${t.opens} dafa khola · kul entries: <b>${total}</b>${lastE ? ` · aakhri entry: ${esc(ago(lastE))}` : ''}</small>
+        <div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:6px">${chips}</div></div>
+        <div class="acts"><button class="btn sm" data-tview="${esc(t.b.id)}">👁 Dekho</button><button class="btn sm ghost" data-tconvert="${esc(t.b.id)}">Asli client banao</button><button class="btn sm danger" data-tdel="${esc(t.b.id)}">Data mitao</button></div></div>`;
+    }).join('')}</div>` : '<p class="muted">Abhi koi demo nahi. Upar "Naya demo banao" se banayein.</p>');
+  };
+  draw(); draw(await loadTrialEntries());
 }
+$('#t-new').addEventListener('click', async () => {
+  const mods = A.mods.filter(m => m.app_url && m.is_available);
+  const r = await ask('Naya demo', `
+    <label for="dn">Client ka naam</label><input id="dn" required maxlength="60">
+    <label for="ds">Shop / business ka naam</label><input id="ds" required maxlength="60">
+    <label for="dp">Mobile number (yehi username hoga)</label><input id="dp" inputmode="numeric" required maxlength="15" placeholder="03001234567">
+    <label for="dw">Password (6+ harf/number)</label><input id="dw" type="password" required minlength="6">
+    <label for="dd">Kitne din</label><input id="dd" type="number" min="1" max="60" value="7">
+    <label>Kis app ka demo</label><div style="display:grid;gap:6px">${mods.map(m => `<label style="display:flex;gap:8px;align-items:center;margin:0"><input type="checkbox" id="dm_${esc(m.code)}" style="width:auto"> ${esc(m.name)}</label>`).join('')}</div>
+    <p class="muted small">Koi app na chunein to saari apps ka demo banega.</p>`, 'Banao');
+  if (!r) return;
+  const modules = mods.map(m => m.code).filter(c => r['dm_' + c]);
+  try {
+    const x = await fn({ action: 'create_demo', name: r.dn, shop: r.ds, phone: r.dp, password: r.dw, days: Number(r.dd || 7), modules });
+    await ask('Demo ban gaya', `<p>Client ko ye dein:</p><p>Link: <b>apps.qureshibrothers.digital</b><br>Username (mobile): <b>${esc(x.username)}</b><br>Password: <b>${esc(r.dw)}</b></p><p class="muted small">${esc(fmtD(x.expires_on))} tak chalega.</p>`, 'Theek');
+    refresh();
+  } catch (e) { toast(e.message); }
+});
 $('#t-list').addEventListener('click', async e => {
-  const del = e.target.closest('[data-tdel]'), cv = e.target.closest('[data-tconvert]');
+  const del = e.target.closest('[data-tdel]'), cv = e.target.closest('[data-tconvert]'), vw = e.target.closest('[data-tview]');
+  if (vw) return viewAs(A.bizById[vw.dataset.tview]);
   if (del) { const b = A.bizById[del.dataset.tdel];
     if (!(await ask('Demo ka data mitayein?', `<p>${esc(b.owner_name)} · ${esc(b.name)} · ${esc(b.phone)}</p><p class="muted small">Is ka login aur saara data hamesha ke liye mit jayega. Wapas nahi aayega.</p>`, 'Haan, mitao'))) return;
     try { await fn({ action: 'delete_trial', business_id: b.id }); toast('Demo ka data mita diya'); refresh(); } catch (x) { toast(x.message); } }
@@ -503,6 +573,38 @@ $('#t-list').addEventListener('click', async e => {
     if (error) return toast(error.message); toast('Asli client ban gaya'); curClient = b.id; await loadAdmin(); tab('client'); }
 });
 
+// "Dekho": Super Admin ka session phone par rakh kar demo client ke login se app kholo; Logout / Wapas = Super Admin
+const SA_BACK = 'qsh_sa_back';
+function saBack() { try { return JSON.parse(localStorage.getItem(SA_BACK) || 'null'); } catch { return null; } }
+async function viewAs(b) {
+  if (!b) return;
+  try {
+    const { token_hash } = await fn({ action: 'view_as', business_id: b.id });
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session) throw new Error('Pehle login karein');
+    localStorage.setItem(SA_BACK, JSON.stringify({ a: session.access_token, r: session.refresh_token, name: `${b.owner_name || ''} · ${b.name}` }));
+    const { error } = await sb.auth.verifyOtp({ token_hash, type: 'magiclink' });
+    if (error) { await backToAdmin(); return toast('Nahi khula: ' + error.message); }
+    show('v-loading'); await enter();
+  } catch (x) { toast(x.message); }
+}
+async function backToAdmin() {
+  const s = saBack(); localStorage.removeItem(SA_BACK);
+  show('v-loading');
+  try { await sb.auth.signOut({ scope: 'local' }); } catch {}
+  const { error } = s ? await sb.auth.setSession({ access_token: s.a, refresh_token: s.r }) : { error: 1 };
+  if (error) { ctx = A = null; showLoginArea(true); show('v-login'); return toast('Dobara Super Admin login karein'); }
+  curTab = 'trials'; await enter();
+}
+function viewBar() {
+  let bar = $('#view-bar');
+  const s = saBack(), on = !!(ctx && ctx.viewing && s);
+  if (!on) { if (bar) bar.remove(); return; }
+  if (!bar) { bar = document.createElement('div'); bar.id = 'view-bar'; bar.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:999;background:#b8860b;color:#fff;padding:10px 12px;display:flex;gap:10px;align-items:center;justify-content:space-between;font-weight:600;box-shadow:0 -2px 10px rgba(0,0,0,.3)'; document.body.appendChild(bar); }
+  bar.innerHTML = `<span>👁 Aap dekh rahi hain: ${esc(s.name)} (sirf dekhein, kuch na badlein)</span><button class="btn sm" type="button" id="view-back">Wapas Super Admin</button>`;
+  $('#view-back').onclick = backToAdmin;
+}
+
 function renderModules() {
   $('#m-list').innerHTML = A.mods.map(m => {
     const ls = A.realLic.filter(l => l.module_code === m.code), unpaid = ls.filter(l => licState(l).k === 'unpaid').length;
@@ -511,7 +613,7 @@ function renderModules() {
   if (!curMod) { $('#m-detail').innerHTML = ''; return; }
   const ls = A.realLic.filter(l => l.module_code === curMod);
   const mo = A.mods.find(x => x.code === curMod);
-  $('#m-detail').innerHTML = `<div class="card"><div class="card-h"><h3>${esc(A.modName[curMod])}: clients</h3>${mo?.app_url ? `<a class="btn sm" href="${esc(mo.app_url)}">📊 App ka Admin kholo</a>` : ''}</div><p class="muted" style="margin:0 0 8px">App ke Admin mein: kitne client, kis ne aakhri dafa kab app kholi, aakhri entry kab.</p>${ls.length ? `<div class="list">${ls.map(l => licRow(l, true)).join('')}</div>` : '<p class="muted">Is module ka abhi koi client nahi.</p>'}</div>`;
+  $('#m-detail').innerHTML = `<div class="card"><div class="card-h"><h3>${esc(A.modName[curMod])}: clients</h3>${mo?.app_url ? `<a class="btn sm" href="${esc(mo.app_url)}">📊 App ka Admin kholo</a>` : ''}</div>${mo?.app_url ? `<p class="small" style="margin:0 0 8px">🔗 Alag app ka link (paid client ki marzi par): <b style="user-select:all;word-break:break-all">${esc(location.origin + '/' + (curMod === 'ms' ? 'ms/app.html' : '?app=' + curMod))}</b></p>` : ''}<p class="muted" style="margin:0 0 8px">App ke Admin mein: kitne client, kis ne aakhri dafa kab app kholi, aakhri entry kab.</p>${ls.length ? `<div class="list">${ls.map(l => licRow(l, true)).join('')}</div>` : '<p class="muted">Is module ka abhi koi client nahi.</p>'}</div>`;
 }
 
 boot();

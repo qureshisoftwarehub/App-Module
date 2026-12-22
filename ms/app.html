@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en" translate="no" class="notranslate">
+<head>
+<meta charset="UTF-8">
+<meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mobile Shop &amp; Installment</title>
+<meta name="theme-color" content="#f4f5fb">
+<link rel="manifest" href="app-manifest.json">
+<link rel="icon" href="app-icon.svg">
+<link rel="apple-touch-icon" href="app-icon-192.png">
+<style>body{margin:0;font-family:system-ui,sans-serif;background:radial-gradient(45% 35% at 15% 10%,#c7d2fe,transparent 70%),radial-gradient(45% 35% at 90% 25%,#fbcfe8,transparent 70%),#f4f5fb;color:#0d1020;min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center}</style>
+</head>
+<body>
+<div id="ld"><img src="app-icon-192.png" width="84" height="84" alt=""><p>Loading…</p></div>
+<script>
+/* Alag Mobile Shop app (Irum 15 Dec 2026).
+   Sirf Mobile Shop: platform ka dashboard nahi, seedha 4 card login. Code aur data wahi platform wala
+   (apps.qureshibrothers.digital/ms/), is liye ms mein jo bhi badlaav ho wo yahan khud aa jata hai.
+   Ye file (aur app-manifest.json, app-sw.js, app-icon*) kisi bhi link par rakh do to wahan ye app chal jati hai.
+   Aage: har client ka apna logo/naam alag link par (manifest + icon us link ke). */
+(function () {
+  var SRC = 'https://apps.qureshibrothers.digital/ms/';
+  var PAGE = 'ms_app_page';
+  var onPlatform = location.hostname === 'apps.qureshibrothers.digital';
+  try {
+    // Purani app (isi link par) ka phone wala data: naya login use saaf kar deta hai, is liye pehle mehfooz copy
+    var old = localStorage.getItem('mobileShopDB_v1');
+    if (old && !localStorage.getItem('qsh_ms_who') && !localStorage.getItem('ms_app_old_backup')) localStorage.setItem('ms_app_old_backup', old);
+  } catch (e) {}
+  if (!onPlatform && 'serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('app-sw.js').catch(function () {});
+  // Chrome ka "install" mauqa yahin pakdo, page badalne ke baad ms ka "Install app" button isay use karta hai
+  addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); window.__bip = e; });
+  function run(html) {
+    html = html.replace(/<head>/i, '<head><base href="' + SRC + '"><script>window.MS_APP=1<\/script>' +
+      '<link rel="manifest" href="' + new URL('app-manifest.json', location.href).href + '">' +
+      '<link rel="apple-touch-icon" href="' + new URL('app-icon-192.png', location.href).href + '">');
+    document.open(); document.write(html); document.close();
+  }
+  fetch(SRC + 'index.html?' + Date.now(), { cache: 'no-store' })
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
+    .then(function (t) { try { localStorage.setItem(PAGE, t); } catch (e) {} run(t); })
+    .catch(function () {
+      var t = null; try { t = localStorage.getItem(PAGE); } catch (e) {}
+      if (t) run(t);
+      else document.getElementById('ld').innerHTML = '<p>Internet check karein, phir dobara kholein.</p><button onclick="location.reload()" style="font-size:16px;padding:10px 18px;border:0;border-radius:10px">Try again</button>';
+    });
+})();
+</script>
+</body>
+</html>

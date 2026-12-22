@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#5A1520">
+<title>Restaurant Management System</title>
+<link rel="icon" href="../icon.svg">
+<link rel="manifest" href="../manifest.json">
+<script src="../supabase.min.js"></script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="block show" id="hubWait"><div class="logo">🍽️</div><p>Loading...</p></div>
+<div class="block" id="payBlock"><div class="logo">🍽️</div><h3 id="pbT"></h3><p id="pbM"></p>
+  <button class="btn" id="pbRetry">Try again</button><button class="btn ghost" id="pbHome">Home</button></div>
+
+<header class="hero">
+  <div class="topbar">
+    <button class="qb" id="menuBtn" aria-label="Menu"><i></i></button>
+    <div class="ttl"><h1 id="pgTitle">Dashboard</h1><small id="bizName">Restaurant</small></div>
+    <div class="qrt"><button id="langBtn">English</button><button id="topLogout">Logout</button></div>
+  </div>
+</header>
+
+<main id="main"></main>
+
+<div class="obar" id="obar" style="display:none"><div><small id="obInfo"></small><b id="obTotal">Rs 0</b></div><button class="btn" id="obGo">KOT / Bill ›</button></div>
+
+<nav class="bnav">
+  <button data-p="home" class="act"><i>📊</i><span data-t>Dashboard</span></button>
+  <button data-p="tables"><i>🍽️</i><span data-t>Tables</span></button>
+  <button data-p="order" class="plus"><i>＋</i><span data-t>New Order</span></button>
+  <button data-p="sales"><i>🧾</i><span data-t>Sales</span></button>
+  <button data-p="menu"><i>📋</i><span data-t>Menu</span></button>
+</nav>
+
+<div class="dim" id="dimmer"></div>
+<aside class="drawer" id="drawer">
+  <div class="dhead"><b id="dName">Restaurant</b><small id="dUser"></small></div>
+  <button data-m="home">📊 <span data-t>Dashboard</span></button>
+  <button data-m="order">➕ <span data-t>New Order</span></button>
+  <button data-m="tables">🍽️ <span data-t>Tables</span></button>
+  <button data-m="running">⏳ <span data-t>Running Orders</span></button>
+  <button data-m="kitchen">👨‍🍳 <span data-t>Kitchen Screen</span></button>
+  <button data-m="stock">📦 <span data-t>Stock &amp; Recipes</span></button>
+  <button data-m="expenses">💸 <span data-t>Expenses</span></button>
+  <button data-m="dayclose">🔒 <span data-t>Day Close</span></button>
+  <button data-m="riders">🛵 <span data-t>Riders</span></button>
+  <button data-m="pl">📈 <span data-t>Profit &amp; Loss</span></button>
+  <button data-m="staff">🧑‍🍳 <span data-t>Staff &amp; Salary</span></button>
+  <button data-m="qr">🔳 <span data-t>Table QR Menu</span></button>
+  <button data-m="sales">🧾 <span data-t>Sales History</span></button>
+  <button data-m="deleted" class="own">🗑️ <span data-t>Deleted Sales</span></button>
+  <button data-m="customers">👥 <span data-t>Customers &amp; Udhaar</span></button>
+  <button data-m="menu">📋 <span data-t>Menu</span></button>
+  <button data-m="settings" class="own">⚙️ <span data-t>Settings</span></button>
+  <button data-m="viewas" style="display:none">👁 <span data-t>View as</span>: <b></b></button>
+  <button data-m="lang">🌐 <span data-t>Language</span></button>
+  <button data-m="logout">🚪 <span data-t>Logout</span></button>
+  <div class="ver">Qureshi Software Hub</div>
+</aside>
+
+<div class="ovl" id="sheet"><div class="sheetBox"><div class="shHead"><b id="shTitle"></b><button class="x" data-close>✕</button></div><div id="shBody"></div></div></div>
+<div class="ovl" id="langPop"><div class="sheetBox small"><div class="shHead"><b>Language</b><button class="x" data-close>✕</button></div>
+  <button class="lopt" data-l="en">English</button><button class="lopt" data-l="ur">Roman Urdu</button></div></div>
+
+<div class="billWrap" id="billWrap">
+  <div class="billBar"><button id="billBack">‹ <span data-t>Back</span></button><span class="sp"></span><button id="billPrint" class="gold">🖨️ <span data-t>Print</span></button><button id="billWa" class="wa">WhatsApp</button></div>
+  <div id="billPage"></div>
+</div>
+<div id="printArea"></div>
+
+<div class="toast" id="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>

@@ -23,7 +23,7 @@ Ek app (PWA), ek login. Account sirf admin banata hai. Client ko sirf wo module 
 - `hub_payments`: fee jama; jama karne par license ki date khud aage (trigger)
 
 ## Module codes aur table prefix
-jw Jewellers · ms Mobile Shop & Installment ("Mobile Shop Module") · kh My Account (Khata) · sc School Management System · ws Water Supply Application · pt Profit Tracker (Easy Paisa) · ss Silver Jewellers · dc Death Committee · qn Qaza Namaz Tracker · bk Bike-Workshop · tm Transport Management · rs Restaurant Management System · ph Pharmacy (Medical Store) · tb Tailor & Boutique · sk Sales & Stock
+jw Jewellers · ms Mobile Shop & Installment ("Mobile Shop Module") · kh My Account (Khata) · sc School Management System · ws Water Supply Application · pt Profit Tracker (Easy Paisa) · ss Silver Jewellers · dc Death Committee · qn Qaza Namaz Tracker · bk Bike-Workshop · tm Transport Management · rs Restaurant Management System · ph Pharmacy (Medical Store) · tb Tailor & Boutique · sk Sales & Stock · cl Clinic Management System
 
 ## Naya module jodne ka tareeqa (har module apni thread mein)
 1. Module ki tables `<code>_` prefix ke saath, har table mein `business_id uuid not null references hub_businesses(id)`.
@@ -148,6 +148,15 @@ jw Jewellers · ms Mobile Shop & Installment ("Mobile Shop Module") · kh My Acc
 - Offline: phone par `qsh_tailor_boutique_data_<business>`, sync har 60 sec / online par.
 - Demo: "Al-Madina Tailors & Boutique" (34 customers naap ke saath, 4 karigar, 46 din ke orders) sirf phone par.
 
+### cl: Clinic Management System (folder `clinic-management-system/`, table `clinic_management_records`)
+- Irum (22 Dec): naam "Clinic Management System" Irum ne chuna. hub code `cl`, sort 16, table_prefix 'clinic_management_'. Rang neela #1464B4 / #0A2F5C + #9BDCFF.
+- Screens: Dashboard (aaj ki aamdani, With doctor / Next patient + Call, intezar, kal, follow-up, baqaya), New Visit (purana mareez phone/naam/MR se, umar saal/mahine/din, doctor, fees khud; `fuDays` ke andar dobara = follow-up fees, allergy, abhi diye, token parchi thermal), Queue (tareekh, doctor), Visit (vitals, parchi, bill, payment, cancel = malik + wajah), Patients (MR no, blood group, allergy laal patti, purani bimari, poora record, "Write same prescription"), Appointments (aage ki tareekh = booked, WhatsApp yaad-dehani), Follow-ups, Balance Due, Expenses, Doctors (malik: fees, follow-up fees/din, hissa %, login username), Services & Tests, Prescription Templates, Reports (malik), Cancelled Visits, Settings (parchi A5/A4, hidayat Urdu/English/dono, letterhead khali, token 58/80).
+- Data: kind doctor/patient/visit/rx/template/service/payment/expense/dispense/setting. rx.id = visit id. Baqaya = visit (fee + services - disc) - payments. Umar = patient.dob (andazan). Adhoori parchi phone par `qsh_clinic_management_draft_<business>_<visit>`.
+- Ijazat (RLS): reception (staff) = patient, visit, payment, expense. Parchi (rx, template) = malik ya wo staff jis ka username kisi doctor record ke `login` mein ho (`clinic_management_doctor`). SQL: supabase/024_clinic_management_system_module.sql (`is_available` false jab tak Irum live ki haan na kare).
+- **Pharmacy ka jor**: ek hi client ke paas `cl` aur `ph` dono chalu hon to Pharmacy > New Sale par "Doctor's prescriptions" button; parchi dabao to dawaen, tadaad, mareez, doctor bill mein. Naam na mile to "Not in your medicines". RPC: `clinic_management_prescriptions()` (3 din, diagnosis NAHI jata), `clinic_management_dispensed(id, bill)`, `clinic_management_pharmacy_medicines()` (doctor ko pharmacy ki dawaon ke naam). Demo mein dono isi phone ke localStorage se.
+- Demo: "Al-Shifa Family Clinic" (3 doctors, 32 mareez, 30 din) sirf phone par. Test flag `window.CL_TEST`.
+- Baad mein (Irum se poochna): X-ray/report ki tasveer, lab results, mareez ka apna login.
+
 ### ph: Pharmacy (Medical Store) (folder `pharmacy-medical-store/`, table `pharmacy_medical_store_records`)
 - Irum (15 Dec): Pharmacy pehle, Clinic baad mein (alag module, dono ON hon to doctor ki parchi -> pharmacy bill). Prefix mein "pharmacy" + "medical store" dono (Irum). hub code `ph`, sort 13, table_prefix 'pharmacy_medical_store_'.
 - Page: `pharmacy-medical-store/` (index.html, app.js, style.css). Rang teal #0E7C6B / #0B4F45 + mint #8FF0D2.
@@ -178,6 +187,7 @@ jw Jewellers · ms Mobile Shop & Installment ("Mobile Shop Module") · kh My Acc
 index.html, style.css, app.js, config.json, sw.js, manifest.json, supabase.min.js (supabase-js 2.45.4), supabase/001_hub_core.sql, supabase/functions/hub-admin/index.ts
 
 ## Aakhri update
+22 Dec 2026: Clinic Management System v1 (clinic-management-system/) + Pharmacy se jor. Platform v1.29.
 15 Dec 2026: Sales & Stock v1 (sales-stock/). Platform v1.28.
 15 Dec 2026: Tailor & Boutique v1 (tailor-boutique/). Platform v1.26.
 15 Dec 2026: Pharmacy (Medical Store) v1 (pharmacy-medical-store/). Platform v1.25.

@@ -40,8 +40,25 @@
         <p class="err" id="li-err" hidden></p>
         <p class="lg-forgot"><button type="button" class="lg-fg" id="forgot-btn">Forgot password?</button></p>
         <p class="lg-fgmsg" id="forgot-msg" hidden></p>
+        <div id="free-open" class="free-open" hidden><p>New here?</p><button type="button" class="lg-btn free-btn" id="free-btn">Create free account</button></div>
       </form>
     </div>
+
+    <!-- Qaza Namaz Tracker: hamesha free, khud account (Irum 22 Dec) -->
+    <form id="free-form" class="tr-card" hidden>
+      <h3>Qaza Namaz Tracker: free account</h3>
+      <p class="tr-mod">Free for everyone, always. Your record is private.</p>
+      <label for="fr-user">Username</label><input id="fr-user" required minlength="3" maxlength="30" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="e.g. ali.raza">
+      <label for="fr-phone">Mobile number</label><input id="fr-phone" required inputmode="tel" maxlength="16" autocomplete="tel" placeholder="03001234567">
+      <label for="fr-email">Gmail</label><input id="fr-email" type="email" required maxlength="120" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" placeholder="e.g. aliraza@gmail.com">
+      <p class="tr-note left">If you forget your password, a reset link will come to this email.</p>
+      <label for="fr-city">City</label><input id="fr-city" required minlength="2" maxlength="60" autocomplete="address-level2" placeholder="e.g. Lahore">
+      <label for="fr-pass">Create a password (min 6 characters)</label><input id="fr-pass" type="password" required minlength="6" autocomplete="new-password">
+      <button class="lg-btn" id="fr-btn">Create free account</button>
+      <p class="err" id="fr-err" hidden></p>
+      <p class="tr-note">Next time, log in with your username and this password.</p>
+      <p class="tr-note">Already have an account? <button type="button" class="link" id="free-login">Log in</button></p>
+    </form>
 
     <button type="button" class="demo-bar" id="demo-toggle" aria-expanded="false" aria-controls="signup-area">
       <span class="db-gift"><img src="login-icons/gift.png" alt=""></span>
@@ -137,6 +154,7 @@
       <button data-tab="modules">Modules</button>
       <button data-tab="users">Users</button>
       <button data-tab="trials">Demo log</button>
+      <button data-tab="free">Qaza Namaz free</button>
       <button data-tab="me">Mera account</button>
     </nav>
 
@@ -175,6 +193,13 @@
       <button class="btn" id="t-new" type="button">➕ Naya demo banao</button>
       <p class="muted small">Aap ke banaye demo aur website se aaye 7 din ke demo. Har demo ki har app mein kitni entries hui, aur "Dekho" se us ki app khol kar dekhein (password ke baghair). Demo khatam hone ke baad unhe "rabta karein" ka paigham aata hai.</p>
       <div id="t-list"></div>
+    </div>
+
+    <div data-pane="free" hidden>
+      <div class="stats" id="f-stats"></div>
+      <p class="muted small">Jin logon ne Qaza Namaz Tracker ka free account khud banaya. Un ki namazon ka hisaab private hai, yahan nahi dikhta.</p>
+      <input id="f-search" placeholder="Username, number, Gmail ya city dhoondein…">
+      <div id="f-list"></div>
     </div>
 
     <div data-pane="modules" hidden>

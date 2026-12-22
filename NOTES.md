@@ -75,6 +75,7 @@ jw Jewellers · ms Mobile Shop & Installment ("Mobile Shop Module") · kh My Acc
 - Irum ki haan (5 Dec): poore naam. hub module code `qn`; hub_modules.table_prefix = 'qaza_namaz_', app_url = 'qaza-namaz-tracker/'.
 - Page: `qaza-namaz-tracker/` (index.html, app.js, calc.js, style.css) purani qureshisoftwarehub/qaza-namaz-tracker web/ se port, hisaab wahi. Email login, register, account delete hataye; platform login.
 - Tables: qaza_namaz_profiles, qaza_namaz_entries (ledger, sirf insert: koi edit/delete nahi, ghalti par undo/correction), qaza_namaz_daily_status. RPC qaza_namaz_fill_missed_days. SQL: supabase/006_qaza_namaz_module.sql.
+- Sab ke liye FREE (Irum 22 Dec): `/?app=qn` par "Create free account" (username, mobile, Gmail, city, password); platform login par Qaza Namaz ka dabba bhi yehi form kholta hai. Edge fn `hub-trial` (body `free: "qn"`) apna business + login (role staff) + qn license (2099, fee 0) banata hai. Pehchan: `hub_licenses.features.free_account = true`. Super Admin > "Qaza Namaz free" mein list; Clients/Users/fee ki ginti mein nahi. 7 din ke demo mein qn ab nahi (app.js `FREE_APP`); demo/12345 mein hai.
 - Privacy: har LOGIN ka hisaab alag (`user_id`); RLS `qaza_namaz_ok(business_id, user_id)` = apna business + qn license + apna user. Malik bhi staff ka hisaab nahi dekhta.
 - DOB, gender, haiz sirf phone par (localStorage `qsh_qn_setup_<user>`), online nahi.
 - Offline: data phone par (`qsh_qn_entries_<user>`, `qsh_qn_daily_<user>`), nayi entries line `qsh_qn_queue_<user>` mein, internet par online (har 60 sec bhi).

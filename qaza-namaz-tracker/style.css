@@ -286,3 +286,17 @@ body { font-family: Poppins, system-ui, -apple-system, "Segoe UI", Roboto, sans-
 .mini.ok { background: var(--green); color: #fff; border-color: var(--green); }
 .edit-box { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
 .edit-box input { width: 90px; height: 36px; padding: 4px 8px; }
+
+/* 23 Dec (2): har hisse ke andar likha; Aaj ki namazein rangin */
+.donut { width: 200px; height: 200px; cursor: default; margin-right: -6px; }
+.hero-main { flex: 1; }
+.hero-num { font-size: 30px; }
+.donut .seg { fill: #fff; paint-order: stroke; stroke: rgba(0,0,0,.22); stroke-width: 2px; font-family: Poppins, system-ui, sans-serif; }
+.donut .sn { font-size: 9.5px; font-weight: 500; }
+.donut .sq { font-size: 12px; font-weight: 700; }
+.donut .sp { font-size: 9px; }
+.donut .cp { fill: #fff; font-size: 17px; font-weight: 700; font-family: Poppins, system-ui, sans-serif; }
+.donut .cl { fill: #fff; font-size: 10px; opacity: .9; font-family: Poppins, system-ui, sans-serif; }
+.today-row { border: 0; border-left: 5px solid var(--pc); background: color-mix(in srgb, var(--pc) 9%, #fff); border-radius: 14px; }
+.today-row .nm { color: var(--pc); }
+.today-row .pill.ok.on { background: var(--pc); border-color: var(--pc); }

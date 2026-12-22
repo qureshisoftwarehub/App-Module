@@ -427,36 +427,29 @@ function flushAll() { Object.keys(state.pending).forEach(flushPending); flush();
 // Upar hero mein gol chart: har namaz kitni baqi + % mukammal
 // Har namaz ka apna rang (chart, dabbe, naam) – Irum 23 Dec
 const COLORS = { fajr: "#1fa2d6", zuhr: "#f2a900", asr: "#f26b38", maghrib: "#e0457b", isha: "#5b6cf0", roza: "#2db14a" };
-// Gol chart: moti patti; beech mein naam + kitni baqi + % ada. Khud badalta rahe (Kul -> Fajr -> ... -> Isha), tap se agla.
-let donutIdx = 0, donutTimer = null, donutData = null;
+// Gol chart (Irum 23 Dec): har namaz ka apna rangin hissa, us ke ANDAR naam, baqi ginti aur % ada. Beech khaali (kul left par hai).
 function renderDonut(b, rem, pct) {
-  donutData = { b, rem, pct };
-  drawDonut();
-  if (!donutTimer) {
-    donutTimer = setInterval(() => { if (!$("view-dashboard").hidden && !document.hidden) { donutIdx = (donutIdx + 1) % (PRAYERS.length + 1); drawDonut(); } }, 3500);
-    $("d-donut-box").addEventListener("click", () => { donutIdx = (donutIdx + 1) % (PRAYERS.length + 1); drawDonut(); });
+  const S = 200, cx = 100, cy = 100, RO = 98, RI = 38, RM = (RO + RI) / 2;
+  const pt = (r, a) => [cx + r * Math.sin(a), cy - r * Math.cos(a)];
+  const vals = PRAYERS.map((p) => ({ id: p.id, v: Math.max(0, b[p.id].remaining) }));
+  const tot = vals.reduce((x, y) => x + y.v, 0);
+  let html = `<circle cx="${cx}" cy="${cy}" r="${RM}" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="${RO - RI}"/>`, a0 = 0;
+  for (const { id, v } of vals) {
+    if (!tot || !v) continue;
+    const sweep = (v / tot) * 2 * Math.PI, a1 = a0 + sweep, gap = 0.012, s0 = a0 + gap, s1 = a1 - gap;
+    const big = s1 - s0 > Math.PI ? 1 : 0;
+    const [x1, y1] = pt(RO, s0), [x2, y2] = pt(RO, s1), [x3, y3] = pt(RI, s1), [x4, y4] = pt(RI, s0);
+    html += sweep >= 2 * Math.PI - 0.001
+      ? `<circle cx="${cx}" cy="${cy}" r="${RM}" fill="none" stroke="${COLORS[id]}" stroke-width="${RO - RI}"/>`
+      : `<path d="M${x1} ${y1}A${RO} ${RO} 0 ${big} 1 ${x2} ${y2}L${x3} ${y3}A${RI} ${RI} 0 ${big} 0 ${x4} ${y4}Z" fill="${COLORS[id]}"/>`;
+    if (sweep > 0.5) {
+      const r = b[id], pp = r.initial > 0 ? Math.round((r.done / r.initial) * 1000) / 10 : 0;
+      const [tx, ty] = pt(RM, (a0 + a1) / 2);
+      html += `<text x="${tx}" y="${ty}" text-anchor="middle" class="seg"><tspan x="${tx}" dy="-9" class="sn">${nameOf(id)}</tspan><tspan x="${tx}" dy="11" class="sq">${fmt(r.remaining)}</tspan><tspan x="${tx}" dy="10" class="sp">${pp}%</tspan></text>`;
+    }
+    a0 = a1;
   }
-}
-function drawDonut() {
-  const { b, rem, pct } = donutData;
-  const sel = donutIdx === 0 ? null : PRAYERS[donutIdx - 1].id;
-  const svg = $("d-donut"), R = 38, C = 2 * Math.PI * R, W = 17;
-  let off = 0, html = `<circle cx="50" cy="50" r="${R}" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="${W}"/>`;
-  for (const p of PRAYERS) {
-    const v = Math.max(0, b[p.id].remaining);
-    if (!rem || !v) continue;
-    const len = (v / rem) * C, gap = len > 3 ? 1.2 : 0;
-    const op = 1, w = sel === p.id ? W + 6 : W;
-    html += `<circle cx="50" cy="50" r="${R}" fill="none" stroke="${COLORS[p.id]}" stroke-opacity="${op}" stroke-width="${w}" stroke-dasharray="${Math.max(0, len - gap)} ${C}" stroke-dashoffset="${-off}" transform="rotate(-90 50 50)"/>`;
-    off += len;
-  }
-  svg.innerHTML = html;
-  let name, qty, pp;
-  if (!sel) { name = L("Total", "Kul"); qty = rem; pp = pct; }
-  else { const r = b[sel]; name = nameOf(sel); qty = r.remaining; pp = r.initial > 0 ? (r.done / r.initial) * 100 : 0; }
-  $("d-c-name").textContent = name;
-  $("d-c-qty").textContent = fmt(qty);
-  $("d-c-pct").textContent = (Math.round(pp * 10) / 10) + L("% prayed", "% ada");
+  const svg = $("d-donut"); svg.setAttribute("viewBox", `0 0 ${S} ${S}`); svg.innerHTML = html;
 }
 
 function renderDashboard() {
@@ -518,6 +511,7 @@ function renderToday() {
   for (const p of PRAYERS) {
     const st = todayStatus(p.id);
     const row = el("div", "today-row");
+    row.style.setProperty("--pc", COLORS[p.id]);
     const nm = el("div", "nm"); nm.append(document.createTextNode(p.name + " "));
     nm.append(el("span", "st", st === "prayed" ? L("✓ Prayed", "✓ Ada") : st === "missed" ? L("✗ Missed", "✗ Qaza Mein") : L("Pending", "Baqi")));
     const ok = el("button", "pill ok" + (st === "prayed" ? " on" : ""), L("Prayed", "Ada")); ok.type = "button";

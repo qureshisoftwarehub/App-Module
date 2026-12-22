@@ -605,7 +605,7 @@ addEventListener('popstate',()=>{
    STORE (grahak, bina login)
    ===================================================================== */
 const TOK=new URLSearchParams(location.search).get('s');
-let SH=null,cart=[],cat='All',sq='',ssort='',applied='';
+let SH=null,cart=[],cat='All',sq='',ssort='',applied='',disc=null; // disc: server se tasdeeq shuda code {code,off,min}; store ka data khud code nahi batata
 const sp=p=>salePrice(p,SH.rate);
 const waNum=()=>{let n=String(SH&&SH.wa||'').replace(/\D/g,'');if(n.startsWith('0'))n='92'+n.slice(1);return n};
 const finC=f=>{const x=(SH.fins||[]).find(z=>z.n===f);return x?+x.c||0:0};
@@ -663,8 +663,8 @@ function openProduct(id){const p=SH.products.find(x=>x.id===id),r=+SH.rate,so=(+
   $('mAdd').onclick=()=>{addCart(p.id,$('mSz')?$('mSz').value:'',$('mFin')?$('mFin').value:((SH.fins||[])[0]?.n||''),$('mTxt')?$('mTxt').value.trim():'');openCart()}}
 function addCart(id,size,fin,txt){const p=SH.products.find(x=>x.id===id);const inCart=cart.filter(l=>l.id===id).reduce((a,l)=>a+l.qty,0);if(inCart>=(+p.st||0))return toast('Not enough stock');
   const l=cart.find(x=>x.id===id&&x.size===size&&x.fin===fin&&x.txt===txt);l?l.qty++:cart.push({id,size,fin,txt,qty:1});saveCart()}
-function totals(gift){const sub=cart.reduce((a,l)=>a+lineP(l)*l.qty,0);const code=applied&&applied===String(SH.code||'').toUpperCase()&&sub>=(+SH.min||0)?applied:'';
-  const disc=code?Math.round(sub*(+SH.off||0)/100):0;const del=sub>=(SH.free===''||SH.free==null?1e12:+SH.free)?0:+SH.del||0;const g=gift?+SH.gift||0:0;return{sub,disc,del,g,tot:sub-disc+del+g,code}}
+function totals(gift){const sub=cart.reduce((a,l)=>a+lineP(l)*l.qty,0);const code=disc&&applied===disc.code&&sub>=(+disc.min||0)?applied:'';
+  const less=code?Math.round(sub*(+disc.off||0)/100):0;const del=sub>=(SH.free===''||SH.free==null?1e12:+SH.free)?0:+SH.del||0;const g=gift?+SH.gift||0:0;return{sub,disc:less,del,g,tot:sub-less+del+g,code}}
 function sumHtml(t){return `<div class="sum"><div><span>${T('Subtotal')}</span><span>${rs(t.sub)}</span></div>${t.disc?`<div><span>${T('Discount')} (${esc(t.code)})</span><span>− ${rs(t.disc)}</span></div>`:''}<div><span>${T('Delivery')}</span><span>${t.del?rs(t.del):T('Free')}</span></div>${t.g?`<div><span>${T('Gift box')}</span><span>${rs(t.g)}</span></div>`:''}<div class="tot"><span>${T('Total')}</span><span>${rs(t.tot)}</span></div></div>`}
 function openCart(){
   if(!cart.length)return modal(`<h2>${T('Your cart')}</h2><p class="muted">${T('Your cart is empty.')}</p>`);
@@ -682,13 +682,16 @@ function checkout(){$('stBox').onclick=null;const pays=String(SH.pay||'Cash on d
   <label class="f">${T('Address')}</label><input class="inp" name="addr" required maxlength="200" autocomplete="street-address">
   <label class="f">${T('Payment')}</label><select class="inp" name="pay">${pays.map(p=>`<option>${esc(p)}</option>`).join('')}</select>
   ${+SH.gift?`<label class="chk"><input type="checkbox" name="gift" id="coG"> ${T('Add a gift box')} (${rs(SH.gift)})</label><input class="inp hide" name="gmsg" id="coGm" maxlength="200" placeholder="${esc(T('Gift message'))}" style="margin-top:6px">`:''}
-  ${SH.code?`<label class="f">${T('Discount code')}</label><div class="row"><input class="inp" id="coC" value="${esc(applied)}" style="text-transform:uppercase"><button type="button" class="btn g" id="coCb" style="flex:none">${T('Apply')}</button></div><div id="coCm" class="muted"></div>`:''}
+  ${SH.hasCode?`<label class="f">${T('Discount code')}</label><div class="row"><input class="inp" id="coC" value="${esc(applied)}" style="text-transform:uppercase"><button type="button" class="btn g" id="coCb" style="flex:none">${T('Apply')}</button></div><div id="coCm" class="muted"></div>`:''}
   <label class="f">${T('Note (optional)')}</label><input class="inp" name="note" maxlength="300">
   <div id="coSum" style="margin-top:12px"></div>
   <button class="btn w" id="coGo" style="margin-top:12px">${T('Place order')}</button><button type="button" class="btn g w" id="coBack" style="margin-top:8px">${T('Back to cart')}</button></form>`);
   const g=()=>$('coG')&&$('coG').checked;const upd=()=>{$('coSum').innerHTML=sumHtml(totals(g()))};upd();
   if($('coG'))$('coG').onchange=()=>{$('coGm').classList.toggle('hide',!g());upd()};
-  if($('coCb'))$('coCb').onclick=()=>{applied=$('coC').value.trim().toUpperCase();const t=totals(g());$('coCm').textContent=t.code?T('Code applied'):T('Code not valid');upd()};
+  if($('coCb'))$('coCb').onclick=async()=>{const c=$('coC').value.trim().toUpperCase();applied=c;disc=null;$('coCm').textContent='';upd();if(!c)return;
+    $('coCb').disabled=true;const {data,error}=await sb.rpc('silver_jewellers_code',{tok:TOK,code:c});if(!$('coCb'))return;$('coCb').disabled=false;
+    if(error)return toast('Internet problem, try again');
+    disc=data?{code:c,off:data.off,min:data.min}:null;const t=totals(g());$('coCm').textContent=t.code?T('Code applied'):T('Code not valid');upd()};
   $('coBack').onclick=openCart;
   $('coF').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);const o={name:f.get('name'),phone:f.get('phone'),city:f.get('city'),addr:f.get('addr'),pay:f.get('pay'),gift:g(),gmsg:f.get('gmsg')||'',note:f.get('note'),code:applied,
     items:cart.map(l=>({id:l.id,qty:l.qty,size:l.size,fin:l.fin,txt:l.txt}))};
@@ -704,7 +707,7 @@ async function reloadShop(){const {data}=await sb.rpc('silver_jewellers_shop',{t
 function done(r,o){
   const msg=`New order ${r.no} – ${SH.name||''}\n\n`+r.items.map(i=>`• ${i.n}${i.size?' (size '+i.size+')':''}${i.fin&&finC(i.fin)?' – '+i.fin:''}${i.txt?' – "'+i.txt+'"':''} × ${i.qty} = ${rs(i.price*i.qty)}`).join('\n')+
     `\n\nSubtotal: ${rs(r.sub)}${r.disc?'\nDiscount: -'+rs(r.disc):''}\nDelivery: ${r.del?rs(r.del):'Free'}${r.gift?'\nGift box: '+rs(r.gift):''}\nTotal: ${rs(r.total)}\n\nName: ${o.name}\nPhone: ${o.phone}\nCity: ${o.city||''}\nAddress: ${o.addr}\nPayment: ${o.pay||''}${o.note?'\nNote: '+o.note:''}`;
-  cart=[];applied='';saveCart();reloadShop();
+  cart=[];applied='';disc=null;saveCart();reloadShop();
   modal(`<h2>✅ ${T('Order placed')}</h2><p>${T('Your order number is')} <b style="font-size:18px">${esc(r.no)}</b>. ${T('Keep it to track your order. Also send it to the shop on WhatsApp.')}</p><div class="msg" id="dMsg"></div>
   ${waNum()?`<a class="btn wa w" style="margin-top:12px" target="_blank" rel="noopener" href="https://wa.me/${waNum()}?text=${encodeURIComponent(msg)}">${T('Send on WhatsApp')}</a>`:''}<button class="btn g w" style="margin-top:8px" data-x2>${T('Done')}</button>`);
   $('dMsg').textContent=msg;$('stBox').querySelector('[data-x2]').onclick=closeM}

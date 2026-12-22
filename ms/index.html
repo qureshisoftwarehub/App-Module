@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mobile Shop &amp; Installment · Qureshi Software Hub</title>
+<title>Mobile Shop &amp; Installment · Qureshi Software Hub</title><script src="../client-app.js"></script>
 <meta name="theme-color" content="#f4f5fb">
 <style>
 *{box-sizing:border-box}
@@ -1542,7 +1542,7 @@ cloudLogout=async function(){
   try{await CL.sb?.auth.signOut({scope:'local'})}catch(e){}
   try{const w=lsGet(WHO_KEY_HUB,null);if(w&&db&&!HUB.demo&&cloudDiffCount()>0)localStorage.setItem('qsh_ms_bak_'+w,JSON.stringify({db,snap:lsGet(CK.snap,{})}))}catch(e){}
   try{localStorage.removeItem(KEY)}catch(e){}lsSet(CK.snap,null);lsSet(WHO_KEY_HUB,null);lsSet(CTX_KEY_HUB,null);
-  location.replace(location.pathname); // Irum 10 Dec: Mobile Shop logout -> 4 card login
+  location.replace(location.pathname+(window.CLIENT_APP?'?shop='+window.CLIENT_APP.shop:'')); // Irum 10 Dec: Mobile Shop logout -> 4 card login
 };
 // Photos abhi sirf phone mein (online photo folder baad mein)
 photoFlush=async function(){};photoFromCloud=async function(){return null};
@@ -1562,7 +1562,7 @@ if(MS_APP){
   const _hubMsgApp=hubMsg;
   hubMsg=function(title,msg,btn){
     msg=String(msg||'').replace(/Qureshi Software Hub se rabta karein/g,'Apne software provider se rabta karein');
-    _hubMsgApp(title,msg,btn||'<button class="btn full" onclick="location.reload()">Try again</button><button class="btn sec full" style="margin-top:8px" onclick="cloudLogout().catch(()=>location.replace(location.pathname))">Logout</button>');
+    _hubMsgApp(title,msg,btn||'<button class="btn full" onclick="location.reload()">Try again</button><button class="btn sec full" style="margin-top:8px" onclick="cloudLogout().catch(()=>location.replace(location.href))">Logout</button>');
     const s=document.querySelector('#app .brand small');if(s)s.remove();
   };
   renderCloudLogin=function(){portalView()};
@@ -1597,6 +1597,8 @@ const PT_IC={
 const PT_CARDS=[['admin','Admin','Manage customers, installments, stock and reports'],['customer','Customer','Your installments, payments and balance'],['investor','Investor','Your investment, mobiles and profit'],['staff','Salesman','Your sales and payments received']];
 function portalView(){
   HUB.stop=true;let shop='';try{shop=localStorage.getItem(SHOPNAME_KEY_HUB)||''}catch(e){}
+  const own=window.CLIENT_APP; // client ka apna link (Irum 22 Dec): us ka logo aur naam
+  if(!own&&window.CLIENT_APP_READY)window.CLIENT_APP_READY.then(a=>{if(a&&document.getElementById('pt-body')&&!document.getElementById('pt-form'))portalView()});
   if(!document.getElementById('pt-css')){const s=document.createElement('style');s.id='pt-css';s.textContent=`
 .pt{min-height:100vh;background:linear-gradient(160deg,#1e1b4b,#312e81 55%,#4f46e5);padding:26px 14px 30px;color:#fff}
 .pt-in{max-width:760px;margin:auto}.pt h1{font-size:28px;line-height:1.15;margin:4px 0 6px}.pt h1 em{font-style:normal;color:#fcd34d}
@@ -1614,8 +1616,8 @@ function portalView(){
 .pt-f .lnk{background:none;border:0;color:#4f46e5;font:500 14px system-ui;padding:10px 0 0;cursor:pointer}
 .pt-err{color:#b91c1c;font-size:14px;margin:10px 0 0}.pt-msg{color:#334155;font-size:14px;margin:10px 0 0}
 .pt-foot{text-align:center;font-size:12px;opacity:.75;margin-top:18px}`;document.head.appendChild(s)}
-  $('app').innerHTML=`<div class="pt"><div class="pt-in">${shop?`<div class="pt-shop">📱 ${esc(shop)}</div>`:''}
-<h1>Mobile Shop &amp; <em>Installment</em></h1><p class="pt-sub">Choose your panel and log in.</p><div id="pt-body"></div>
+  $('app').innerHTML=`<div class="pt"><div class="pt-in">${own?`<div style="display:flex;align-items:center;gap:14px;margin-bottom:8px"><img src="${esc(own.icon)}" alt="" width="68" height="68" style="border-radius:16px;background:#fff"><h1 style="margin:0">${esc(own.name)}</h1></div>`:`${shop?`<div class="pt-shop">📱 ${esc(shop)}</div>`:''}
+<h1>Mobile Shop &amp; <em>Installment</em></h1>`}<p class="pt-sub">Choose your panel and log in.</p><div id="pt-body"></div>
 <p class="pt-foot">Use the login given to you by the shop.</p></div></div>`;
   portalCards();
 }
@@ -1641,7 +1643,7 @@ function portalForm(k){
       const isOwner=cx&&(cx.super_admin||cx.role==='owner'),isStaff=cx&&cx.role==='staff';
       if(k==='investor'){const{data:me}=await CL.sb.rpc('ms_investor_me');if(!me){await CL.sb.auth.signOut({scope:'local'});throw new Error('This is not an Investor login. Please use the right card.')}}
       else if(k==='admin'&&!isOwner||k==='staff'&&!isStaff){await CL.sb.auth.signOut({scope:'local'});throw new Error(k==='admin'?'This is not an Admin login. Please use the Salesman card.':'This is not a Salesman login. Please use the Admin card.')}
-      location.replace(location.pathname);
+      location.replace(location.pathname+(window.CLIENT_APP?'?shop='+window.CLIENT_APP.shop:''));
     }catch(x){er.textContent=x.message;er.hidden=false;b.disabled=false;b.textContent='Log in'}
   };
   $('pt-fg').onclick=async()=>{const m=$('pt-fm'),u=$('pt-u').value.trim();m.hidden=false;
@@ -1829,6 +1831,7 @@ async function hubBoot(){
   if(navigator.onLine){const{data,error}=await CL.sb.rpc('hub_my_context');if(!error&&data){ctx=data;lsSet(CTX_KEY_HUB,ctx)}}
   if(!ctx)ctx=lsGet(CTX_KEY_HUB,null);
   if(!ctx)return hubMsg('Internet check karein','Pehli dafa kholne ke liye internet zaroori hai.');
+  if(ctx.super_admin&&window.CLIENT_APP)return portalView(); // client ka link: login screen (icon yahin se lagta hai)
   if(ctx.super_admin){HUB.stop=true;return import('../module-admin.js').then(m=>m.show(CL.sb,'ms')).catch(e=>alert('Admin page did not open: '+e.message))}
   if(ctx.no_account||!ctx.business)return invPortalBoot();
   const m=(ctx.modules||[]).find(x=>x.code==='ms');

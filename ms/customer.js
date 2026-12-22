@@ -70,7 +70,7 @@ export function form(sb, mode) {
         const ph = normPhone($('pc-u').value);
         const { error } = await sb.auth.signInWithPassword({ email: 'c' + ph + '@' + DOMAIN, password: $('pc-p').value });
         if (error) throw new Error(/invalid/i.test(error.message) ? t('wrong') : error.message);
-        location.replace(location.pathname);
+        location.replace(location.pathname+(window.CLIENT_APP?'?shop='+window.CLIENT_APP.shop:''));
       } catch (x) { er.textContent = /fetch/i.test(x.message) ? t('net') : x.message; er.hidden = false; b.disabled = false; b.textContent = t('go') }
     };
     setTimeout(() => $('pc-u') && $('pc-u').focus(), 150);
@@ -98,7 +98,7 @@ export function form(sb, mode) {
       if (m) return show(m === 'not_found' ? t('notFound') : m);
       const r = await sb.auth.signInWithPassword({ email: 'c' + ph + '@' + DOMAIN, password: $('pc-p').value });
       if (r.error) return show(r.error.message);
-      location.replace(location.pathname);
+      location.replace(location.pathname+(window.CLIENT_APP?'?shop='+window.CLIENT_APP.shop:''));
     } catch (x) { show(t('net')) }
   };
 }
@@ -211,7 +211,7 @@ export async function show(sb) {
       const { error } = await SB.auth.updateUser({ password: a }); if (error) return bad(error.message);
       $('pc-n1').value = $('pc-n2').value = ''; $('pc-pw').hidden = true; alert(t('changed'));
     },
-    async logout() { try { localStorage.removeItem(CACHE) } catch (e) {} await SB.auth.signOut({ scope: 'local' }); location.replace(location.pathname) },
+    async logout() { try { localStorage.removeItem(CACHE) } catch (e) {} await SB.auth.signOut({ scope: 'local' }); location.replace(location.pathname+(window.CLIENT_APP?'?shop='+window.CLIENT_APP.shop:'')) },
     back() { const d = $('pc-dw'); if (d && d.classList.contains('show')) { this.menu(false); return true } if (OPEN !== null) { OPEN = null; render(); return true } return false },
   };
   document.title = 'My installments';

@@ -243,6 +243,9 @@ html:has(#v-loading:not([hidden])){background:#016c91}
 /* Alag app (?app=<code>): sirf wo app, platform ki baaqi cheezein chhupi */
 body.only #demo-toggle,body.only #signup-area,body.only #sc-list,body.only .lg-foot{display:none!important}
 body.only .lg-head img{border-color:#fff}
+.free-open{border-top:1px solid #c9dcf5;margin-top:10px;padding-top:10px;text-align:center}
+.free-open p{margin:0 0 6px;font:500 13px/1.2 Poppins,sans-serif;color:#081c59}
+.lg-btn.free-btn{background:#16a34a}
 body.only .only-install{margin-top:10px;background:#16a34a}
 body.only .lg-art{display:none}
 body.only .lg-card{padding:18px 16px;min-height:0;margin-top:24px}

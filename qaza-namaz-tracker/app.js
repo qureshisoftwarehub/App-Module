@@ -236,7 +236,14 @@ function renderTimes() {
 }
 const AZAN = ["اللّٰهُ أَكْبَرُ، اللّٰهُ أَكْبَرُ", "أَشْهَدُ أَنْ لَا إِلٰهَ إِلَّا اللّٰهُ", "أَشْهَدُ أَنَّ مُحَمَّدًا رَّسُولُ اللّٰهِ", "حَيَّ عَلَى الصَّلَاةِ", "حَيَّ عَلَى الْفَلَاحِ", "اللّٰهُ أَكْبَرُ، اللّٰهُ أَكْبَرُ", "لَا إِلٰهَ إِلَّا اللّٰهُ"];
 let audioCtx = null;
-document.addEventListener("click", () => { try { audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); audioCtx.resume(); } catch { /* */ } }, { capture: true });
+// Azan ki awaaz: "Beautiful adhan" (Wikimedia Commons, CC0). Browser pehle tap ke baghair awaaz nahi chalne deta, is liye pehle tap par "unlock".
+const azanAudio = new Audio("azan.mp3"); azanAudio.preload = "auto";
+let azanUnlocked = false;
+document.addEventListener("click", () => {
+  try { audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); audioCtx.resume(); } catch { /* */ }
+  if (!azanUnlocked && $("azan").hidden) { azanUnlocked = true; azanAudio.muted = true; azanAudio.play().then(() => { azanAudio.pause(); azanAudio.currentTime = 0; azanAudio.muted = false; }).catch(() => { azanAudio.muted = false; azanUnlocked = false; }); }
+}, { capture: true });
+function playAzan() { azanAudio.muted = false; azanAudio.currentTime = 0; azanAudio.play().catch(() => chime()); }
 function chime() {
   try {
     audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
@@ -256,10 +263,10 @@ function showAzan(pid) {
   $("azan-ar").replaceChildren(...lines.map((x) => el("p", null, x)));
   $("azan").style.setProperty("--pc", COLORS[pid]);
   $("azan").hidden = false;
-  chime();
+  playAzan();
   if ("Notification" in window && Notification.permission === "granted") { try { new Notification(`${nameOf(pid)} — Qaza Namaz Tracker`, { body: "اللّٰهُ أَكْبَرُ", icon: "app-icon-192.png" }); } catch { /* */ } }
 }
-$("azan-close").addEventListener("click", () => { $("azan").hidden = true; });
+$("azan-close").addEventListener("click", () => { $("azan").hidden = true; azanAudio.pause(); });
 function tickTimes() {
   const t = getTimes(), now = new Date();
   // zawal / makruh: laal nishani

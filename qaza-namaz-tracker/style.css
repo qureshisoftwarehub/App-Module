@@ -320,3 +320,11 @@ body.makruh-on .topbar, body.makruh-on .nav { box-shadow: 0 0 0 2px #e5484d; }
 .azan-title { font-weight: 700; font-size: 18px; color: var(--pc, #2db14a); margin-bottom: 8px; }
 .azan-ar { font-size: 20px; line-height: 2; margin-bottom: 12px; font-family: "Amiri", "Noto Naskh Arabic", serif; }
 .azan-ar p { margin: 0; }
+
+/* 23 Dec (4): chhote phone par masjid chart ke peeche na chhupe */
+.hero-top { gap: 8px; }
+.hero-main { flex: 1 1 0; min-width: 0; }
+.mosque { width: 100%; max-width: 130px; }
+.donut { width: min(168px, 48vw); height: min(168px, 48vw); flex: none; margin-right: 0; }
+
+.mosque.photo { width: 100%; max-width: 140px; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 16px; border: 3px solid rgba(255,255,255,.85); box-shadow: 0 6px 16px rgba(0,0,0,.2); filter: none; }

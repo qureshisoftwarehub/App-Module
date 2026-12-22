@@ -328,3 +328,8 @@ body.makruh-on .topbar, body.makruh-on .nav { box-shadow: 0 0 0 2px #e5484d; }
 .donut { width: min(168px, 48vw); height: min(168px, 48vw); flex: none; margin-right: 0; }
 
 .mosque.photo { width: 100%; max-width: 140px; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 16px; border: 3px solid rgba(255,255,255,.85); box-shadow: 0 6px 16px rgba(0,0,0,.2); filter: none; }
+
+/* 23 Dec (5): asal Badshahi Masjid photo (square), daira thora chhota magar saaf */
+.mosque.photo { aspect-ratio: 1 / 1; max-width: 150px; }
+.donut { width: min(152px, 42vw); height: min(152px, 42vw); }
+.donut .sn { font-size: 11px; } .donut .sq { font-size: 14px; } .donut .sp { font-size: 10px; } .donut .cq { font-size: 19px; }

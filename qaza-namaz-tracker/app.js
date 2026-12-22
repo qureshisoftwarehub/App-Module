@@ -531,7 +531,7 @@ function renderDonut(b, rem, pct) {
     if (sweep > 0.5) {
       const r = b[id], pp = r.initial > 0 ? Math.round((r.done / r.initial) * 1000) / 10 : 0;
       const [tx, ty] = pt(RM, (a0 + a1) / 2);
-      html += `<text x="${tx}" y="${ty}" text-anchor="middle" class="seg"><tspan x="${tx}" dy="-9" class="sn">${nameOf(id)}</tspan><tspan x="${tx}" dy="11" class="sq">${fmt(r.remaining)}</tspan><tspan x="${tx}" dy="10" class="sp">${pp}%</tspan></text>`;
+      html += `<text x="${tx}" y="${ty}" text-anchor="middle" class="seg"><tspan x="${tx}" dy="-11" class="sn">${nameOf(id)}</tspan><tspan x="${tx}" dy="13" class="sq">${fmt(r.remaining)}</tspan><tspan x="${tx}" dy="11" class="sp">${pp}%</tspan></text>`;
     }
     a0 = a1;
   }

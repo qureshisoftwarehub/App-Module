@@ -114,7 +114,7 @@ begin
     insert into public.qaza_namaz_daily_status (user_id, business_id, day, prayer, status)
     select auth.uid(), b, d::date, p, 'missed'
     from generate_series(p_start, p_today - 1, interval '1 day') as d
-    cross join unnest(array['fajr','zuhr','asr','maghrib','isha','witr']) as p
+    cross join unnest(array['fajr','zuhr','asr','maghrib','isha']) as p  -- witr Isha ke andar (22 Dec)
     on conflict (user_id, day, prayer) do nothing
     returning day, prayer
   )

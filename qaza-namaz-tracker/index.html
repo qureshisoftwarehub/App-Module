@@ -3,11 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0E5A4A">
+  <meta name="theme-color" content="#2db14a">
   <meta name="google" content="notranslate">
   <title>Qaza Namaz Tracker</title>
   <link rel="manifest" href="../manifest.json"><script src="../client-app.js"></script>
   <link rel="icon" href="../icon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
   <script src="../supabase.min.js"></script>
 <style id="qsh-menu">
@@ -104,10 +106,20 @@
     <!-- ============ DASHBOARD ============ -->
     <section id="view-dashboard" hidden>
       <div class="hero">
-        <span class="hero-label">Qaza Prayers Left</span>
-        <span class="hero-num" id="d-remaining">0</span>
+        <div class="hero-top">
+          <div class="hero-main">
+            <span class="hero-label">Qaza Prayers Left</span>
+            <span class="hero-num" id="d-remaining">0</span>
+            <div class="hero-row"><span>Prayed: <b id="d-done">0</b></span></div>
+            <div class="hero-row"><span><b id="d-pct">0%</b> Complete</span></div>
+          </div>
+          <div class="donut">
+            <svg id="d-donut" viewBox="0 0 100 100" aria-hidden="true"></svg>
+            <span id="d-donut-pct">0%</span>
+          </div>
+        </div>
         <div class="bar light"><div id="d-bar"></div></div>
-        <div class="hero-row"><span>Prayed: <b id="d-done">0</b></span><span><b id="d-pct">0%</b> Complete</span></div>
+        <div class="legend" id="d-legend"></div>
       </div>
       <div class="card today-card">
         <h3>Today's Prayers <span class="muted" id="t-date"></span></h3>

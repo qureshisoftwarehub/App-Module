@@ -7,10 +7,11 @@ export const PRAYERS = [
   { id: "asr", name: "Asr" },
   { id: "maghrib", name: "Maghrib" },
   { id: "isha", name: "Isha" },
-  { id: "witr", name: "Witr" },
 ];
 export const ROZA = { id: "roza", name: "Rozay" };
 export const ITEMS = [...PRAYERS, ROZA];
+// Witr (Irum, 22 Dec): alag ginti nahi, Isha ke andar. Purani "witr" entries database mein hain magar hisaab/list mein nahi aatin.
+export const isShown = (id) => ITEMS.some((i) => i.id === id);
 export const nameOf = (id) => (ITEMS.find((i) => i.id === id) || { name: id }).name;
 
 const DAY = 86400000;

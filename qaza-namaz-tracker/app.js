@@ -2,7 +2,7 @@
 // Purani app (qureshisoftwarehub/qaza-namaz-tracker web/app.js) se port. Hisaab wahi (calc.js).
 // Platform login: is page par alag login nahi. Har login ka hisaab alag (user_id) aur private.
 // Offline: data phone par (localStorage), nayi entries line (queue) mein, internet par online.
-import { PRAYERS, ITEMS, nameOf, parseDate, computeTotals, balances, dateKey, fmt, startOfDay } from "./calc.js";
+import { PRAYERS, ITEMS, isShown, nameOf, parseDate, computeTotals, balances, dateKey, fmt, startOfDay } from "./calc.js";
 // Zubaan: default English. Client chahe to Roman Urdu (button). L(english, roman)
 const LANG = (() => { try { return localStorage.getItem("qaza_lang") || "en"; } catch { return "en"; } })();
 const L = (en, ro) => (LANG === "ro" ? ro : en);
@@ -397,6 +397,30 @@ function flushPending(id) {
 }
 function flushAll() { Object.keys(state.pending).forEach(flushPending); flush(); }
 
+// Upar hero mein gol chart: har namaz kitni baqi + % mukammal
+const DONUT_COLORS = { fajr: "#7ee08f", zuhr: "#ffd166", asr: "#ff9f6b", maghrib: "#ff7aa8", isha: "#9ab8ff" };
+function renderDonut(b, rem, pct) {
+  const svg = $("d-donut"), R = 40, C = 2 * Math.PI * R;
+  let off = 0, html = `<circle cx="50" cy="50" r="${R}" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="12"/>`;
+  for (const p of PRAYERS) {
+    const v = Math.max(0, b[p.id].remaining);
+    if (!rem || !v) continue;
+    const len = (v / rem) * C, gap = len > 3 ? 1.5 : 0;
+    html += `<circle cx="50" cy="50" r="${R}" fill="none" stroke="${DONUT_COLORS[p.id]}" stroke-width="12" stroke-dasharray="${Math.max(0, len - gap)} ${C}" stroke-dashoffset="${-off}" transform="rotate(-90 50 50)"/>`;
+    off += len;
+  }
+  svg.innerHTML = html;
+  $("d-donut-pct").textContent = (Math.round(pct * 10) / 10) + "%";
+  const leg = $("d-legend"); leg.replaceChildren();
+  for (const p of PRAYERS) {
+    const r = b[p.id], pp = r.initial > 0 ? Math.round((r.done / r.initial) * 1000) / 10 : 0;
+    const row = el("div", "lg");
+    const dot = el("i"); dot.style.background = DONUT_COLORS[p.id];
+    row.append(dot, el("span", "lg-n", p.name), el("b", null, fmt(r.remaining)), el("small", null, pp + "%"));
+    leg.append(row);
+  }
+}
+
 function renderDashboard() {
   const b = {};
   for (const it of ITEMS) b[it.id] = view(it.id);
@@ -408,6 +432,7 @@ function renderDashboard() {
   $("d-done").textContent = fmt(done);
   $("d-pct").textContent = (Math.round(pct * 10) / 10) + "%";
   $("d-bar").style.width = Math.min(100, pct) + "%";
+  renderDonut(b, rem, pct);
   $("d-today").textContent = fmt(today + b.roza.today);
   $("d-roza").textContent = fmt(b.roza.remaining);
 
@@ -442,7 +467,7 @@ function renderDashboard() {
     top.append(grow, plus); card.append(top); list.append(card);
   }
   const recent = $("d-recent"); recent.replaceChildren();
-  const rec = state.entries.filter((e) => e.kind !== "initial" && !isHiddenUndo(e)).slice(0, 5);
+  const rec = state.entries.filter((e) => isShown(e.item) && e.kind !== "initial" && !isHiddenUndo(e)).slice(0, 5);
   if (!rec.length) recent.append(el("p", "muted small-left", L("No entries yet. Tap \"Add\" below.", "Abhi koi entry nahi. Neeche \"Add\" dabayein.")));
   rec.forEach((e) => recent.append(entryCard(e, true, true)));
 }
@@ -598,9 +623,10 @@ function renderHistory() {
   if (state.range === "week") from.setDate(from.getDate() - 6);
   else if (state.range === "month") from.setDate(from.getDate() - 29);
   else if (state.range === "all") from.setFullYear(1900);
-  const list = state.entries.filter((e) => new Date(e.recorded_at) >= from && (state.showUndone || !isHiddenUndo(e)));
+  const list = state.entries.filter((e) => isShown(e.item) && new Date(e.recorded_at) >= from && (state.showUndone || !isHiddenUndo(e)));
   let done = 0;
   for (const e of state.entries) {
+    if (!isShown(e.item)) continue;
     if (e.kind === "completed") { if (new Date(e.recorded_at) >= from) done += -e.delta; continue; }
     const rel = e.related_entry_id ? state.entries.find((x) => x.id === e.related_entry_id) : null;
     if (rel && rel.kind === "completed" && new Date(rel.recorded_at) >= from) done += -e.delta;

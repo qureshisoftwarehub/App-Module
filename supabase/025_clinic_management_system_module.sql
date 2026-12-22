@@ -1,4 +1,4 @@
--- 024: Clinic Management System module (hub code cl, table clinic_management_records). 22 Dec 2026.
+-- 025: Clinic Management System module (hub code cl, table clinic_management_records). 22 Dec 2026.
 -- Ek table: kind + id + data jsonb (Pharmacy module jaisa). Folder clinic-management-system/.
 -- kinds: doctor, patient, visit (token/appointment + vitals + bill), rx (parchi, id = visit id), template, service, payment, expense,
 --        dispense (Pharmacy ne is parchi ka bill banaya, sirf function likhta hai), setting.

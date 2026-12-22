@@ -1,6 +1,6 @@
 /* Qureshi Software Hub: Core app (login, client home, license lock, super admin) */
 {
-const VERSION = 'Version 1.29';
+const VERSION = 'Version 1.30';
 const EMAIL_DOMAIN = 'users.qureshibrothers.digital';
 const CFG_KEY = 'qsh_cfg_v1';
 const MOD_ICON = { jw:'JW', ms:'MS', kh:'MA', sc:'SC', ws:'WS', pt:'PT', ss:'SS', dc:'DC', qn:'QN', bk:'BK', tm:'TM', rs:'RS', ph:'PH', tb:'TB', sk:'SK', cl:'CL' };
@@ -56,8 +56,8 @@ async function loadConfig() {
 let sb, cfg, ctx = null, A = null;
 
 async function boot() {
-  if (only === 'ms') { location.replace('ms/app.html'); return; }
-  if (only) onlyLook();
+  if (only === 'ms') { location.replace('ms/app.html' + (shopQ ? '?shop=' + encodeURIComponent(shopQ) : '')); return; }
+  if (only) { onlyLook(); if (window.CLIENT_APP_READY) { if (!window.CLIENT_APP) await Promise.race([CLIENT_APP_READY, new Promise(r => setTimeout(r, 4000))]); shopLook(); CLIENT_APP_READY.then(shopLook); } }
   $$('.ver').forEach(e => e.textContent = VERSION);
   const MN = Object.fromEntries(DEFAULT_MODULES);
   $('#sc-list').innerHTML = MOD_SHOW.map(([c, ic]) => `<button type="button" class="sc sc-${c}${(MN[c] || '').length > 16 ? ' two' : ''}" data-try="${c}"><span class="sc-ic">${ic ? `<img src="login-icons/${ic}" alt="">` : SHOW_EMOJI[c]}</span><b>${SHOW_NAME[c] || esc(MN[c])}</b>${c === 'bot' ? '<i class="sc-tag">Testing Phase</i>' : ''}<svg class="sc-go" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>`).join('');
@@ -122,6 +122,7 @@ const MOD_PATHS = [['ms','ms/'],['jw','jewellers/'],['dc','death-committee/'],['
 // Login/data wahi platform wala. Har app ke folder mein app-manifest.json + app-icon-192/512.png (Add to Home screen par usi app ka naam/icon).
 // Naya module: MOD_PATHS + DEFAULT_MODULES mein daalo aur us ke folder mein ye 3 files rakho. Mobile Shop ki apni ms/app.html (4 card login).
 let only = null, installEv = null;
+const shopQ = new URLSearchParams(location.search).get('shop');
 try { const q = new URLSearchParams(location.search).get('app'); if (q && MOD_PATHS.some(x => x[0] === q)) sessionStorage.setItem('qsh_only', q); only = sessionStorage.getItem('qsh_only'); } catch {}
 if (only && !MOD_PATHS.some(x => x[0] === only)) only = null;
 const onlyPath = () => MOD_PATHS.find(x => x[0] === only)[1];
@@ -129,7 +130,7 @@ addEventListener('beforeinstallprompt', e => { if (!only) return; e.preventDefau
 function onlyLook() {
   const p = onlyPath(), nm = Object.fromEntries(DEFAULT_MODULES)[only] || '';
   document.body.classList.add('only'); document.title = nm;
-  $('link[rel=manifest]').href = p + 'app-manifest.json';
+  if (!window.CLIENT_APP_READY) $('link[rel=manifest]').href = p + 'app-manifest.json';
   $('link[rel=icon]').href = p + 'app-icon-192.png';
   const ap = document.createElement('link'); ap.rel = 'apple-touch-icon'; ap.href = p + 'app-icon-192.png'; document.head.append(ap);
   const ic = `<img src="${p}app-icon-192.png" alt="">`;
@@ -139,6 +140,13 @@ function onlyLook() {
   const b = document.createElement('button'); b.type = 'button'; b.id = 'only-install'; b.className = 'lg-btn only-install'; b.hidden = !installEv; b.textContent = '📲 Install app';
   b.onclick = async () => { if (!installEv) return; installEv.prompt(); try { await installEv.userChoice; } catch {} installEv = null; b.hidden = true; };
   $('#login-form').append(b);
+}
+// Client ka apna link (&shop=...): app ke logo/naam ki jagah us ki dukan ka logo aur naam (client-app.js)
+function shopLook() {
+  const c = window.CLIENT_APP; if (!c) return;
+  const ic = `<img src="${esc(c.icon)}" alt="">`;
+  $('.lg-head').innerHTML = `${ic}<div><b>${esc(c.name)}</b><small>Log in to continue</small></div>`;
+  $('#v-loading .brand').innerHTML = $('#v-reset .brand').innerHTML = `${ic}<div><b>${esc(c.name)}</b></div>`;
 }
 // Muft demo (7 din): naam, shop, mobile, password
 function openDemo(code) {
@@ -221,6 +229,8 @@ async function enter() {
   ctx = data;
   viewBar();
   if (ctx.super_admin) {
+    // Client ka apna link: Super Admin ko bhi login screen hi dikhe (yahin se icon lagta hai)
+    if (only && window.CLIENT_APP) { show('v-login'); return toast('Ye client ki app hai. Super Admin ke liye apps.qureshibrothers.digital kholein.'); }
     const back = MOD_PATHS.find(x => x[0] === (only || adminReturn)); adminReturn = null; pendingModule = null;
     if (back) { location.href = back[1]; return; }
     return openAdmin();
@@ -428,6 +438,7 @@ function renderClient() {
       <div><label for="u-role">Kaun</label><select id="u-role"><option value="owner">Malik</option><option value="staff">Staff</option></select></div>
       <div class="end"><button class="btn primary">Login banao</button></div></form>
   </div>
+  ${clientAppCard(b, ls)}
   <div class="card"><div class="card-h"><h3>Fee ki history</h3></div>
     <div class="list">${pays.map(p => { const l = A.lic.find(x => x.id === p.license_id); return `<div class="li"><div>${esc(money(p.amount))} · ${esc(A.modName[l?.module_code])}<small>${esc(fmtD(p.paid_on))} ko jama · ${esc(fmtD(p.period_to))} tak${p.note ? ' · ' + esc(p.note) : ''}</small></div><span></span></div>`; }).join('') || '<p class="muted">Abhi koi fee jama nahi hui.</p>'}</div></div>`;
 }
@@ -444,6 +455,7 @@ $('#v-admin').addEventListener('click', async e => {
   if (t.id === 'cd-bsw') { const b = A.bizById[curClient]; const { error } = await sb.from('hub_businesses').update({ is_active: !b.is_active }).eq('id', b.id); if (error) return toast(error.message); toast(b.is_active ? 'Client band kar diya' : 'Client chalu kar diya'); return refresh(); }
   if (t.id === 'cd-edit') return editBiz(A.bizById[curClient]);
   if (t.closest('#cd-mem')) return memberActions(e, refresh);
+  const cp = t.closest('[data-copy]'); if (cp) { try { await navigator.clipboard.writeText(cp.dataset.copy); toast('Link copy ho gaya'); } catch { toast('Copy nahi hua, link ko daba kar copy karein'); } return; }
   const mb = t.closest('[data-mfilter]'); if (mb) { curMod = mb.dataset.mfilter; return renderModules(); }
 });
 $('#v-admin').addEventListener('submit', async e => {
@@ -452,6 +464,7 @@ $('#v-admin').addEventListener('submit', async e => {
     const { error } = await sb.from('hub_licenses').insert({ business_id: curClient, module_code: $('#l-mod').value, plan: $('#l-plan').value, fee_amount: Number($('#l-fee').value || 0), expires_on: $('#l-exp').value });
     busy(b, false); if (error) return toast(error.message); toast('Module de diya'); refresh();
   }
+  if (e.target.id === 'ca-form') { e.preventDefault(); const b = e.submitter; busy(b, true); try { await saveClientApp(); } catch (x) { toast('Save nahi hua: ' + x.message); } busy(b, false); return; }
   if (e.target.id === 'cd-uform') {
     e.preventDefault(); const b = e.submitter; busy(b, true);
     try { await fn({ action: 'create_user', business_id: curClient, full_name: $('#u-name').value, username: $('#u-user').value, password: $('#u-pass').value, role: $('#u-role').value });
@@ -459,6 +472,85 @@ $('#v-admin').addEventListener('submit', async e => {
     busy(b, false);
   }
 });
+
+// ---------- Client ki apni app (Irum 22 Dec): us ka logo + naam, alag link, phone par us ka icon ----------
+const LOGO_BUCKET = 'client-app-logos';
+const slugOf = s => String(s || '').toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40).replace(/-+$/, '');
+const logoUrl = p => `${cfg.core.url}/storage/v1/object/public/${LOGO_BUCKET}/${p}`;
+const clientAppLink = (b, code) => `${location.origin}/${code === 'ms' ? 'ms/app.html?' : `?app=${code}&`}shop=${b.app_link}`;
+function clientAppCard(b, ls) {
+  const on = !!b.app_link, mods = ls.filter(l => A.mods.find(m => m.code === l.module_code)?.app_url);
+  return `<div class="card"><div class="card-h"><h3>Client ki apni app (logo aur naam)</h3></div>
+    <p class="muted small" style="margin:0 0 8px">Client ke phone par us ki dukan ka logo aur naam aayega, aur andar sirf us ki app.</p>
+    ${on ? `<div class="li"><div style="display:flex;gap:12px;align-items:center"><img src="${esc(logoUrl(`${b.app_link}/icon-${b.app_icon}-192.png`))}" alt="" width="56" height="56" style="border-radius:14px;border:1px solid #0002"><b>${esc(b.app_name)}</b></div><span></span></div>
+    <div class="list">${mods.map(l => { const u = clientAppLink(b, l.module_code); return `<div class="li"><div>${esc(A.modName[l.module_code])}<small style="user-select:all;word-break:break-all">${esc(u)}</small></div><div class="acts"><button type="button" class="btn sm" data-copy="${esc(u)}">Copy</button><a class="btn sm ghost" target="_blank" rel="noopener" href="https://wa.me/${esc(String(b.phone || '').replace(/[^0-9]/g, '').replace(/^0/, '92'))}?text=${esc(encodeURIComponent(`${b.app_name} app: ${u}\nOpen this link in Chrome, then tap "Install app".`))}">WhatsApp</a></div></div>`; }).join('') || '<p class="muted">Pehle upar se module dein, phir link yahan aayega.</p>'}</div>` : ''}
+    <form id="ca-form" class="grid2">
+      <div><label for="ca-name">Phone par naam</label><input id="ca-name" required maxlength="30" value="${esc(b.app_name || b.name)}"></div>
+      <div><label for="ca-link">Link mein naam${on ? ' (ab nahi badlega)' : ' (English)'}</label><input id="ca-link" required minlength="2" maxlength="40" autocapitalize="none" spellcheck="false" value="${esc(b.app_link || slugOf(b.name))}" ${on ? 'readonly' : ''}></div>
+      <div><label for="ca-logo">Logo ki tasveer${on ? ' (badalna ho to)' : ''}</label><input id="ca-logo" type="file" accept="image/*"></div>
+      <div class="end"><button class="btn primary">${on ? 'Save' : 'App banao'}</button></div></form>
+    ${on ? '' : '<p class="muted small">Logo na ho to naam ke pehle harf ka icon ban jayega.</p>'}</div>`;
+}
+// Logo -> PNG icon. fill = logo tile ka kitna hissa le (Android gol/maskable icon ke liye chhota)
+async function makeIcon(img, name, size, fill) {
+  const c = document.createElement('canvas'); c.width = c.height = size; const x = c.getContext('2d');
+  if (!img) {
+    x.fillStyle = '#0b3b82'; x.fillRect(0, 0, size, size);
+    const w = String(name).trim().split(/\s+/), t = (w.length > 1 ? [...w[0]][0] + [...w[1]][0] : [...w[0]].slice(0, 2).join('')).toUpperCase();
+    x.fillStyle = '#fff'; x.font = `800 ${Math.round(size * .4)}px Montserrat, system-ui, sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(t, size / 2, size * .53);
+  } else {
+    // Logo ke kone ek hi rang ke hon to wohi rang tile ka, warna safaid
+    const s = document.createElement('canvas'); s.width = s.height = 32; const y = s.getContext('2d'); y.drawImage(img, 0, 0, 32, 32);
+    const p = [[1, 1], [30, 1], [1, 30], [30, 30]].map(([a, b]) => [...y.getImageData(a, b, 1, 1).data]);
+    const same = p.every(q => q[3] > 250 && q.every((v, i) => Math.abs(v - p[0][i]) < 14));
+    x.fillStyle = same ? `rgb(${p[0].slice(0, 3).join(',')})` : '#fff'; x.fillRect(0, 0, size, size);
+    const iw = img.naturalWidth || 512, ih = img.naturalHeight || 512, k = size * fill / Math.max(iw, ih);
+    x.imageSmoothingQuality = 'high'; x.drawImage(img, (size - iw * k) / 2, (size - ih * k) / 2, iw * k, ih * k);
+  }
+  return new Promise((ok, no) => c.toBlob(b => b ? ok(b) : no(new Error('Icon nahi bana')), 'image/png'));
+}
+async function putLogoFile(path, body, type) {
+  const { error } = await sb.storage.from(LOGO_BUCKET).upload(path, body, { upsert: true, contentType: type, cacheControl: type === 'image/png' ? '31536000' : '60' });
+  if (error) throw error;
+}
+const putJson = (path, o) => putLogoFile(path, new Blob([JSON.stringify(o)], { type: 'application/json' }), 'application/json');
+// Har module ka manifest (phone isi se icon, naam aur kholne ka link leta hai)
+async function putManifests(b) {
+  const at = `${b.app_link}/`, ic = `icon-${b.app_icon}-`;
+  await Promise.all(A.mods.filter(m => m.app_url).map(async m => {
+    const base = await fetch(m.app_url + 'app-manifest.json').then(r => r.ok ? r.json() : {}).catch(() => ({}));
+    const url = clientAppLink(b, m.code);
+    await putJson(`${at}${m.code}.json`, { id: url, name: b.app_name, short_name: b.app_name, start_url: url, scope: location.origin + (m.code === 'ms' ? '/ms/' : '/'), display: 'standalone',
+      background_color: base.background_color || '#ffffff', theme_color: base.theme_color || '#ffffff',
+      icons: [['192.png', 192, 'any'], ['512.png', 512, 'any'], ['512-round.png', 512, 'maskable']].map(([f, n, purpose]) => ({ src: logoUrl(at + ic + f), sizes: `${n}x${n}`, type: 'image/png', purpose })) });
+  }));
+}
+async function saveClientApp() {
+  const old = A.bizById[curClient], name = $('#ca-name').value.trim(), link = old.app_link || slugOf($('#ca-link').value), file = $('#ca-logo').files[0];
+  if (!name) throw new Error('Naam likhein');
+  if (link.length < 2) throw new Error('Link mein naam English mein likhein');
+  let img = null;
+  if (file) {
+    img = new Image(); img.src = URL.createObjectURL(file);
+    try { await img.decode(); } catch { throw new Error('Ye tasveer nahi khuli. JPG ya PNG dein.'); }
+  }
+  const b = { ...old, app_link: link, app_name: name };
+  // Do clients ka ek hi link na ho, warna doosre ka logo badal jayega
+  if (!old.app_link) {
+    if (A.biz.some(x => x.app_link === link)) throw new Error('Ye link naam kisi aur client ka hai, thora badal dein');
+    b.app_icon = String(Date.now());
+  } else if (file || !old.app_icon) b.app_icon = String(Date.now());
+  if (b.app_icon !== old.app_icon) {
+    const at = `${link}/icon-${b.app_icon}-`;
+    const pics = await Promise.all([makeIcon(img, name, 192, .92), makeIcon(img, name, 512, .92), makeIcon(img, name, 512, .62)]);
+    await Promise.all(['192.png', '512.png', '512-round.png'].map((f, i) => putLogoFile(at + f, pics[i], 'image/png')));
+  }
+  const { error } = await sb.from('hub_businesses').update({ app_link: link, app_name: name, app_icon: b.app_icon }).eq('id', b.id);
+  if (error) throw new Error(error.code === '23505' ? 'Ye link naam kisi aur client ka hai, thora badal dein' : error.message);
+  await putManifests(b);
+  await putJson(`${link}/app.json`, { name, icon: `icon-${b.app_icon}-192.png` });
+  toast('Client ki app tayyar. Link client ko bhej dein.'); refresh();
+}
 
 async function payDialog(l) {
   const base = parseD(l.expires_on) < today() ? today() : parseD(l.expires_on);

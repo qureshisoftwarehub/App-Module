@@ -36,6 +36,8 @@ jw Jewellers · ms Mobile Shop & Installment ("Mobile Shop Module") · kh My Acc
    - 15 Dec (Irum): 7 din wale demo (`is_trial`, website + Super Admin "Naya demo banao") ko bhi `ctx.business.demo = true` milta hai (SQL 021), yaani wo bhi saari apps namoona data ke saath dekhte hain (sirf phone par). Naya module: bas `ctx.business.demo` par namoona data. Website wale chalte demo ko nayi app (is_available=true) khud mil jati hai (trigger `hub_module_to_trials`).
 8. **Alag app link (15 Dec, Irum)**: har module ka apna link `https://apps.qureshibrothers.digital/?app=<code>` (Mobile Shop: `ms/app.html`). Sirf usi app ka login (platform ki baaqi apps, demo form, branding nahi), login ke baad seedha app; Logout/Home phir usi app ki login. Paid client ko sirf us ki marzi par. Naye module ke liye: `MOD_PATHS` + `DEFAULT_MODULES` (app.js) mein code, aur module folder mein `app-manifest.json` (id `/?app=<code>`, start_url `../?app=<code>`, scope `../`) + `app-icon-192.png` + `app-icon-512.png` (card wala rang + icon). Super Admin > Modules > module mein link likha aata hai.
 
+9. **Client ki apni app (22 Dec, Irum)**: Super Admin > Client > "Client ki apni app": naam + logo -> link `/?app=<code>&shop=<link naam>` (Mobile Shop `ms/app.html?shop=<link naam>`). Login screen, tab aur phone ka icon us ki dukan ka; platform wala menu link chhup jata hai. SQL 024: hub_businesses.app_link (ek dafa ban kar nahi badalta), app_name, app_icon; public bucket `client-app-logos/<link naam>/` = app.json, `<code>.json` (manifest), icon-<number>-192/512/512-round.png (Super Admin ke browser mein bante hain). `client-app.js` ye sab phone par lagata hai. Naya module: head mein manifest ke baad `<script src="../client-app.js"></script>`, aur client-app.js ke FOLD mein folder + code. Naya module banne ke baad purane client ko dena ho to us ke card par ek dafa Save dabayein (manifest ban jaye).
+
 ## Modules jo ban chuke
 ### ms: Mobile Shop & Installment ("Mobile Shop Module")
 - Page: `ms/index.html` (purani qureshisoftwarehub/mobile-shops app.html se port, logic wahi). `hub_modules.app_url = 'ms/'`.
@@ -152,7 +154,7 @@ jw Jewellers · ms Mobile Shop & Installment ("Mobile Shop Module") · kh My Acc
 - Irum (22 Dec): naam "Clinic Management System" Irum ne chuna. hub code `cl`, sort 16, table_prefix 'clinic_management_'. Rang neela #1464B4 / #0A2F5C + #9BDCFF.
 - Screens: Dashboard (aaj ki aamdani, With doctor / Next patient + Call, intezar, kal, follow-up, baqaya), New Visit (purana mareez phone/naam/MR se, umar saal/mahine/din, doctor, fees khud; `fuDays` ke andar dobara = follow-up fees, allergy, abhi diye, token parchi thermal), Queue (tareekh, doctor), Visit (vitals, parchi, bill, payment, cancel = malik + wajah), Patients (MR no, blood group, allergy laal patti, purani bimari, poora record, "Write same prescription"), Appointments (aage ki tareekh = booked, WhatsApp yaad-dehani), Follow-ups, Balance Due, Expenses, Doctors (malik: fees, follow-up fees/din, hissa %, login username), Services & Tests, Prescription Templates, Reports (malik), Cancelled Visits, Settings (parchi A5/A4, hidayat Urdu/English/dono, letterhead khali, token 58/80).
 - Data: kind doctor/patient/visit/rx/template/service/payment/expense/dispense/setting. rx.id = visit id. Baqaya = visit (fee + services - disc) - payments. Umar = patient.dob (andazan). Adhoori parchi phone par `qsh_clinic_management_draft_<business>_<visit>`.
-- Ijazat (RLS): reception (staff) = patient, visit, payment, expense. Parchi (rx, template) = malik ya wo staff jis ka username kisi doctor record ke `login` mein ho (`clinic_management_doctor`). SQL: supabase/024_clinic_management_system_module.sql (`is_available` false jab tak Irum live ki haan na kare).
+- Ijazat (RLS): reception (staff) = patient, visit, payment, expense. Parchi (rx, template) = malik ya wo staff jis ka username kisi doctor record ke `login` mein ho (`clinic_management_doctor`). SQL: supabase/025_clinic_management_system_module.sql (`is_available` false jab tak Irum live ki haan na kare).
 - **Pharmacy ka jor**: ek hi client ke paas `cl` aur `ph` dono chalu hon to Pharmacy > New Sale par "Doctor's prescriptions" button; parchi dabao to dawaen, tadaad, mareez, doctor bill mein. Naam na mile to "Not in your medicines". RPC: `clinic_management_prescriptions()` (3 din, diagnosis NAHI jata), `clinic_management_dispensed(id, bill)`, `clinic_management_pharmacy_medicines()` (doctor ko pharmacy ki dawaon ke naam). Demo mein dono isi phone ke localStorage se.
 - Demo: "Al-Shifa Family Clinic" (3 doctors, 32 mareez, 30 din) sirf phone par. Test flag `window.CL_TEST`.
 - Baad mein (Irum se poochna): X-ray/report ki tasveer, lab results, mareez ka apna login.
@@ -187,7 +189,8 @@ jw Jewellers · ms Mobile Shop & Installment ("Mobile Shop Module") · kh My Acc
 index.html, style.css, app.js, config.json, sw.js, manifest.json, supabase.min.js (supabase-js 2.45.4), supabase/001_hub_core.sql, supabase/functions/hub-admin/index.ts
 
 ## Aakhri update
-22 Dec 2026: Clinic Management System v1 (clinic-management-system/) + Pharmacy se jor. Platform v1.29.
+22 Dec 2026: Clinic Management System v1 (clinic-management-system/) + Pharmacy se jor. Platform v1.30.
+22 Dec 2026: Har client ka apna logo aur naam wali app (client-app.js, SQL 024). Platform v1.29.
 15 Dec 2026: Sales & Stock v1 (sales-stock/). Platform v1.28.
 15 Dec 2026: Tailor & Boutique v1 (tailor-boutique/). Platform v1.26.
 15 Dec 2026: Pharmacy (Medical Store) v1 (pharmacy-medical-store/). Platform v1.25.

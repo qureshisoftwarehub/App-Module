@@ -1,6 +1,6 @@
 /* Qureshi Software Hub: Core app (login, client home, license lock, super admin) */
 {
-const VERSION = 'Version 1.30';
+const VERSION = 'Version 1.31';
 const EMAIL_DOMAIN = 'users.qureshibrothers.digital';
 const CFG_KEY = 'qsh_cfg_v1';
 const MOD_ICON = { jw:'JW', ms:'MS', kh:'MA', sc:'SC', ws:'WS', pt:'PT', ss:'SS', dc:'DC', qn:'QN', bk:'BK', tm:'TM', rs:'RS', ph:'PH', tb:'TB', sk:'SK', cl:'CL' };
@@ -12,6 +12,8 @@ const SHOW_EMOJI = { kh: '📒', bot: '🤖', bk: '🏍️', tm: '🚚', rs: '�
 const DEFAULT_MODULES = [
   ['jw','Jewellers'],['ms','Mobile Shop & Installment'],['kh','My Account (Khata)'],['sc','School Management System'],
   ['ws','Water Supply Application'],['pt','Profit Tracker (Easy Paisa)'],['ss','Silver Jewellers'],['dc','Death Committee'],['qn','Qaza Namaz Tracker'],['bk','Bike-Workshop'],['tm','Transport Management'],['rs','Restaurant Management System'],['ph','Pharmacy (Medical Store)'],['tb','Tailor & Boutique'],['sk','Sales & Stock'],['cl','Clinic Management System']];
+
+const FREE_APP = 'qn'; // sab ke liye hamesha free, khud account; demo mein nahi (Irum 22 Dec)
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -60,8 +62,8 @@ async function boot() {
   if (only) { onlyLook(); if (window.CLIENT_APP_READY) { if (!window.CLIENT_APP) await Promise.race([CLIENT_APP_READY, new Promise(r => setTimeout(r, 4000))]); shopLook(); CLIENT_APP_READY.then(shopLook); } }
   $$('.ver').forEach(e => e.textContent = VERSION);
   const MN = Object.fromEntries(DEFAULT_MODULES);
-  $('#sc-list').innerHTML = MOD_SHOW.map(([c, ic]) => `<button type="button" class="sc sc-${c}${(MN[c] || '').length > 16 ? ' two' : ''}" data-try="${c}"><span class="sc-ic">${ic ? `<img src="login-icons/${ic}" alt="">` : SHOW_EMOJI[c]}</span><b>${SHOW_NAME[c] || esc(MN[c])}</b>${c === 'bot' ? '<i class="sc-tag">Testing Phase</i>' : ''}<svg class="sc-go" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>`).join('');
-  $('#login-chips').innerHTML = DEFAULT_MODULES.map(([c, n]) => `<button type="button" class="chip" data-chip="${c}"><i>${MOD_ICON[c]}</i>${esc(n)}</button>`).join('');
+  $('#sc-list').innerHTML = MOD_SHOW.map(([c, ic]) => `<button type="button" class="sc sc-${c}${(MN[c] || '').length > 16 ? ' two' : ''}" data-try="${c}"><span class="sc-ic">${ic ? `<img src="login-icons/${ic}" alt="">` : SHOW_EMOJI[c]}</span><b>${SHOW_NAME[c] || esc(MN[c])}</b>${c === 'bot' ? '<i class="sc-tag">Testing Phase</i>' : c === FREE_APP ? '<i class="sc-tag">Free</i>' : ''}<svg class="sc-go" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>`).join('');
+  $('#login-chips').innerHTML = DEFAULT_MODULES.filter(([c]) => c !== FREE_APP).map(([c, n]) => `<button type="button" class="chip" data-chip="${c}"><i>${MOD_ICON[c]}</i>${esc(n)}</button>`).join('');
   cfg = await loadConfig();
   if (!cfg?.core?.url || !cfg?.core?.key || !window.supabase) { show('v-lock'); $('#lock-title').textContent = 'Check your internet'; $('#lock-msg').textContent = 'Could not load the app. Please turn on internet and open again.'; return; }
   sb = supabase.createClient(cfg.core.url, cfg.core.key, { auth: { persistSession: true, autoRefreshToken: true } });
@@ -140,6 +142,7 @@ function onlyLook() {
   const b = document.createElement('button'); b.type = 'button'; b.id = 'only-install'; b.className = 'lg-btn only-install'; b.hidden = !installEv; b.textContent = '📲 Install app';
   b.onclick = async () => { if (!installEv) return; installEv.prompt(); try { await installEv.userChoice; } catch {} installEv = null; b.hidden = true; };
   $('#login-form').append(b);
+  if (only === FREE_APP) { $('#free-open').hidden = false; $('#li-user').placeholder = 'Username'; }
 }
 // Client ka apna link (&shop=...): app ke logo/naam ki jagah us ki dukan ka logo aur naam (client-app.js)
 function shopLook() {
@@ -148,8 +151,33 @@ function shopLook() {
   $('.lg-head').innerHTML = `${ic}<div><b>${esc(c.name)}</b><small>Log in to continue</small></div>`;
   $('#v-loading .brand').innerHTML = $('#v-reset .brand').innerHTML = `${ic}<div><b>${esc(c.name)}</b></div>`;
 }
+// Qaza Namaz Tracker ka free account (hub-trial function, free: 'qn')
+function openFree() {
+  openDemoState(); closeDemo(); $('#login-area').hidden = true; $('#free-form').hidden = false;
+  $('#free-form').scrollIntoView({ block: 'start' }); setTimeout(() => $('#fr-user').focus({ preventScroll: true }), 200);
+}
+function closeFree() { $('#free-form').hidden = true; $('#login-area').hidden = false; }
+$('#free-btn').addEventListener('click', openFree);
+$('#free-login').addEventListener('click', () => showLoginArea(true));
+$('#free-form').addEventListener('submit', async e => {
+  e.preventDefault(); const b = $('#fr-btn'), err = $('#fr-err'); err.hidden = true; busy(b, true);
+  const username = $('#fr-user').value.trim().toLowerCase(), password = $('#fr-pass').value;
+  try {
+    const { data, error } = await sb.functions.invoke('hub-trial', { body: { free: FREE_APP, username, phone: $('#fr-phone').value, email: $('#fr-email').value.trim(), city: $('#fr-city').value.trim(), password } });
+    let msg = data?.error;
+    if (error) { msg = error.message; try { msg = (await error.context.json()).error || msg; } catch {} }
+    if (msg) throw new Error(msg);
+    const { error: le } = await sb.auth.signInWithPassword({ email: `${username}@${EMAIL_DOMAIN}`, password });
+    if (le) throw new Error('Your account is ready, but login failed. Please tap "Log in" and use your username and password.');
+    try { localStorage.setItem('qsh_has_account', '1'); } catch {}
+    e.target.reset(); closeFree(); pendingModule = FREE_APP;
+    await enter();
+  } catch (x) { err.textContent = x.message; err.hidden = false; }
+  busy(b, false);
+});
 // Muft demo (7 din): naam, shop, mobile, password
 function openDemo(code) {
+  closeFree();
   openDemoState(); $('#signup-area').hidden = false; $('#demo-toggle').classList.add('open'); $('#demo-toggle').setAttribute('aria-expanded', 'true');
   if (code !== undefined) {
     pendingModule = code;
@@ -163,7 +191,7 @@ function openDemoState() { if (!(history.state && history.state.demo)) history.p
 function closeDemo() { $('#signup-area').hidden = true; $('#demo-toggle').classList.remove('open'); $('#demo-toggle').setAttribute('aria-expanded', 'false'); }
 function showLoginArea(login) {
   if (!login) return openDemo();
-  closeDemo(); window.scrollTo(0, 0); setTimeout(() => $('#li-user').focus(), 200);
+  closeDemo(); closeFree(); window.scrollTo(0, 0); setTimeout(() => $('#li-user').focus(), 200);
 }
 $('#show-login').addEventListener('click', () => showLoginArea(true));
 $('#demo-toggle').addEventListener('click', () => $('#signup-area').hidden ? openDemo() : closeDemo());
@@ -173,7 +201,7 @@ $('#login-chips').addEventListener('click', e => {
   pendingModule = on ? null : c.dataset.chip; if (!on) c.classList.add('on');
   $('#trial-form').scrollIntoView({ block: 'start', behavior: 'smooth' }); setTimeout(() => $('#tr-name').focus(), 300);
 });
-$('#sc-list').addEventListener('click', e => { const t = e.target.closest('[data-try]'); if (!t) return; if (t.dataset.try === 'bot') return toast('Chatbot is in testing phase. Coming soon!'); openDemo(t.dataset.try); });
+$('#sc-list').addEventListener('click', e => { const t = e.target.closest('[data-try]'); if (!t) return; if (t.dataset.try === 'bot') return toast('Chatbot is in testing phase. Coming soon!'); t.dataset.try === FREE_APP ? openFree() : openDemo(t.dataset.try); });
 $('#forgot-btn').addEventListener('click', async () => {
   const msg = $('#forgot-msg'), b = $('#forgot-btn'), u = $('#li-user').value.trim();
   msg.hidden = false;
@@ -246,6 +274,7 @@ async function enter() {
     : lock('License ended', 'Please pay your fee and renew your license.');
   if (only) return !om || om.status === 'none' ? lock('App not available', 'This app is not on your account.')
     : om.status === 'off' ? lock('App is off', 'This app is off right now.')
+    : ctx.business.trial && only === FREE_APP ? lock('Your demo is over', 'This app is now free for everyone. Log out and tap "Create free account".')
     : ctx.business.trial ? lock('Your demo is over', 'To get this software, please contact us.') : lock('License ended', 'Please pay your fee and renew your license.');
   renderHome();
 }
@@ -341,11 +370,21 @@ function licState(l) {
   if (d <= 5) return { k: 'soon', t: d === 0 ? 'Aaj khatam' : `${d} din baaqi`, c: 'warn' };
   return { k: 'paid', t: 'Paid', c: 'ok' };
 }
+// Server ek dafa mein 1000 rows deta hai; free accounts barhein to bhi poori list aaye
+async function allRows(q) {
+  const out = [];
+  for (let i = 0; ; i += 1000) {
+    const r = await q().range(i, i + 999);
+    if (r.error) return r;
+    out.push(...r.data);
+    if (r.data.length < 1000) return { data: out };
+  }
+}
 async function loadAdmin() {
   const [b, l, m, mo, p] = await Promise.all([
-    sb.from('hub_businesses').select('*').order('created_at', { ascending: false }),
-    sb.from('hub_licenses').select('*'),
-    sb.from('hub_members').select('user_id,business_id,role,full_name,username,is_active,last_seen_at,open_count'),
+    allRows(() => sb.from('hub_businesses').select('*').order('created_at', { ascending: false }).order('id')),
+    allRows(() => sb.from('hub_licenses').select('*').order('id')),
+    allRows(() => sb.from('hub_members').select('user_id,business_id,role,full_name,username,email,is_active,last_seen_at,open_count').order('user_id')),
     sb.from('hub_modules').select('*').order('sort'),
     sb.from('hub_payments').select('*').order('paid_on', { ascending: false }).limit(500),
   ]);
@@ -353,7 +392,8 @@ async function loadAdmin() {
   A = { biz: b.data, lic: l.data, mem: m.data, mods: mo.data, pay: p.data };
   A.modName = Object.fromEntries(A.mods.map(x => [x.code, x.name]));
   A.bizById = Object.fromEntries(A.biz.map(x => [x.id, x]));
-  A.realLic = A.lic.filter(l => !A.bizById[l.business_id]?.is_trial);
+  A.free = new Set(A.lic.filter(l => l.features?.free_account).map(l => l.business_id)); // Qaza Namaz free: clients mein nahi ginte
+  A.realLic = A.lic.filter(l => !A.bizById[l.business_id]?.is_trial && !A.free.has(l.business_id));
   A.lastSeen = id => A.mem.filter(x => x.business_id === id).map(x => x.last_seen_at).filter(Boolean).sort().pop();
 }
 let curTab = 'dash', curClient = null, curMod = null;
@@ -366,7 +406,7 @@ function tab(t) {
   curTab = t;
   $$('#a-tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === t || (t === 'client' && b.dataset.tab === 'clients')));
   $$('[data-pane]').forEach(p => p.hidden = p.dataset.pane !== t);
-  ({ dash: renderDash, clients: renderClients, client: renderClient, modules: renderModules, me: renderMe, users: renderUsers, trials: renderTrials })[t]();
+  ({ dash: renderDash, clients: renderClients, client: renderClient, modules: renderModules, me: renderMe, users: renderUsers, trials: renderTrials, free: renderFree })[t]();
 }
 $('#a-apps').addEventListener('click', e => { const b = e.target.closest('[data-aapp]'); if (!b) return; const m = A.mods.find(x => x.code === b.dataset.aapp); if (m?.app_url) location.href = m.app_url; });
 $('#a-tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) tab(b.dataset.tab); });
@@ -379,7 +419,7 @@ function renderDash() {
   }).join('');
   const st = A.realLic.map(licState);
   const n = k => st.filter(s => s.k === k).length;
-  const stats = [[A.biz.filter(b => !b.is_trial).length, 'Clients'], [n('paid') + n('soon'), 'Chalte license'], [n('unpaid'), 'Fee baaqi'], [n('soon'), 'Jald khatam'], [n('off'), 'Band']];
+  const stats = [[A.biz.filter(b => !b.is_trial && !A.free.has(b.id)).length, 'Clients'], [n('paid') + n('soon'), 'Chalte license'], [n('unpaid'), 'Fee baaqi'], [n('soon'), 'Jald khatam'], [n('off'), 'Band']];
   $('#a-stats').innerHTML = stats.map(([v, t]) => `<div class="stat"><b>${v}</b><span>${t}</span></div>`).join('');
   const due = A.realLic.filter(l => ['unpaid', 'soon'].includes(licState(l).k)).sort((a, b) => a.expires_on.localeCompare(b.expires_on));
   $('#a-due').innerHTML = due.length ? `<div class="list">${due.map(l => licRow(l, true)).join('')}</div>` : '<p class="muted">Sab ki fee theek hai.</p>';
@@ -394,7 +434,7 @@ function licRow(l, showBiz) {
 
 function renderClients() {
   const q = $('#c-search').value.trim().toLowerCase();
-  const list = A.biz.filter(b => !b.is_trial).filter(b => !q || [b.name, b.owner_name, b.phone, b.city].join(' ').toLowerCase().includes(q));
+  const list = A.biz.filter(b => !b.is_trial && !A.free.has(b.id)).filter(b => !q || [b.name, b.owner_name, b.phone, b.city].join(' ').toLowerCase().includes(q));
   $('#c-list').innerHTML = list.length ? `<div class="card list">${list.map(b => {
     const ls = A.lic.filter(l => l.business_id === b.id);
     const tags = ls.map(l => { const s = licState(l); return `<span class="tag ${s.c}">${esc(MOD_ICON[l.module_code])} ${esc(s.t)}</span>`; }).join(' ');
@@ -587,7 +627,7 @@ async function editBiz(b) {
 // ---------- Users: module ke hisaab se saare users ----------
 let uMod = 'all';
 function renderUsers() {
-  const real = A.biz.filter(b => !b.is_trial && !b.is_demo);
+  const real = A.biz.filter(b => !b.is_trial && !b.is_demo && !A.free.has(b.id));
   $('#u-mods').innerHTML = [['all', 'Sab']].concat(A.mods.map(m => [m.code, m.name])).map(([c, n]) => `<button type="button" class="chip ${uMod === c ? 'on' : ''}" data-umod="${esc(c)}">${esc(n)}</button>`).join('');
   const ids = new Set(uMod === 'all' ? real.map(b => b.id) : A.lic.filter(l => l.module_code === uMod && real.some(b => b.id === l.business_id)).map(l => l.business_id));
   const q = $('#u-search').value.trim().toLowerCase();
@@ -601,6 +641,19 @@ function renderUsers() {
 }
 $('#u-mods').addEventListener('click', e => { const c = e.target.closest('[data-umod]'); if (c) { uMod = c.dataset.umod; renderUsers(); } });
 $('#u-search').addEventListener('input', () => renderUsers());
+
+// ---------- Qaza Namaz free: khud banaye hue accounts ----------
+function renderFree() {
+  const rows = A.mem.filter(m => A.free.has(m.business_id)).map(m => ({ m, b: A.bizById[m.business_id] })).filter(x => x.b)
+    .sort((x, y) => String(y.b.created_at).localeCompare(String(x.b.created_at)));
+  const since = (t, d) => t && Date.now() - new Date(t) < d * 864e5;
+  $('#f-stats').innerHTML = [[rows.length, 'Kul accounts'], [rows.filter(x => since(x.b.created_at, 7)).length, 'Is hafte naye'], [rows.filter(x => since(x.m.last_seen_at, 7)).length, 'Is hafte istemal']].map(([v, t]) => `<div class="stat"><b>${v}</b><span>${t}</span></div>`).join('');
+  const q = $('#f-search').value.trim().toLowerCase();
+  const list = rows.filter(({ m, b }) => !q || [m.username, m.email, b.phone, b.city].join(' ').toLowerCase().includes(q));
+  $('#f-list').innerHTML = list.length ? `<div class="card list">${list.map(({ m, b }) => `<div class="li click" data-open="${esc(b.id)}"><div><b>${esc(m.username)}</b> ${m.is_active && b.is_active ? '' : '<span class="tag bad">Band</span>'}<small>${esc([b.phone, b.city].filter(Boolean).join(' · ') || '-')}</small><small>${esc(m.email || '-')}</small></div><div class="acts"><small class="muted">Banaya: ${esc(fmtD(String(b.created_at).slice(0, 10)))}<br>Aakhri istemal: ${esc(ago(m.last_seen_at))}<br>${Number(m.open_count || 0)} dafa khola</small></div></div>`).join('')}</div>`
+    : `<p class="muted">${q ? 'Koi nahi mila.' : 'Abhi kisi ne free account nahi banaya.'}</p>`;
+}
+$('#f-search').addEventListener('input', renderFree);
 
 // ---------- Demo log: Super Admin ke banaye + website se aaye demo ----------
 // Irum 12 Dec: apni marzi ka username/password wala demo, har app ki entries, aur "Dekho" (bina password client ki app)
@@ -636,7 +689,7 @@ async function renderTrials() {
   draw(); draw(await loadTrialEntries());
 }
 $('#t-new').addEventListener('click', async () => {
-  const mods = A.mods.filter(m => m.app_url && m.is_available);
+  const mods = A.mods.filter(m => m.app_url && m.is_available && m.code !== FREE_APP);
   const r = await ask('Naya demo', `
     <label for="dn">Client ka naam</label><input id="dn" required maxlength="60">
     <label for="ds">Shop / business ka naam</label><input id="ds" required maxlength="60">
@@ -646,7 +699,8 @@ $('#t-new').addEventListener('click', async () => {
     <label>Kis app ka demo</label><div style="display:grid;gap:6px">${mods.map(m => `<label style="display:flex;gap:8px;align-items:center;margin:0"><input type="checkbox" id="dm_${esc(m.code)}" style="width:auto"> ${esc(m.name)}</label>`).join('')}</div>
     <p class="muted small">Koi app na chunein to saari apps ka demo banega.</p>`, 'Banao');
   if (!r) return;
-  const modules = mods.map(m => m.code).filter(c => r['dm_' + c]);
+  let modules = mods.map(m => m.code).filter(c => r['dm_' + c]);
+  if (!modules.length) modules = mods.map(m => m.code); // Qaza Namaz ke siwa saari
   try {
     const x = await fn({ action: 'create_demo', name: r.dn, shop: r.ds, phone: r.dp, password: r.dw, days: Number(r.dd || 7), modules });
     await ask('Demo ban gaya', `<p>Client ko ye dein:</p><p>Link: <b>apps.qureshibrothers.digital</b><br>Username (mobile): <b>${esc(x.username)}</b><br>Password: <b>${esc(r.dw)}</b></p><p class="muted small">${esc(fmtD(x.expires_on))} tak chalega.</p>`, 'Theek');
@@ -716,6 +770,7 @@ let exitArm = false;
 const backGuard = () => history.pushState({ qsh: 1 }, '');
 window.addEventListener('popstate', () => {
   const vis = id => !$('#' + id).hidden;
+  if (vis('v-login') && !$('#free-form').hidden) { closeFree(); window.scrollTo(0, 0); return; }
   if (vis('v-login') && !$('#signup-area').hidden) { closeDemo(); window.scrollTo(0, 0); return; }
   if (vis('v-lock') && !$('#lock-back').hidden) { show('v-home'); backGuard(); return; }
   if (vis('v-admin') && !$('#cd-back').closest('[data-pane]')?.hidden) { $('#cd-back').click(); backGuard(); return; }

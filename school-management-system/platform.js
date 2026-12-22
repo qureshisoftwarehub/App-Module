@@ -175,6 +175,7 @@ async function start() {
   const em = ss.session.user.email || '';
   HUB.me = { name: ctx.full_name || ctx.business.name || '', username: ctx.username || (em.endsWith('@users.qureshibrothers.digital') ? em.split('@')[0] : '') };
   KEY = 'qsh_sc_data_' + HUB.bid;
+  if (HUB.demo) await import('../module-admin.js').then(m=>m.demoNewDay('sc',ctx,[KEY])).catch(()=>false);
   KS.snap = lsJ(kk('snap'), {}) || {}; KS.queue = lsJ(kk('queue'), {}) || {}; KS.cursor = lsJ(kk('cursor'), null);
 
   if (HUB.sync && !KS.cursor) {

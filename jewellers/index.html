@@ -1061,6 +1061,7 @@ async function hubBoot(){
   /* Doosre business/login ka purana data is phone se hata do */
   const who=HUB.bid+":"+HUB.role+":"+(ctx.username||"");
   if(lsGet(WHO_KEY,null)!==who){S=null;try{localStorage.removeItem(STORE_KEY)}catch(e){}lsSet(SNAP_KEY,null);lsSet(PHQ_KEY,null);await phClear();lsSet(WHO_KEY,who)}
+  if(HUB.demo&&await import('../module-admin.js').then(m=>m.demoNewDay('jw',ctx,[STORE_KEY])).catch(()=>false)){S=null;await phClear()}
   await phLoadAll();
   if(HUB.demo){
     if(!S||!S.settings||!S.demoMarked||!S.stock.length&&!S.bills.length){S=demoData();S.demoMarked=1;S.mig15=1}

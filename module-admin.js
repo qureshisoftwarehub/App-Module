@@ -53,6 +53,30 @@ const CSS = `
 @media(max-width:520px){#qma .stats{grid-template-columns:repeat(2,1fr)}}
 `;
 
+// Saanjha demo (demo / 12345): namoona data roz khud apni asli haalat par (Irum, 22 Dec 2026).
+// Pakistan ka naya din ho to is module ki sirf di hui demo keys phone se saaf; module phir apna namoona khud daalta hai.
+// Asli client aur 7 din wale demo (trial) par kuch nahi karta. Key ke aakhir mein * = is se shuru hone wali saari keys.
+// true = saaf kiya (module apni memory wala purana data bhi chhor de).
+const pkDay = () => new Date(Date.now() + 5 * 36e5).toISOString().slice(0, 10);
+export function demoNewDay(code, ctx, keys = []) {
+  const b = ctx && ctx.business;
+  if (!b || !b.demo || b.trial) return false;
+  const day = pkDay(), stamp = 'qsh_demo_day_' + code;
+  // App raat bhar khuli rahe to agle din saamne aate hi dobara khule
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && pkDay() !== day) location.reload(); });
+  try {
+    if (localStorage.getItem(stamp) === day) return false;
+    localStorage.setItem(stamp, day);
+    if (localStorage.getItem(stamp) !== day) return false;
+    for (const k of keys) {
+      if (!k.endsWith('*')) { localStorage.removeItem(k); continue; }
+      const p = k.slice(0, -1);
+      Object.keys(localStorage).filter(x => x.startsWith(p)).forEach(x => localStorage.removeItem(x));
+    }
+    return true;
+  } catch (e) { return false; }
+}
+
 export async function show(sb, code) {
   document.title = 'Admin · Qureshi Software Hub';
   let st = document.getElementById('qma-css');

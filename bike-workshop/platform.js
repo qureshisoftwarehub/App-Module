@@ -82,7 +82,7 @@ async function hubBoot(){
   const f=m.features||{};
   /* license ke switches (Super Admin > license > features): voice, tts, scan_cam, scan_dev, label_print */
   let me=lsJ("qsh_bk_me_"+HUB.bid,null)||{};
-  if(DEMO){me=demoSeed(ctx.business.name)}
+  if(DEMO){await import('../module-admin.js').then(m=>m.demoNewDay('bk',ctx,[DK,"qsh_bk_demo_"+HUB.bid+"_*","qsh_bk_jobs_demo_"+HUB.bid])).catch(()=>false);me=demoSeed(ctx.business.name)}
   else{
     try{const r=await db("settings?select=*");if(r&&r[0])me={...me,...r[0]}}catch(e){}
   }

@@ -896,6 +896,7 @@ async function hubBoot(){
   HUB.bid=ctx.business.id;HUB.uid=uid;HUB.role=ctx.role||'owner';DEMO=!!ctx.business.demo;
   const want=(DEMO?'demo_':'')+HUB.bid;
   if(localStorage.getItem('qsh_easy_paisa_bid')!==want){localStorage.setItem('qsh_easy_paisa_bid',want);return location.reload()}
+  if(DEMO&&await import('../module-admin.js').then(m=>m.demoNewDay('pt',ctx,[KEY])).catch(()=>false))db={settings:{name:'',rate:20,min:20,bank:0},tx:[],bal:{},mv:[],cash:{}};
   if(!db.settings.name&&ctx.business.name)db.settings.name=ctx.business.name;
   if(DEMO){if(!db.tx.length)seedDemo();document.body.insertAdjacentHTML('afterbegin','<div class="demoBar">'+T('DEMO: yeh sirf namoona hai, data sirf is phone mein')+'</div>')}
   if(!isOwner())document.querySelectorAll('[data-go="p-set"],[data-m="p-set"],[data-go="p-inv"],[data-m="p-inv"]').forEach(b=>b.style.display='none');

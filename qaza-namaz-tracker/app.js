@@ -225,6 +225,7 @@ async function start() {
 
   HUB.ctx = ctx; HUB.bid = ctx.business.id; HUB.uid = ss.session.user.id; HUB.demo = !!ctx.business.demo;
   $("demo-bar").hidden = !HUB.demo;
+  if (HUB.demo) await import('../module-admin.js').then(m=>m.demoNewDay('qn',ctx,[K("entries"),K("daily"),K("queue"),setupKey()])).catch(()=>false);
   // doosre login ka purana data is phone par na dikhe: har login ki apni keys (user id ke saath)
   state.entries = lsGet(K("entries"), []) || [];
   state.daily = lsGet(K("daily"), {}) || {};

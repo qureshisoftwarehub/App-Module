@@ -812,7 +812,7 @@ async function hubBoot() {
   HUB = { bid: ctx.business.id, uid: uidv, role: ctx.role || 'owner', user: ctx.username || ctx.full_name || '' };
   DEMO = !!ctx.business.demo;
   KEY = LS + 'data_' + (DEMO ? 'demo_' : '') + HUB.bid;
-  if (DEMO) { seedDemo(); document.body.insertAdjacentHTML('afterbegin', '<div class="demoBar">' + T('DEMO: sample data, saved only on this phone') + '</div>'); }
+  if (DEMO) { await import('../module-admin.js').then(m=>m.demoNewDay('ph',ctx,[LS+'cart_'+HUB.bid,LS+'pur_'+HUB.bid])).catch(()=>false); seedDemo(); document.body.insertAdjacentHTML('afterbegin', '<div class="demoBar">' + T('DEMO: sample data, saved only on this phone') + '</div>'); }
   else { loadDb(); if (!db.setting.name && ctx.business.name) db.setting.name = ctx.business.name; }
   CART = lsJ(LS + 'cart_' + HUB.bid, []) || [];
   $('dUser').textContent = ctx.business.name || '';

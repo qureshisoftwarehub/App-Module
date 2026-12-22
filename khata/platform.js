@@ -241,6 +241,7 @@ async function start() {
   HUB.me = { id: 'me', name: ctx.full_name || ctx.business.name || '', username: ctx.username || (em.endsWith('@users.qureshibrothers.digital') ? em.split('@')[0] : ''), ghar: true, biz: true, admin: false };
   U = { users: [HUB.me] };
   curKey = dataKey();
+  if (HUB.demo) await import('../module-admin.js').then(m=>m.demoNewDay('kh',ctx,[curKey])).catch(()=>false);
   KS.snap = lsJ(kk('snap'), {}) || {}; KS.queue = lsJ(kk('queue'), {}) || {}; KS.cursor = lsJ(kk('cursor'), null);
   let hadLocal = false; try { hadLocal = localStorage.getItem(curKey) != null; } catch (e) { }
 

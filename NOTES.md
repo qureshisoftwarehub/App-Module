@@ -161,6 +161,7 @@ jw Jewellers · ms Mobile Shop & Installment ("Mobile Shop Module") · kh My Acc
 
 ## Demo account aur App Admin (9 Dec 2026, Irum)
 - Login **demo / 12345** (business "Demo", `is_demo`, role owner, saare 10 modules 2099 tak, fee 0). Har module mein namoona data sirf phone par; dobara kholne par wapas namoona. Silver Jewellers: namoona store online (link `silver-jewellers/?s=demochandnisilver2026`), panel ki tabdeeli sirf phone par. Khata: demo mein namoona khata (khDemoSeed).
+- **Roz khud reset (22 Dec, Irum)**: demo / 12345 har naye din (Pakistan) pehli dafa khulne par asli namoona par wapas. `demoNewDay(code, ctx, keys)` (module-admin.js) sirf `business.demo && !business.trial` par chalta hai; module apni demo wali phone keys deta hai, phir apna namoona khud daalta hai. App khuli rahe to agle din saamne aate hi reload. Naye module mein bhi demo seed se pehle ye ek line. Silver Jewellers ka namoona store online hai: SQL `silver_jewellers_demo_reset()` + cron roz raat 12 baje (012 ka aakhri hissa); namoona badalna ho to us function ki list badlein.
 - hub-admin: demo account se staff banana / password badalna band.
 - Website ke 7 din wale demo (username = mobile) waise hi.
 - Module kholne ka waqt: Hub Home se module kholne par RPC `hub_module_opened` -> table `hub_module_usage` (login + module, last_open_at, open_count).

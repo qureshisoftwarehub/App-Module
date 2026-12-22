@@ -40,6 +40,7 @@
       <span class="sync" id="sync"></span>
       <div class="qrt"><button type="button" id="btn-lang">Roman Urdu</button><button type="button" id="btn-logout2">Logout</button></div>
     </div>
+    <div id="makruh" class="makruh" hidden></div>
     <div id="last-open" class="last-open" hidden></div>
     <header class="brand" id="brand">
       <div class="logo" aria-hidden="true">
@@ -109,8 +110,23 @@
       <div class="hero">
         <div class="hero-top">
           <div class="hero-main">
-            <span class="hero-label">Qaza Prayers Left</span>
-            <span class="hero-num" id="d-remaining">0</span>
+            <svg class="mosque" viewBox="0 0 160 130" aria-hidden="true">
+              <defs>
+                <linearGradient id="mq" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#e8f6ea"/></linearGradient>
+                <linearGradient id="gd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#f2b632"/></linearGradient>
+              </defs>
+              <path d="M127 14a9 9 0 1 0 6 16a11 11 0 1 1-6-16z" fill="url(#gd)"/>
+              <rect x="10" y="40" width="12" height="80" rx="2" fill="url(#mq)"/><path d="M8 42h16l-8-18z" fill="url(#gd)"/><rect x="8" y="62" width="16" height="4" rx="1" fill="url(#gd)"/>
+              <rect x="138" y="40" width="12" height="80" rx="2" fill="url(#mq)"/><path d="M136 42h16l-8-18z" fill="url(#gd)"/><rect x="136" y="62" width="16" height="4" rx="1" fill="url(#gd)"/>
+              <path d="M40 72c0-22 18-36 40-44c22 8 40 22 40 44z" fill="url(#mq)"/>
+              <path d="M80 28v-10" stroke="url(#gd)" stroke-width="3" stroke-linecap="round"/><circle cx="80" cy="15" r="4" fill="url(#gd)"/>
+              <rect x="32" y="72" width="96" height="48" rx="3" fill="url(#mq)"/>
+              <path d="M28 72h104v6H28z" fill="url(#gd)"/>
+              <path d="M70 120v-22a10 10 0 0 1 20 0v22z" fill="#13923a" opacity=".55"/>
+              <path d="M44 106v-12a6 6 0 0 1 12 0v12zM104 106v-12a6 6 0 0 1 12 0v12z" fill="#13923a" opacity=".4"/>
+              <rect x="0" y="120" width="160" height="6" rx="3" fill="#fff" opacity=".7"/>
+            </svg>
+            <span class="hero-num" id="d-remaining" hidden>0</span>
             <div class="hero-row"><span>Prayed: <b id="d-done">0</b></span></div>
             <div class="hero-row"><span><b id="d-pct">0%</b> Complete</span></div>
           </div>
@@ -122,6 +138,7 @@
       </div>
       <div class="card today-card">
         <h3>Today's Prayers <span class="muted" id="t-date"></span></h3>
+        <div id="t-times" class="times"></div>
         <p class="muted small-left">If you prayed on time today, tap <b>Prayed</b>. If you missed it, tap <b>Missed</b>. Prayers not marked by the end of the day are added to qaza automatically.</p>
         <div id="t-list" class="list"></div>
       </div>
@@ -185,6 +202,11 @@
         <button type="button" class="btn secondary" data-go-app="setup">Change Starting Count</button>
       </div>
       <div class="card">
+        <h3>Prayer Times</h3>
+        <p class="muted small-left">Times are worked out for your location (Karachi method, Hanafi Asr). They can differ from your mosque by 1-2 minutes. The azan plays when the app is open.</p>
+        <button type="button" class="btn secondary" id="btn-location">Use My Location</button>
+      </div>
+      <div class="card">
         <button type="button" class="btn secondary" id="btn-lang2">Language: English</button>
         <button type="button" class="btn secondary" id="btn-hub">Qureshi Software Hub Home</button>
         <button type="button" class="btn secondary" id="btn-logout">Logout</button>
@@ -195,6 +217,13 @@
   </main>
 
   <div class="qdr-o" id="qdr-o"></div><aside class="qdr" id="qdr"></aside>
+  <div id="azan" class="azan" hidden>
+    <div class="azan-card">
+      <div class="azan-title" id="azan-title"></div>
+      <div class="azan-ar" dir="rtl" lang="ar" id="azan-ar"></div>
+      <button type="button" class="btn" id="azan-close">OK</button>
+    </div>
+  </div>
   <nav id="nav" class="nav" hidden>
     <button type="button" data-nav="dashboard" class="active">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>

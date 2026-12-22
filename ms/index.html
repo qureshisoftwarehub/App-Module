@@ -1992,10 +1992,12 @@ function renderInvPanel(x){
  <main id="main"><div class="card"><h2>🤝 My Investment</h2>${invStats(x,1)}<p class="muted">Your profit is added as each instalment comes in. Your share is ${+x.share}% of the profit.</p><button class="btn sec" onclick="invPortalReload()">🔄 Refresh</button></div>
  <div class="card"><h2>📱 Mobiles from my money</h2>${invMobList(x)}</div>
  <div class="card"><h2>History</h2>${(x.tx||[]).filter(e=>!e.cancelled).map(e=>`<div class="item"><div><b>${INV_TYPES[e.type]||e.type}</b> · ${fmtD(e.date)}<br><span class="muted">${esc(e.note||'')}</span></div><b>${rs(e.amount)}</b></div>`).join('')||'<p class="muted">No entries yet</p>'}</div>
+ <div class="card"><h2>👤 Change my username</h2><div class="row"><div><label>New username</label><input id="ip_u" value="${esc(x.login_name||'')}" autocapitalize="none" autocomplete="off" placeholder="e.g. murtaza"></div></div><button class="btn" onclick="invMyUn()">Change username</button></div>
  <div class="card"><h2>🔑 Change my password</h2><div class="row"><div><label>New password</label><input id="ip_1" type="password"></div><div><label>Repeat</label><input id="ip_2" type="password"></div></div><button class="btn" onclick="invMyPw()">Change password</button></div></main>`;
  trDom($('app'));addEyes($('app'));
 }
 async function invPortalReload(){const r=await CL.sb.rpc('ms_investor_me');if(r.error||!r.data)return alert('Could not load. Check internet.');renderInvPanel(r.data);toast('Updated')}
+async function invMyUn(){const el=$('ip_u'),u=(el.value||'').trim().toLowerCase();if(!/^[a-z0-9][a-z0-9._-]{2,29}$/.test(u))return alert('Username 3-30 characters: small English letters, numbers, . _ -');try{const r=await invHubFn({action:'investor_my_username',username:u});el.value=r.username;toast('Username changed: '+r.username)}catch(e){alert(e.message)}}
 async function invMyPw(){const a=$('ip_1').value,b=$('ip_2').value;if(a.length<6)return alert('Password must be at least 6');if(a!==b)return alert('Passwords do not match');const{error}=await CL.sb.auth.updateUser({password:a});if(error)return alert(error.message);$('ip_1').value=$('ip_2').value='';toast('Password changed')}
 // Malik ke phone par investors ki list taaza rahe (Stock add mein chunne ke liye)
 setTimeout(()=>{try{if(window.__clReady)invRefresh()}catch(e){}},4000);

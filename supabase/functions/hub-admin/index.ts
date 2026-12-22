@@ -135,6 +135,23 @@ Deno.serve(async (req) => {
     return json({ ok: true, username });
   }
 
+  if (action === "investor_my_username") {
+    // Mobile Shop investor apna username khud badle (Irum 22 Dec); password wo app se khud badalta hai
+    const { data: inv } = await admin.from("ms_investors").select("id, business_id, login_active").eq("user_id", me).maybeSingle();
+    if (!inv || !inv.login_active) return json({ error: "Not allowed" }, 403);
+    const { data: ib } = await admin.from("hub_businesses").select("is_demo").eq("id", inv.business_id).maybeSingle();
+    if (ib?.is_demo) return json({ error: "This is a demo account. Logins and passwords cannot be changed in the demo." }, 403);
+    const username = String(body.username || "").trim().toLowerCase();
+    if (!USERNAME_RE.test(username)) return json({ error: "Username 3-30 characters: small English letters, numbers, . _ -" }, 400);
+    const { data: t1 } = await admin.from("hub_members").select("user_id").eq("username", username).maybeSingle();
+    const { data: t2 } = await admin.from("ms_investors").select("id").eq("login_name", username).neq("id", inv.id).maybeSingle();
+    if (t1 || t2) return json({ error: "This username is already taken" }, 409);
+    const { error } = await admin.auth.admin.updateUserById(me, { email: `${username}@${EMAIL_DOMAIN}`, email_confirm: true });
+    if (error) return json({ error: /already/i.test(error.message) ? "This username is already taken" : error.message }, 400);
+    await admin.from("ms_investors").update({ login_name: username }).eq("id", inv.id);
+    return json({ ok: true, username });
+  }
+
   if (action === "investor_login" || action === "investor_login_active") {
     // Mobile Shop: malik apne investor ka login banaye / password badle / band-chalu kare.
     // Investor hub_members mein nahi hota (is liye dukan ka koi data RLS se nahi parh sakta), sirf ms_investor_me se apna hisaab.

@@ -53,7 +53,8 @@ const UR = {
   'Purchases total': 'Kul khareed', 'Paid': 'Diye', 'Received': 'Wasool', 'Only owner': 'Sirf malik', 'Stock already sold from this purchase': 'Is khareed ka maal bik chuka hai',
   'Delete purchase': 'Khareed mitayein', 'No medicines yet': 'Abhi koi dawa nahi', 'Nothing here': 'Yahan kuch nahi', 'Customers': 'Customers', 'Customer': 'Customer',
   'Medicine': 'Dawa', 'Purchase': 'Khareed', 'Expires in': 'Expire hogi', 'days': 'din', 'Value': 'Maaliyat', 'Note': 'Note', 'New medicine': 'Nayi dawa',
-  'Clear': 'Saaf karein', 'Bill saved': 'Bill ban gaya', 'This month': 'Is mahine', 'Purchase saved, stock added': 'Khareed save, stock barh gaya'
+  'Clear': 'Saaf karein', 'Bill saved': 'Bill ban gaya', 'This month': 'Is mahine', 'Purchase saved, stock added': 'Khareed save, stock barh gaya',
+  "Doctor's prescriptions": 'Doctor ki parchiyan', 'Token': 'Token', 'Bill made': 'Bill ban gaya', 'Not in your medicines': 'Aap ki dawaon mein nahi', 'Prescription added to bill': 'Parchi bill mein aa gayi', 'Cart will be cleared. Continue?': 'Bill saaf ho jayega. Theek hai?', 'Refresh': 'Taaza karein'
 };
 let LANG = lsJ(LS + 'lang', 'en'); if (LANG !== 'ur') LANG = 'en';
 const T = s => LANG === 'ur' ? (UR[s] ?? s) : s;
@@ -204,6 +205,50 @@ function supBal(id) {
   return { bought, paid, bal: bought - paid };
 }
 
+/* ---------- Clinic se doctor ki parchi (jab isi client ka Clinic module bhi ON ho) ---------- */
+let CLINIC = false, RXS = [], CRX = null; // CRX = is bill mein kaun si parchi hai
+const saveCrx = () => CRX ? lsS(LS + 'rx_' + HUB.bid, CRX) : localStorage.removeItem(LS + 'rx_' + HUB.bid);
+const RXK = 'qsh_clinic_management_';
+async function loadRx() {
+  if (!CLINIC) return; let a = RXS;
+  if (DEMO) { // demo: isi phone par Clinic ki demo parchiyan; Clinic abhi khola na ho to 2 namoone
+    const c = lsJ(RXK + 'data_demo_' + HUB.bid, null), g = lsJ(RXK + 'given_' + HUB.bid, {}) || {}, t = dayKey();
+    a = c && c.rx ? Object.values(c.rx).filter(r => r.date === t && r.send && (r.meds || []).length).sort((x, y) => num(y.at) - num(x.at))
+      : [{ id: 'demo1', token: 3, name: 'Bilal Hussain', phone: '0301-2345678', doctor: 'Dr. Asif Mehmood', meds: [{ name: 'Panadol 500mg', dose: '1+1+1', days: 3, qty: 9 }, { name: 'Arinac', dose: '1+0+1', days: 5, qty: 10 }] }, { id: 'demo2', token: 1, name: 'Anaya', phone: '0333-1234567', doctor: 'Dr. Sana Tariq', meds: [{ name: 'Calpol Syrup 120ml', dose: '1+1+1', days: 3, qty: 1 }, { name: 'Hydryllin Syrup', dose: '1+0+1', days: 5, qty: 1 }] }];
+    a = a.map(r => Object.assign({}, r, { bill: g[r.id] || null }));
+  } else if (navigator.onLine) {
+    try {
+      const q = lsJ(LS + 'rxdone_' + HUB.bid, {}) || {}; // net na tha to "bill ban gaya" ab bhejo
+      for (const id of Object.keys(q)) { const { error } = await sb.rpc('clinic_management_dispensed', { p_id: id, p_bill: q[id] }); if (error) break; delete q[id]; lsS(LS + 'rxdone_' + HUB.bid, q); }
+      const { data, error } = await sb.rpc('clinic_management_prescriptions'); if (!error && Array.isArray(data)) a = data.map(r => q[r.id] ? Object.assign(r, { bill: q[r.id] }) : r);
+    } catch (e) { }
+  }
+  const ch = JSON.stringify(a) !== JSON.stringify(RXS); RXS = a;
+  if (ch) { const b = $('rxBtn'); if (b) b.outerHTML = rxBtn(); }
+}
+const rxBtn = () => { const n = RXS.filter(r => !r.bill).length; return `<div id="rxBtn">${CLINIC ? `<button class="btn ghost full" style="margin-bottom:12px" data-act="rxList">🩺 ${T("Doctor's prescriptions")} (${n})</button>` : ''}</div>`; };
+async function rxList() {
+  await loadRx();
+  openSheet("Doctor's prescriptions", RXS.map(r => `<div class="med" data-rx="${esc(r.id)}" ${r.bill ? 'style="opacity:.55"' : ''}><div class="ic">🩺</div><div class="l"><b>${esc(r.name)}</b><small>${T('Token')} ${esc(r.token)} · ${esc(r.doctor)}</small><small>${esc((r.meds || []).map(m => m.name).join(', '))}</small></div><div class="r">${r.bill ? `<span class="tag grn">${T('Bill made')}</span>` : `<b>${(r.meds || []).length} 💊</b>`}</div></div>`).join('') || `<div class="empty">${T('Nothing here')}</div>`);
+  $('shBody').querySelectorAll('[data-rx]').forEach(b => b.onclick = () => rxToCart(RXS.find(r => r.id === b.dataset.rx)));
+}
+function rxToCart(r) {
+  if (!r) return; if (CART.length && !confirm(T('Cart will be cleared. Continue?'))) return;
+  const miss = []; CART = [];
+  (r.meds || []).forEach(l => {
+    const nm = String(l.name || '').trim().toLowerCase(), m = (l.medId && db.medicine[l.medId] && String(db.medicine[l.medId].name).trim().toLowerCase() === nm && db.medicine[l.medId]) || meds().find(x => String(x.name).trim().toLowerCase() === nm);
+    if (!m) return miss.push(l.name + (num(l.qty) ? ' × ' + num(l.qty) : ''));
+    const p = pk(m), q = Math.max(1, Math.ceil(num(l.qty))), whole = p === 1 || q % p === 0; // poore patte ya khuli goli
+    CART.push({ id: uid(), medId: m.id, name: m.name, mode: whole ? 'pack' : 'unit', qty: whole ? (p === 1 ? q : q / p) : q, rate: whole ? num(m.price) : unitRate(m) });
+  });
+  CRX = { id: r.id, token: r.token, name: r.name || '', phone: r.phone || '', doctor: r.doctor || '', miss }; saveCrx(); saveCart(); closeSheet(); toast('Prescription added to bill'); if (PAGE !== 'sale') go('sale'); else render();
+}
+function rxDone(no) {
+  if (!CRX) return; const id = CRX.id, r = RXS.find(x => x.id === id); if (r) r.bill = String(no); CRX = null; saveCrx();
+  if (DEMO) { const g = lsJ(RXK + 'given_' + HUB.bid, {}) || {}; g[id] = String(no); lsS(RXK + 'given_' + HUB.bid, g); return; }
+  const q = lsJ(LS + 'rxdone_' + HUB.bid, {}) || {}; q[id] = String(no); lsS(LS + 'rxdone_' + HUB.bid, q); loadRx();
+}
+
 /* ---------- UI helpers ---------- */
 function toast(t) { const el = $('toast'); el.textContent = T(t); el.style.display = 'block'; clearTimeout(el._t); el._t = setTimeout(() => el.style.display = 'none', 2600); }
 function opts(arr, sel, blankLbl) { return (blankLbl !== undefined ? `<option value="">${esc(blankLbl)}</option>` : '') + arr.map(([v, l]) => `<option value="${esc(v)}"${String(v) === String(sel ?? '') ? ' selected' : ''}>${esc(l)}</option>`).join(''); }
@@ -294,6 +339,7 @@ const PAGES = {
     }).join('');
     return `<input class="search" id="sq" placeholder="🔍 ${esc(T('Search medicine, formula or barcode'))}" autocomplete="off" autocapitalize="off" spellcheck="false">
     <div id="sres"></div>
+    ${rxBtn()}${CRX ? `<div class="card" style="padding:10px 14px">🩺 <b>${esc(CRX.name)}</b> · ${T('Token')} ${esc(CRX.token)}<br><small class="mu">${esc(CRX.doctor)}</small>${(CRX.miss || []).length ? `<div class="rd" style="font-size:13px;margin-top:4px">${T('Not in your medicines')}: ${esc(CRX.miss.join(', '))}</div>` : ''}</div>` : ''}
     <div class="card cart"><h2>${T('New bill')} ${CART.length ? `<button class="btn sm red" data-act="clearCart">${T('Clear')}</button>` : ''}</h2>
     ${rows || `<div class="empty">💊 ${T('Search medicine, formula or barcode')}</div>`}
     ${CART.length ? `<div class="tot"><div class="gt"><span>${T('Subtotal')}</span><span>${money(cartTotals().sub)}</span></div></div><div class="btns"><button class="btn full" data-act="checkout">💵 ${T('Pay')} ›</button></div>` : ''}</div>`;
@@ -491,7 +537,8 @@ function addToCart(medId) {
   saveCart(); QRY = ''; render(); const q = $('sq'); if (q) q.focus();
 }
 const ACT = {
-  clearCart() { if (!confirm(T('Are you sure?'))) return; CART = []; saveCart(); render(); },
+  clearCart() { if (!confirm(T('Are you sure?'))) return; CART = []; CRX = null; saveCrx(); saveCart(); render(); },
+  rxList() { rxList(); },
   checkout() { checkout(); },
   newMed() { medForm(null); },
   editMed(id) { medForm(db.medicine[id]); },
@@ -619,7 +666,7 @@ function checkout() {
   if (!CART.length) return toast('Cart is empty');
   const sub = cartTotals().sub;
   openSheet('Pay', `<div class="tot"><div class="gt"><span>${T('Subtotal')}</span><span>${money(sub)}</span></div></div>
-    <div class="two">${fld('cPh', 'Customer phone', '', 'tel')}${fld('cName', 'Customer name', '')}</div>${fld('cDoc', 'Doctor (optional)', '')}
+    <div class="two">${fld('cPh', 'Customer phone', CRX ? CRX.phone : '', 'tel')}${fld('cName', 'Customer name', CRX ? CRX.name : '')}</div>${fld('cDoc', 'Doctor (optional)', CRX ? CRX.doctor.replace(/^dr\.?\s*/i, '') : '')}
     <div class="sub">${T('Discount')}</div><div class="two"><div>${seg('cDT', [['rs', 'Rs'], ['%', '%']], 'rs')}</div>${fld('cDV', 'Discount', '', 'number')}</div>
     <div class="sub">${T('Payment method')}</div>${seg('cPay', PAYS.map(p => [p, p]), 'Cash')}
     ${fld('cRecv', 'Cash received', '', 'number')}
@@ -640,7 +687,7 @@ function checkout() {
     const lines = CART.map(l => { const m = db.medicine[l.medId] || {}; return { id: l.id, medId: l.medId, name: l.name, mode: l.mode, qty: num(l.qty), rate: num(l.rate), units: Math.round(num(l.qty) * (l.mode === 'unit' ? 1 : pk(m))), uname: l.mode === 'unit' ? unitName(m) : packName(m) }; });
     const al = allocate(lines);
     const s = put('sale', { no: nextNo('sale'), date: dayKey(), created: Date.now(), lines, sub, discType: segVal('cDT'), discVal: num(gv('cDV')), discAmt: disc, total: tot, pay: { method, recv: num(gv('cRecv')) }, custId, name, phone, doctor: gv('cDoc'), status: 'paid' });
-    CART = []; saveCart(); closeSheet();
+    CART = []; saveCart(); rxDone(s.no); closeSheet();
     if (al.shortAny) toast(al.onlyExp ? 'Only expired stock left!' : 'Stock is short, bill saved anyway'); else toast('Bill saved');
     showBill(s, true); setTimeout(() => printNow(billHtml(s)), 300);
   };
@@ -812,9 +859,12 @@ async function hubBoot() {
   HUB = { bid: ctx.business.id, uid: uidv, role: ctx.role || 'owner', user: ctx.username || ctx.full_name || '' };
   DEMO = !!ctx.business.demo;
   KEY = LS + 'data_' + (DEMO ? 'demo_' : '') + HUB.bid;
-  if (DEMO) { await import('../module-admin.js').then(m=>m.demoNewDay('ph',ctx,[LS+'cart_'+HUB.bid,LS+'pur_'+HUB.bid])).catch(()=>false); seedDemo(); document.body.insertAdjacentHTML('afterbegin', '<div class="demoBar">' + T('DEMO: sample data, saved only on this phone') + '</div>'); }
+  if (DEMO) { await import('../module-admin.js').then(m=>m.demoNewDay('ph',ctx,[LS+'cart_'+HUB.bid,LS+'pur_'+HUB.bid,LS+'rx_'+HUB.bid])).catch(()=>false); seedDemo(); document.body.insertAdjacentHTML('afterbegin', '<div class="demoBar">' + T('DEMO: sample data, saved only on this phone') + '</div>'); }
   else { loadDb(); if (!db.setting.name && ctx.business.name) db.setting.name = ctx.business.name; }
   CART = lsJ(LS + 'cart_' + HUB.bid, []) || [];
+  CRX = CART.length ? lsJ(LS + 'rx_' + HUB.bid, null) : null;
+  CLINIC = !!(ctx.modules || []).find(x => x.code === 'cl' && x.status === 'active');
+  if (CLINIC) { loadRx(); setInterval(loadRx, 60000); }
   $('dUser').textContent = ctx.business.name || '';
   if (!isOwner()) document.querySelectorAll('.drawer .own').forEach(b => b.style.display = 'none');
   render(); $('hubWait').classList.remove('show'); armBack();

@@ -36,6 +36,8 @@ jw Jewellers · ms Mobile Shop & Installment ("Mobile Shop Module") · kh My Acc
    - 15 Dec (Irum): 7 din wale demo (`is_trial`, website + Super Admin "Naya demo banao") ko bhi `ctx.business.demo = true` milta hai (SQL 021), yaani wo bhi saari apps namoona data ke saath dekhte hain (sirf phone par). Naya module: bas `ctx.business.demo` par namoona data. Website wale chalte demo ko nayi app (is_available=true) khud mil jati hai (trigger `hub_module_to_trials`).
 8. **Alag app link (15 Dec, Irum)**: har module ka apna link `https://apps.qureshibrothers.digital/?app=<code>` (Mobile Shop: `ms/app.html`). Sirf usi app ka login (platform ki baaqi apps, demo form, branding nahi), login ke baad seedha app; Logout/Home phir usi app ki login. Paid client ko sirf us ki marzi par. Naye module ke liye: `MOD_PATHS` + `DEFAULT_MODULES` (app.js) mein code, aur module folder mein `app-manifest.json` (id `/?app=<code>`, start_url `../?app=<code>`, scope `../`) + `app-icon-192.png` + `app-icon-512.png` (card wala rang + icon). Super Admin > Modules > module mein link likha aata hai.
 
+9. **Client ki apni app (22 Dec, Irum)**: Super Admin > Client > "Client ki apni app": naam + logo -> link `/?app=<code>&shop=<link naam>` (Mobile Shop `ms/app.html?shop=<link naam>`). Login screen, tab aur phone ka icon us ki dukan ka; platform wala menu link chhup jata hai. SQL 024: hub_businesses.app_link (ek dafa ban kar nahi badalta), app_name, app_icon; public bucket `client-app-logos/<link naam>/` = app.json, `<code>.json` (manifest), icon-<number>-192/512/512-round.png (Super Admin ke browser mein bante hain). `client-app.js` ye sab phone par lagata hai. Naya module: head mein manifest ke baad `<script src="../client-app.js"></script>`, aur client-app.js ke FOLD mein folder + code. Naya module banne ke baad purane client ko dena ho to us ke card par ek dafa Save dabayein (manifest ban jaye).
+
 ## Modules jo ban chuke
 ### ms: Mobile Shop & Installment ("Mobile Shop Module")
 - Page: `ms/index.html` (purani qureshisoftwarehub/mobile-shops app.html se port, logic wahi). `hub_modules.app_url = 'ms/'`.
@@ -178,6 +180,7 @@ jw Jewellers · ms Mobile Shop & Installment ("Mobile Shop Module") · kh My Acc
 index.html, style.css, app.js, config.json, sw.js, manifest.json, supabase.min.js (supabase-js 2.45.4), supabase/001_hub_core.sql, supabase/functions/hub-admin/index.ts
 
 ## Aakhri update
+22 Dec 2026: Har client ka apna logo aur naam wali app (client-app.js, SQL 024). Platform v1.29.
 15 Dec 2026: Sales & Stock v1 (sales-stock/). Platform v1.28.
 15 Dec 2026: Tailor & Boutique v1 (tailor-boutique/). Platform v1.26.
 15 Dec 2026: Pharmacy (Medical Store) v1 (pharmacy-medical-store/). Platform v1.25.

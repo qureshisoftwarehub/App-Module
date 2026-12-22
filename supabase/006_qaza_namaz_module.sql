@@ -125,3 +125,5 @@ begin
 end $$;
 revoke all on function public.qaza_namaz_fill_missed_days(date, date) from public, anon;
 grant execute on function public.qaza_namaz_fill_missed_days(date, date) to authenticated;
+-- 22 Dec: last login
+alter table public.qaza_namaz_profiles add column if not exists last_opened_at timestamptz;

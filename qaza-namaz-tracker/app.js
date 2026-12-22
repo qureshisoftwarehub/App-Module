@@ -201,6 +201,32 @@ function setDaily(day, prayer, status) {
   saveLocal();
 }
 
+// ================= LAST LOGIN (Irum, 22 Dec) =================
+// Sab se upar: pichli dafa app kab kholi thi, taake pata chale kitne din ki namazein darj karni hain.
+async function showLastOpened() {
+  const now = new Date().toISOString();
+  let prev = lsGet(K("lastopen"), null);
+  if (!HUB.demo && navigator.onLine) {
+    try {
+      const { data } = await sb.from("qaza_namaz_profiles").select("last_opened_at").eq("user_id", HUB.uid).maybeSingle();
+      if (data && data.last_opened_at && (!prev || data.last_opened_at > prev)) prev = data.last_opened_at;
+      sb.from("qaza_namaz_profiles").upsert({ user_id: HUB.uid, business_id: HUB.bid, last_opened_at: now }, { onConflict: "user_id" }).then(() => {});
+    } catch { /* offline */ }
+  }
+  lsSet(K("lastopen"), now);
+  const box = $("last-open");
+  if (!prev) { box.textContent = L("Last login: this is your first time", "Last login: pehli dafa"); box.className = "last-open"; box.hidden = false; return; }
+  const d = new Date(prev);
+  const when = d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) + ", " + timeOf(prev);
+  const days = Math.round((startOfDay(new Date()) - startOfDay(d)) / 86400000);
+  const ago = days <= 0 ? L("today", "aaj") : days === 1 ? L("yesterday", "kal") : L(`${days} days ago`, `${days} din pehle`);
+  box.replaceChildren();
+  box.append(el("b", null, L("Last login: ", "Last login: ")), document.createTextNode(`${when} (${ago})`));
+  if (days >= 2) box.append(el("small", null, L(`You did not open the app for ${days - 1} day(s). Check and mark the prayers of those days.`, `${days - 1} din app nahi kholi. Un dinon ki namazein check kar ke darj karein.`)));
+  box.className = "last-open" + (days >= 2 ? " late" : "");
+  box.hidden = false;
+}
+
 // ================= SHURU =================
 async function start() {
   let cfg = null;
@@ -231,6 +257,7 @@ async function start() {
   state.daily = lsGet(K("daily"), {}) || {};
   queue = lsGet(K("queue"), []) || [];
   recompute();
+  showLastOpened();
 
   window.addEventListener("online", async () => { if (await flush()) { await pull().catch(() => {}); refresh(); } });
   window.addEventListener("offline", syncBadge);

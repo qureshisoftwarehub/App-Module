@@ -976,7 +976,7 @@ async function hubBoot() {
   HIDE = m.features || {};
   DEMO = !!ctx.business.demo;
   KEY = LS + 'data_' + (DEMO ? 'demo_' : '') + HUB.bid;
-  if (DEMO) { seedDemo(); document.body.insertAdjacentHTML('afterbegin', '<div class="demoBar">' + T('DEMO: sample data, saved only on this phone') + '</div>'); }
+  if (DEMO) { await import('../module-admin.js').then(m=>m.demoNewDay('sk',ctx,[LS+'cart_'+HUB.bid,LS+'cartw_'+HUB.bid,LS+'pur_'+HUB.bid,LS+'br_'+HUB.bid])).catch(()=>false); seedDemo(); document.body.insertAdjacentHTML('afterbegin', '<div class="demoBar">' + T('DEMO: sample data, saved only on this phone') + '</div>'); }
   else { loadDb(); if (!db.setting.name && ctx.business.name) db.setting.name = ctx.business.name; }
   CART = lsJ(LS + 'cart_' + HUB.bid, []) || []; CARTW = !!lsJ(LS + 'cartw_' + HUB.bid, false);
   BR = lsJ(LS + 'br_' + HUB.bid, 'main') || 'main'; if (BR !== 'all' && !branches().some(b => b.id === BR)) BR = branches()[0].id;

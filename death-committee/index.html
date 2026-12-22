@@ -639,6 +639,7 @@ async function start(){
   /* doosre business/login ka purana data is phone se hata do */
   const who=HUB.bid+':'+HUB.role+':'+(ctx.username||'');
   if(lsGet(WHO_KEY,null)!==who){[LS,QK,QK+'_n'].forEach(k=>lsSet(k,null));lsSet(WHO_KEY,who)}
+  if(DEMO)await import('../module-admin.js').then(m=>m.demoNewDay('dc',ctx,[LS])).catch(()=>false);
   ROWS=lsGet(LS,null);
   if(DEMO){if(!ROWS||!ROWS.length)ROWS=demoRows();keep();boot();return}
   window.addEventListener('online',()=>{flush();badge()});window.addEventListener('offline',badge);

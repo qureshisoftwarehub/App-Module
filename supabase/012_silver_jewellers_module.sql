@@ -175,3 +175,49 @@ create policy silver_jewellers_photos_del on storage.objects for delete to authe
   using (bucket_id = 'silver-jewellery-photos' and public.silver_jewellers_path_ok(name));
 create policy silver_jewellers_photos_sel on storage.objects for select to authenticated
   using (bucket_id = 'silver-jewellery-photos' and public.silver_jewellers_path_ok(name));
+
+-- 22 Dec 2026 (Irum): demo / 12345 ke namoona store ka data roz raat 12 baje (Pakistan) apni asli haalat par.
+-- Store ka link khula hai, is liye koi bhi us par order de sakta hai (order banta hai, stock ghatta hai): wo sab saaf.
+-- SIRF is_demo wala business (aur us mein bhi sirf wo jis ka store token demochandnisilver2026 hai); asli client aur 7 din wale demo nahi.
+-- Namoona badalna ho to neeche wali list badal kar function dobara chalayein, warna raat ko purana wapas aa jayega.
+create or replace function public.silver_jewellers_demo_reset()
+returns void language plpgsql security definer set search_path = '' as $fn$
+declare
+  b uuid;
+  seed jsonb := $seed$[
+{"id":"49cdb7f6-4f62-47dc-a91f-952585cbcd6d","kind":"order","created_at":"2026-11-30T09:51:03.064028+00:00","data":{"no":"SJ-1006","st":4,"del":250,"pay":"JazzCash","addr":"Cantt","city":"Sialkot","name":"Kamran Ali","items":[{"n":"Ayat-ul-Kursi Pendant","qty":1,"price":2900}],"phone":"03124443322","total":3150}},
+{"id":"b897f160-194d-4235-8518-5a49cb3508d1","kind":"order","created_at":"2026-12-03T09:51:03.064028+00:00","data":{"no":"SJ-1001","st":3,"del":250,"pay":"Cash on delivery","addr":"House 45, Model Town","city":"Lahore","name":"Ayesha Khan","items":[{"n":"Jhumki Earrings","qty":1,"price":3800}],"phone":"03011234567","total":4050}},
+{"id":"5f12e3a9-b7e6-4b3a-9c21-7ed49802dd9a","kind":"order","created_at":"2026-12-06T09:51:03.064028+00:00","data":{"no":"SJ-1002","st":2,"del":250,"pay":"JazzCash","addr":"Flat 7, Gulshan Block 5","city":"Karachi","name":"Bilal Ahmed","items":[{"n":"Aqeeq Gents Ring","qty":1,"size":"10","price":4900}],"phone":"03214567890","total":5150}},
+{"id":"07c8a204-f2fe-432e-a697-92f6831855c9","kind":"order","created_at":"2026-12-08T09:51:03.064028+00:00","data":{"no":"SJ-1003","st":1,"del":250,"pay":"Easypaisa","addr":"Street 4, Peoples Colony","city":"Faisalabad","gift":300,"gmsg":"Happy Birthday!","name":"Sana Iqbal","items":[{"n":"Name Necklace","qty":1,"txt":"Sana","price":3900},{"n":"Classic Ladies Ring","qty":1,"size":"7","price":2600}],"phone":"03335556677","total":7050}},
+{"id":"f77587e7-4c34-4ce5-88bc-e16b2e55aa43","kind":"order","created_at":"2026-12-09T07:51:03.064028+00:00","data":{"no":"SJ-1004","st":0,"del":0,"pay":"Cash on delivery","addr":"Near Ghanta Ghar","city":"Multan","name":"Usman Tariq","items":[{"n":"Kada Bracelet","qty":1,"price":11600}],"phone":"03451239876","total":11600}},
+{"id":"17ad28ec-f007-4731-81be-68c6663b24f5","kind":"order","created_at":"2026-12-09T09:11:03.064028+00:00","data":{"no":"SJ-1005","st":0,"del":250,"pay":"Cash on delivery","addr":"G-11/2","city":"Islamabad","name":"Hina Shah","items":[{"n":"Payal Pair","qty":1,"price":9500}],"phone":"03007778899","total":9750}},
+{"id":"09d55d39-e37b-48cd-b5a1-3884dc05102a","kind":"product","created_at":"2026-12-09T09:51:03.064028+00:00","data":{"c":"Rings","d":"Simple and elegant daily wear ring.","g":4.5,"n":"Classic Ladies Ring","mk":600,"nw":true,"st":12,"sz":["6","7","8"]}},
+{"id":"2f00d7f0-a7dd-4c6a-819b-7fae1a1facc2","kind":"product","created_at":"2026-12-09T09:51:03.064028+00:00","data":{"c":"Aqeeq & Stones","d":"Yemeni aqeeq stone, heavy band.","g":9,"n":"Aqeeq Gents Ring","mk":900,"pz":true,"st":6,"sz":["9","10","11"]}},
+{"id":"37de8e82-cc7a-4eba-bffb-4a5ab5a14e3b","kind":"product","created_at":"2026-12-09T09:51:03.064028+00:00","data":{"c":"Earrings","d":"Traditional jhumki with small bells.","g":7,"n":"Jhumki Earrings","mk":800,"st":8,"sale":10}},
+{"id":"44737b00-7297-416e-bbb0-64453d503f13","kind":"setting","created_at":"2026-12-09T09:51:03.064028+00:00","data":{"wa":"03001234567","del":250,"eng":800,"min":3000,"off":10,"pay":"Cash on delivery, JazzCash, Easypaisa","seq":1006,"tok":"demochandnisilver2026","addr":"Shop 12, Anarkali Bazaar, Lahore","code":"EID10","fins":[{"c":0,"n":"Plain silver"},{"c":400,"n":"Rhodium plated"},{"c":0,"n":"Oxidised"},{"c":900,"n":"Gold plated"}],"free":10000,"gift":300,"name":"Chandni Silver","rate":5200,"about":"Pure 925 silver jewellery, made in Lahore.","hours":"11am - 9pm","closed":false,"policy":"We deliver all over Pakistan by courier. You can exchange a piece within 7 days if it is unused and in its box."}},
+{"id":"5ec29e7a-c00c-4e1e-a869-9cf4b32f45c5","kind":"product","created_at":"2026-12-09T09:51:03.064028+00:00","data":{"c":"Necklaces","d":"Your name in English or Urdu.","g":6,"n":"Name Necklace","mk":1200,"pz":true,"st":15}},
+{"id":"6c0121f5-5d31-4bc8-b80f-8a4f9c6c73de","kind":"product","created_at":"2026-12-09T09:51:03.064028+00:00","data":{"c":"Sets","d":"Necklace + earrings + tikka, gold plated.","n":"Bridal Silver Set","nw":true,"st":1,"fixed":28500}},
+{"id":"7e474947-520a-42a4-b0f8-7a31ea831720","kind":"product","created_at":"2026-12-09T09:51:03.064028+00:00","data":{"c":"Payal","d":"Ghungroo payal, one pair.","g":18,"n":"Payal Pair","mk":1500,"st":4}},
+{"id":"b325c1fe-6ee2-4345-9200-028e121bb7f0","kind":"product","created_at":"2026-12-09T09:51:03.064028+00:00","data":{"c":"Bracelets","d":"Solid kada for men.","g":22,"n":"Kada Bracelet","mk":1800,"st":2}},
+{"id":"bb7d27cb-4a59-457c-8d53-7df647b02acd","kind":"product","created_at":"2026-12-09T09:51:03.064028+00:00","data":{"c":"Islamic","d":"With 18 inch chain.","g":5,"n":"Ayat-ul-Kursi Pendant","mk":700,"st":10}}
+]$seed$::jsonb;
+begin
+  select x.id into b from public.hub_businesses x
+    join public.silver_jewellers_records r on r.business_id = x.id and r.kind = 'setting' and r.data->>'tok' = 'demochandnisilver2026'
+   where x.is_demo and not x.is_trial limit 1;
+  if b is null then return; end if;
+  delete from public.silver_jewellers_records r
+   where r.business_id = b and r.id not in (select (s->>'id')::uuid from jsonb_array_elements(seed) s);
+  update public.silver_jewellers_records r
+     set data = s->'data', kind = s->>'kind', created_at = (s->>'created_at')::timestamptz, deleted_at = null
+    from jsonb_array_elements(seed) s
+   where r.id = (s->>'id')::uuid and r.business_id = b
+     and (r.data is distinct from s->'data' or r.kind <> s->>'kind' or r.deleted_at is not null);
+  insert into public.silver_jewellers_records (id, business_id, kind, data, created_by, created_at)
+  select (s->>'id')::uuid, b, s->>'kind', s->'data', null, (s->>'created_at')::timestamptz from jsonb_array_elements(seed) s
+  on conflict (id) do nothing;
+end $fn$;
+revoke all on function public.silver_jewellers_demo_reset() from public, anon, authenticated;
+create extension if not exists pg_cron;
+-- 19:00 UTC = raat 12 baje Pakistan
+select cron.schedule('silver-jewellers-demo-reset', '0 19 * * *', 'select public.silver_jewellers_demo_reset()');

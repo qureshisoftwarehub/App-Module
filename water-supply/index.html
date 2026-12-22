@@ -439,6 +439,7 @@ async function boot(){
   DEMO = !!ctx.business.demo;
   try{
     if (DEMO){
+      await import('../module-admin.js').then(m=>m.demoNewDay('ws',ctx,[])).catch(()=>false);
       seedDemo();
       demo.shops[0].name = ctx.business.name || demo.shops[0].name;
       demo.me = ctx.role === "owner" ? demo.profiles.find(p => p.id === "o1") : demo.profiles.find(p => p.id === "w1");

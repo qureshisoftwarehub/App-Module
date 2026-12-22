@@ -427,7 +427,7 @@ async function hubBoot(){
   if(!m||m.status==='none')return showMsg('Module not available','Contact Qureshi Software Hub to get this module.');
   if(m.status!=='active')return showMsg('Module is off','Please contact Qureshi Software Hub.');
   HUB.bid=ctx.business.id;HUB.uid=uid;HUB.role=ctx.role||'owner';HUB.bname=ctx.business.name||'';
-  if(ctx.business.demo)sjDemo();
+  if(ctx.business.demo){sjDemo();await import('../module-admin.js').then(m=>m.demoNewDay('ss',ctx,[])).catch(()=>false)}
   $('panel').classList.remove('hide');
   if(!isOwner())document.querySelectorAll('.ownerOnly').forEach(e=>e.classList.add('hide'));
   applyLang();

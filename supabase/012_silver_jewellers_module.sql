@@ -74,8 +74,22 @@ begin
   select coalesce(jsonb_agg(p.data || jsonb_build_object('id', p.id) order by coalesce((p.data->>'pos')::numeric, 0), p.created_at desc), '[]'::jsonb) into prods
     from public.silver_jewellers_records p
    where p.business_id = s.business_id and p.kind = 'product' and p.deleted_at is null and not coalesce((p.data->>'hidden')::boolean, false);
-  return (s.data - 'tok' - 'seq') || jsonb_build_object('name', coalesce(nullif(s.data->>'name',''), bname), 'products', prods);
+  return (s.data - 'tok' - 'seq' - 'code' - 'off' - 'min') || jsonb_build_object('hasCode', coalesce(trim(s.data->>'code'),'') <> '', 'name', coalesce(nullif(s.data->>'name',''), bname), 'products', prods);
 end $$;
+
+-- Discount code (22 Dec): code store ke data mein nahi jata; grahak likhe to yahan check hota hai. Ghalat code par null.
+create or replace function public.silver_jewellers_code(tok text, code text) returns jsonb
+language plpgsql stable security definer set search_path = '' as $$
+declare s public.silver_jewellers_records;
+begin
+  if $1 is null or length($1) < 16 or coalesce(trim($2),'') = '' then return null; end if;
+  select * into s from public.silver_jewellers_records r where r.kind = 'setting' and r.data->>'tok' = $1 limit 1;
+  if s.id is null or not public.silver_jewellers_live(s.business_id) or coalesce((s.data->>'closed')::boolean, false) then return null; end if;
+  if upper(trim($2)) <> upper(trim(coalesce(s.data->>'code',''))) then return null; end if;
+  return jsonb_build_object('off', s.data->'off', 'min', s.data->'min');
+end $$;
+revoke execute on function public.silver_jewellers_code(text, text) from public;
+grant execute on function public.silver_jewellers_code(text, text) to anon, authenticated;
 
 -- Order: qeemat server par dobara banti hai (grahak ki bheji qeemat par bharosa nahi)
 create or replace function public.silver_jewellers_order(tok text, o jsonb) returns jsonb

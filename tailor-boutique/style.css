@@ -171,7 +171,7 @@ main{padding:14px;max-width:880px;margin:0 auto}
 .billBar .sp{flex:1}
 .billBar .waRow{display:flex;gap:8px;width:100%}.billBar .waRow button{flex:1}.billBar button[disabled]{opacity:.6}
 .rc{background:#fff;color:#000;margin:16px auto 30px;padding:12px 10px;box-shadow:0 2px 12px rgba(0,0,0,.15);font-family:"Courier New",ui-monospace,monospace;font-size:12.5px;line-height:1.35}
-.rc.w80{width:80mm}.rc.w58{width:58mm;font-size:11px}
+.rc.w80{width:80mm}.rc.w104{width:104mm;font-size:14px}.rc.w58{width:58mm;font-size:11px}
 .rc .c{text-align:center}.rc h3{margin:4px 0 2px;font-size:16px;font-family:Inter,system-ui,sans-serif}
 .rc .lg{width:54px;height:54px;object-fit:contain;display:block;margin:0 auto 2px}
 .rc hr{border:0;border-top:1px dashed #000;margin:6px 0}

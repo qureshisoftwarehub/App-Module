@@ -68,7 +68,10 @@ const UR = {
   '☁️ Waiting to send online': '☁️ Online bhejni baqi', 'Walk-in': 'Aam customer', 'days late': 'din late', 'Use saved measurement': 'Purana naap', 'Order saved': 'Order save ho gaya',
   'Payment saved': 'Raqam save ho gayi', 'Delivered!': 'De diya!', 'Old customer found': 'Purana customer mil gaya', 'Not assigned': 'Kisi ko nahi diya',
   'Customer total due': 'Customer ka kul baqaya', 'Suits': 'Suit', 'Note': 'Note', 'Done': 'Ho gaya', 'Date': 'Tareekh', 'This month': 'Is mahine', 'Pending': 'Baqi',
-  'each': 'har ek', 'Show cancelled': 'Cancel wale dikhayein', 'Phone is needed': 'Phone zaroori hai', 'Overpaid': 'Zyada diye'
+  'each': 'har ek', 'Show cancelled': 'Cancel wale dikhayein', 'Phone is needed': 'Phone zaroori hai', 'Overpaid': 'Zyada diye',
+  'Bluetooth print': 'Bluetooth print', 'WhatsApp picture': 'WhatsApp tasveer', 'WhatsApp text': 'WhatsApp text', 'Printing...': 'Print ho raha hai...', 'Printed': 'Print ho gaya',
+  'Print failed': 'Print nahi hua', 'Printer not selected': 'Printer nahi chuna', 'This is not a printer': 'Ye printer nahi hai', 'Picture saved. Attach it in WhatsApp': 'Tasveer save ho gayi. WhatsApp mein laga dein',
+  'No Bluetooth print here. Use the Print button': 'Yahan Bluetooth print nahi chalta. Print button dabayein'
 };
 let LANG = lsJ(LS + 'lang', 'en'); if (LANG !== 'ur') LANG = 'en';
 const T = s => LANG === 'ur' ? (UR[s] ?? s) : s;
@@ -385,7 +388,7 @@ const PAGES = {
   settings() {
     const s = S();
     return `<div class="card">${fld('sN', 'Shop name', s.name)}${fld('sP', 'Phone', s.phone, 'tel')}${fld('sA', 'Address', s.address)}${fld('sF', 'Slip footer', s.footer)}
-      <div class="two">${sel('sW', 'Printer paper', [['80', '80 mm'], ['58', '58 mm']], s.paper)}${fld('sD', 'Default delivery days', s.days, 'number')}</div>
+      <div class="two">${sel('sW', 'Printer paper', [['58', '58 mm (2 inch)'], ['80', '80 mm (3 inch)'], ['104', '104 mm (4 inch)']], s.paper)}${fld('sD', 'Default delivery days', s.days, 'number')}</div>
       <div class="sub">${T('Workers feature')}</div>${seg('sWk', [['1', 'ON'], ['0', 'OFF']], wkOn() ? '1' : '0')}
       <div class="btns"><button class="btn full" id="sSave">✔ ${T('Save')}</button></div></div>`;
   }
@@ -541,7 +544,7 @@ function deliverSheet(o) {
 }
 
 /* ---------- Order parchi (print + WhatsApp) ---------- */
-const W = () => S().paper === '58' ? 'w58' : 'w80';
+const W = () => S().paper === '58' ? 'w58' : S().paper === '104' ? 'w104' : 'w80';
 function slipHtml(o) {
   const st = S(), paid = paidOf(o.id), bal = balOf(o);
   const meas = Object.keys(o.meas || {}).filter(g => MEAS[g]).map(g => { const v = o.meas[g]; return `<b>${esc(MEAS[g][0])}</b><br>` + MEAS[g][1].filter(k => v[k]).map(k => `${esc(k)}: ${esc(v[k])}`).join(' · ') + (v._note ? `<br>${esc(v._note)}` : ''); }).join('<br>');
@@ -562,7 +565,7 @@ function slipText(o) {
 }
 const readyText = o => `Assalam o Alaikum ${o.name || ''},\nAap ka order #${o.no} (${itemTxt(o)}) tayyar hai. Meherbani kar ke le jayein.\n${balOf(o) > 0 ? 'Baqaya: ' + money(balOf(o)) + '\n' : ''}\n${S().name || ''}${S().phone ? ' · ' + S().phone : ''}`;
 function printNow(html) {
-  const mm = S().paper === '58' ? '58mm' : '80mm';
+  const mm = S().paper === '58' ? '58mm' : S().paper === '104' ? '104mm' : '80mm';
   $('printArea').innerHTML = `<style>@page{size:${mm} auto;margin:0}</style>` + html;
   setTimeout(() => { try { window.print(); } catch (e) { } }, 60);
 }
@@ -575,7 +578,108 @@ function showSlip(o, fresh) {
 }
 $('billBack').onclick = () => { $('billWrap').classList.remove('show'); render(); };
 $('billPrint').onclick = () => SLIP && printNow(slipHtml(SLIP));
+$('billBt').onclick = () => SLIP && btPrint(SLIP);
+$('billPic').onclick = () => SLIP && shareSlip(SLIP);
 $('billWa').onclick = () => SLIP && window.open('https://wa.me/' + (SLIP.phone ? waNum(SLIP.phone) : '') + '?text=' + encodeURIComponent(slipText(SLIP)), '_blank');
+
+/* ---------- Parchi ki tasveer (WhatsApp) aur Bluetooth thermal print (23 Dec, Irum) ----------
+   Dono ek hi canvas se: Bluetooth par poori parchi tasveer ban kar jati hai, is liye Urdu naam bhi sahi chhapte hain. */
+function slipRows(o) {
+  const st = S(), R = [], L = (l, r = '', k = '') => R.push({ l: String(l), r: String(r), k });
+  L('ORDER # ' + o.no, '', 'ch'); if (o.status === 'cancelled') L('CANCELLED', '', 'ch');
+  L(o.name || T('Walk-in'), o.phone || '', 'b'); L('Order: ' + niceDay(o.date));
+  L('Delivery: ' + weekDay(o.due) + ' ' + niceDay(o.due), '', 'ch'); L('-');
+  (o.items || []).forEach(i => {
+    L(num(i.qty) + ' × ' + (ITEMS[i.type] ? ITEMS[i.type][0] : i.type), money(num(i.qty) * num(i.rate)), 'b');
+    if (i.cloth === 'shop') L('+ Cloth', money(i.clothPrice));
+    if (i.notes) L(i.notes, '', 's');
+  });
+  L('-'); if (num(o.disc)) L('Discount', '-' + money(o.disc));
+  L('TOTAL', money(o.total), 'h'); L('Paid', money(paidOf(o.id))); L('BALANCE', money(balOf(o)), 'h');
+  const gs = Object.keys(o.meas || {}).filter(g => MEAS[g] && (o.meas[g]._note || MEAS[g][1].some(k => o.meas[g][k])));
+  if (gs.length) L('-');
+  gs.forEach(g => { const v = o.meas[g]; L(MEAS[g][0], '', 'b'); const t = MEAS[g][1].filter(k => v[k]).map(k => (k + ': ' + v[k]).replace(/ /g, '\u00a0')).join('\u00a0· '); if (t) L(t); if (v._note) L(v._note, '', 's'); });
+  L('-'); if (st.footer) L(st.footer, '', 'c');
+  return R;
+}
+function wrapText(x, t, w) {
+  const out = []; let c = '';
+  String(t).split(/[ \n]+/).forEach(p => {
+    while (p && x.measureText(p).width > w) { if (c) { out.push(c); c = ''; } let n = p.length; while (n > 1 && x.measureText(p.slice(0, n)).width > w) n--; out.push(p.slice(0, n)); p = p.slice(n); }
+    if (!p) return; const q = c ? c + ' ' + p : p; if (x.measureText(q).width > w) { out.push(c); c = p; } else c = q;
+  });
+  if (c) out.push(c); return out.length ? out : [''];
+}
+/* pic = true: rangeen tasveer WhatsApp ke liye; warna kaali-safed, printer ki chaurai (58 mm = 384, 80 mm = 576, 104 mm = 832 dot) */
+function slipCanvas(o, pic) {
+  const st = S(), W0 = pic ? 720 : st.paper === '58' ? 384 : st.paper === '104' ? 832 : 576, P = pic ? 36 : 8, fs = pic ? 25 : st.paper === '58' ? 21 : st.paper === '104' ? 32 : 25, F = (n, b) => (b ? 'bold ' : '') + Math.round(n) + 'px Inter, system-ui, sans-serif';
+  const cv = document.createElement('canvas'), x = cv.getContext('2d'), rows = slipRows(o), name = st.name || 'Tailor & Boutique', sub = [st.address, st.phone].filter(Boolean);
+  const paint = draw => {
+    const ink = c => x.fillStyle = pic ? c : '#000';
+    x.textBaseline = 'alphabetic'; x.textAlign = 'center'; let y = pic ? 34 : 6;
+    x.font = F(fs * 1.5, 1); const nm = wrapText(x, name, W0 - P * 2), hh = y + nm.length * fs * 1.8 + sub.length * fs * 1.35 + (pic ? 26 : 4);
+    if (draw && pic) { const g = x.createLinearGradient(0, 0, W0, hh); g.addColorStop(0, '#6A2C70'); g.addColorStop(1, '#3E1846'); x.fillStyle = g; x.fillRect(0, 0, W0, hh); }
+    ink('#F6C177'); nm.forEach(l => { y += fs * 1.8; if (draw) x.fillText(l, W0 / 2, y - fs * .5); });
+    ink('#fff'); x.font = F(fs * .9); sub.forEach(l => { y += fs * 1.35; if (draw) x.fillText(l, W0 / 2, y - fs * .35, W0 - P * 2); });
+    y = hh + (pic ? 14 : 0);
+    rows.forEach(r => {
+      if (r.l === '-') { y += fs * .5; if (draw) { x.strokeStyle = pic ? '#F6C177' : '#000'; x.lineWidth = 2; x.setLineDash([8, 6]); x.beginPath(); x.moveTo(P, y); x.lineTo(W0 - P, y); x.stroke(); x.setLineDash([]); } y += fs * .5; return; }
+      const big = r.k === 'h' || r.k === 'ch', size = big ? fs * 1.25 : r.k === 's' ? fs * .92 : fs, mid = r.k === 'c' || r.k === 'ch';
+      x.font = F(size, big || r.k === 'b'); ink(big ? '#6A2C70' : r.k === 's' || r.k === 'c' ? '#7a6680' : '#2a1630');
+      const rw = r.r ? x.measureText(r.r).width + 16 : 0, ls = wrapText(x, r.l, W0 - P * 2 - rw);
+      ls.forEach((l, i) => {
+        y += size * 1.45; if (!draw) return; const b = y - size * .4;
+        x.textAlign = mid ? 'center' : 'left'; x.fillText(l, mid ? W0 / 2 : P, b);
+        if (!i && r.r) { x.textAlign = 'right'; x.fillText(r.r, W0 - P, b); }
+      });
+    });
+    return Math.ceil(y + (pic ? 24 : 6));
+  };
+  cv.width = W0; const H = paint(false); cv.height = H; x.fillStyle = '#fff'; x.fillRect(0, 0, W0, H); paint(true);
+  return cv;
+}
+async function shareSlip(o) {
+  const b = await new Promise(r => slipCanvas(o, true).toBlob(r, 'image/png')), f = new File([b], 'order-' + o.no + '.png', { type: 'image/png' });
+  if (navigator.canShare && navigator.canShare({ files: [f] })) {
+    try { await navigator.share({ files: [f] }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 9000);
+  toast('Picture saved. Attach it in WhatsApp');
+}
+const BT_SVC = ['000018f0-0000-1000-8000-00805f9b34fb', '0000ff00-0000-1000-8000-00805f9b34fb', 'e7810a71-73ae-499d-8c15-faa9aef0c3f2', '49535343-fe7d-4ae5-8fa9-9fafd205e455', '0000ffe0-0000-1000-8000-00805f9b34fb', '0000fee7-0000-1000-8000-00805f9b34fb'];
+let btDev = null, btChar = null, btBusy = false;
+async function btConnect() {
+  if (btChar && btDev && btDev.gatt.connected) return;
+  btChar = null;
+  if (!btDev) btDev = await navigator.bluetooth.requestDevice({ acceptAllDevices: true, optionalServices: BT_SVC });
+  const s = await btDev.gatt.connect();
+  for (const v of await s.getPrimaryServices()) for (const c of await v.getCharacteristics()) if (c.properties.write || c.properties.writeWithoutResponse) { btChar = c; return; }
+  btDev = null; throw new Error(T('This is not a printer'));
+}
+async function btSend(d) {
+  for (let i = 0; i < d.length; i += 100) { const c = d.slice(i, i + 100); if (btChar.properties.writeWithoutResponse) await btChar.writeValueWithoutResponse(c); else await btChar.writeValue(c); await new Promise(r => setTimeout(r, 25)); }
+}
+/* ESC/POS raster (GS v 0), 100 line ke tukron mein */
+function toRaster(cv) {
+  const W0 = cv.width, H = cv.height, n = W0 / 8, px = cv.getContext('2d').getImageData(0, 0, W0, H).data, out = [];
+  for (let y0 = 0; y0 < H; y0 += 100) {
+    const h = Math.min(100, H - y0), buf = new Uint8Array(8 + n * h); buf.set([0x1d, 0x76, 0x30, 0, n & 255, n >> 8, h & 255, h >> 8]);
+    for (let y = 0; y < h; y++) for (let x = 0; x < W0; x++) { const i = ((y0 + y) * W0 + x) * 4; if (px[i] * .3 + px[i + 1] * .59 + px[i + 2] * .11 < 140) buf[8 + y * n + (x >> 3)] |= 0x80 >> (x & 7); }
+    out.push(buf);
+  }
+  return out;
+}
+async function btPrint(o) {
+  if (btBusy) return;
+  if (!navigator.bluetooth) { toast('No Bluetooth print here. Use the Print button'); return; }
+  btBusy = true; const b = $('billBt'), old = b.innerHTML; b.disabled = true; b.textContent = '⏳ ' + T('Printing...');
+  try {
+    await btConnect(); await btSend(new Uint8Array([0x1b, 0x40]));
+    for (const r of toRaster(slipCanvas(o, false))) await btSend(r);
+    await btSend(new Uint8Array([0x1b, 0x64, 4])); toast('Printed');
+  } catch (e) { btChar = null; toast(e && e.name === 'NotFoundError' ? 'Printer not selected' : T('Print failed') + ': ' + ((e && e.message) || e)); }
+  finally { btBusy = false; b.disabled = false; b.innerHTML = old; }
+}
 
 /* ---------- Menu / drawer / zaban ---------- */
 document.querySelectorAll('.bnav button').forEach(b => b.onclick = () => go(b.dataset.p));

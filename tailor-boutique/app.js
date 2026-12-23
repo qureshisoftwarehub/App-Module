@@ -44,17 +44,41 @@ const ST_NAME = { booked: 'Booked', cutting: 'Cutting', stitching: 'Stitching', 
 
 /* ---------- Zaban: English default, Roman Urdu ---------- */
 const UR = {
+  'Your part': 'Aap ka hissa', 'Your part is ready. Owner can see it.': 'Aap ka hissa tayyar. Malik ko nazar aa raha hai.',
+  '0 = no limit': '0 = koi hadd nahi', 'Ban collar, 2 pockets...': 'Ban collar, 2 jeben...', 'Weekly': 'Haftawar',
+  'Collar': 'Collar',
+  'Coat / Sherwani': 'Coat / Sherwani',
+  'Ladies Suit': 'Zanana suit',
+  'Other': 'Deegar',
+  'Shalwar only': 'Sirf shalwar',
+  'Kameez only': 'Sirf kameez',
+  'Trouser Length': 'Trouser ki lambai',
+  'Neck Back': 'Gala peeche',
+  'Neck Front': 'Gala aage',
+  'Shirt Length': 'Shirt ki lambai',
+  'Bust': 'Seena',
+  'Bottom': 'Mohri',
+  'Thigh': 'Raan',
+  'Hip': 'Kulha',
+  'Hip (Asan)': 'Asan',
+  'Armhole': 'Baghal',
+  'Cuff': 'Kaf',
+  'Sleeve': 'Bazu',
+  'Waist': 'Kamar',
+  'Chest': 'Chhati',
+  'Shoulder': 'Teera',
+  'Length': 'Lambai',
   'Dashboard': 'Dashboard', 'Orders': 'Orders', 'New Order': 'Naya Order', 'Delivery': 'Delivery', 'Customers': 'Customers', 'Delivery Dates': 'Delivery ki Tareekhen',
   'Customers & Measurements': 'Customers aur Naap', 'Balance Due': 'Baqaya', 'Workers (Karigar)': 'Karigar', 'Reports': 'Reports', 'Settings': 'Settings', 'Language': 'Zaban',
-  'Logout': 'Logout', 'Back': 'Wapas', 'Print': 'Print', 'Booked': 'Book hua', 'Cutting': 'Cutting', 'Stitching': 'Silai', 'Ready': 'Tayyar', 'Delivered': 'De diya',
-  'Cancelled': 'Cancel', 'Late': 'Late', 'Today': 'Aaj', 'Tomorrow': 'Kal', 'This week': 'Is hafte', 'Later': 'Baad mein', 'All': 'Sab', 'Active': 'Chal rahe',
-  "Today's delivery": 'Aaj ki delivery', 'Late orders': 'Late orders', 'Ready to deliver': 'Dene ke liye tayyar', "Today's collection": 'Aaj ki wasooli',
+  'Logout': 'Logout', 'Back': 'Wapas', 'Print': 'Print karein', 'Booked': 'Book hua', 'Cutting': 'Kataai', 'Stitching': 'Silai', 'Ready': 'Tayyar', 'Delivered': 'De diya',
+  'Cancelled': 'Cancel', 'Late': 'Der', 'Today': 'Aaj', 'Tomorrow': 'Kal', 'This week': 'Is hafte', 'Later': 'Baad mein', 'All': 'Sab', 'Active': 'Chal rahe',
+  "Today's delivery": 'Aaj ki delivery', 'Late orders': 'Der wale orders', 'Ready to deliver': 'Dene ke liye tayyar', "Today's collection": 'Aaj ki wasooli',
   'Total balance due': 'Kul baqaya', 'Active orders': 'Chal rahe orders', 'New orders today': 'Aaj naye order', 'Search name, phone or order no': 'Naam, phone ya order no likhein',
-  'Customer phone': 'Customer ka phone', 'Customer name': 'Customer ka naam', 'Address': 'Pata', 'Phone': 'Phone', 'Name': 'Naam', 'Item': 'Cheez', 'Qty': 'Tadaad',
+  'Customer phone': 'Customer ka phone', 'Customer name': 'Customer ka naam', 'Address': 'Pata', 'Phone': 'Fone', 'Name': 'Naam', 'Item': 'Cheez', 'Qty': 'Tadaad',
   'Rate (stitching)': 'Silai rate', 'Cloth': 'Kapra', "Customer's own": 'Customer ka apna', 'From shop': 'Dukaan ka', 'Cloth price': 'Kapre ki qeemat',
-  'Design / notes': 'Design / notes', 'Add item': 'Cheez add karein', 'Order date': 'Order ki tareekh', 'Delivery date': 'Delivery ki tareekh', 'Total': 'Total',
-  'Discount': 'Discount', 'Advance': 'Advance', 'Balance': 'Baqaya', 'Paid': 'Diye', 'Payment method': 'Payment ka tareeqa', 'Save order': 'Order save karein',
-  'Save': 'Save karein', 'Cancel': 'Wapas', 'Delete': 'Mitayein', 'Edit': 'Badlein', 'Measurements': 'Naap', 'Style notes': 'Style notes (collar, jeb waghera)',
+  'Design / notes': 'Design / tafseel', 'Add item': 'Cheez add karein', 'Order date': 'Order ki tareekh', 'Delivery date': 'Delivery ki tareekh', 'Total': 'Kul',
+  'Discount': 'Riayat', 'Advance': 'Peshgi', 'Balance': 'Baqaya', 'Paid': 'Diye', 'Payment method': 'Payment ka tareeqa', 'Save order': 'Order save karein',
+  'Save': 'Save karein', 'Cancel': 'Wapas', 'Delete': 'Mitayein', 'Edit': 'Badlein', 'Measurements': 'Naap', 'Style notes': 'Design ki tafseel (collar, jeb waghera)',
   'Saved': 'Save ho gaya', 'Fill required fields': 'Zaroori khaane bharein', 'Add at least one item': 'Kam az kam ek cheez add karein', 'Status': 'Haalat',
   'Receive payment': 'Raqam wasool karein', 'Amount': 'Raqam', 'Deliver': 'Deliver karein', 'Mark delivered': 'Delivered kar dein', 'Order slip': 'Order parchi',
   'Tell customer: ready': 'Customer ko batayein: tayyar', 'Cancel order': 'Order cancel karein', 'Reason': 'Wajah', 'Are you sure?': 'Pakka?', 'Worker': 'Karigar',
@@ -63,26 +87,28 @@ const UR = {
   'Orders history': 'Orders ki history', 'Order': 'Order', 'Customer': 'Customer', 'From': 'Se', 'To': 'Tak', 'Orders booked': 'Book hue orders',
   'Booking amount': 'Booking ki raqam', 'Collected': 'Wasool hua', 'Delivered orders': 'Diye gaye orders', 'Wages': 'Mazdoori', 'By item': 'Cheez ke hisaab se',
   'By payment': 'Payment ke hisaab se', 'Shop name': 'Dukaan ka naam', 'Slip footer': 'Parchi ke neeche likhai', 'Printer paper': 'Printer ka kaghaz',
-  'Default delivery days': 'Delivery kitne din mein (aam)', 'Workers feature': 'Karigar wala hissa', 'ON': 'ON', 'OFF': 'OFF', 'Only owner': 'Sirf malik',
+  'Default delivery days': 'Delivery kitne din mein (aam)', 'Workers feature': 'Karigar wala hissa', 'ON': 'Chalu', 'OFF': 'Band', 'Only owner': 'Sirf malik',
   'DEMO: sample data, saved only on this phone': 'DEMO: ye sirf namoona hai, data sirf is phone mein', '☁️ All entries are safe online': '☁️ Sab entries online mehfooz hain',
   '☁️ Waiting to send online': '☁️ Online bhejni baqi', 'Walk-in': 'Aam customer', 'days late': 'din late', 'day late': 'din late', 'Use saved measurement': 'Purana naap', 'Order saved': 'Order save ho gaya',
   'Payment saved': 'Raqam save ho gayi', 'Delivered!': 'De diya!', 'Old customer found': 'Purana customer mil gaya', 'Not assigned': 'Kisi ko nahi diya',
-  'Customer total due': 'Customer ka kul baqaya', 'Suits': 'Suit', 'Note': 'Note', 'Done': 'Ho gaya', 'Date': 'Tareekh', 'This month': 'Is mahine', 'Pending': 'Baqi',
-  'each': 'har ek', 'Track link': 'Track link', 'Customer can see order status on this link': 'Customer is link par apne order ki haalat dekh sakta hai', 'Copy': 'Copy', 'Open': 'Kholein', 'Copied': 'Copy ho gaya', 'My work': 'Mera kaam', 'suits to make': 'suit banane hain', 'Ready this week': 'Is hafte tayyar kiye', 'Due to me': 'Mera baqi', 'Worker view': 'Karigar ki nazar',
+  'Customer total due': 'Customer ka kul baqaya', 'Suits': 'Suit', 'Note': 'Tafseel', 'Done': 'Ho gaya', 'Date': 'Tareekh', 'This month': 'Is mahine', 'Pending': 'Baqi',
+  'each': 'har ek', 'Track link': 'Haalat ka link', 'Customer can see order status on this link': 'Customer is link par apne order ki haalat dekh sakta hai', 'Copy': 'Copy karein', 'Open': 'Kholein', 'Copied': 'Copy ho gaya', 'My work': 'Mera kaam', 'suits to make': 'suit banane hain', 'Ready this week': 'Is hafte tayyar kiye', 'Due to me': 'Mera baqi', 'Worker view': 'Karigar ki nazar',
   'Exit': 'Wapas', '✂️ Start cutting': '✂️ Cutting shuru', '🧵 Start stitching': '🧵 Silai shuru', '✅ Ready': '✅ Tayyar', 'Owner and customer can now see: Ready': 'Malik aur customer ko ab "Tayyar" nazar aa raha hai',
-  'Worker login': 'Karigar ki login', 'Username': 'Username', 'Password': 'Password', 'New password': 'Naya password', 'Make login': 'Login banayein', 'Login made': 'Login ban gayi',
+  'Worker login': 'Karigar ki login', 'Username': 'Login naam', 'Password': 'Khufia code', 'New password': 'Naya password', 'Make login': 'Login banayein', 'Login made': 'Login ban gayi',
   'See as worker': 'Karigar ki nazar se dekhein', 'Username 3+ and password 6+ letters': 'Username 3+ aur password 6+ harf',
   'Worker gets his own login: sees only his orders and marks Cutting, Stitching, Ready. No money is shown.': 'Karigar ki apni login: sirf apne orders dekhe aur Cutting, Silai, Tayyar dabaye. Paise nazar nahi aate.',
   'Design photos': 'Design ki photos', 'Add photo': 'Photo lagayein', 'Saving photo...': 'Photo save ho rahi hai...', 'Internet is needed for photos': 'Photo ke liye internet zaroori hai', 'Photo not saved': 'Photo save nahi hui',
   'Status history': 'Haalat ki history', "Remind tomorrow's customers": 'Kal wale customers ko yaad-dihani', 'Tap Send for each customer. WhatsApp opens with the message ready.': 'Har customer ke aage Send dabayein. WhatsApp mein message tayyar khulega.',
   'Send': 'Bhejein', 'Sent': 'Bhej diya', 'Rush day!': 'Rush ka din!', 'suits already due on this date': 'suit pehle se is tareekh par hain', 'limit': 'hadd', 'Choose another date?': 'Koi aur tareekh rakhein?',
-  'suits on this date': 'suit is tareekh par', 'Suits per day (Eid rush limit)': 'Ek din mein kitne suit (Eid rush ki hadd)', 'Customer no': 'Customer number', 'Old customer: number, name or phone': 'Purana customer: number, naam ya phone', 'Customer details changed': 'Customer ki detail badli hai', 'Update customer': 'Customer update karein', 'Keep old details': 'Purani rehne dein', 'The order is saved with the new details either way.': 'Order dono soorat mein nayi detail ke saath save hoga.', 'Show cancelled': 'Cancel wale dikhayein', 'Phone is needed': 'Phone zaroori hai', 'Overpaid': 'Zyada diye',
-  'Bluetooth print': 'Bluetooth print', 'WhatsApp picture': 'WhatsApp tasveer', 'WhatsApp text': 'WhatsApp text', 'Printing...': 'Print ho raha hai...', 'Printed': 'Print ho gaya',
+  'suits on this date': 'suit is tareekh par', 'Suits per day (Eid rush limit)': 'Ek din mein kitne suit (Eid rush ki hadd)', 'Customer no': 'Customer number', 'Old customer: number, name or phone': 'Purana customer: number, naam ya phone', 'Customer details changed': 'Customer ki detail badli hai', 'Update customer': 'Customer update karein', 'Keep old details': 'Purani rehne dein', 'The order is saved with the new details either way.': 'Order dono soorat mein nayi detail ke saath save hoga.', 'old customer': 'purana customer', 'new, auto': 'naya, khud', 'Name, phone or customer no': 'Naam, phone ya customer number', 'Status comes from the parts below. Ready for the customer when all parts are ready.': 'Haalat neeche ke hisson se banti hai. Customer ko Ready tab dikhega jab saare hisse tayyar hon.', 'All parts ready: customer can see Ready': 'Saare hisse tayyar: customer ko Ready nazar aa raha hai', 'Whole suit to one worker': 'Poora suit ek karigar ko', 'Separate worker for each part': 'Har hissa alag karigar ko', 'you can change it': 'badal sakte hain', 'This customer no is already given to': 'Ye customer number pehle se is ka hai:', 'Show cancelled': 'Cancel wale dikhayein', 'Phone is needed': 'Phone zaroori hai', 'Overpaid': 'Zyada diye',
+  'Bluetooth print': 'Bluetooth se print', 'WhatsApp picture': 'WhatsApp tasveer', 'WhatsApp text': 'WhatsApp par likhai', 'Printing...': 'Print ho raha hai...', 'Printed': 'Print ho gaya',
   'Print failed': 'Print nahi hua', 'Printer not selected': 'Printer nahi chuna', 'This is not a printer': 'Ye printer nahi hai', 'Picture saved. Attach it in WhatsApp': 'Tasveer save ho gayi. WhatsApp mein laga dein',
   'No Bluetooth print here. Use the Print button': 'Yahan Bluetooth print nahi chalta. Print button dabayein'
 };
 let LANG = lsJ(LS + 'lang', 'en'); if (LANG !== 'ur') LANG = 'en';
-const T = s => LANG === 'ur' ? (UR[s] ?? s) : s;
+/* Irum (23 Dec): jo zaban chuni ho, har cheez usi mein. English mein Roman lafz nahi, Roman mein English jumle nahi. */
+const EN = { 'Daman': 'Hem', 'Paincha': 'Bottom', 'Hip (Asan)': 'Seat', 'Workers (Karigar)': 'Workers', 'Karigar': 'Worker' };
+const T = s => LANG === 'ur' ? (UR[s] ?? s) : (EN[s] ?? s);
 function applyStatic() {
   document.querySelectorAll('[data-t]').forEach(el => { if (el._o === undefined) el._o = el.textContent.trim(); el.textContent = T(el._o); });
   $('langBtn').textContent = LANG === 'ur' ? 'Roman Urdu' : 'English';
@@ -194,12 +220,40 @@ function findCust(q) {
     .sort((a, b) => (String(a.cno) === n ? -1 : 0) - (String(b.cno) === n ? -1 : 0) || String(a.name).localeCompare(b.name)).slice(0, 6);
 }
 function custByPhone(ph) { const n = normPh(ph); if (n.length < 7) return null; return list('customer').find(c => normPh(c.phone) === n) || null; }
-function wkStats(id) {
-  const os = orders().filter(o => live(o) && o.workerId === id);
-  const earned = os.filter(o => o.status === 'ready' || o.status === 'delivered').reduce((a, o) => a + num(o.wage), 0);
-  const paid = list('wpay').filter(p => p.workerId === id).reduce((a, p) => a + num(p.amount), 0);
-  return { os, earned, paid, bal: earned - paid, open: os.filter(open).length };
+/* Kameez / Shalwar alag karigar (Irum 23 Dec): o.split = true, o.parts = [{ g, workerId, wage, st }]. Order ki haalat hisson se banti hai:
+   sab hisse Ready to order Ready (tab hi customer ko Ready dikhe), warna sab se aage wala kaam (Ready se pehle). */
+const partsOf = o => o.split ? (o.parts || []) : [];
+const partQty = (o, g) => (o.items || []).filter(i => (ITEMS[i.type] || ITEMS.other)[2].includes(g)).reduce((a, i) => a + num(i.qty), 0);
+const partName = g => MEAS[g] ? MEAS[g][0] : g;
+function deriveStatus(o) {
+  const ps = partsOf(o); if (!ps.length) return o.status;
+  if (ps.every(p => p.st === 'ready')) return 'ready';
+  return STATUS[Math.max(0, ...ps.map(p => Math.min(STATUS.indexOf(p.st || 'booked'), 2)))];
 }
+function setPart(o, g, st) {
+  const p = partsOf(o).find(x => x.g === g); if (!p) return;
+  p.st = st; p.at = Date.now(); (o.hist = o.hist || []).push({ s: st, part: g, at: Date.now(), by: HUB.user || '' });
+  const ns = deriveStatus(o); if (ns !== o.status && open(o)) { o.status = ns; if (ns === 'ready' && !o.readyAt) o.readyAt = Date.now(); }
+  put('order', o);
+}
+/* Karigar ke kaam: poora order (workerId) ya us ka hissa (parts) */
+function jobsOf(id) {
+  const out = [];
+  orders().filter(live).forEach(o => {
+    if (!o.split && o.workerId === id) out.push({ o, g: '', st: o.status, wage: num(o.wage) });
+    partsOf(o).forEach(p => { if (p.workerId === id) out.push({ o, g: p.g, st: o.status === 'delivered' ? 'delivered' : (p.st || 'booked'), wage: num(p.wage), at: p.at }); });
+  });
+  return out;
+}
+const jobDone = j => j.st === 'ready' || j.st === 'delivered';
+function wkStats(id) {
+  const js = jobsOf(id), os = [...new Set(js.map(j => j.o))];
+  const earned = js.filter(jobDone).reduce((a, j) => a + j.wage, 0);
+  const paid = list('wpay').filter(p => p.workerId === id).reduce((a, p) => a + num(p.amount), 0);
+  return { js, os, earned, paid, bal: earned - paid, open: js.filter(j => open(j.o) && !jobDone(j)).length };
+}
+const orderWages = o => o.split ? partsOf(o).reduce((a, p) => a + num(p.wage), 0) : (o.workerId ? num(o.wage) : 0);
+const partChips = o => partsOf(o).map(p => `<span class="pill">${esc(T(partName(p.g)))} ${p.st === 'ready' ? '✅' : p.st === 'stitching' ? '🧵' : p.st === 'cutting' ? '✂️' : '⏳'}</span>`).join(' ');
 function dueTag(o) {
   if (!open(o) || !o.due) return '';
   if (o.status === 'ready') return `<span class="due g">✅ ${T('Ready')}</span>`;
@@ -218,7 +272,7 @@ function openSheet(title, html) { $('shTitle').textContent = T(title); $('shBody
 function closeSheet() { $('sheet').classList.remove('show'); }
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('.ovl').classList.remove('show'));
 document.querySelectorAll('.ovl').forEach(o => o.addEventListener('click', e => { if (e.target === o) o.classList.remove('show'); }));
-const fld = (id, label, val, type = 'text', ph = '') => `<div class="fld"><label for="${id}">${esc(T(label))}</label><input id="${id}" type="${type}" ${type === 'number' ? 'inputmode="decimal" step="any"' : ''} ${type === 'tel' ? 'inputmode="tel"' : ''} value="${esc(val ?? '')}" placeholder="${esc(ph)}"></div>`;
+const fld = (id, label, val, type = 'text', ph = '') => `<div class="fld"><label for="${id}">${esc(T(label))}</label><input id="${id}" type="${type}" ${type === 'number' ? 'inputmode="decimal" step="any"' : ''} ${type === 'tel' ? 'inputmode="tel"' : ''} value="${esc(val ?? '')}" placeholder="${esc(T(ph))}"></div>`;
 const sel = (id, label, arr, val) => `<div class="fld"><label for="${id}">${esc(T(label))}</label><select id="${id}">${opts(arr, val)}</select></div>`;
 const gv = id => { const e = $(id); return e ? e.value.trim() : ''; };
 const seg = (name, arr, cur) => `<div class="seg" data-seg="${name}">${arr.map(([v, l]) => `<button type="button" data-v="${esc(v)}" class="${String(v) === String(cur) ? 'on' : ''}">${esc(T(l))}</button>`).join('')}</div>`;
@@ -226,7 +280,7 @@ function segVal(name) { const b = document.querySelector(`[data-seg="${name}"] .
 function wireSeg(root, cb) { root.querySelectorAll('[data-seg] button').forEach(b => b.onclick = () => { b.parentNode.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); cb && cb(b); }); }
 function orderRow(o) {
   const bal = balOf(o);
-  return `<div class="row click" data-ord="${o.id}"><div class="l"><b>#${esc(o.no)} · ${esc(o.name || T('Walk-in'))}</b><small>${esc(itemTxt(o))}</small><small>${dueTag(o) || niceDay(o.due)}</small></div><div class="r">${stTag(o.status)}<b>${money(o.total)}</b>${bal > 0 ? `<small class="rd">${T('Balance')} ${money(bal)}</small>` : ''}</div></div>`;
+  return `<div class="row click" data-ord="${o.id}"><div class="l"><b>#${esc(o.no)} · ${esc(o.name || T('Walk-in'))}</b><small>${esc(itemTxt(o))}</small>${o.split && open(o) ? `<small>${partChips(o)}</small>` : ''}<small>${dueTag(o) || niceDay(o.due)}</small></div><div class="r">${stTag(o.status)}<b>${money(o.total)}</b>${bal > 0 ? `<small class="rd">${T('Balance')} ${money(bal)}</small>` : ''}</div></div>`;
 }
 function measView(m) {
   let h = '';
@@ -304,30 +358,41 @@ const NEXT = { booked: 'cutting', cutting: 'stitching', stitching: 'ready' };
 const NEXT_BTN = { cutting: '✂️ Start cutting', stitching: '🧵 Start stitching', ready: '✅ Ready' };
 const KPAGES = {
   home() {
-    const w = myWk(), t = dayKey(), os = orders().filter(o => live(o) && o.workerId === w.id), act = os.filter(open).filter(o => o.status !== 'ready').sort((a, b) => String(a.due).localeCompare(b.due) || num(a.no) - num(b.no));
-    const late = act.filter(o => o.due < t), done = os.filter(o => o.readyAt && Date.now() - o.readyAt < 7 * 864e5), s = wkStats(w.id);
-    const row = o => `<div class="row click" data-ord="${o.id}"><div class="l"><b>#${esc(o.no)} · ${esc(o.name || '')}</b><small>${esc(itemTxt(o))}</small><small>${dueTag(o)}</small></div><div class="r">${stTag(o.status)}${NEXT[o.status] ? `<button class="btn sm" data-next="${o.id}">${T(NEXT_BTN[NEXT[o.status]])}</button>` : ''}</div></div>`;
+    const w = myWk(), t = dayKey(), s = wkStats(w.id), js = s.js.filter(j => live(j.o));
+    const act = js.filter(j => open(j.o) && !jobDone(j)).sort((a, b) => String(a.o.due).localeCompare(b.o.due) || num(a.o.no) - num(b.o.no));
+    const rAt = j => j.g ? j.at : j.o.readyAt;
+    const late = act.filter(j => j.o.due < t), done = js.filter(j => jobDone(j) && rAt(j) && Date.now() - rAt(j) < 7 * 864e5);
+    const row = j => { const o = j.o, key = o.id + (j.g ? ':' + j.g : ''); return `<div class="row click" data-ord="${key}"><div class="l"><b>#${esc(o.no)} · ${esc(o.name || '')}</b><small>${j.g ? `✂️ <b>${esc(T(partName(j.g)))} × ${partQty(o, j.g)}</b>` : esc(itemTxt(o))}</small><small>${dueTag(o)}</small></div><div class="r">${stTag(j.st)}${NEXT[j.st] && open(o) ? `<button class="btn sm" data-next="${key}">${T(NEXT_BTN[NEXT[j.st]])}</button>` : ''}</div></div>`; };
     return (VIEW_AS ? `<div class="opt on"><span>👁 ${T('Worker view')}: <b>${esc(w.name)}</b></span><button class="btn sm" id="kExit">${T('Exit')}</button></div>` : '') + syncBox() +
     `<div class="hcard"><span>✂️ ${esc(w.name)}</span><b>${act.length} ${T('suits to make')}</b><small>${late.length ? '⚠ ' + late.length + ' ' + T('Late') : ''}</small></div>
     <div class="tiles"><div class="tile ${late.length ? 'bad' : ''}"><span>${T('Late')}</span><b>${late.length}</b></div><div class="tile"><span>${T('Ready this week')}</span><b>${done.length}</b></div>
       <div class="tile"><span>${T('Earned')}</span><b>${money(s.earned)}</b></div><div class="tile"><span>${T('Due to me')}</span><b>${money(s.bal)}</b></div></div>
     <div class="h2">🧵 ${T('My work')}</div><div class="card">${act.length ? act.map(row).join('') : `<div class="empty">${T('Nothing here')}</div>`}</div>
-    ${done.length ? `<div class="h2">✅ ${T('Ready this week')}</div><div class="card">${done.sort((a, b) => b.readyAt - a.readyAt).map(row).join('')}</div>` : ''}`;
+    ${done.length ? `<div class="h2">✅ ${T('Ready this week')}</div><div class="card">${done.sort((a, b) => rAt(b) - rAt(a)).map(row).join('')}</div>` : ''}`;
   },
-  order(id) {
-    const o = db.order[id], w = myWk(); if (!o || o.workerId !== w.id) return `<div class="empty">${T('Nothing here')}</div>`;
-    return `<div class="card"><h2><span>#${esc(o.no)} · ${esc(o.name || '')}</span>${stTag(o.status)}</h2>
+  order(key) {
+    const [id, g = ''] = String(key || '').split(':'), o = db.order[id], w = myWk();
+    const j = o && jobsOf(w.id).find(x => x.o === o && x.g === g);
+    if (!j) return `<div class="empty">${T('Nothing here')}</div>`;
+    const meas = g ? { [g]: (o.meas || {})[g] } : o.meas;
+    return `<div class="card"><h2><span>#${esc(o.no)} · ${esc(o.name || '')}</span>${stTag(j.st)}</h2>
+      ${g ? `<div class="hint" style="margin:0 0 8px">✂️ ${T('Your part')}: <b>${esc(T(partName(g)))} × ${partQty(o, g)}</b></div>` : ''}
       <div class="row"><div class="l"><small>${T('Delivery date')}</small><b>${niceDay(o.due)}</b></div><div class="r">${dueTag(o)}</div></div>
-      ${NEXT[o.status] ? `<button class="btn full" data-next="${o.id}" style="margin-top:10px">${T(NEXT_BTN[NEXT[o.status]])}</button>` : ''}</div>
-    <div class="card"><h2>${T('Item')}</h2>${(o.items || []).map(i => `<div class="row"><div class="l"><b>${ITEMS[i.type] ? ITEMS[i.type][1] : '🧵'} ${num(i.qty)} × ${esc(ITEMS[i.type] ? T(ITEMS[i.type][0]) : i.type)}</b><small>${T('Cloth')}: ${i.cloth === 'shop' ? T('From shop') : T("Customer's own")}</small>${i.notes ? `<small>📝 ${esc(i.notes)}</small>` : ''}</div></div>`).join('')}</div>
+      ${NEXT[j.st] && open(o) ? `<button class="btn full" data-next="${key}" style="margin-top:10px">${T(NEXT_BTN[NEXT[j.st]])}</button>` : ''}</div>
+    <div class="card"><h2>${T('Item')}</h2>${(o.items || []).filter(i => !g || (ITEMS[i.type] || ITEMS.other)[2].includes(g)).map(i => `<div class="row"><div class="l"><b>${ITEMS[i.type] ? ITEMS[i.type][1] : '🧵'} ${num(i.qty)} × ${esc(ITEMS[i.type] ? T(ITEMS[i.type][0]) : i.type)}</b><small>${T('Cloth')}: ${i.cloth === 'shop' ? T('From shop') : T("Customer's own")}</small>${i.notes ? `<small>📝 ${esc(i.notes)}</small>` : ''}</div></div>`).join('')}</div>
     ${photoCard(o)}
-    <div class="card"><h2>${T('Measurements')}</h2>${measView(o.meas)}</div>`;
+    <div class="card"><h2>${T('Measurements')}</h2>${measView(meas)}</div>`;
   }
 };
 function wireKarigar() {
-  document.querySelectorAll('[data-next]').forEach(b => b.onclick = e => { e.stopPropagation(); const o = db.order[b.dataset.next]; if (!o || !NEXT[o.status]) return; setStatus(o, NEXT[o.status]); toast(o.status === 'ready' ? 'Owner and customer can now see: Ready' : 'Saved'); render(); });
+  document.querySelectorAll('[data-next]').forEach(b => b.onclick = e => {
+    e.stopPropagation(); const [id, g] = b.dataset.next.split(':'), o = db.order[id]; if (!o || !open(o)) return;
+    if (g) { const p = partsOf(o).find(x => x.g === g); if (!p || !NEXT[p.st || 'booked']) return; setPart(o, g, NEXT[p.st || 'booked']); toast(o.status === 'ready' ? 'Owner and customer can now see: Ready' : p.st === 'ready' ? 'Your part is ready. Owner can see it.' : 'Saved'); }
+    else { if (!NEXT[o.status]) return; setStatus(o, NEXT[o.status]); toast(o.status === 'ready' ? 'Owner and customer can now see: Ready' : 'Saved'); }
+    render();
+  });
   if ($('kExit')) $('kExit').onclick = () => { const w = VIEW_AS; VIEW_AS = ''; document.body.classList.remove('kg'); go('worker', w); };
-  if (PAGE === 'order' && db.order[ARG]) wirePhotos(db.order[ARG]);
+  const oid = PAGE === 'order' && String(ARG || '').split(':')[0]; if (oid && db.order[oid]) wirePhotos(db.order[oid]);
 }
 
 /* ---------- Pages ---------- */
@@ -394,14 +459,17 @@ const PAGES = {
     return syncBox() + `<div class="card"><h2><span>#${esc(o.no)} · ${esc(o.name || T('Walk-in'))}</span>${stTag(o.status)}</h2>
       <div class="row"><div class="l"><small>${T('Phone')}</small><b>${esc(o.phone || '-')}</b></div><div class="r"><small>${T('Delivery date')}</small><b>${niceDay(o.due)}</b>${dueTag(o)}</div></div>
       <div class="row"><div class="l"><small>${T('Order date')}</small><b>${niceDay(o.date)}</b></div><div class="r">${o.custId ? `<button class="btn sm ghost" data-cust="${o.custId}">👤 ${T('Customer')}</button>` : ''}</div></div>
-      ${o.status !== 'cancelled' ? `<div class="sub">${T('Status')}</div><div class="flow">${STATUS.map((s, i) => `<button data-st="${s}" class="${s === o.status ? 'on' : i < idx ? 'done' : ''}">${esc(T(ST_NAME[s]))}</button>`).join('')}</div>` : `<div class="hint">${T('Reason')}: ${esc(o.cancelReason || '')}</div>`}
+      ${o.split && open(o) ? `<div class="sub">${T('Status')}</div><div class="hint" style="margin:0">${T('Status comes from the parts below. Ready for the customer when all parts are ready.')}</div>` : o.status !== 'cancelled' ? `<div class="sub">${T('Status')}</div><div class="flow">${STATUS.map((s, i) => `<button data-st="${s}" class="${s === o.status ? 'on' : i < idx ? 'done' : ''}">${esc(T(ST_NAME[s]))}</button>`).join('')}</div>` : `<div class="hint">${T('Reason')}: ${esc(o.cancelReason || '')}</div>`}
     </div>
     <div class="card"><h2>${T('Item')}</h2>${(o.items || []).map(i => `<div class="row"><div class="l"><b>${ITEMS[i.type] ? ITEMS[i.type][1] : '🧵'} ${num(i.qty)} × ${esc(ITEMS[i.type] ? T(ITEMS[i.type][0]) : i.type)}</b><small>${T('Cloth')}: ${i.cloth === 'shop' ? T('From shop') + ' (' + money(i.clothPrice) + ')' : T("Customer's own")}</small>${i.notes ? `<small>📝 ${esc(i.notes)}</small>` : ''}</div><div class="r"><b>${money(num(i.qty) * num(i.rate) + (i.cloth === 'shop' ? num(i.clothPrice) : 0))}</b><small>${money(i.rate)} ${T('each')}</small></div></div>`).join('')}
       <div class="tot">${num(o.disc) ? `<div><span>${T('Total')}</span><b>${money(num(o.total) + num(o.disc))}</b></div><div><span>${T('Discount')}</span><b>-${money(o.disc)}</b></div>` : ''}
       <div class="gt"><span>${T('Total')}</span><span>${money(o.total)}</span></div><div><span>${T('Paid')}</span><b class="g">${money(paid)}</b></div><div><span>${T('Balance')}</span><b class="${bal > 0 ? 'rd' : 'g'}">${money(bal)}</b></div></div>
       ${pays.length ? `<div class="sub">${T('Paid')}</div>${pays.map(p => `<div class="row"><div class="l"><small>${niceDay(p.date)} · ${esc(p.method || '')}${p.type === 'advance' ? ' · ' + T('Advance') : ''}${p.by ? ' · ' + esc(p.by) : ''}</small></div><div class="r"><b>${money(p.amount)}</b></div></div>`).join('')}` : ''}
     </div>
-    ${wkOn() && isOwner() ? `<div class="card"><div class="row"><div class="l"><small>${T('Worker')}</small><b>${w ? esc(w.name) : T('Not assigned')}</b></div><div class="r"><small>${T('Wage')}</small><b>${money(o.wage)}</b></div></div></div>` : ''}
+    ${wkOn() && isOwner() ? (o.split ? `<div class="card"><h2>✂️ ${T('Workers (Karigar)')}</h2>${partsOf(o).map(p => { const pw = db.worker[p.workerId]; return `<div class="mbox"><h4><span>${esc(T(partName(p.g)))} × ${partQty(o, p.g)}</span>${stTag(p.st || 'booked')}</h4>
+        <div class="row"><div class="l"><small>${T('Worker')}</small><b>${pw ? esc(pw.name) : T('Not assigned')}</b></div><div class="r"><small>${T('Wage')}</small><b>${money(p.wage)}</b></div></div>
+        ${open(o) ? `<div class="flow">${['booked', 'cutting', 'stitching', 'ready'].map((st, i) => `<button data-pst="${p.g}:${st}" class="${st === (p.st || 'booked') ? 'on' : i < STATUS.indexOf(p.st || 'booked') ? 'done' : ''}">${esc(T(ST_NAME[st]))}</button>`).join('')}</div>` : ''}</div>`; }).join('')}</div>`
+      : `<div class="card"><div class="row"><div class="l"><small>${T('Worker')}</small><b>${w ? esc(w.name) : T('Not assigned')}</b></div><div class="r"><small>${T('Wage')}</small><b>${money(o.wage)}</b></div></div></div>`) : ''}
     ${photoCard(o)}
     <div class="card"><h2>${T('Measurements')}</h2>${measView(o.meas)}</div>
     ${histCard(o)}
@@ -427,8 +495,8 @@ const PAGES = {
     const itemOpts = Object.keys(ITEMS).map(k => [k, ITEMS[k][1] + ' ' + T(ITEMS[k][0])]);
     const wk = list('worker').filter(w => !w.off).sort((a, b) => String(a.name).localeCompare(b.name));
     return `<div class="card"><h2>👤 ${T('Customer')}</h2>
-      ${d.custId && db.customer[d.custId] ? `<div class="hint" style="margin:0 0 8px">👤 ${T('Customer no')} <b>#${esc(db.customer[d.custId].cno)}</b></div>` : fld('fCno', 'Customer no', '', 'text', T('Old customer: number, name or phone'))}
-      <div class="two">${fld('fPhone', 'Customer phone', d.phone, 'tel', '03xx-xxxxxxx')}${fld('fName', 'Customer name', d.name)}</div><div id="custHit"></div></div>
+      ${(() => { const oc = d.custId && db.customer[d.custId]; if (d.cno === undefined || d.cno === '') d.cno = oc ? String(oc.cno || '') : String(nextCno()); return `<div class="fld"><label for="fCode">${T('Customer no')} <span class="mu">(${oc ? T('old customer') : T('new, auto')} · ${T('you can change it')})</span></label><input id="fCode" value="${esc(d.cno)}" style="font-weight:800;color:var(--m1)"></div>`; })()}
+      ${fld('fName', 'Customer name', d.name, 'text', T('Name, phone or customer no'))}${fld('fPhone', 'Customer phone', d.phone, 'tel', '03xx-xxxxxxx')}<div id="custHit"></div></div>
     <div class="card"><h2>🧵 ${T('Item')}</h2>${d.items.map((i, n) => `<div class="bline" data-it="${i.id}">
         <div class="hd"><b>${n + 1}.</b>${d.items.length > 1 ? `<button class="btn sm red" data-rm="${i.id}">✕</button>` : ''}</div>
         <div class="two">${sel('iT_' + i.id, 'Item', itemOpts, i.type)}${fld('iQ_' + i.id, 'Qty', i.qty, 'number')}</div>
@@ -438,7 +506,9 @@ const PAGES = {
       <button class="btn ghost full" id="addIt">＋ ${T('Add item')}</button></div>
     ${groups.length ? `<div class="card"><h2>📏 ${T('Measurements')} <small class="mu">inch</small></h2>${measForm(groups, d.meas)}</div>` : ''}
     <div class="card"><div class="two">${fld('fDate', 'Order date', d.date, 'date')}${fld('fDue', 'Delivery date', d.due, 'date')}</div><div id="capNote"></div>
-      ${wkOn() && isOwner() ? `<div class="two">${sel('fWk', 'Worker', [['', T('Not assigned')]].concat(wk.map(w => [w.id, w.name])), d.workerId)}${fld('fWage', 'Wage', d.wage || '', 'number')}</div>` : ''}
+      ${wkOn() && isOwner() ? (groups.length > 1 ? `<div class="sub">✂️ ${T('Workers (Karigar)')}</div>${seg('fSplit', [['0', 'Whole suit to one worker'], ['1', 'Separate worker for each part']], d.split ? '1' : '0')}` : '') +
+        (d.split && groups.length > 1 ? groups.map(g => { const p = (d.parts || []).find(x => x.g === g) || {}; return `<div class="two">${sel('fPW_' + g, T(partName(g)) + ' · ' + T('Worker'), [['', T('Not assigned')]].concat(wk.map(w => [w.id, w.name])), p.workerId)}${fld('fPG_' + g, T(partName(g)) + ' · ' + T('Wage'), p.wage || '', 'number')}</div>`; }).join('')
+        : `<div class="two">${sel('fWk', 'Worker', [['', T('Not assigned')]].concat(wk.map(w => [w.id, w.name])), d.workerId)}${fld('fWage', 'Wage', d.wage || '', 'number')}</div>`) : ''}
       <div class="tot"><div><span>${T('Total')}</span><b id="tSub">${money(sub)}</b></div></div>
       <div class="two">${fld('fDisc', 'Discount', d.disc || '', 'number')}${d._edit ? '' : fld('fAdv', 'Advance', d.adv, 'number')}</div>
       ${d._edit ? '' : seg('fMeth', PAYS.map(p => [p, p]), d.method)}
@@ -474,7 +544,7 @@ const PAGES = {
   },
   workers() {
     const ws = list('worker').sort((a, b) => String(a.name).localeCompare(b.name));
-    return `<div class="card">${ws.length ? ws.map(w => { const s = wkStats(w.id); return `<div class="row click" data-wk="${w.id}"><div class="l"><b>✂️ ${esc(w.name)}${w.off ? ' <span class="tag red">OFF</span>' : ''}</b><small>${esc(w.phone || '')} · ${s.open} ${T('Active orders')}</small></div><div class="r"><small>${T('Due to worker')}</small><b>${money(s.bal)}</b></div></div>`; }).join('') : `<div class="empty">${T('Nothing here')}</div>`}</div>
+    return `<div class="card">${ws.length ? ws.map(w => { const s = wkStats(w.id); return `<div class="row click" data-wk="${w.id}"><div class="l"><b>✂️ ${esc(w.name)}${w.off ? ` <span class="tag red">${T('OFF')}</span>` : ''}</b><small>${esc(w.phone || '')} · ${s.open} ${T('Active orders')}</small></div><div class="r"><small>${T('Due to worker')}</small><b>${money(s.bal)}</b></div></div>`; }).join('') : `<div class="empty">${T('Nothing here')}</div>`}</div>
       <button class="fab" id="addWk">＋ ${T('Add worker')}</button>`;
   },
   worker(id) {
@@ -483,8 +553,8 @@ const PAGES = {
     return `<div class="card"><h2><span>✂️ ${esc(w.name)}</span><button class="btn sm ghost" id="wEdit">✏️ ${T('Edit')}</button></h2>
       <div class="tot"><div><span>${T('Earned')}</span><b>${money(s.earned)}</b></div><div><span>${T('Paid')}</span><b class="g">${money(s.paid)}</b></div><div class="gt"><span>${T('Due to worker')}</span><span>${money(s.bal)}</span></div></div>
       <div class="btns"><button class="btn" id="wPay">💵 ${T('Pay worker')}</button></div></div>
-    <div class="card"><h2>🔑 ${T('Worker login')}</h2>${w.uid ? `<div class="row"><div class="l"><small>${T('Username')}</small><b>${esc(w.username || '')}</b></div><div class="r"><span class="tag ${w.loginOff ? 'red' : 'grn'}">${w.loginOff ? 'OFF' : 'ON'}</span></div></div>
-      <div class="btns"><button class="btn sm ghost" id="wPw">🔒 ${T('New password')}</button><button class="btn sm ${w.loginOff ? '' : 'red'}" id="wOn">${w.loginOff ? 'ON' : 'OFF'}</button></div>`
+    <div class="card"><h2>🔑 ${T('Worker login')}</h2>${w.uid ? `<div class="row"><div class="l"><small>${T('Username')}</small><b>${esc(w.username || '')}</b></div><div class="r"><span class="tag ${w.loginOff ? 'red' : 'grn'}">${T(w.loginOff ? 'OFF' : 'ON')}</span></div></div>
+      <div class="btns"><button class="btn sm ghost" id="wPw">🔒 ${T('New password')}</button><button class="btn sm ${w.loginOff ? '' : 'red'}" id="wOn">${T(w.loginOff ? 'ON' : 'OFF')}</button></div>`
       : `<div class="hint" style="margin:0 0 8px">${T('Worker gets his own login: sees only his orders and marks Cutting, Stitching, Ready. No money is shown.')}</div><button class="btn full" id="wLogin">＋ ${T('Make login')}</button>`}
       <button class="btn ghost full" id="wView" style="margin-top:8px">👁 ${T('See as worker')}</button></div>
     <div class="h2">${T('Orders')}</div><div class="card">${s.os.length ? s.os.sort((a, b) => num(b.no) - num(a.no)).slice(0, 60).map(o => orderRow(o).replace('<div class="r">', `<div class="r"><small>${T('Wage')} ${money(o.wage)}</small>`)).join('') : `<div class="empty">${T('Nothing here')}</div>`}</div>
@@ -496,7 +566,7 @@ const PAGES = {
     os.forEach(o => (o.items || []).forEach(i => { byItem[i.type] = (byItem[i.type] || 0) + num(i.qty); }));
     ps.forEach(p => { byPay[p.method || 'Cash'] = (byPay[p.method || 'Cash'] || 0) + num(p.amount); });
     const dl = orders().filter(o => o.status === 'delivered' && o.deliveredAt && inR(o.deliveredAt));
-    const wages = orders().filter(o => live(o) && o.workerId && inR(o.date)).reduce((a, o) => a + num(o.wage), 0);
+    const wages = orders().filter(o => live(o) && inR(o.date)).reduce((a, o) => a + orderWages(o), 0);
     const wpaid = list('wpay').filter(p => inR(p.date)).reduce((a, p) => a + num(p.amount), 0);
     return `<div class="card"><div class="two">${fld('rF', 'From', RFROM, 'date')}${fld('rT', 'To', RTO, 'date')}</div></div>
     <div class="tiles"><div class="tile"><span>${T('Orders booked')}</span><b>${os.length}</b></div><div class="tile"><span>${T('Booking amount')}</span><b>${money(os.reduce((a, o) => a + num(o.total), 0))}</b></div>
@@ -553,6 +623,7 @@ const WIRE = {
   },
   order(id) {
     const o = db.order[id]; if (!o) return;
+    document.querySelectorAll('[data-pst]').forEach(b => b.onclick = () => { const [g, st] = b.dataset.pst.split(':'); setPart(o, g, st); toast(o.status === 'ready' ? 'All parts ready: customer can see Ready' : 'Saved'); render(); });
     document.querySelectorAll('[data-st]').forEach(b => b.onclick = () => {
       const s = b.dataset.st; if (s === o.status) return;
       if (s === 'delivered') return deliverSheet(o);
@@ -579,9 +650,10 @@ const WIRE = {
   newOrder() {
     const d = DRAFT, m = $('main');
     const read = () => {
-      d.phone = gv('fPhone'); d.name = gv('fName'); d.date = gv('fDate') || dayKey(); d.due = gv('fDue') || d.date;
+      d.phone = gv('fPhone'); d.name = gv('fName'); if ($('fCode')) d.cno = gv('fCode'); d.date = gv('fDate') || dayKey(); d.due = gv('fDue') || d.date;
       d.items.forEach(i => { i.type = gv('iT_' + i.id) || i.type; i.qty = num(gv('iQ_' + i.id)) || 1; i.rate = num(gv('iR_' + i.id)); i.cloth = gv('iC_' + i.id) || 'own'; if ($('iP_' + i.id)) i.clothPrice = num(gv('iP_' + i.id)); i.notes = gv('iN_' + i.id); });
       readMeas(m, d.meas); d.disc = num(gv('fDisc')); if ($('fAdv')) d.adv = gv('fAdv'); if ($('fWk')) { d.workerId = gv('fWk'); d.wage = num(gv('fWage')); }
+      if (document.querySelector('[id^="fPW_"]')) { const old = d.parts || []; d.parts = [...document.querySelectorAll('[id^="fPW_"]')].map(el => { const g = el.id.slice(4), op = old.find(x => x.g === g) || {}; return { g, workerId: el.value, wage: num(gv('fPG_' + g)), st: op.st || 'booked', at: op.at }; }); }
       const sm = segVal('fMeth'); if (sm) d.method = sm;
     };
     const totals = () => {
@@ -595,17 +667,18 @@ const WIRE = {
     m.querySelectorAll('select[id^="iC_"]').forEach(s => s.onchange = () => { read(); rerender(); });
     m.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { read(); d.items = d.items.filter(i => i.id !== b.dataset.rm); rerender(); });
     $('addIt').onclick = () => { read(); d.items.push({ id: uid(), type: 'suit', qty: 1, rate: ITEMS.suit[3], cloth: 'own', clothPrice: 0, notes: '' }); rerender(); };
+    m.querySelectorAll('[id^="fPW_"]').forEach(el => el.onchange = () => { const g = el.id.slice(4), w = db.worker[el.value], f = $('fPG_' + g); if (w && f && !num(f.value) && num(w.rate)) f.value = Math.round(num(w.rate) * partQty(d, g) / 2); });
     if ($('fWk')) $('fWk').onchange = () => { totals(); const w = db.worker[d.workerId]; if (w && !num(gv('fWage'))) { const r = num((w.rates || {})[d.items[0] && d.items[0].type]) || num(w.rate); if (r) $('fWage').value = d.items.reduce((a, i) => a + num(i.qty) * (num((w.rates || {})[i.type]) || num(w.rate)), 0); } };
-    wireSeg(m, totals);
-    const useC = c => { read(); d.custId = c.id; d.name = c.name; d.phone = c.phone; d.meas = JSON.parse(JSON.stringify(c.meas || {})); rerender(); };
+    wireSeg(m, b => { if (b && b.parentNode.dataset.seg === 'fSplit') { read(); d.split = b.dataset.v === '1'; if (d.split && !(d.parts || []).length) d.parts = [...new Set(d.items.flatMap(i => (ITEMS[i.type] || ITEMS.other)[2]))].map(g => ({ g, workerId: '', wage: 0, st: 'booked' })); rerender(); } else totals(); });
+    const useC = c => { read(); d.cno = String(c.cno || ''); d.custId = c.id; d.name = c.name; d.phone = c.phone; d.meas = JSON.parse(JSON.stringify(c.meas || {})); rerender(); };
     const hit = e => {
       const el = $('custHit'), src = e && e.target ? e.target.id : 'fPhone', q = gv(src);
-      let a = src === 'fName' && q.length < 2 ? [] : findCust(q); const exact = custByPhone(gv('fPhone')); if (exact && !a.includes(exact)) a.unshift(exact);
+      let a = src === 'fName' && q.length < 2 && !/^\d/.test(q) ? [] : findCust(q); const exact = custByPhone(gv('fPhone')); if (exact && !a.includes(exact)) a.unshift(exact);
       a = a.filter(c => c.id !== d.custId);
       el.innerHTML = a.length ? `<div class="sres">${a.map(c => `<div class="row click" data-usec="${c.id}"><div class="l"><b>👤 ${esc(c.name)} <span class="pill">#${esc(c.cno)}</span></b><small>${esc(c.phone || '')} · ${custOrders(c.id).length} ${T('Orders')}</small></div><div class="r"><b>${T('Use saved measurement')} ›</b></div></div>`).join('')}</div>` : '';
       el.querySelectorAll('[data-usec]').forEach(r => r.onclick = () => useC(db.customer[r.dataset.usec]));
     };
-    ['fCno', 'fPhone', 'fName'].forEach(id => $(id) && $(id).addEventListener('input', hit)); hit(); totals();
+    ['fPhone', 'fName'].forEach(id => $(id) && $(id).addEventListener('input', hit)); hit(); totals();
     const capNote = () => {
       const due = gv('fDue'), el = $('capNote'); if (!el || !due) return; const have = duePcs(due, d.id), add = d.items.reduce((a, i) => a + num(i.qty), 0), c = cap();
       if (!c) { el.innerHTML = have ? `<div class="hint">📅 ${have} ${T('suits already due on this date')}</div>` : ''; return; }
@@ -617,11 +690,14 @@ const WIRE = {
       const { tot } = totals();
       if (!d.name && !d.phone) return toast('Fill required fields');
       if (!d.items.length) return toast('Add at least one item');
+      const taken = d.cno && list('customer').find(x => String(x.cno) === String(d.cno) && x.id !== d.custId && !(custByPhone(d.phone) && custByPhone(d.phone).id === x.id));
+      if (taken) return toast(T('This customer no is already given to') + ' ' + taken.name);
       // customer: phone se dhoondo ya banao. Purane customer ki detail badli ho to poochho: update karein ya purani rehne dein (Irum 23 Dec)
       let c = (d.custId && db.customer[d.custId]) || custByPhone(d.phone);
       if (c && db.customer[c.id] && !d._custAsked) {
         const ch = [];
         if (d.name && d.name !== c.name) ch.push(`${T('Name')}: <s>${esc(c.name)}</s> → <b>${esc(d.name)}</b>`);
+        if (d.cno && String(d.cno) !== String(c.cno)) ch.push(`${T('Customer no')}: <s>#${esc(c.cno || '-')}</s> → <b>#${esc(d.cno)}</b>`);
         if (d.phone && normPh(d.phone) !== normPh(c.phone)) ch.push(`${T('Phone')}: <s>${esc(c.phone || '-')}</s> → <b>${esc(d.phone)}</b>`);
         Object.keys(d.meas).forEach(g => { if (MEAS[g] && sameMeas(d.meas[g], (c.meas || {})[g]) === false) ch.push(`${T('Measurements')}: <b>${esc(T(MEAS[g][0]))}</b>`); });
         if (ch.length) {
@@ -633,10 +709,12 @@ const WIRE = {
         }
       }
       if (!c && (d.name || d.phone)) c = { name: d.name || d.phone, phone: d.phone, address: '', meas: {} };
+      if (c && d.cno && !db.customer[c.id || '-']) c.cno = /^\d+$/.test(d.cno) ? num(d.cno) : d.cno;
       if (c && d._custAsked === 'keep') d.custId = c.id;
-      else if (c) { if (d.name) c.name = d.name; if (d.phone) c.phone = d.phone; c.meas = Object.assign({}, c.meas || {}, JSON.parse(JSON.stringify(d.meas))); c = put('customer', c); d.custId = c.id; }
+      else if (c) { if (d.cno) c.cno = /^\d+$/.test(d.cno) ? num(d.cno) : d.cno; if (d.name) c.name = d.name; if (d.phone) c.phone = d.phone; c.meas = Object.assign({}, c.meas || {}, JSON.parse(JSON.stringify(d.meas))); c = put('customer', c); d.custId = c.id; }
       const o = d._edit ? db.order[d.id] : { no: nextNo(), status: 'booked', created: Date.now() };
-      Object.assign(o, { custId: d.custId || '', name: d.name, phone: d.phone, date: d.date, due: d.due, items: d.items, disc: d.disc, total: tot, meas: Object.fromEntries(Object.entries(JSON.parse(JSON.stringify(d.meas))).filter(([g]) => d.items.some(i => (ITEMS[i.type] || ITEMS.other)[2].includes(g)))), workerId: d.workerId || '', wage: num(d.wage) });
+      Object.assign(o, { custId: d.custId || '', name: d.name, phone: d.phone, date: d.date, due: d.due, items: d.items, disc: d.disc, total: tot, meas: Object.fromEntries(Object.entries(JSON.parse(JSON.stringify(d.meas))).filter(([g]) => d.items.some(i => (ITEMS[i.type] || ITEMS.other)[2].includes(g)))), workerId: d.split ? '' : (d.workerId || ''), wage: d.split ? 0 : num(d.wage), split: !!d.split, parts: d.split ? (d.parts || []).filter(p => d.items.some(i => (ITEMS[i.type] || ITEMS.other)[2].includes(p.g))) : [] });
+      if (o.split) { const ns = deriveStatus(o); if (open(o) && ns !== o.status) o.status = ns; }
       if (!o.tk) o.tk = newTk();
       const so = put('order', o);
       if (!d._edit && num(d.adv) > 0) put('payment', { orderId: so.id, custId: so.custId, amount: num(d.adv), method: d.method || 'Cash', date: d.date, type: 'advance' });
@@ -687,11 +765,12 @@ const WIRE = {
 };
 function custSheet(c) {
   const n = !c; c = c || { name: '', phone: '', address: '', meas: {} };
-  openSheet(n ? 'New customer' : 'Edit', `${fld('cN', 'Name', c.name)}${fld('cP', 'Phone', c.phone, 'tel')}${fld('cA', 'Address', c.address)}<div class="btns"><button class="btn full" id="cGo">✔ ${T('Save')}</button></div>`);
+  openSheet(n ? 'New customer' : 'Edit', `${fld('cK', 'Customer no', c.cno || nextCno())}${fld('cN', 'Name', c.name)}${fld('cP', 'Phone', c.phone, 'tel')}${fld('cA', 'Address', c.address)}<div class="btns"><button class="btn full" id="cGo">✔ ${T('Save')}</button></div>`);
   $('cGo').onclick = () => {
     const name = gv('cN'); if (!name) return toast('Fill required fields');
     const dup = custByPhone(gv('cP')); if (dup && dup.id !== c.id) { closeSheet(); toast('Old customer found'); return go('customer', dup.id); }
-    Object.assign(c, { name, phone: gv('cP'), address: gv('cA') }); const s = put('customer', c);
+    const k = gv('cK'), tk = k && list('customer').find(x => String(x.cno) === k && x.id !== c.id); if (tk) return toast(T('This customer no is already given to') + ' ' + tk.name);
+    Object.assign(c, { name, phone: gv('cP'), address: gv('cA') }); if (k) c.cno = /^\d+$/.test(k) ? num(k) : k; const s = put('customer', c);
     custOrders(s.id).forEach(o => { if (o.name !== s.name || o.phone !== s.phone) { o.name = s.name; o.phone = s.phone; put('order', o); } });
     closeSheet(); toast('Saved'); go('customer', s.id);
   };
@@ -906,7 +985,7 @@ addEventListener('popstate', () => {
 function seedDemo() {
   SEEDING = true; let r = 11; const rnd = n => { r = (r * 9301 + 49297) % 233280; return Math.floor(r / 233280 * n); };
   db = blank(); Object.assign(db.setting, { name: 'Al-Madina Tailors & Boutique', phone: '0300-1234567', address: 'Kapra Market, Faisalabad', footer: 'Please bring this slip at delivery. Shukriya!', days: 7, workers: true });
-  const wk = [['w1', 'Ustad Rafiq', 450], ['w2', 'Karigar Saleem', 400], ['w3', 'Karigar Shabbir', 400], ['w4', 'Nazia (Ladies)', 500]];
+  const wk = [['w1', 'Ustad Rafiq', 450], ['w2', 'Saleem Akhtar', 400], ['w3', 'Shabbir Ahmed', 400], ['w4', 'Nazia (Ladies)', 500]];
   wk.forEach(([id, name, rate]) => put('worker', { id, name, rate, ...(id === 'w1' ? { uid: 'demo_w1', username: 'rafiq' } : {}), phone: '03' + (10 + rnd(40)) + '-' + (1000000 + rnd(8999999)) }));
   const men = ['Ahmed Raza', 'Bilal Hussain', 'Usman Tariq', 'Hamza Ali', 'Saad Qureshi', 'Fahad Iqbal', 'Ali Haider', 'Zain Abbas', 'Kashif Mehmood', 'Imran Shah', 'Waqas Ahmed', 'Naveed Akhtar', 'Asif Javed', 'Shahid Mehmood', 'Tariq Aziz', 'Junaid Khan', 'Haris Butt', 'Adnan Sial', 'Rizwan Ali', 'Faisal Nawaz', 'Umar Farooq', 'Danish Ali', 'Arslan Malik', 'Shoaib Akram'];
   const women = ['Ayesha Bibi', 'Fatima Noor', 'Sana Khalid', 'Hina Tariq', 'Rabia Aslam', 'Maryam Ali', 'Nimra Shah', 'Iqra Javed', 'Saima Riaz', 'Kiran Iqbal'];
@@ -941,7 +1020,7 @@ function seedDemo() {
       if (status === 'delivered' && rnd(6)) { const b = o.total - adv; if (b > 0) put('payment', { id: 'pd' + o.no, orderId: o.id, custId: c.id, amount: b, method: 'Cash', date: o.deliveredAt, type: 'payment' }); }
     }
   }
-  wk.forEach(([id], i) => { const s = wkStats(id); if (s.earned) put('wpay', { id: 'wp' + i, workerId: id, amount: Math.round(s.earned * 0.7 / 500) * 500, date: addDays(t, -3), note: 'Weekly' }); });
+  wk.forEach(([id], i) => { const s = wkStats(id); if (s.earned) put('wpay', { id: 'wp' + i, workerId: id, amount: Math.round(s.earned * 0.7 / 500) * 500, date: addDays(t, -3), note: T('Weekly') }); });
   db.sync.dirty = {}; SEEDING = false; VER++; lsS(KEY, db);
 }
 

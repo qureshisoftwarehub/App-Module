@@ -1024,19 +1024,20 @@ async function saveLeave(id){if(!confirm(L('Member ki membership band ho jayegi.
   await save('member',{...m,active:false,left:val('f_date'),leftWhy:val('f_why'),refund:ref});
   if(ref)await save('expense',{title:L('Wapsi')+': '+m.name,amount:ref,date:val('f_date'),acct:val('f_acct'),member:id,refund:true});
   toast(L('Save ho gaya'));go(CUR);memberView(id)}
-function ledger(m){const rows=[];let mm=ym(m.joined||today());const end=[ym(),...list('payment').filter(p=>p.member===m.id).map(p=>p.month)].sort().pop();
-  while(mm<=end){const ps=list('payment').filter(p=>p.member===m.id&&p.month===mm);rows.push({month:mm,due:amtFor(m,mm),paid:ps.reduce((a,p)=>a+(+p.amount||0),0),fine:ps.reduce((a,p)=>a+(+p.fine||0),0),date:ps.map(p=>p.date).sort().pop()||''});mm=addM(mm,1)}return rows}
-function printStatement(id){const m=get(id),r=ledger(m),s=S(),sp=list('spay').filter(p=>p.member===id),fi=fineInfo(m);
+/* sirf mahana collection; entry fee khate mein apni alag line mein hoti hai (mahine mein bhi jure to do dafa ginti hai) */
+function ledger(m){const rows=[],mp=list('payment').filter(p=>p.member===m.id&&p.type!=='entry');let mm=ym(m.joined||today());const end=[ym(),...mp.map(p=>p.month)].sort().pop();
+  while(mm<=end){const ps=mp.filter(p=>p.month===mm);rows.push({month:mm,due:amtFor(m,mm),paid:ps.reduce((a,p)=>a+(+p.amount||0),0),fine:ps.reduce((a,p)=>a+(+p.fine||0),0),date:ps.map(p=>p.date).sort().pop()||''});mm=addM(mm,1)}return rows}
+function printStatement(id){const m=get(id),r=ledger(m),s=S(),sp=list('spay').filter(p=>p.member===id),fi=fineInfo(m),ep=list('payment').filter(p=>p.member===id&&p.type==='entry');
   printHTML(`<div class="pc" style="max-width:560px"><div class="ph">${esc(s.name)}<br><small>${L('Khata (statement)')} – ${esc(m.no?m.no+'. ':'')}${esc(m.name)}</small></div>
   <table><tr><td><b>${L('Mahina')}</b></td><td><b>${L('Wajib')}</b></td><td><b>${L('Ada')}</b></td><td><b>${L('Jurmana')}</b></td><td><b>${L('Tareekh')}</b></td></tr>
   ${r.map(x=>`<tr><td>${mLabel(x.month)}</td><td>${rs(x.month<=ym()?x.due:0)}</td><td>${x.paid?rs(x.paid):'-'}</td><td>${x.fine?rs(x.fine):''}</td><td>${x.date?fd(x.date):''}</td></tr>`).join('')}
-  ${list('payment').filter(p=>p.member===id&&p.type==='entry').map(p=>`<tr><td>${L('Entry fee')}</td><td>${rs(feeFor(m))}</td><td>${rs(p.amount)}</td><td></td><td>${fd(p.date)}</td></tr>`).join('')||(feeFor(m)?`<tr><td>${L('Entry fee')}</td><td>${rs(feeFor(m))}</td><td>-</td><td></td><td></td></tr>`:'')}
+  ${ep.map((p,i)=>`<tr><td>${L('Entry fee')}</td><td>${i?'':rs(feeFor(m))}</td><td>${rs(p.amount)}</td><td>${+p.fine?rs(p.fine):''}</td><td>${fd(p.date)}</td></tr>`).join('')||(feeFor(m)?`<tr><td>${L('Entry fee')}</td><td>${rs(feeFor(m))}</td><td>-</td><td></td><td></td></tr>`:'')}
   ${sp.map(p=>`<tr><td>${L('Khaas chanda')}</td><td></td><td>${rs(p.amount)}</td><td></td><td>${fd(p.date)}</td></tr>`).join('')}
-  <tr><td><b>${L('Kul')}</b></td><td><b>${rs(r.filter(x=>x.month<=ym()).reduce((a,x)=>a+x.due,0))}</b></td><td><b>${rs(r.reduce((a,x)=>a+x.paid,0))}</b></td><td><b>${rs(r.reduce((a,x)=>a+x.fine,0))}</b></td><td></td></tr></table>
+  <tr><td><b>${L('Kul')}</b></td><td><b>${rs(r.filter(x=>x.month<=ym()).reduce((a,x)=>a+x.due,0)+feeFor(m))}</b></td><td><b>${rs(r.reduce((a,x)=>a+x.paid,0)+entryPaid(m))}</b></td><td><b>${rs(r.reduce((a,x)=>a+x.fine,0)+ep.reduce((a,p)=>a+(+p.fine||0),0))}</b></td><td></td></tr></table>
   <div style="padding:10px 12px">${L('Baqaya')}: <b>${rs(totalDue(m))}</b>${fi.due?' · '+L('Jurmana baqi')+': <b>'+rs(fi.due)+'</b>':''}</div>
   <div class="sig">${offName('Khazanchi')?esc(offName('Khazanchi'))+' ('+L('Khazanchi')+')<br>':''}${L('Dastakhat')}: ____________</div></div>`)}
 function waStatement(id){const m=get(id),r=ledger(m),ar=memberArrears(m);if(!m.phone)return alert(L('Is member ka phone number nahi hai'));
-  wa(m.phone,`${S().name}\n${L('Khata (statement)')}: ${m.name}\n\n`+r.slice(-12).map(x=>`${mLabel(x.month)}: ${x.paid>=x.due?'✅ '+rs(x.paid):x.month>ym()?'-':'❌ '+rs(x.paid)+' / '+rs(x.due)}`).join('\n')+`\n\n${L('Ab tak diya gaya chanda')}: ${rs(r.reduce((a,x)=>a+x.paid,0))}${entryLeft(m)?'\n'+L('Entry fee baqi')+': '+rs(entryLeft(m)):''}\n${L('Baqaya')}: ${rs(totalDue(m))}${paidUpTo(m)?'\n✅ '+mLabel(paidUpTo(m))+' '+L('tak ada'):''}`)}
+  wa(m.phone,`${S().name}\n${L('Khata (statement)')}: ${m.name}\n\n`+r.slice(-12).map(x=>`${mLabel(x.month)}: ${x.paid>=x.due?'✅ '+rs(x.paid):x.month>ym()?'-':'❌ '+rs(x.paid)+' / '+rs(x.due)}`).join('\n')+`${entryPaid(m)?'\n'+L('Entry fee')+': ✅ '+rs(entryPaid(m)):''}\n\n${L('Ab tak diya gaya chanda')}: ${rs(r.reduce((a,x)=>a+x.paid,0)+entryPaid(m))}${entryLeft(m)?'\n'+L('Entry fee baqi')+': '+rs(entryLeft(m)):''}\n${L('Baqaya')}: ${rs(totalDue(m))}${paidUpTo(m)?'\n✅ '+mLabel(paidUpTo(m))+' '+L('tak ada'):''}`)}
 function printCard(id){const m=get(id),s=S();
   printHTML(`<div class="pc"><div class="ph">${esc(s.name)}<br><small>${L('Member card')}</small></div>
   <table><tr><td>${L('Member No.')}</td><td><b>${esc(m.no||'-')}</b></td></tr><tr><td>${L('Naam *').replace(' *','')}</td><td><b>${esc(m.name)}</b></td></tr>

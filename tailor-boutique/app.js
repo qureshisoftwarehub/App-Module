@@ -76,7 +76,7 @@ const UR = {
   'Design photos': 'Design ki photos', 'Add photo': 'Photo lagayein', 'Saving photo...': 'Photo save ho rahi hai...', 'Internet is needed for photos': 'Photo ke liye internet zaroori hai', 'Photo not saved': 'Photo save nahi hui',
   'Status history': 'Haalat ki history', "Remind tomorrow's customers": 'Kal wale customers ko yaad-dihani', 'Tap Send for each customer. WhatsApp opens with the message ready.': 'Har customer ke aage Send dabayein. WhatsApp mein message tayyar khulega.',
   'Send': 'Bhejein', 'Sent': 'Bhej diya', 'Rush day!': 'Rush ka din!', 'suits already due on this date': 'suit pehle se is tareekh par hain', 'limit': 'hadd', 'Choose another date?': 'Koi aur tareekh rakhein?',
-  'suits on this date': 'suit is tareekh par', 'Suits per day (Eid rush limit)': 'Ek din mein kitne suit (Eid rush ki hadd)', 'Show cancelled': 'Cancel wale dikhayein', 'Phone is needed': 'Phone zaroori hai', 'Overpaid': 'Zyada diye',
+  'suits on this date': 'suit is tareekh par', 'Suits per day (Eid rush limit)': 'Ek din mein kitne suit (Eid rush ki hadd)', 'Customer no': 'Customer number', 'Old customer: number, name or phone': 'Purana customer: number, naam ya phone', 'Customer details changed': 'Customer ki detail badli hai', 'Update customer': 'Customer update karein', 'Keep old details': 'Purani rehne dein', 'The order is saved with the new details either way.': 'Order dono soorat mein nayi detail ke saath save hoga.', 'Show cancelled': 'Cancel wale dikhayein', 'Phone is needed': 'Phone zaroori hai', 'Overpaid': 'Zyada diye',
   'Bluetooth print': 'Bluetooth print', 'WhatsApp picture': 'WhatsApp tasveer', 'WhatsApp text': 'WhatsApp text', 'Printing...': 'Print ho raha hai...', 'Printed': 'Print ho gaya',
   'Print failed': 'Print nahi hua', 'Printer not selected': 'Printer nahi chuna', 'This is not a printer': 'Ye printer nahi hai', 'Picture saved. Attach it in WhatsApp': 'Tasveer save ho gayi. WhatsApp mein laga dein',
   'No Bluetooth print here. Use the Print button': 'Yahan Bluetooth print nahi chalta. Print button dabayein'
@@ -98,7 +98,7 @@ function blank() {
 function loadDb() { const s = lsJ(KEY, null); db = blank(); if (s) { Object.assign(db, s); KINDS.forEach(k => db[k] = db[k] || {}); db.sync = Object.assign({ dirty: {}, pullAt: null, first: false }, db.sync || {}); db.setting = Object.assign(blank().setting, db.setting || {}); } VER++; }
 function save() { VER++; if (SEEDING) return; if (!lsS(KEY, db)) toast('Phone memory full! Data not saved'); Cloud.later(); }
 function list(kind) { return Object.values(db[kind]); }
-function put(kind, o) { if (!o.id) o.id = uid(); o.at = Date.now(); if (!o.by) o.by = HUB.user; db[kind][o.id] = o; db.sync.dirty[kind + '|' + o.id] = Date.now(); save(); return o; }
+function put(kind, o) { if (!o.id) o.id = uid(); if (kind === 'customer' && !o.cno) o.cno = nextCno(); o.at = Date.now(); if (!o.by) o.by = HUB.user; db[kind][o.id] = o; db.sync.dirty[kind + '|' + o.id] = Date.now(); save(); return o; }
 function del(kind, id) { const o = db[kind][id]; if (!o) return; delete db[kind][id]; db.sync.dirty[kind + '|' + id] = -Date.now(); (db.sync.gone = db.sync.gone || {})[kind + '|' + id] = o; save(); }
 function putSetting() { db.sync.dirty['setting|main'] = Date.now(); save(); }
 const isOwner = () => HUB.role === 'owner';
@@ -183,6 +183,16 @@ const custBal = id => custOrders(id).reduce((a, o) => a + balOf(o), 0);
 function nextNo() { let m = 100; orders().forEach(o => { if (num(o.no) > m) m = num(o.no); }); return m + 1; }
 const normPh = p => String(p || '').replace(/\D/g, '').replace(/^92/, '0');
 const waNum = p => { let n = String(p || '').replace(/\D/g, ''); if (n.startsWith('0')) n = '92' + n.slice(1); return n; };
+/* Customer ka number (Irum 23 Dec): 1001 se shuru, har naye customer ko agla. Purane customers ko khud mil jata hai. */
+const sameMeas = (a, b) => { const n = o => JSON.stringify(Object.keys(o || {}).sort().map(k => [k, String(o[k]).trim()])); return n(a) === n(b); };
+function nextCno() { let m = 1000; list('customer').forEach(c => { if (num(c.cno) > m) m = num(c.cno); }); return m + 1; }
+function fixCno() { list('customer').filter(c => !c.cno).sort((a, b) => num(a.at) - num(b.at)).forEach(c => put('customer', c)); }
+function findCust(q) {
+  q = String(q || '').trim().toLowerCase(); if (!q) return [];
+  const n = q.replace(/^#/, ''), ph = normPh(q);
+  return list('customer').filter(c => String(c.cno) === n || String(c.name || '').toLowerCase().includes(q) || (ph.length >= 4 && normPh(c.phone).includes(ph)))
+    .sort((a, b) => (String(a.cno) === n ? -1 : 0) - (String(b.cno) === n ? -1 : 0) || String(a.name).localeCompare(b.name)).slice(0, 6);
+}
 function custByPhone(ph) { const n = normPh(ph); if (n.length < 7) return null; return list('customer').find(c => normPh(c.phone) === n) || null; }
 function wkStats(id) {
   const os = orders().filter(o => live(o) && o.workerId === id);
@@ -333,6 +343,7 @@ function go(p, arg) {
 }
 function render() {
   if (!KEY) return;
+  if (!SEEDING && list('customer').some(c => !c.cno)) fixCno();
   const nb = { home: 'home', orders: 'orders', order: 'orders', newOrder: 'newOrder', delivery: 'delivery', customers: 'customers', customer: 'customers' }[PAGE];
   document.querySelectorAll('.bnav button').forEach(b => b.classList.toggle('act', b.dataset.p === nb));
   $('pgTitle').textContent = T(PAGE === 'newOrder' && ARG && db.order[ARG] ? 'Edit' : (TITLES[PAGE] || 'Dashboard'));
@@ -416,6 +427,7 @@ const PAGES = {
     const itemOpts = Object.keys(ITEMS).map(k => [k, ITEMS[k][1] + ' ' + T(ITEMS[k][0])]);
     const wk = list('worker').filter(w => !w.off).sort((a, b) => String(a.name).localeCompare(b.name));
     return `<div class="card"><h2>👤 ${T('Customer')}</h2>
+      ${d.custId && db.customer[d.custId] ? `<div class="hint" style="margin:0 0 8px">👤 ${T('Customer no')} <b>#${esc(db.customer[d.custId].cno)}</b></div>` : fld('fCno', 'Customer no', '', 'text', T('Old customer: number, name or phone'))}
       <div class="two">${fld('fPhone', 'Customer phone', d.phone, 'tel', '03xx-xxxxxxx')}${fld('fName', 'Customer name', d.name)}</div><div id="custHit"></div></div>
     <div class="card"><h2>🧵 ${T('Item')}</h2>${d.items.map((i, n) => `<div class="bline" data-it="${i.id}">
         <div class="hd"><b>${n + 1}.</b>${d.items.length > 1 ? `<button class="btn sm red" data-rm="${i.id}">✕</button>` : ''}</div>
@@ -447,7 +459,7 @@ const PAGES = {
   customer(id) {
     const c = db.customer[id]; if (!c) return `<div class="empty">${T('Nothing here')}</div>`;
     const os = custOrders(id), bal = custBal(id);
-    return `<div class="card"><h2><span>👤 ${esc(c.name)}</span><button class="btn sm ghost" id="cEdit">✏️ ${T('Edit')}</button></h2>
+    return `<div class="card"><h2><span>👤 ${esc(c.name)} <span class="pill">#${esc(c.cno || '')}</span></span><button class="btn sm ghost" id="cEdit">✏️ ${T('Edit')}</button></h2>
       <div class="row"><div class="l"><small>${T('Phone')}</small><b>${esc(c.phone || '-')}</b>${c.address ? `<small>${esc(c.address)}</small>` : ''}</div><div class="r"><small>${T('Customer total due')}</small><b class="${bal > 0 ? 'rd' : 'g'}">${money(bal)}</b></div></div>
       <div class="btns"><button class="btn" id="cNew">＋ ${T('New Order')}</button>${c.phone ? `<button class="btn wa" id="cWa">WhatsApp</button>` : ''}</div></div>
     <div class="card"><h2><span>📏 ${T('Measurements')}</span><button class="btn sm ghost" id="cMeas">✏️ ${T('Edit')}</button></h2>${measView(c.meas)}</div>
@@ -507,16 +519,16 @@ const PAGES = {
 function orderList(f) {
   const q = QRY.trim().toLowerCase();
   let a = orders().filter(f);
-  if (q) a = a.filter(o => String(o.no) === q.replace('#', '') || String(o.name || '').toLowerCase().includes(q) || normPh(o.phone).includes(normPh(q) || '@@'));
+  if (q) a = a.filter(o => String(o.no) === q.replace('#', '') || String(custNo(o)) === q.replace('#', '') || String(o.name || '').toLowerCase().includes(q) || normPh(o.phone).includes(normPh(q) || '@@'));
   a.sort((x, y) => (OTAB === 'delivered' || OTAB === 'all') ? num(y.no) - num(x.no) : String(x.due).localeCompare(y.due) || num(x.no) - num(y.no));
   return a.length ? a.slice(0, 200).map(orderRow).join('') : `<div class="empty">${T('Nothing here')}</div>`;
 }
 function custList() {
   const q = QRY.trim().toLowerCase();
   let a = list('customer');
-  if (q) a = a.filter(c => String(c.name || '').toLowerCase().includes(q) || normPh(c.phone).includes(normPh(q) || '@@'));
+  if (q) a = a.filter(c => String(c.cno) === q.replace(/^#/, '') || String(c.name || '').toLowerCase().includes(q) || normPh(c.phone).includes(normPh(q) || '@@'));
   a.sort((x, y) => String(x.name).localeCompare(y.name));
-  return a.length ? a.slice(0, 300).map(c => { const b = custBal(c.id), n = custOrders(c.id).length; return `<div class="row click" data-cust="${c.id}"><div class="l"><b>${esc(c.name)}</b><small>${esc(c.phone || '')} · ${n} ${T('Orders')}</small></div><div class="r">${b > 0 ? `<b class="rd">${money(b)}</b>` : ''}</div></div>`; }).join('') : `<div class="empty">${T('Nothing here')}</div>`;
+  return a.length ? a.slice(0, 300).map(c => { const b = custBal(c.id), n = custOrders(c.id).length; return `<div class="row click" data-cust="${c.id}"><div class="l"><b>${esc(c.name)} <span class="pill">#${esc(c.cno || '')}</span></b><small>${esc(c.phone || '')} · ${n} ${T('Orders')}</small></div><div class="r">${b > 0 ? `<b class="rd">${money(b)}</b>` : ''}</div></div>`; }).join('') : `<div class="empty">${T('Nothing here')}</div>`;
 }
 
 /* ---------- Wiring ---------- */
@@ -585,14 +597,15 @@ const WIRE = {
     $('addIt').onclick = () => { read(); d.items.push({ id: uid(), type: 'suit', qty: 1, rate: ITEMS.suit[3], cloth: 'own', clothPrice: 0, notes: '' }); rerender(); };
     if ($('fWk')) $('fWk').onchange = () => { totals(); const w = db.worker[d.workerId]; if (w && !num(gv('fWage'))) { const r = num((w.rates || {})[d.items[0] && d.items[0].type]) || num(w.rate); if (r) $('fWage').value = d.items.reduce((a, i) => a + num(i.qty) * (num((w.rates || {})[i.type]) || num(w.rate)), 0); } };
     wireSeg(m, totals);
-    const hit = () => {
-      const c = custByPhone(gv('fPhone')); const el = $('custHit');
-      if (c && c.id !== d.custId) {
-        el.innerHTML = `<div class="opt on" id="useC"><span>👤 <b>${esc(c.name)}</b> · ${T('Old customer found')}</span><b>${T('Use saved measurement')} ›</b></div>`;
-        $('useC').onclick = () => { read(); d.custId = c.id; d.name = c.name; d.phone = c.phone; d.meas = JSON.parse(JSON.stringify(c.meas || {})); rerender(); };
-      } else el.innerHTML = '';
+    const useC = c => { read(); d.custId = c.id; d.name = c.name; d.phone = c.phone; d.meas = JSON.parse(JSON.stringify(c.meas || {})); rerender(); };
+    const hit = e => {
+      const el = $('custHit'), src = e && e.target ? e.target.id : 'fPhone', q = gv(src);
+      let a = src === 'fName' && q.length < 2 ? [] : findCust(q); const exact = custByPhone(gv('fPhone')); if (exact && !a.includes(exact)) a.unshift(exact);
+      a = a.filter(c => c.id !== d.custId);
+      el.innerHTML = a.length ? `<div class="sres">${a.map(c => `<div class="row click" data-usec="${c.id}"><div class="l"><b>👤 ${esc(c.name)} <span class="pill">#${esc(c.cno)}</span></b><small>${esc(c.phone || '')} · ${custOrders(c.id).length} ${T('Orders')}</small></div><div class="r"><b>${T('Use saved measurement')} ›</b></div></div>`).join('')}</div>` : '';
+      el.querySelectorAll('[data-usec]').forEach(r => r.onclick = () => useC(db.customer[r.dataset.usec]));
     };
-    $('fPhone').addEventListener('input', hit); hit(); totals();
+    ['fCno', 'fPhone', 'fName'].forEach(id => $(id) && $(id).addEventListener('input', hit)); hit(); totals();
     const capNote = () => {
       const due = gv('fDue'), el = $('capNote'); if (!el || !due) return; const have = duePcs(due, d.id), add = d.items.reduce((a, i) => a + num(i.qty), 0), c = cap();
       if (!c) { el.innerHTML = have ? `<div class="hint">📅 ${have} ${T('suits already due on this date')}</div>` : ''; return; }
@@ -604,10 +617,24 @@ const WIRE = {
       const { tot } = totals();
       if (!d.name && !d.phone) return toast('Fill required fields');
       if (!d.items.length) return toast('Add at least one item');
-      // customer: phone se dhoondo ya banao, naap us mein save
+      // customer: phone se dhoondo ya banao. Purane customer ki detail badli ho to poochho: update karein ya purani rehne dein (Irum 23 Dec)
       let c = (d.custId && db.customer[d.custId]) || custByPhone(d.phone);
+      if (c && db.customer[c.id] && !d._custAsked) {
+        const ch = [];
+        if (d.name && d.name !== c.name) ch.push(`${T('Name')}: <s>${esc(c.name)}</s> → <b>${esc(d.name)}</b>`);
+        if (d.phone && normPh(d.phone) !== normPh(c.phone)) ch.push(`${T('Phone')}: <s>${esc(c.phone || '-')}</s> → <b>${esc(d.phone)}</b>`);
+        Object.keys(d.meas).forEach(g => { if (MEAS[g] && sameMeas(d.meas[g], (c.meas || {})[g]) === false) ch.push(`${T('Measurements')}: <b>${esc(T(MEAS[g][0]))}</b>`); });
+        if (ch.length) {
+          openSheet('Customer details changed', `<div class="hint" style="margin:0 0 8px">👤 ${esc(c.name)} #${esc(c.cno || '')}</div>${ch.map(x => `<div class="row"><div class="l">${x}</div></div>`).join('')}
+            <div class="btns"><button class="btn" id="chUp">✔ ${T('Update customer')}</button><button class="btn ghost" id="chKeep">${T('Keep old details')}</button></div><div class="hint">${T('The order is saved with the new details either way.')}</div>`);
+          $('chUp').onclick = () => { closeSheet(); d._custAsked = 'up'; $('saveOrd').click(); };
+          $('chKeep').onclick = () => { closeSheet(); d._custAsked = 'keep'; $('saveOrd').click(); };
+          return;
+        }
+      }
       if (!c && (d.name || d.phone)) c = { name: d.name || d.phone, phone: d.phone, address: '', meas: {} };
-      if (c) { if (d.name) c.name = d.name; if (d.phone) c.phone = d.phone; c.meas = Object.assign({}, c.meas || {}, JSON.parse(JSON.stringify(d.meas))); c = put('customer', c); d.custId = c.id; }
+      if (c && d._custAsked === 'keep') d.custId = c.id;
+      else if (c) { if (d.name) c.name = d.name; if (d.phone) c.phone = d.phone; c.meas = Object.assign({}, c.meas || {}, JSON.parse(JSON.stringify(d.meas))); c = put('customer', c); d.custId = c.id; }
       const o = d._edit ? db.order[d.id] : { no: nextNo(), status: 'booked', created: Date.now() };
       Object.assign(o, { custId: d.custId || '', name: d.name, phone: d.phone, date: d.date, due: d.due, items: d.items, disc: d.disc, total: tot, meas: Object.fromEntries(Object.entries(JSON.parse(JSON.stringify(d.meas))).filter(([g]) => d.items.some(i => (ITEMS[i.type] || ITEMS.other)[2].includes(g)))), workerId: d.workerId || '', wage: num(d.wage) });
       if (!o.tk) o.tk = newTk();
@@ -701,7 +728,7 @@ function slipHtml(o) {
   const meas = Object.keys(o.meas || {}).filter(g => MEAS[g]).map(g => { const v = o.meas[g]; return `<b>${esc(MEAS[g][0])}</b><br>` + MEAS[g][1].filter(k => v[k]).map(k => `${esc(k)}: ${esc(v[k])}`).join(' · ') + (v._note ? `<br>${esc(v._note)}` : ''); }).join('<br>');
   return `<div class="rc ${W()}"><div class="c"><h3>${esc(st.name || 'Tailor & Boutique')}</h3>${st.address ? esc(st.address) + '<br>' : ''}${st.phone ? '📞 ' + esc(st.phone) : ''}</div><hr>
   <div class="c big">ORDER # ${esc(o.no)}</div>${o.status === 'cancelled' ? '<div class="void">CANCELLED</div>' : ''}
-  <table><tr><td>${esc(o.name || '')}</td><td class="n">${esc(o.phone || '')}</td></tr><tr><td>Order: ${niceDay(o.date)}</td><td class="n"></td></tr></table>
+  <table><tr><td>${esc(o.name || '')}${custNo(o) ? ' (#' + custNo(o) + ')' : ''}</td><td class="n">${esc(o.phone || '')}</td></tr><tr><td>Order: ${niceDay(o.date)}</td><td class="n"></td></tr></table>
   <div class="c big">Delivery: ${weekDay(o.due)} ${niceDay(o.due)}</div><hr>
   <table>${(o.items || []).map(i => `<tr><td>${num(i.qty)} × ${esc(ITEMS[i.type] ? ITEMS[i.type][0] : i.type)}${i.cloth === 'shop' ? '<br>&nbsp;+ Cloth ' + money(i.clothPrice) : ''}${i.notes ? '<br>&nbsp;<small>' + esc(i.notes) + '</small>' : ''}</td><td class="n">${money(num(i.qty) * num(i.rate) + (i.cloth === 'shop' ? num(i.clothPrice) : 0))}</td></tr>`).join('')}</table><hr>
   <table>${num(o.disc) ? `<tr><td>Discount</td><td class="n">-${money(o.disc)}</td></tr>` : ''}<tr class="big"><td>TOTAL</td><td class="n">${money(o.total)}</td></tr>
@@ -714,6 +741,7 @@ function slipText(o) {
   return `*${st.name || 'Tailor & Boutique'}*\nOrder #${o.no} · ${niceDay(o.date)}\n${o.name || ''}\n\n` + (o.items || []).map(i => `${num(i.qty)} × ${ITEMS[i.type] ? ITEMS[i.type][0] : i.type}`).join('\n') +
     `\n\n*Delivery: ${weekDay(o.due)} ${niceDay(o.due)}*\nTotal: ${money(o.total)}\nPaid: ${money(paidOf(o.id))}\n*Balance: ${money(balOf(o))}*\n\nTrack your order: ${trackUrl(o)}\n\n${st.footer || ''}`;
 }
+const custNo = o => (o.custId && db.customer[o.custId] && db.customer[o.custId].cno) || '';
 const remindText = o => `Assalam o Alaikum ${o.name || ''},\nYaad-dihani: aap ka order #${o.no} (${itemTxt(o)}) kal ${weekDay(o.due)} ${niceDay(o.due)} ko milega.${balOf(o) > 0 ? '\nBaqaya: ' + money(balOf(o)) : ''}\nHaalat dekhein: ${trackUrl(o)}\n\n${S().name || ''}${S().phone ? ' · ' + S().phone : ''}`;
 const readyText = o => `Assalam o Alaikum ${o.name || ''},\nAap ka order #${o.no} (${itemTxt(o)}) tayyar hai. Meherbani kar ke le jayein.\n${balOf(o) > 0 ? 'Baqaya: ' + money(balOf(o)) + '\n' : ''}\n${S().name || ''}${S().phone ? ' · ' + S().phone : ''}\n\nTrack: ${trackUrl(o)}`;
 /* Customer ka Order track link (23 Dec, Irum): har order ka khufia code (tk). Demo mein data link ke andar (Supabase nahi). */
@@ -757,7 +785,7 @@ $('billWa').onclick = () => SLIP && window.open('https://wa.me/' + (SLIP.phone ?
 function slipRows(o) {
   const st = S(), R = [], L = (l, r = '', k = '') => R.push({ l: String(l), r: String(r), k });
   L('ORDER # ' + o.no, '', 'ch'); if (o.status === 'cancelled') L('CANCELLED', '', 'ch');
-  L(o.name || T('Walk-in'), o.phone || '', 'b'); L('Order: ' + niceDay(o.date));
+  L((o.name || T('Walk-in')) + (custNo(o) ? ' (#' + custNo(o) + ')' : ''), o.phone || '', 'b'); L('Order: ' + niceDay(o.date));
   L('Delivery: ' + weekDay(o.due) + ' ' + niceDay(o.due), '', 'ch'); L('-');
   (o.items || []).forEach(i => {
     L(num(i.qty) + ' × ' + (ITEMS[i.type] ? ITEMS[i.type][0] : i.type), money(num(i.qty) * num(i.rate)), 'b');

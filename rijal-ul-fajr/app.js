@@ -548,6 +548,16 @@ function seedDemo() {
   lsS(KEY, db);
 }
 
+/* "Delete all demo data" (../demo-clear.js): namoone ke bache (c0, c1...) aur un ki haazri hate, apne bache rahein */
+function demoButton(name) {
+  DemoSaaf.mount({ code: CODE, id: KEY, key: KEY, lang: () => LANG, clear: async () => {
+    const own = Object.keys(db.child).filter(id => !/^c\d{1,2}$/.test(id)), b = blank(), st = Object.assign({}, db.setting);
+    own.forEach(id => { b.child[id] = db.child[id]; if (db.att[id]) b.att[id] = db.att[id]; });
+    if (st.name === 'Madrasa Rijal ul Fajr') st.name = name || ''; if (st.phone === '0300-1234567') st.phone = '';
+    b.setting = st; db = b; if (!lsS(KEY, db)) throw new Error('storage');
+  } });
+}
+
 /* ---------- Platform login ---------- */
 function hubMsg(title, text, retry) { $('pbT').textContent = title; $('pbM').textContent = text; $('pbRetry').style.display = retry ? '' : 'none'; $('payBlock').classList.add('show'); }
 $('pbRetry').onclick = () => location.reload(); $('pbHome').onclick = () => location.replace('../');
@@ -578,7 +588,7 @@ async function hubBoot() {
   HUB = { bid: ctx.business.id, uid: uidv, role: ctx.role || 'owner', user: ctx.full_name || ctx.username || '' };
   DEMO = !!ctx.business.demo;
   KEY = LS + 'data_' + (DEMO ? 'demo_' : '') + HUB.bid + '_' + uidv; // har login ka apna: ek phone par do ustad hon to naam na mile
-  if (DEMO) { await import('../module-admin.js').then(m => m.demoNewDay(CODE, ctx, [LS + 'data_demo_*'])).catch(() => false); seedDemo(); document.body.insertAdjacentHTML('afterbegin', '<div class="demoBar">' + T('DEMO: sample data, saved only on this phone') + '</div>'); }
+  if (DEMO) { await import('../module-admin.js').then(m => m.demoNewDay(CODE, ctx, [LS + 'data_demo_*'])).catch(() => false); if (DemoSaaf.cleared(CODE, KEY)) loadDb(); else seedDemo(); document.body.insertAdjacentHTML('afterbegin', '<div class="demoBar">' + T('DEMO: sample data, saved only on this phone') + '</div>'); demoButton(ctx.business.name); }
   else { loadDb(); if (!db.setting.name && ctx.business.name) db.setting.name = ctx.business.name; }
   $('dUser').textContent = HUB.user + (ctx.business.name ? ' · ' + ctx.business.name : '');
   go(HOME()); $('hubWait').classList.remove('show'); armBack();

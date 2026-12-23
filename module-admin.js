@@ -72,7 +72,7 @@ export function demoNewDay(code, ctx, keys = []) {
     if (localStorage.getItem(stamp) === day) return false;
     localStorage.setItem(stamp, day);
     if (localStorage.getItem(stamp) !== day) return false;
-    for (const k of keys) {
+    for (const k of [...keys, 'qsh_demo_saaf_' + code + '_*']) {
       if (!k.endsWith('*')) { localStorage.removeItem(k); continue; }
       const p = k.slice(0, -1);
       Object.keys(localStorage).filter(x => x.startsWith(p)).forEach(x => localStorage.removeItem(x));

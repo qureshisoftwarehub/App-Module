@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mobile Shop &amp; Installment · Qureshi Software Hub</title><script src="../client-app.js"></script>
+<title>Mobile Shop &amp; Installment · Qureshi Software Hub</title><script src="../client-app.js"></script><script src="../demo-clear.js"></script>
 <meta name="theme-color" content="#f4f5fb">
 <style>
 *{box-sizing:border-box}
@@ -748,8 +748,20 @@ function remindAhead(pid){const p=db.plans.find(x=>x.id===pid),c=cust(p.customer
  window.open('https://wa.me/'+waNum(c.phone)+'?text='+encodeURIComponent(t),'_blank')}
 // ---------- Demo data ----------
 function wipeAll(){if(!confirm('Saara data (customers, stock, qistain, sales) mit jaye ga. Pakka?'))return;db.accessories=[];db.mobiles=[];db.customers=[];db.plans=[];db.sales=[];db.models={};db.dealers=[];db.dealerTx=[];photoClear().catch(()=>{});save();toast('Data saaf ho gaya');render()}
+/* "Delete all demo data" (../demo-clear.js): namoona ek dafa alag bana kar us se milti cheezein pehchani jati hain, apni entries rahein */
+function demoTemplate(){const keepFn=[db,save,toast,render,window.confirm,tab];db={settings:{}};save=toast=render=()=>{};window.confirm=()=>true;demoTemplate.on=1;
+ try{loadDemo();return db}finally{demoTemplate.on=0;[db,save,toast,render,window.confirm,tab]=keepFn}}
+function demoClear(name){const d=demoTemplate(),J=JSON.stringify,sig={accessories:x=>J([x.name,x.cost]),mobiles:x=>J([x.model,x.imei]),customers:x=>J([x.phone,x.cnic]),plans:x=>J([x.item,x.total,x.months]),
+  dealers:x=>J([x.name,x.phone]),dealerTx:x=>J([x.type,x.amount,x.note]),sales:x=>J([x.total,x.cost,x.by,x.items.map(i=>i.name)])},seeded=[],own=[],gone=new Set();
+ for(const k in sig){const left=(d[k]||[]).map(sig[k]);(db[k]||[]).forEach(x=>{const i=left.indexOf(sig[k](x));if(i>=0){left.splice(i,1);seeded.push({id:x.id,r:x});gone.add(x)}else own.push({id:x.id,r:x})})}
+ Object.keys(d.models).forEach(k=>{if(db.models[k])seeded.push({id:k,r:{}})});
+ const keep=DemoSaaf.used(seeded,own);
+ for(const k in sig)db[k]=(db[k]||[]).filter(x=>!gone.has(x)||keep.has(x.id));
+ Object.keys(d.models).forEach(k=>{if(!keep.has(k))delete db.models[k]});
+ const s=db.settings;if(s.shop==='Demo Mobile Shop')s.shop=name||'';if(s.phone==='0315-1088246')s.phone='';if(s.address==='Lahore')s.address='';save()}
+function demoButton(){DemoSaaf.mount({code:'ms',id:HUB.ctx.business.id,key:KEY,lang:()=>lang==='ur'?'ur':lang==='en'?'en':'ro',clear:async()=>demoClear(HUB.ctx.business.name)})}
 function loadDemo(){
- if(!confirm('Abhi ka data mit kar demo data aa jaye ga. Theek?'))return;photoClear().catch(()=>{});
+ if(!confirm('Abhi ka data mit kar demo data aa jaye ga. Theek?'))return;if(!demoTemplate.on)photoClear().catch(()=>{});
  const T=today(),D=k=>{const d=pd(T);d.setDate(d.getDate()+k);return ymd(d)};
  db.accessories=[['Type-C fast charger',25,450,800],['iPhone charger 20W',8,1200,2000],['Handsfree (wired)',40,150,350],['Bluetooth earbuds',12,1800,3200],['Back cover (mix)',60,120,350],['Tempered glass',80,60,250],['Power bank 10000mAh',6,2500,4000],['Data cable (Type-C)',3,120,300]].map(([name,qty,cost,price])=>({id:uid(),name,qty,cost,price}));
  const im=n=>'3567'+String(80000000000+n*7919).slice(0,11);
@@ -1860,7 +1872,9 @@ async function hubBoot(){
   if(HUB.demo){
     if(await import('../module-admin.js').then(m=>m.demoNewDay('ms',ctx,[KEY])).catch(()=>false))db=null;
     if(!db||!db.settings){db={settings:{shop:'Demo Mobile Shop',phone:'0315-1088246',address:'Lahore',defaultPercent:20,defaultFine:0},staff:[],dealers:[],dealerTx:[],accessories:[],mobiles:[],models:{},customers:[],plans:[],sales:[]};
-      const c=window.confirm;window.confirm=()=>true;try{loadDemo()}finally{window.confirm=c}}
+      if(DemoSaaf.cleared('ms',bid)){db.settings.shop=ctx.business.name||'';db.settings.phone=db.settings.address='';save()}
+      else{const c=window.confirm;window.confirm=()=>true;try{loadDemo()}finally{window.confirm=c}}}
+    demoButton();
     return;
   }
   CL.ready=true;

@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#1e293b">
 <title>Silver Jewellers</title>
 <link rel="icon" href="../icon.svg">
-<link rel="manifest" href="../manifest.json"><script src="../client-app.js"></script>
+<link rel="manifest" href="../manifest.json"><script src="../client-app.js"></script><script src="../demo-clear.js"></script>
 <script src="../supabase.min.js"></script>
 <style>
 *{box-sizing:border-box}
@@ -427,26 +427,30 @@ async function hubBoot(){
   if(!m||m.status==='none')return showMsg('Module not available','Contact Qureshi Software Hub to get this module.');
   if(m.status!=='active')return showMsg('Module is off','Please contact Qureshi Software Hub.');
   HUB.bid=ctx.business.id;HUB.uid=uid;HUB.role=ctx.role||'owner';HUB.bname=ctx.business.name||'';
-  if(ctx.business.demo){sjDemo();await import('../module-admin.js').then(m=>m.demoNewDay('ss',ctx,[])).catch(()=>false)}
+  if(ctx.business.demo){await import('../module-admin.js').then(m=>m.demoNewDay('ss',ctx,[])).catch(()=>false);sjDemo()}
   $('panel').classList.remove('hide');
   if(!isOwner())document.querySelectorAll('.ownerOnly').forEach(e=>e.classList.add('hide'));
   applyLang();
   await load();
   $('wait').classList.remove('show');armBack();
+  /* "Delete all demo data" (../demo-clear.js): namoona online hai, is liye sirf is phone par chhupta hai */
+  if(ctx.business.demo&&(DemoSaaf.cleared('ss',HUB.bid)||PRODS.concat(ORDS).some(x=>!String(x.id).startsWith('demo-'))))DemoSaaf.mount(Object.assign({code:'ss',id:HUB.bid,lang:()=>LANG==='ru'?'ro':LANG},sjDemo.own));
   setInterval(()=>{if(!document.hidden)load()},60000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
 }
 /* Demo account (demo / 12345): dukaan ka namoona data online (store link chalta hai),
    lekin panel mein jo badlo wo sirf is phone par (online kuch nahi badalta). Page dobara kholo to wapas namoona. */
 function sjDemo(){
-  const real=sb.from.bind(sb),T='silver_jewellers_records',ch={},add=[];
+  const real=sb.from.bind(sb),T='silver_jewellers_records',SK='qsh_silver_jewellers_demo_own_'+HUB.bid,F=DemoSaaf.flag('ss',HUB.bid),hide=!!F&&F.s==='saaf',old=F&&lsJ(SK,null)||{},ch=old.ch||{},add=old.add||[];Object.assign(DEMO_IMG,old.img||{});
+  const pack=()=>({ch,add,img:DEMO_IMG}),keepD=()=>{if(!DemoSaaf.cleared('ss',HUB.bid))return;try{localStorage.setItem(SK,JSON.stringify(pack()))}catch(e){lsS(SK,{ch,add})}};
+  sjDemo.own={read:async()=>JSON.stringify(pack()),write:async v=>localStorage.setItem(SK,v),clear:async()=>{localStorage.setItem(SK,JSON.stringify(pack()))}};
   const merge=x=>Object.assign({},x,ch[x.id]||{});
   sb.from=t=>t!==T?real(t):{
     select(c){let q=real(t).select(c);const w={eq:(...a)=>(q=q.eq(...a),w),is:(...a)=>(q=q.is(...a),w),order:(...a)=>(q=q.order(...a),w),limit:(...a)=>(q=q.limit(...a),w),
-      then:(ok,bad)=>q.then(r=>{if(r.error||!r.data)return r;return{data:add.map(merge).concat(r.data.map(merge)).filter(x=>!x.del),error:null}}).then(ok,bad)};return w},
-    insert(o){const now=new Date().toISOString(),row={id:'demo-'+randTok(),kind:o.kind,data:o.data,created_at:now,updated_at:now};add.unshift(row);
+      then:(ok,bad)=>q.then(r=>{if(r.error||!r.data)return r;return{data:add.map(merge).concat(r.data.filter(x=>!hide||x.kind==='setting').map(merge)).filter(x=>!x.del),error:null}}).then(ok,bad)};return w},
+    insert(o){const now=new Date().toISOString(),row={id:'demo-'+randTok(),kind:o.kind,data:o.data,created_at:now,updated_at:now};add.unshift(row);keepD();
       const res=Promise.resolve({data:row,error:null});return{select:()=>({single:()=>res}),then:(ok,bad)=>res.then(ok,bad)}},
-    update(p){return{eq:(k,id)=>{const c=ch[id]=ch[id]||{};if('data' in p)c.data=p.data;if(p.deleted_at)c.del=true;return Promise.resolve({data:null,error:null})}}}
+    update(p){return{eq:(k,id)=>{const c=ch[id]=ch[id]||{};if('data' in p)c.data=p.data;if(p.deleted_at)c.del=true;keepD();return Promise.resolve({data:null,error:null})}}}
   };
   const st={from:()=>({upload:(path,blob)=>new Promise(ok=>{const f=new FileReader();f.onload=()=>{DEMO_IMG[path]=f.result;ok({data:{path},error:null})};f.onerror=()=>ok({data:null,error:{message:'photo'}});f.readAsDataURL(blob)}),remove:()=>Promise.resolve({error:null})})};
   try{Object.defineProperty(sb,'storage',{value:st,configurable:true})}catch(e){}

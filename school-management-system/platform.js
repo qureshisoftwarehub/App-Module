@@ -24,6 +24,18 @@ function freshMem() {
   d.students = []; d.teachers = []; d.fees = []; d.tatt = [];
   return d;
 }
+/* "Delete all demo data" (../demo-clear.js): namoone ke students/teachers naam + phone se pehchane jate hain */
+function demoButton() {
+  DemoSaaf.mount({ code: 'sc', id: HUB.bid, key: KEY, lang: () => LANG === 'ru' ? 'ro' : LANG, clear: async () => {
+    const sd = seed(), is = (list, x) => list.some((s) => s.name === x.name && s.phone === x.phone), rec = (l) => l.map((r) => ({ id: r.id, r }));
+    const dS = mem.students.filter((x) => is(sd.students, x)), dT = mem.teachers.filter((x) => is(sd.teachers, x));
+    const own = [].concat(mem.students.filter((x) => !dS.includes(x)), mem.teachers.filter((x) => !dT.includes(x)), mem.fees, mem.tatt);
+    const keep = DemoSaaf.used(rec(dS.concat(dT)), rec(own));
+    mem.students = mem.students.filter((x) => !dS.includes(x) || keep.has(x.id)); mem.teachers = mem.teachers.filter((x) => !dT.includes(x) || keep.has(x.id));
+    if (mem.settings.address === sd.settings.address) mem.settings.address = ''; if (mem.settings.phone === sd.settings.phone) mem.settings.phone = '';
+    save();
+  } });
+}
 function emptyMem() { return { settings: null, students: [], teachers: [], fees: [], tatt: [], rcpt: 1000 }; }
 
 // ---------- mem ko alag records mein todna ----------
@@ -196,6 +208,7 @@ async function start() {
 
   setRole();
   render();
+  if (HUB.demo) demoButton();
   if (HUB.sync) {
     diffNow();
     window.addEventListener('online', syncCycle);

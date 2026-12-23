@@ -23,7 +23,7 @@ Ek app (PWA), ek login. Account sirf admin banata hai. Client ko sirf wo module 
 - `hub_payments`: fee jama; jama karne par license ki date khud aage (trigger)
 
 ## Module codes aur table prefix
-jw Jewellers · ms Mobile Shop & Installment ("Mobile Shop Module") · kh My Account (Khata) · sc School Management System · ws Water Supply Application · pt Profit Tracker (Easy Paisa) · ss Silver Jewellers · dc Death Committee · qn Qaza Namaz Tracker · bk Bike-Workshop · tm Transport Management · rs Restaurant Management System · ph Pharmacy (Medical Store) · tb Tailor & Boutique · sk Sales & Stock · cl Clinic Management System · rf Rijal ul Fajr
+jw Jewellers · ms Mobile Shop & Installment ("Mobile Shop Module") · kh My Account (Khata) · sc School Management System · ws Water Supply Application · pt Profit Tracker (Easy Paisa) · ss Silver Jewellers · dc Death Committee · qn Qaza Namaz Tracker · bk Bike-Workshop · tm Transport Management · rs Restaurant Management System · ph Pharmacy (Medical Store) · tb Tailor & Boutique · sk Sales & Stock · cl Clinic Management System · rf Rijal ul Fajr · ww Welding Workshop
 
 ## Naya module jodne ka tareeqa (har module apni thread mein)
 1. Module ki tables `<code>_` prefix ke saath, har table mein `business_id uuid not null references hub_businesses(id)`.
@@ -174,6 +174,17 @@ jw Jewellers · ms Mobile Shop & Installment ("Mobile Shop Module") · kh My Acc
 - Auqaat: Settings mein Automatic (shehar/location, times.js, Hanafi Asr) ya khud likhe. App waqt dekhti hai; server sirf mumkin ghanton ki hadd (LIMIT = SQL 028), offline haazri 7 din tak bhej sakte hain.
 - Staff ke login app ke andar "Teachers & Staff" se (edge fn hub-admin). Tasveerein: private bucket `rijal-ul-fajr-photos/<business_id>/<child>-<x>.jpg` (360px), sirf malik lagata hai, phone par IndexedDB copy.
 - Phone: `qsh_rijal_ul_fajr_data_<business>_<user>`; `sync.q` = haazri ki line. Demo: 20 farzi bachay, haazri har waqt khuli. Test flag `window.RF_TEST`. 3 zabanein (WORDS).
+
+### ww: Welding Workshop (folder `welding-workshop/`, table `welding_workshop_records`)
+- Irum (23 Dec): gate, grill, shed, railing banane walon ke liye. Naam Irum ne manzoor kiya. hub code `ww`, sort 18, SQL 029. Rang gehra steel #1F2A37 + narangi #C2410C / #F97316.
+- Quotation aur order ek hi record (kind order, status quote > booked > working > ready > delivered, ya cancelled). Item ka hisaab (`qtyOf`): sqft (foot + inch), rft, kg, pc; miqdar 2 hindse tak round, phir rate se zarb, taake bill par hisaab mile.
+- Material: kind move = buy / use / adjust / direct (seedha kaam ke liye khareeda, stock mein nahi). Kaam par lagne ka rate = ausat khareed rate, entry mein likha rehta hai.
+- Karigar: haazri id `<tareekh>_<karigar>`, us din ki dihari entry mein (rate badle to purana hisaab na badle), overtime = dihari / 8 fi ghanta. Theka alag kind. Baqaya = purana + kamaya - diya.
+- Munafa: kaam ki raqam - material - mazdoori - kaam ke kharche. Report us mahine ki jis mein kaam diya gaya; phir dukan ke kharche aur aam mazdoori nikalti hai.
+- Customer page se payment: pehle purana baqaya, phir sab se purane kaam par khud taqseem.
+- Staff (RLS): customer, order, payment, move likhta hai; karigar, kharche, munafa server se aate hi nahi. Phone ka data har login ka alag (`qsh_welding_workshop_data_<business>_<user>`).
+- Design photos: private bucket `welding-workshop-design-photos/<business>/<order>/`, max 4, 1000px; Super Admin OFF kar sakta (features.hide_photos).
+- Demo: "Al-Noor Steel & Welding Works" sirf phone par. Test flag `window.WW_TEST` (phir `startApp(ctx, uid, features)`).
 
 ### ph: Pharmacy (Medical Store) (folder `pharmacy-medical-store/`, table `pharmacy_medical_store_records`)
 - Irum (15 Dec): Pharmacy pehle, Clinic baad mein (alag module, dono ON hon to doctor ki parchi -> pharmacy bill). Prefix mein "pharmacy" + "medical store" dono (Irum). hub code `ph`, sort 13, table_prefix 'pharmacy_medical_store_'.

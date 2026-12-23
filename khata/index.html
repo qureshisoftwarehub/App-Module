@@ -1250,9 +1250,7 @@ function rAct(ed,dl){return `<span style="display:flex;gap:6px;flex:none" onclic
 function delProfit(id){const _u=snapU();B().profits=B().profits.filter(x=>x.id!==id);save();render();offerUndo(_u)}
 function delInv(id){const _u=snapU();B().investors=B().investors.filter(x=>x.id!==id);B().payouts=B().payouts.filter(x=>x.invId!==id);save();if(tab==='binvp')tab='binv';render();offerUndo(_u)}
 function delPay(id){const _u=snapU();B().payouts=B().payouts.filter(x=>x.id!==id);save();render();offerUndo(_u)}
-function hasDemo(){const b=B();return [b.businesses,b.investors,b.profits,b.payouts].some(a=>a.some(x=>x.demo))}
-function clearDemo(){if(!confirm('Sara demo data hata kar naya shuru karein? (Aap ki apni entries rahengi)'))return;const _u=snapU(),b=B();
-  ['businesses','investors','profits','payouts'].forEach(k=>b[k]=b[k].filter(x=>!x.demo));save();tab='bhome';render();toastUndo('Demo hata diya — ab apna data likhein',()=>{D=migrate(JSON.parse(_u));save();render()})}
+/* hasDemo / clearDemo: platform.js mein (ghar + business dono ka namoona) */
 function bizBar(){return `<div class="card"><div class="btns3"><button class="btn sm g" onclick="profitForm()">＋ Munafa</button><button class="btn sm" onclick="invForm()">＋ Investor</button><button class="btn sm light" onclick="payForm()">＋ Payment</button></div>
   ${hasDemo()?`<div class="alert" style="margin:10px 0 0"><span>✨</span><span style="flex:1;font-size:13px">Ye demo data hai. Har line par ✏️ edit aur 🗑 delete hai.</span><button class="btn sm r" onclick="clearDemo()">Demo hatayein</button></div>`:''}</div>`}
 function profitRow(p){return `<div class="row" onclick="profitForm('${p.id}')"><div class="av" style="background:var(--greenbg)">💰</div><div class="grow"><div class="t">${esc(bizName(p.bizId)||'Munafa')}</div><div class="s">${fd(p.date)}${p.note?' · '+esc(p.note):''}</div></div><div class="amt g">+ ${rs(p.amount)}</div>${rAct(`profitForm('${p.id}')`,`delProfit('${p.id}')`)}</div>`}
@@ -1909,7 +1907,12 @@ Tareekh aur Raqam ke columns nahi mile. Namuna file dekhein.|تاریخ اور �
 File nahi khul saki. Internet check karein ya CSV mein save kar ke dobara try karein.|فائل نہیں کھل سکی۔ انٹرنیٹ چیک کریں یا CSV میں محفوظ کر کے دوبارہ کوشش کریں۔|Couldn't open file. Check internet or save as CSV and retry.
 ki qist|کی قسط|instalment
 "ada nahi" karein? Kharche ki entry bhi hat jayegi.|"ادا نہیں" کریں؟ خرچے کا اندراج بھی ہٹ جائے گا۔|mark unpaid? The expense entry will be removed too.
-aur iska saara hisaab delete karein?|اور اس کا سارا حساب حذف کریں؟|and all their history — delete?`;
+aur iska saara hisaab delete karein?|اور اس کا سارا حساب حذف کریں؟|and all their history — delete?
+Saara demo data delete karein? Aap ki apni entries rahengi.|سارا ڈیمو ڈیٹا حذف کریں؟ آپ کے اپنے اندراجات رہیں گے۔|Delete all demo data? Your own entries will stay.
+Is khate mein namoone ki entries hain. Ek tap mein sab hat jayengi, aap ki apni entries rahengi.|اس کھاتے میں نمونے کے اندراجات ہیں۔ ایک ٹیپ میں سب ہٹ جائیں گے، آپ کے اپنے اندراجات رہیں گے۔|This account has sample entries. One tap removes them all, your own entries will stay.
+Saara demo data delete karein|سارا ڈیمو ڈیٹا حذف کریں|Delete all demo data
+Demo data delete ho gaya|ڈیمو ڈیٹا حذف ہو گیا|Demo data deleted
+Demo data|ڈیمو ڈیٹا|Demo data`;
 let TMAP=null,TRE=null;
 if(LANG!=='ru'){TMAP={};DICT.split('\n').forEach(l=>{const p=l.split('|');if(p.length===3)TMAP[p[0]]=LANG==='ur'?p[1]:p[2]});
   const keys=Object.keys(TMAP).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));

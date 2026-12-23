@@ -15,7 +15,7 @@
   if (!shop) return;
 
   var root = new URL('.', document.currentScript.src).href; // platform ka link (easyinstalment jaise doosre link par bhi sahi)
-  var FOLD = { 'jewellers': 'jw', 'ms': 'ms', 'khata': 'kh', 'school-management-system': 'sc', 'water-supply': 'ws', 'easy-paisa': 'pt', 'silver-jewellers': 'ss', 'death-committee': 'dc', 'qaza-namaz-tracker': 'qn', 'bike-workshop': 'bk', 'transport-management': 'tm', 'restaurant': 'rs', 'pharmacy-medical-store': 'ph', 'tailor-boutique': 'tb', 'sales-stock': 'sk', 'clinic-management-system': 'cl', 'rijal-ul-fajr': 'rf', 'welding-workshop': 'ww' };
+  var FOLD = { 'jewellers': 'jw', 'ms': 'ms', 'khata': 'kh', 'school-management-system': 'sc', 'water-supply': 'ws', 'easy-paisa': 'pt', 'silver-jewellers': 'ss', 'death-committee': 'dc', 'qaza-namaz-tracker': 'qn', 'bike-workshop': 'bk', 'transport-management': 'tm', 'restaurant': 'rs', 'pharmacy-medical-store': 'ph', 'tailor-boutique': 'tb', 'sales-stock': 'sk', 'clinic-management-system': 'cl', 'rijal-ul-fajr': 'rf', 'welding-workshop': 'ww', 'gas-cylinder': 'gc' };
   var code = FOLD[location.pathname.split('/')[1]];
   try { code = code || new URLSearchParams(location.search).get('app') || sessionStorage.getItem('qsh_only'); } catch (e) {}
   if (!code) return;

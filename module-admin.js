@@ -24,6 +24,7 @@ const FEATURES = {
   // 3rd 'optin' = shuru mein OFF; tick par features.on_<key> = true (Tailor design photo, Irum 23 Dec: storage ka load)
   tb: [['photos', 'Design photos (storage use)', 'optin']],
   ww: [['photos', 'Design photos (storage use)']],
+  gc: [['fleet', 'Vehicles & drivers'], ['fill', 'Gas filling by kg']],
   sk: [['size', 'Size & Colour'], ['expiry', 'Expiry date'], ['serial', 'Serial / IMEI / Warranty'], ['weight', 'Sale by weight (kg / gram)'], ['wholesale', 'Wholesale rate'], ['branch', 'Branches'], ['udhaar', 'Customer Udhaar'], ['expenses', 'Expenses']],
 };
 

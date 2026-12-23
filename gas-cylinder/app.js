@@ -1014,6 +1014,16 @@ function seedDemo() {
 }
 
 /* ---------- Platform login ---------- */
+/* "Delete all demo data" (../demo-clear.js): delete ke baad namoona dobara nahi bharta, phone wala apna data khulta hai */
+let DSN = null;
+async function demoOpen(name) {
+  const f = DemoSaaf.flag(CODE, KEY);
+  if (f) { await loadDb(); DSN = f.sn; if (!db.setting.name) db.setting.name = name || ''; } else { seedDemo(); DSN = DemoSaaf.snap(db, KINDS); }
+}
+function demoButton(name) {
+  DemoSaaf.mount({ code: CODE, id: KEY, read: () => JSON.stringify(db), write: v => { db = JSON.parse(v); return Store.write(); }, lang: () => LANG === 'en' ? 'en' : 'ro', extra: { sn: DSN },
+    clear: async () => { db = DemoSaaf.cleanDb(db, DSN, KINDS, blank(), name); await Store.write(); } });
+}
 function hubMsg(title, text, retry) { $('pbT').textContent = title; $('pbM').textContent = text; $('pbRetry').style.display = retry ? '' : 'none'; $('payBlock').classList.add('show'); }
 $('pbRetry').onclick = () => location.reload(); $('pbHome').onclick = () => location.replace('../');
 async function initSb() {
@@ -1028,7 +1038,7 @@ async function initSb() {
 async function startApp(ctx, uidv, features) {
   HUB = { bid: ctx.business.id, uid: uidv, role: ctx.role || 'owner', user: ctx.username || ctx.full_name || '' }; HIDE = features || {}; DEMO = !!ctx.business.demo;
   KEY = LS + 'data_' + (DEMO ? 'demo_' : '') + HUB.bid + '_' + uidv; // har login ki apni copy: staff ko malik wala data phone par na mile
-  if (DEMO) { seedDemo(); document.body.insertAdjacentHTML('afterbegin', '<div class="demoBar" data-t>DEMO: sample data, saved only on this phone</div>'); }
+  if (DEMO) { await demoOpen(ctx.business.name); document.body.insertAdjacentHTML('afterbegin', '<div class="demoBar" data-t>DEMO: sample data, saved only on this phone</div>'); demoButton(ctx.business.name); }
   else { await loadDb(); if (!db.setting.name && ctx.business.name) db.setting.name = ctx.business.name; }
   $('dUser').textContent = ctx.business.name || '';
   if (!isOwner()) document.querySelectorAll('.drawer .own').forEach(b => b.style.display = 'none');

@@ -90,6 +90,7 @@ async function hubBoot(){
       voice:f.voice===true,tts:f.tts===true,scan_cam:f.scan_cam===true,scan_dev:f.scan_dev===true,label_print:f.label_print!==false};
   hubSaveMe(me);
   if(DEMO)document.body.insertAdjacentHTML("afterbegin",'<div class="demoBar">'+TX("DEMO: sample data only, saved only on this phone")+"</div>");
+  if(DEMO)demoButton(ctx.business.name);
   document.getElementById("hubWait").hidden=true;
   armBack();
   await start(me);
@@ -133,6 +134,15 @@ function demoSeed(bizName){
   }
   return {...(d.settings[0]||{})};
 }
+/* "Delete all demo data" (../demo-clear.js) */
+function demoButton(name){DemoSaaf.mount({code:"bk",id:HUB.bid,key:DK,lang:()=>LANG==="en"?"en":"ro",clear:async()=>{
+  const d=dLoad(),B=["LEB 1234","RNE 4521","ABC 789","LEA 6655"],P={"spark plug":180,"brake shoe":300,"engine oil":700,"air filter":250,"oil filter":200,"chain":900};
+  const isB=b=>b.bill_no<=4&&b.bike===B[b.bill_no-1],own=[];
+  for(const t in d)if(t!=="settings"&&t!=="stock")(d[t]||[]).forEach(r=>{if(t!=="bills"||!isB(r))own.push({id:r.id,r})});
+  const keep=DemoSaaf.used(d.bills.filter(isB).map(r=>({id:r.id,r})),own);
+  d.bills=d.bills.filter(b=>!isB(b)||keep.has(b.id));d.stock=d.stock.filter(s=>P[s.name]!==s.cost);
+  const s=d.settings[0]||(d.settings[0]={});if(s.name==="Demo Bike Workshop")s.name=name||"";if(s.phone==="0300-1234567")s.phone="";if(s.address==="Main Bazar, Demo City")s.address="";if(s.wa_number==="03001234567")s.wa_number="";
+  dSave(d)}})}
 function dFilter(rows,qs){
   const p=new URLSearchParams(qs);
   for(const [k,v] of p){

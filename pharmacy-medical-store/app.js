@@ -830,6 +830,16 @@ function seedDemo() {
 }
 
 /* ---------- Platform login ---------- */
+/* "Delete all demo data" (../demo-clear.js): delete ke baad namoona dobara nahi bharta, phone wala apna data khulta hai */
+let DSN = null;
+function demoOpen(name) {
+  const f = DemoSaaf.flag(CODE, KEY);
+  if (f) { loadDb(); DSN = f.sn; if (!db.setting.name) db.setting.name = name || ''; } else { seedDemo(); DSN = DemoSaaf.snap(db, KINDS); }
+}
+function demoButton(name) {
+  DemoSaaf.mount({ code: CODE, id: KEY, key: KEY, lang: () => LANG === 'en' ? 'en' : 'ro', extra: { sn: DSN },
+    clear: async () => { db = DemoSaaf.cleanDb(db, DSN, KINDS, blank(), name); if (!lsS(KEY, db)) throw new Error('storage'); } });
+}
 function hubMsg(title, text, retry) { $('pbT').textContent = title; $('pbM').textContent = text; $('pbRetry').style.display = retry ? '' : 'none'; $('payBlock').classList.add('show'); }
 $('pbRetry').onclick = () => location.reload(); $('pbHome').onclick = () => location.replace('../');
 async function initSb() {
@@ -859,7 +869,7 @@ async function hubBoot() {
   HUB = { bid: ctx.business.id, uid: uidv, role: ctx.role || 'owner', user: ctx.username || ctx.full_name || '' };
   DEMO = !!ctx.business.demo;
   KEY = LS + 'data_' + (DEMO ? 'demo_' : '') + HUB.bid;
-  if (DEMO) { await import('../module-admin.js').then(m=>m.demoNewDay('ph',ctx,[LS+'cart_'+HUB.bid,LS+'pur_'+HUB.bid,LS+'rx_'+HUB.bid])).catch(()=>false); seedDemo(); document.body.insertAdjacentHTML('afterbegin', '<div class="demoBar">' + T('DEMO: sample data, saved only on this phone') + '</div>'); }
+  if (DEMO) { await import('../module-admin.js').then(m=>m.demoNewDay('ph',ctx,[LS+'cart_'+HUB.bid,LS+'pur_'+HUB.bid,LS+'rx_'+HUB.bid])).catch(()=>false); demoOpen(ctx.business.name); document.body.insertAdjacentHTML('afterbegin', '<div class="demoBar">' + T('DEMO: sample data, saved only on this phone') + '</div>'); demoButton(ctx.business.name); }
   else { loadDb(); if (!db.setting.name && ctx.business.name) db.setting.name = ctx.business.name; }
   CART = lsJ(LS + 'cart_' + HUB.bid, []) || [];
   CRX = CART.length ? lsJ(LS + 'rx_' + HUB.bid, null) : null;

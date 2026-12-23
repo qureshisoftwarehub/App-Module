@@ -92,7 +92,7 @@ button[disabled]{opacity:.4}
 .pc .sig{padding:22px 12px 12px;text-align:end}
 @media print{body{padding:0;background:#fff}body>*:not(#printArea){display:none!important}#printArea{display:block!important}}
 </style>
-<link rel="manifest" href="../manifest.json"><script src="../client-app.js"></script>
+<link rel="manifest" href="../manifest.json"><script src="../client-app.js"></script><script src="../demo-clear.js"></script>
 <link rel="icon" href="../icon-192.png">
 <link rel="apple-touch-icon" href="../icon-192.png">
 <style id="qsh-menu">
@@ -611,6 +611,14 @@ function demoRows(){const R=[],add=(kind,data)=>{const id=uid()+R.length;R.push(
   add('officer',{post:'Khazanchi',member:mids[1],name:'Ghulam Rasool',phone:'03022223334',from:day(M(10),1),to:''});
   return R}
 
+/* "Delete all demo data" (../demo-clear.js): namoone ki saari rows ek hi lamhe mein banti hain (id ka pehla hissa = waqt), pehli row namoone ki */
+function demoButton(){DemoSaaf.mount({code:'dc',id:HUB.bid,key:LS,lang:()=>LANG,clear:async()=>{
+  const at=r=>parseInt(String(r.id).slice(0,8),36),S0=demoRows()[0].data,isSet=r=>r.kind==='settings',t0=ROWS.length?Math.min(...ROWS.map(at)):0,sd=r=>at(r)-t0<2000;
+  const rec=l=>l.map(r=>({id:r.id,r:r.data})),seeded=ROWS.filter(r=>sd(r)&&!isSet(r)),keepIds=DemoSaaf.used(rec(seeded),rec(ROWS.filter(r=>!sd(r))));
+  ROWS=ROWS.filter(r=>isSet(r)||!sd(r)||keepIds.has(r.id));
+  ROWS.filter(isSet).forEach(r=>{const d={};for(const k in r.data)if(JSON.stringify(r.data[k])!==JSON.stringify(S0[k]))d[k]=r.data[k];d.name=d.name||(HUB.ctx.business.name||'');r.data=d});
+  keep()}})}
+
 /* ----- shuru ----- */
 async function start(){
   applyLang();
@@ -641,7 +649,7 @@ async function start(){
   if(lsGet(WHO_KEY,null)!==who){[LS,QK,QK+'_n'].forEach(k=>lsSet(k,null));lsSet(WHO_KEY,who)}
   if(DEMO)await import('../module-admin.js').then(m=>m.demoNewDay('dc',ctx,[LS])).catch(()=>false);
   ROWS=lsGet(LS,null);
-  if(DEMO){if(!ROWS||!ROWS.length)ROWS=demoRows();keep();boot();return}
+  if(DEMO){if(!ROWS||!ROWS.length)ROWS=DemoSaaf.cleared('dc',HUB.bid)?[]:demoRows();keep();boot();demoButton();return}
   window.addEventListener('online',()=>{flush();badge()});window.addEventListener('offline',badge);
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pull().then(ok=>ok&&refresh())});
   setInterval(()=>{if(!qAll().length)pull().then(ok=>ok&&refresh());else flush()},60000);

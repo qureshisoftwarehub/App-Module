@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#2db14a">
 <title>Profit Tracker</title>
-<link rel="manifest" href="../manifest.json"><script src="../client-app.js"></script>
+<link rel="manifest" href="../manifest.json"><script src="../client-app.js"></script><script src="../demo-clear.js"></script>
 <link rel="icon" href="../icon-192.png">
 <link rel="apple-touch-icon" href="../icon-192.png">
 <script src="../supabase.min.js"></script>
@@ -898,7 +898,7 @@ async function hubBoot(){
   if(localStorage.getItem('qsh_easy_paisa_bid')!==want){localStorage.setItem('qsh_easy_paisa_bid',want);return location.reload()}
   if(DEMO&&await import('../module-admin.js').then(m=>m.demoNewDay('pt',ctx,[KEY])).catch(()=>false))db={settings:{name:'',rate:20,min:20,bank:0},tx:[],bal:{},mv:[],cash:{}};
   if(!db.settings.name&&ctx.business.name)db.settings.name=ctx.business.name;
-  if(DEMO){if(!db.tx.length)seedDemo();document.body.insertAdjacentHTML('afterbegin','<div class="demoBar">'+T('DEMO: yeh sirf namoona hai, data sirf is phone mein')+'</div>')}
+  if(DEMO){if(!db.tx.length&&!DemoSaaf.cleared('pt',HUB.bid))seedDemo();document.body.insertAdjacentHTML('afterbegin','<div class="demoBar">'+T('DEMO: yeh sirf namoona hai, data sirf is phone mein')+'</div>');demoButton()}
   if(!isOwner())document.querySelectorAll('[data-go="p-set"],[data-m="p-set"],[data-go="p-inv"],[data-m="p-inv"]').forEach(b=>b.style.display='none');
   renderAll();updateCalc();applyLang();
   $('hubWait').classList.remove('show');armBack();
@@ -907,6 +907,11 @@ function seedDemo(){const k=dayKey(),now=Date.now(),names=['Ali','Sana','Bilal',
   db.settings=Object.assign(db.settings,{rate:20,min:20,bank:0});
   names.forEach((n,i)=>{const a=[5000,12000,3000,25000,8000][i];db.tx.push({id:'d'+i,ts:now-(5-i)*3600e3,day:k,name:n,number:'0345'+(1234567+i*1111),amount:a,fee:calcFee(a),bank:0,tid:''})});
   db.bal[k]={open:200000,add:0};save()}
+/* "Delete all demo data" (../demo-clear.js) */
+function demoButton(){DemoSaaf.mount({code:'pt',id:HUB.bid,key:KEY,lang:()=>LANG==='ru'?'ro':LANG,clear:async()=>{
+  db.tx=db.tx.filter(x=>!/^d[0-4]$/.test(x.id));
+  Object.keys(db.bal).forEach(k=>{const b=db.bal[k];if(+b.open===200000&&!+b.add)delete db.bal[k]});
+  delete db.sync;save()}})}
 async function hubLogout(){menu(false);if(!DEMO){try{await sb.auth.signOut({scope:'local'})}catch(e){}}location.replace('../')}
 
 /* Back button: pehle popup/menu band, phir Home, aakhir mein Qureshi Software Hub home */

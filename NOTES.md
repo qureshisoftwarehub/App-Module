@@ -38,7 +38,12 @@ jw Jewellers · ms Mobile Shop & Installment ("Mobile Shop Module") · kh My Acc
 
 9. **Client ki apni app (22 Dec, Irum)**: Super Admin > Client > "Client ki apni app": naam + logo -> link `/?app=<code>&shop=<link naam>` (Mobile Shop `ms/app.html?shop=<link naam>`). Login screen, tab aur phone ka icon us ki dukan ka; platform wala menu link chhup jata hai. SQL 024: hub_businesses.app_link (ek dafa ban kar nahi badalta), app_name, app_icon; public bucket `client-app-logos/<link naam>/` = app.json, `<code>.json` (manifest), icon-<number>-192/512/512-round.png (Super Admin ke browser mein bante hain). `client-app.js` ye sab phone par lagata hai. Naya module: head mein manifest ke baad `<script src="../client-app.js"></script>`, aur client-app.js ke FOLD mein folder + code. Naya module banne ke baad purane client ko dena ho to us ke card par ek dafa Save dabayein (manifest ban jaye).
 
-10. **Demo data delete (23 Dec, Irum)**: har app mein (bani hui aur aane wali) "Delete all demo data" button. Namoona jaisa hai waisa rahe; button sirf namoona hataye, client ki apni entries (aur badli hui namoona entries) rahein; Undo ho; hatne ke baad namoona dobara khud na bhare (phone par nishan). Namoone ki har entry par `demo: 1` lagayein. Pehli misaal: `khata/platform.js` (`hasDemo`, `clearDemo`, `demoCard`). Lag chuka: kh.
+10. **Demo data delete (23 Dec, Irum)**: har app mein (bani hui aur aane wali) upar "Delete all demo data" button. Namoona jaisa hai waisa rahe; button sirf namoona hataye, client ki apni nayi entries rahein, 30 second Undo.
+   - Ek hi code: `demo-clear.js` (`DemoSaaf`). Har module ke index.html mein `client-app.js` ke saath `<script src="../demo-clear.js"></script>`.
+   - Naya module (`db[kind][id]` wala): `gas-cylinder/app.js` ke `demoOpen` aur `demoButton` jaisa: demo boot par `seedDemo()` ki jagah `demoOpen(naam)`, demoBar ke baad `demoButton(naam)`. Alag tarah ka data ho to `clear` khud likhein (misaal: school, death-committee, ms).
+   - Delete ke baad nishan `qsh_demo_saaf_<code>_<id>` lagta hai: namoona dobara khud na bhare. Demo (demo / 12345) agle din wapas poora (`demoNewDay`).
+   - Khata ka apna (`khata/platform.js`), kyunke us ka namoona asli client ban'ne par saath aa jata hai. Qaza Namaz mein namoona hota hi nahi.
+   - Demo ka data (apni entries bhi) sirf phone par hai. Khata ke siwa asli client banne par demo wali entries saath nahi aatin.
 
 ## Modules jo ban chuke
 ### ms: Mobile Shop & Installment ("Mobile Shop Module")

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Water Supply Application</title>
-<link rel="manifest" href="../manifest.json"><script src="../client-app.js"></script>
+<link rel="manifest" href="../manifest.json"><script src="../client-app.js"></script><script src="../demo-clear.js"></script>
 <meta name="theme-color" content="#2f6db5">
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../icon-192.png">
@@ -260,6 +260,30 @@ function seedDemo(){
   R("load",d(1),{litres:1500,by:"Bilal",src:"plant"}); R("load",d(0),{litres:1000,by:"Bilal",src:"plant"});
 }
 
+/* "Delete all demo data" (../demo-clear.js): yahan namoona har dafa memory mein banta hai; delete ke baad apna data phone par save hota hai */
+const wsKey = () => "qsh_ws_demo_own_" + HUB.bid;
+const demoPack = () => ({ recs:demo.recs, profs:demo.profiles, phone:demo.shops[0].phone });
+let demoSeeded = null;
+function demoKeep(){ if (DEMO && DemoSaaf.cleared("ws", HUB.bid)) lsS(wsKey(), demoPack()); }
+function demoMsg(){ return DemoSaaf.cleared("ws", HUB.bid) ? L("DEMO: data sirf is phone mein save hota hai","DEMO: data is saved only on this phone") : L("DEMO: yeh sirf namoona hai, data save nahi hota","DEMO: sample only, nothing is saved"); }
+function demoOpen(){
+  seedDemo();
+  const f = DemoSaaf.flag("ws", HUB.bid), o = f && lsJ(wsKey(), null);
+  demoSeeded = f ? f.ids : demo.recs.map(r => r.id);
+  if (o){ demo.recs = o.recs; demo.profiles = o.profs; demo.shops[0].phone = o.phone; }
+}
+function demoButton(){
+  DemoSaaf.mount({ code:"ws", id:HUB.bid, lang:() => LANG === "en" ? "en" : LANG === "ur" ? "ur" : "ro", extra:{ ids:demoSeeded },
+    read:async () => JSON.stringify(demoPack()), write:async v => lsS(wsKey(), JSON.parse(v)),
+    clear:async () => {
+      const ids = new Set(demoSeeded), rec = l => l.map(r => ({ id:r.id, r })), live = demo.recs.filter(r => !r.deleted_at);
+      const keep = DemoSaaf.used(rec(live.filter(r => ids.has(r.id))), rec(live.filter(r => !ids.has(r.id))));
+      demo.recs = live.filter(r => !ids.has(r.id) || keep.has(r.id));
+      demo.profiles = demo.profiles.filter(p => p === demo.me || !["w1","w2"].includes(p.id));
+      demo.shops[0].phone = ""; lsS(wsKey(), demoPack());
+    } });
+}
+
 /* ================= Qureshi Software Hub: platform login + online data (table water_supply_records) =================
    Purani app (qureshisoftwarehub/water-supply) ka hisaab wahi. Login, dukaan aur staff ab platform se.
    Malik = platform owner, delivery wala = platform staff. */
@@ -293,11 +317,11 @@ const api = {
     return r.data.map(m => ({ id:m.user_id, name:m.full_name || m.username, username:m.username, email:m.username, active:m.is_active }));
   },
   async createWorker(shopId, o){
-    if (DEMO){ demo.profiles.push({ id:uid(), email:o.username + "@demo.pk", name:o.name, role:"worker", shop_id:shopId, active:true }); return; }
+    if (DEMO){ demo.profiles.push({ id:uid(), email:o.username + "@demo.pk", name:o.name, role:"worker", shop_id:shopId, active:true }); demoKeep(); return; }
     await hubFn({ action:"create_user", full_name:o.name, username:o.username, password:o.pw });
   },
   async setProfileActive(id, active){
-    if (DEMO){ demo.profiles.find(p => p.id === id).active = active; return; }
+    if (DEMO){ demo.profiles.find(p => p.id === id).active = active; demoKeep(); return; }
     await hubFn({ action:"set_active", user_id:id, active });
   },
   async records(shopId){
@@ -311,16 +335,16 @@ const api = {
     return out;
   },
   async add(shopId, kind, day, data){
-    if (DEMO){ const r = { id:uid(), shop_id:shopId, kind, day, data, created_by:demo.me.id }; demo.recs.push(r); return { ...r }; }
+    if (DEMO){ const r = { id:uid(), shop_id:shopId, kind, day, data, created_by:demo.me.id }; demo.recs.push(r); demoKeep(); return { ...r }; }
     const r = await sb.from(T).insert({ business_id:shopId, kind, day, data }).select().single(); if (r.error) throw r.error; return mapRow(r.data);
   },
   async upd(id, data, day){
-    if (DEMO){ const x = demo.recs.find(r => r.id === id); x.data = data; if (day) x.day = day; return; }
+    if (DEMO){ const x = demo.recs.find(r => r.id === id); x.data = data; if (day) x.day = day; demoKeep(); return; }
     const r = await sb.from(T).update(day ? { data, day } : { data }).eq("id", id).select("id"); if (r.error) throw r.error;
     if (!r.data.length) throw new Error(L("Yeh badalne ki ijazat nahi","Not allowed to change this"));
   },
   async del(id){
-    if (DEMO){ const x = demo.recs.find(r => r.id === id); if (x) x.deleted_at = new Date().toISOString(); return; }
+    if (DEMO){ const x = demo.recs.find(r => r.id === id); if (x) x.deleted_at = new Date().toISOString(); demoKeep(); return; }
     const r = await sb.rpc("water_supply_delete", { rec: id }); if (r.error) throw r.error;
     if (!r.data) throw new Error(L("Yeh delete karne ki ijazat nahi","Not allowed to delete this"));
   },
@@ -440,7 +464,7 @@ async function boot(){
   try{
     if (DEMO){
       await import('../module-admin.js').then(m=>m.demoNewDay('ws',ctx,[])).catch(()=>false);
-      seedDemo();
+      demoOpen();
       demo.shops[0].name = ctx.business.name || demo.shops[0].name;
       demo.me = ctx.role === "owner" ? demo.profiles.find(p => p.id === "o1") : demo.profiles.find(p => p.id === "w1");
       demo.me.username = ctx.username || ""; if (ctx.full_name) demo.me.name = ctx.full_name;
@@ -452,7 +476,7 @@ async function boot(){
     S.recs = await api.records(S.shop.id);
     if (isOwner()) S.workers = await api.workers(S.shop.id).catch(() => []);
   }catch(err){ S.loading = false; return hubMsg(L("Internet check karein","Check your internet"), (err && err.message) || String(err), true); }
-  S.loading = false; S.tab = "aaj"; S.unlocked = false; S.cv = "all"; render(); armBack(); startOrderPoll();
+  S.loading = false; S.tab = "aaj"; S.unlocked = false; S.cv = "all"; render(); armBack(); startOrderPoll(); if (DEMO) demoButton();
 }
 
 /* ================= render ================= */
@@ -465,7 +489,7 @@ function fitH(){
 function render(){ render0(); fitH(); }
 function render0(){
   const app = $("#app");
-  const banner = DEMO ? `<div class="demo">${L("DEMO: yeh sirf namoona hai, data save nahi hota","DEMO: sample only, nothing is saved")}</div>` : "";
+  const banner = DEMO ? `<div class="demo">${demoMsg()}</div>` : "";
   if (S.loading){ app.innerHTML = banner + `<main><p class="mute">${L("Khul raha hai...","Loading...")}</p></main>`; return; }
   if (!S.me){ app.innerHTML = banner + vLogin(); return; }
   const langBtn = `<button class="hbtn" data-act="lang">🌐 Language</button>`;
@@ -1509,7 +1533,7 @@ async function loadPortal(){
   P.loading = false; renderPortal();
 }
 function renderPortal(){
-  const app = $("#app"), banner = DEMO ? `<div class="demo">${L("DEMO: yeh sirf namoona hai, data save nahi hota","DEMO: sample only, nothing is saved")}</div>` : "";
+  const app = $("#app"), banner = DEMO ? `<div class="demo">${demoMsg()}</div>` : "";
   const langBtn = `<button class="hbtn" data-act="lang">🌐 Language</button>`;
   const d = P.data;
   if (P.loading && !d){ app.innerHTML = banner + `<main><p class="mute">${L("Khul raha hai...","Loading...")}</p></main>`; return; }

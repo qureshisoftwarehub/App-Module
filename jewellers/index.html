@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Jewellers · Qureshi Software Hub</title>
-<link rel="manifest" href="../manifest.json"><script src="../client-app.js"></script>
+<link rel="manifest" href="../manifest.json"><script src="../client-app.js"></script><script src="../demo-clear.js"></script>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&family=Noto+Nastaliq+Urdu:wght@400;600&display=swap">
@@ -856,13 +856,19 @@ function clearAsk(b){if(!b.dataset.c){b.dataset.c=1;b.textContent=t("sure");retu
   markOldDemo();
   const n=["stock","customers","ledger","bills","karigars","kentries"].reduce((a,k)=>a+S[k].filter(x=>x.demo).length,0);
   if(!n){toast(t("demoNone"));Settings();return}
-  downloadBackup();
+  downloadBackup();demoWipe();if(HUB.demo)DemoSaaf.mark('jw',HUB.bid);
+  cart=[];oldGold=null;selC=null;save();render();toast(t("demoCleared"))}
+function demoWipe(){
   /* keep demo customers/artisans that your own entries use */
   const usedC=new Set([...S.ledger.filter(l=>!l.demo).map(l=>l.cid),...S.bills.filter(x=>!x.demo).map(x=>x.cid)]);
   const usedK=new Set(S.kentries.filter(e=>!e.demo).map(e=>e.kid));
   S.customers.forEach(c=>{if(c.demo&&usedC.has(c.id))delete c.demo});S.karigars.forEach(k=>{if(k.demo&&usedK.has(k.id))delete k.demo});
-  ["stock","customers","ledger","bills","karigars","kentries"].forEach(k=>S[k]=S[k].filter(x=>!x.demo));
-  cart=[];oldGold=null;selC=null;save();render();toast(t("demoCleared"))}
+  ["stock","customers","ledger","bills","karigars","kentries"].forEach(k=>S[k]=S[k].filter(x=>!x.demo))}
+/* "Delete all demo data" (../demo-clear.js) */
+function demoButton(){DemoSaaf.mount({code:'jw',id:HUB.bid,key:STORE_KEY,lang:()=>LANG,clear:async()=>{
+  markOldDemo();demoWipe();const d=demoData().settings,e=emptyData(HUB.ctx.business.name).settings;
+  for(const k in e)if(k!=="rates"&&k!=="pin"&&JSON.stringify(S.settings[k])===JSON.stringify(d[k]))S.settings[k]=e[k];
+  if(!save())throw new Error("storage")}})}
 function resetAsk(b){if(b.dataset.c){S=demoData();S.demoMarked=1;cart=[];oldGold=null;save();render();toast(t("demoRestored"))}else{b.dataset.c=1;b.textContent=t("sure");b.classList.add("danger")}}
 
 /* =====================================================================
@@ -1033,7 +1039,7 @@ Settings=function(){
   }
 };
 const _doRestore=doRestore;doRestore=function(){_doRestore();normalize();save();render()};
-const _resetAsk=resetAsk;resetAsk=function(b){if(!HUB.demo)return;_resetAsk(b);if(!b.dataset.c){normalize();save()}};
+const _resetAsk=resetAsk;resetAsk=function(b){if(!HUB.demo)return;_resetAsk(b);if(!b.dataset.c){DemoSaaf.unmark('jw',HUB.bid);normalize();save()}};
 
 function hubMsg(title,msg,btn){HUB.msg=`<div class="login"><div class="panel"><h1>Jewellers</h1><span class="muted small">Qureshi Software Hub</span><h2>${esc(title)}</h2><p class="muted">${esc(msg)}</p>${btn||'<a class="btn" href="../" style="text-decoration:none;text-align:center">Home page par jayein</a>'}</div></div>`;loggedIn=false;render()}
 
@@ -1064,8 +1070,9 @@ async function hubBoot(){
   if(HUB.demo&&await import('../module-admin.js').then(m=>m.demoNewDay('jw',ctx,[STORE_KEY])).catch(()=>false)){S=null;await phClear()}
   await phLoadAll();
   if(HUB.demo){
-    if(!S||!S.settings||!S.demoMarked||!S.stock.length&&!S.bills.length){S=demoData();S.demoMarked=1;S.mig15=1}
-    normalize();_saveLocal();loggedIn=true;screen="home";render();return;
+    if(DemoSaaf.cleared('jw',HUB.bid)){if(!S||!S.settings)S=emptyData(ctx.business.name)}
+    else if(!S||!S.settings||!S.demoMarked||!S.stock.length&&!S.bills.length){S=demoData();S.demoMarked=1;S.mig15=1}
+    normalize();_saveLocal();loggedIn=true;screen="home";render();demoButton();return;
   }
   const hadLocal=!!(S&&S.settings&&lsGet(SNAP_KEY,null));
   if(!hadLocal)S=emptyData(ctx.business.name);

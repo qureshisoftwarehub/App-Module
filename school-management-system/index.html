@@ -308,7 +308,7 @@ function editStu(id){
   <label class="btn sec sm" style="color:var(--p);margin:0">Photo lagayein<input type="file" accept="image/*" style="display:none" onchange="pickPhoto(this)"></label></div>
   <label>Student ka naam</label><input id="sn" value="${esc(s.name)}">
   <label>Waalid ka naam</label><input id="sf" value="${esc(s.father)}">
-  <label>Waalid ka mobile</label><input id="sp" inputmode="numeric" value="<bdi dir="ltr">${esc(s.phone)}</bdi>">
+  <label>Waalid ka mobile</label><input id="sp" inputmode="numeric" value="${esc(s.phone)}">
   <div class="f2"><div><label>Class</label><select id="sc">${CLASSES.map(c=>`<option ${c===s.cls?"selected":""}>${c}</option>`).join("")}</select></div>
   <div><label>Roll no.</label><input id="sr" value="${esc(s.roll)}"></div>
   <div><label>Mahana fee</label><input id="sfe" inputmode="numeric" value="${esc(s.fee)}"></div>
@@ -443,7 +443,7 @@ function gotCode(txt,kind){const s=mem.settings;
 /* ============ SETTINGS ============ */
 function viewSet(){const s=mem.settings;
   return `<h2>Settings</h2>
-  <div class="card"><h3>School</h3><label>Naam</label><input id="s1" value="${esc(s.school)}"><label>Pata</label><input id="s2" value="${esc(s.address)}"><label>Phone</label><input id="s3" value="<bdi dir="ltr">${esc(s.phone)}</bdi>">
+  <div class="card"><h3>School</h3><label>Naam</label><input id="s1" value="${esc(s.school)}"><label>Pata</label><input id="s2" value="${esc(s.address)}"><label>Phone</label><input id="s3" value="${esc(s.phone)}">
   <div class="f2"><div><label>Fee ki akhri tareekh (har mahine)</label><input id="s4" inputmode="numeric" value="${s.dueDay}"></div><div><label>Late fine (Rs)</label><input id="s5" inputmode="numeric" value="${s.fine}"></div>
   <div><label>School ka waqt</label><input id="s6" type="time" value="${s.start}"></div><div><label>Late ki chhoot (minute)</label><input id="s7" inputmode="numeric" value="${s.grace}"></div></div><br>
   <button class="btn" onclick="saveSet()">Save</button></div>

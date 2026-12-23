@@ -236,3 +236,11 @@ main{padding:14px;max-width:880px;margin:0 auto}
 .mbox h4{margin:0 0 8px;color:var(--m1);font-size:14.5px;display:flex;justify-content:space-between;align-items:center}
 .due{font-size:12px;font-weight:700}.due.late{color:var(--rd)}.due.today{color:var(--or)}
 .big2{font-size:26px;font-weight:800;color:var(--m1)}
+/* 23 Dec: design photos, karigar ki screens */
+.phs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.phx{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;background:var(--g2)}
+.phx img{width:100%;height:100%;object-fit:cover;cursor:pointer;display:block}
+.phx button{position:absolute;top:4px;right:4px;border:0;border-radius:50%;width:24px;height:24px;background:rgba(0,0,0,.55);color:#fff;font-size:12px;cursor:pointer}
+body.kg .bnav{display:none}
+body.kg{padding-bottom:20px}
+body.kg .drawer>button[data-m]:not([data-m="home"]):not([data-m="lang"]):not([data-m="logout"]){display:none!important}

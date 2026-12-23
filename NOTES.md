@@ -23,7 +23,7 @@ Ek app (PWA), ek login. Account sirf admin banata hai. Client ko sirf wo module 
 - `hub_payments`: fee jama; jama karne par license ki date khud aage (trigger)
 
 ## Module codes aur table prefix
-jw Jewellers · ms Mobile Shop & Installment ("Mobile Shop Module") · kh My Account (Khata) · sc School Management System · ws Water Supply Application · pt Profit Tracker (Easy Paisa) · ss Silver Jewellers · dc Death Committee · qn Qaza Namaz Tracker · bk Bike-Workshop · tm Transport Management · rs Restaurant Management System · ph Pharmacy (Medical Store) · tb Tailor & Boutique · sk Sales & Stock · cl Clinic Management System
+jw Jewellers · ms Mobile Shop & Installment ("Mobile Shop Module") · kh My Account (Khata) · sc School Management System · ws Water Supply Application · pt Profit Tracker (Easy Paisa) · ss Silver Jewellers · dc Death Committee · qn Qaza Namaz Tracker · bk Bike-Workshop · tm Transport Management · rs Restaurant Management System · ph Pharmacy (Medical Store) · tb Tailor & Boutique · sk Sales & Stock · cl Clinic Management System · rf Rijal ul Fajr
 
 ## Naya module jodne ka tareeqa (har module apni thread mein)
 1. Module ki tables `<code>_` prefix ke saath, har table mein `business_id uuid not null references hub_businesses(id)`.
@@ -166,6 +166,14 @@ jw Jewellers · ms Mobile Shop & Installment ("Mobile Shop Module") · kh My Acc
 - **Pharmacy ka jor**: ek hi client ke paas `cl` aur `ph` dono chalu hon to Pharmacy > New Sale par "Doctor's prescriptions" button; parchi dabao to dawaen, tadaad, mareez, doctor bill mein. Naam na mile to "Not in your medicines". RPC: `clinic_management_prescriptions()` (3 din, diagnosis NAHI jata), `clinic_management_dispensed(id, bill)`, `clinic_management_pharmacy_medicines()` (doctor ko pharmacy ki dawaon ke naam). Demo mein dono isi phone ke localStorage se.
 - Demo: "Al-Shifa Family Clinic" (3 doctors, 32 mareez, 30 din) sirf phone par. Test flag `window.CL_TEST`.
 - Baad mein (Irum se poochna): X-ray/report ki tasveer, lab results, mareez ka apna login.
+
+### rf: Rijal ul Fajr (رجال الفجر) (folder `rijal-ul-fajr/`, tables `rijal_ul_fajr_records`, `rijal_ul_fajr_attendance`)
+- Irum (23 Dec): client ke liye; bachon ki 5 waqt namaz ki haazri, 40 din. Naam, folder, tables, bucket Irum ne manzoor kiye. hub code `rf`, sort 17, SQL 028. Rang gehra hara + sunehri.
+- Har bachay ka apna number (101 se, badal sakta hai, server par bhi unique). 40 din har bachay ke apne dakhlay (`child.start`) se. Namaz reh jaye to ginti chalti rehti hai ("Missed"). "Start again" = naye 40 din, purana record `rounds` mein.
+- Ustad/staff login (hub staff): sirf Attendance screen (number ya naam -> tasveer -> Mark present), sirf khuli namaz mein, badal/mita nahi sakta (RLS). Malik: sab screens; bachay ke chart mein din daba kar theek karta hai. Kis ne/kab: server trigger `marked_name`, `marked_at` phone ka waqt.
+- Auqaat: Settings mein Automatic (shehar/location, times.js, Hanafi Asr) ya khud likhe. App waqt dekhti hai; server sirf mumkin ghanton ki hadd (LIMIT = SQL 028), offline haazri 7 din tak bhej sakte hain.
+- Staff ke login app ke andar "Teachers & Staff" se (edge fn hub-admin). Tasveerein: private bucket `rijal-ul-fajr-photos/<business_id>/<child>-<x>.jpg` (360px), sirf malik lagata hai, phone par IndexedDB copy.
+- Phone: `qsh_rijal_ul_fajr_data_<business>_<user>`; `sync.q` = haazri ki line. Demo: 20 farzi bachay, haazri har waqt khuli. Test flag `window.RF_TEST`. 3 zabanein (WORDS).
 
 ### ph: Pharmacy (Medical Store) (folder `pharmacy-medical-store/`, table `pharmacy_medical_store_records`)
 - Irum (15 Dec): Pharmacy pehle, Clinic baad mein (alag module, dono ON hon to doctor ki parchi -> pharmacy bill). Prefix mein "pharmacy" + "medical store" dono (Irum). hub code `ph`, sort 13, table_prefix 'pharmacy_medical_store_'.

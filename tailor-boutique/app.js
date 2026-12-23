@@ -388,7 +388,7 @@ const PAGES = {
   settings() {
     const s = S();
     return `<div class="card">${fld('sN', 'Shop name', s.name)}${fld('sP', 'Phone', s.phone, 'tel')}${fld('sA', 'Address', s.address)}${fld('sF', 'Slip footer', s.footer)}
-      <div class="two">${sel('sW', 'Printer paper', [['80', '80 mm'], ['58', '58 mm']], s.paper)}${fld('sD', 'Default delivery days', s.days, 'number')}</div>
+      <div class="two">${sel('sW', 'Printer paper', [['58', '58 mm (2 inch)'], ['80', '80 mm (3 inch)'], ['104', '104 mm (4 inch)']], s.paper)}${fld('sD', 'Default delivery days', s.days, 'number')}</div>
       <div class="sub">${T('Workers feature')}</div>${seg('sWk', [['1', 'ON'], ['0', 'OFF']], wkOn() ? '1' : '0')}
       <div class="btns"><button class="btn full" id="sSave">✔ ${T('Save')}</button></div></div>`;
   }
@@ -544,7 +544,7 @@ function deliverSheet(o) {
 }
 
 /* ---------- Order parchi (print + WhatsApp) ---------- */
-const W = () => S().paper === '58' ? 'w58' : 'w80';
+const W = () => S().paper === '58' ? 'w58' : S().paper === '104' ? 'w104' : 'w80';
 function slipHtml(o) {
   const st = S(), paid = paidOf(o.id), bal = balOf(o);
   const meas = Object.keys(o.meas || {}).filter(g => MEAS[g]).map(g => { const v = o.meas[g]; return `<b>${esc(MEAS[g][0])}</b><br>` + MEAS[g][1].filter(k => v[k]).map(k => `${esc(k)}: ${esc(v[k])}`).join(' · ') + (v._note ? `<br>${esc(v._note)}` : ''); }).join('<br>');
@@ -565,7 +565,7 @@ function slipText(o) {
 }
 const readyText = o => `Assalam o Alaikum ${o.name || ''},\nAap ka order #${o.no} (${itemTxt(o)}) tayyar hai. Meherbani kar ke le jayein.\n${balOf(o) > 0 ? 'Baqaya: ' + money(balOf(o)) + '\n' : ''}\n${S().name || ''}${S().phone ? ' · ' + S().phone : ''}`;
 function printNow(html) {
-  const mm = S().paper === '58' ? '58mm' : '80mm';
+  const mm = S().paper === '58' ? '58mm' : S().paper === '104' ? '104mm' : '80mm';
   $('printArea').innerHTML = `<style>@page{size:${mm} auto;margin:0}</style>` + html;
   setTimeout(() => { try { window.print(); } catch (e) { } }, 60);
 }
@@ -610,9 +610,9 @@ function wrapText(x, t, w) {
   });
   if (c) out.push(c); return out.length ? out : [''];
 }
-/* pic = true: rangeen tasveer WhatsApp ke liye; warna kaali-safed, printer ki chaurai (58 mm = 384, 80 mm = 576 dot) */
+/* pic = true: rangeen tasveer WhatsApp ke liye; warna kaali-safed, printer ki chaurai (58 mm = 384, 80 mm = 576, 104 mm = 832 dot) */
 function slipCanvas(o, pic) {
-  const st = S(), W0 = pic ? 720 : st.paper === '58' ? 384 : 576, P = pic ? 36 : 8, fs = pic ? 25 : st.paper === '58' ? 21 : 25, F = (n, b) => (b ? 'bold ' : '') + Math.round(n) + 'px Inter, system-ui, sans-serif';
+  const st = S(), W0 = pic ? 720 : st.paper === '58' ? 384 : st.paper === '104' ? 832 : 576, P = pic ? 36 : 8, fs = pic ? 25 : st.paper === '58' ? 21 : st.paper === '104' ? 32 : 25, F = (n, b) => (b ? 'bold ' : '') + Math.round(n) + 'px Inter, system-ui, sans-serif';
   const cv = document.createElement('canvas'), x = cv.getContext('2d'), rows = slipRows(o), name = st.name || 'Tailor & Boutique', sub = [st.address, st.phone].filter(Boolean);
   const paint = draw => {
     const ink = c => x.fillStyle = pic ? c : '#000';

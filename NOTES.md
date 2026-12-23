@@ -23,7 +23,7 @@ Ek app (PWA), ek login. Account sirf admin banata hai. Client ko sirf wo module 
 - `hub_payments`: fee jama; jama karne par license ki date khud aage (trigger)
 
 ## Module codes aur table prefix
-jw Jewellers · ms Mobile Shop & Installment ("Mobile Shop Module") · kh My Account (Khata) · sc School Management System · ws Water Supply Application · pt Profit Tracker (Easy Paisa) · ss Silver Jewellers · dc Death Committee · qn Qaza Namaz Tracker · bk Bike-Workshop · tm Transport Management · rs Restaurant Management System · ph Pharmacy (Medical Store) · tb Tailor & Boutique · sk Sales & Stock · cl Clinic Management System · rf Rijal ul Fajr · ww Welding Workshop
+jw Jewellers · ms Mobile Shop & Installment ("Mobile Shop Module") · kh My Account (Khata) · sc School Management System · ws Water Supply Application · pt Profit Tracker (Easy Paisa) · ss Silver Jewellers · dc Death Committee · qn Qaza Namaz Tracker · bk Bike-Workshop · tm Transport Management · rs Restaurant Management System · ph Pharmacy (Medical Store) · tb Tailor & Boutique · sk Sales & Stock · cl Clinic Management System · rf Rijal ul Fajr · ww Welding Workshop · gc Gas Cylinder
 
 ## Naya module jodne ka tareeqa (har module apni thread mein)
 1. Module ki tables `<code>_` prefix ke saath, har table mein `business_id uuid not null references hub_businesses(id)`.
@@ -185,6 +185,17 @@ jw Jewellers · ms Mobile Shop & Installment ("Mobile Shop Module") · kh My Acc
 - Staff (RLS): customer, order, payment, move likhta hai; karigar, kharche, munafa server se aate hi nahi. Phone ka data har login ka alag (`qsh_welding_workshop_data_<business>_<user>`).
 - Design photos: private bucket `welding-workshop-design-photos/<business>/<order>/`, max 4, 1000px; Super Admin OFF kar sakta (features.hide_photos).
 - Demo: "Al-Noor Steel & Welding Works" sirf phone par. Test flag `window.WW_TEST` (phir `startApp(ctx, uid, features)`).
+
+### gc: Gas Cylinder (folder `gas-cylinder/`, table `gas_cylinder_records`)
+- Irum (23 Dec): LPG ki dukan ke liye. Log chota cylinder bharwane aate hain (bare cylinder se), apni gaariyon par delivery, hotel / restaurant pakke customer. Naam aarzi, live se pehle Irum se pakka. hub code `gc`, sort 19, SQL 030. Rang gehra surkh #7A1220 / #B3202E + sunehra #FFB020.
+- ON/OFF: gaariyan, drivers, trip (`setting.fleet`, shuru mein OFF) aur kg se gas bharna (`setting.fill`, shuru mein ON), malik Settings se. Super Admin poora band kar sakta (features.hide_fleet / hide_fill).
+- Gas bharna: bara cylinder "Open" (kind opening) -> bhare -1, khali +1, product `gas` mein us ke kg. Bharai = sale `fill:true`, Rs ya kg se. Tol kar farq "Correct gas weight" (adjust) -> report mein nuqsan.
+- Bill line: qty bhare diye, back khali aaye, body = cylinder bhi becha. Customer ke paas = qty - back - body. Naam ke baghair udhaar ya cylinder nahi jata. Delivery order = sale `status:'order'` (stock / khata par asar nahi jab tak Delivered na ho).
+- Khata poore customer ka (bill par alag taqseem nahi). Security deposit alag kind, kamai mein nahi ginta. Khaas rate customer par; "Change Rates" par utna hi barhta / ghatta hai.
+- Khareed rate: chalta ausat (`cx()`), usi din ki khareed pehle ginti hai. Khareed ki ginti alag kind `load` mein, taake staff ka stock sahi ho magar rate na dikhe. Driver ki tankhwah bhi `cost` (`d_<driver>`), sirf malik.
+- Trip: laade - bill = wapas bhare; farq dikhata hai. Stock sirf bill se ghat'ta hai, trip se nahi.
+- Staff (RLS): customer, sale, payment, deposit, empty, opening, trip likhta hai; cost, purchase, supplier, spay, expense, dpay server se aate hi nahi.
+- Phone ka data IndexedDB `qsh_gas_cylinder` mein (roz bohat entries). Demo: "Madina Gas Traders". Test flag `window.GC_TEST` (phir `startApp(ctx, uid, features)`).
 
 ### ph: Pharmacy (Medical Store) (folder `pharmacy-medical-store/`, table `pharmacy_medical_store_records`)
 - Irum (15 Dec): Pharmacy pehle, Clinic baad mein (alag module, dono ON hon to doctor ki parchi -> pharmacy bill). Prefix mein "pharmacy" + "medical store" dono (Irum). hub code `ph`, sort 13, table_prefix 'pharmacy_medical_store_'.

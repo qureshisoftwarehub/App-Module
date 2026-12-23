@@ -65,10 +65,18 @@ const UR = {
   'By payment': 'Payment ke hisaab se', 'Shop name': 'Dukaan ka naam', 'Slip footer': 'Parchi ke neeche likhai', 'Printer paper': 'Printer ka kaghaz',
   'Default delivery days': 'Delivery kitne din mein (aam)', 'Workers feature': 'Karigar wala hissa', 'ON': 'ON', 'OFF': 'OFF', 'Only owner': 'Sirf malik',
   'DEMO: sample data, saved only on this phone': 'DEMO: ye sirf namoona hai, data sirf is phone mein', '☁️ All entries are safe online': '☁️ Sab entries online mehfooz hain',
-  '☁️ Waiting to send online': '☁️ Online bhejni baqi', 'Walk-in': 'Aam customer', 'days late': 'din late', 'Use saved measurement': 'Purana naap', 'Order saved': 'Order save ho gaya',
+  '☁️ Waiting to send online': '☁️ Online bhejni baqi', 'Walk-in': 'Aam customer', 'days late': 'din late', 'day late': 'din late', 'Use saved measurement': 'Purana naap', 'Order saved': 'Order save ho gaya',
   'Payment saved': 'Raqam save ho gayi', 'Delivered!': 'De diya!', 'Old customer found': 'Purana customer mil gaya', 'Not assigned': 'Kisi ko nahi diya',
   'Customer total due': 'Customer ka kul baqaya', 'Suits': 'Suit', 'Note': 'Note', 'Done': 'Ho gaya', 'Date': 'Tareekh', 'This month': 'Is mahine', 'Pending': 'Baqi',
-  'each': 'har ek', 'Track link': 'Track link', 'Customer can see order status on this link': 'Customer is link par apne order ki haalat dekh sakta hai', 'Copy': 'Copy', 'Open': 'Kholein', 'Copied': 'Copy ho gaya', 'Show cancelled': 'Cancel wale dikhayein', 'Phone is needed': 'Phone zaroori hai', 'Overpaid': 'Zyada diye',
+  'each': 'har ek', 'Track link': 'Track link', 'Customer can see order status on this link': 'Customer is link par apne order ki haalat dekh sakta hai', 'Copy': 'Copy', 'Open': 'Kholein', 'Copied': 'Copy ho gaya', 'My work': 'Mera kaam', 'suits to make': 'suit banane hain', 'Ready this week': 'Is hafte tayyar kiye', 'Due to me': 'Mera baqi', 'Worker view': 'Karigar ki nazar',
+  'Exit': 'Wapas', '✂️ Start cutting': '✂️ Cutting shuru', '🧵 Start stitching': '🧵 Silai shuru', '✅ Ready': '✅ Tayyar', 'Owner and customer can now see: Ready': 'Malik aur customer ko ab "Tayyar" nazar aa raha hai',
+  'Worker login': 'Karigar ki login', 'Username': 'Username', 'Password': 'Password', 'New password': 'Naya password', 'Make login': 'Login banayein', 'Login made': 'Login ban gayi',
+  'See as worker': 'Karigar ki nazar se dekhein', 'Username 3+ and password 6+ letters': 'Username 3+ aur password 6+ harf',
+  'Worker gets his own login: sees only his orders and marks Cutting, Stitching, Ready. No money is shown.': 'Karigar ki apni login: sirf apne orders dekhe aur Cutting, Silai, Tayyar dabaye. Paise nazar nahi aate.',
+  'Design photos': 'Design ki photos', 'Add photo': 'Photo lagayein', 'Saving photo...': 'Photo save ho rahi hai...', 'Internet is needed for photos': 'Photo ke liye internet zaroori hai', 'Photo not saved': 'Photo save nahi hui',
+  'Status history': 'Haalat ki history', "Remind tomorrow's customers": 'Kal wale customers ko yaad-dihani', 'Tap Send for each customer. WhatsApp opens with the message ready.': 'Har customer ke aage Send dabayein. WhatsApp mein message tayyar khulega.',
+  'Send': 'Bhejein', 'Sent': 'Bhej diya', 'Rush day!': 'Rush ka din!', 'suits already due on this date': 'suit pehle se is tareekh par hain', 'limit': 'hadd', 'Choose another date?': 'Koi aur tareekh rakhein?',
+  'suits on this date': 'suit is tareekh par', 'Suits per day (Eid rush limit)': 'Ek din mein kitne suit (Eid rush ki hadd)', 'Show cancelled': 'Cancel wale dikhayein', 'Phone is needed': 'Phone zaroori hai', 'Overpaid': 'Zyada diye',
   'Bluetooth print': 'Bluetooth print', 'WhatsApp picture': 'WhatsApp tasveer', 'WhatsApp text': 'WhatsApp text', 'Printing...': 'Print ho raha hai...', 'Printed': 'Print ho gaya',
   'Print failed': 'Print nahi hua', 'Printer not selected': 'Printer nahi chuna', 'This is not a printer': 'Ye printer nahi hai', 'Picture saved. Attach it in WhatsApp': 'Tasveer save ho gayi. WhatsApp mein laga dein',
   'No Bluetooth print here. Use the Print button': 'Yahan Bluetooth print nahi chalta. Print button dabayein'
@@ -81,10 +89,10 @@ function applyStatic() {
 }
 
 /* ---------- Data ---------- */
-let sb = null, DEMO = false, SEEDING = false, HUB = { bid: '', uid: '', role: 'owner', user: '' }, KEY = '', VER = 0;
+let sb = null, DEMO = false, SEEDING = false, HUB = { bid: '', uid: '', role: 'owner', user: '' }, HIDE = {}, KEY = '', VER = 0, VIEW_AS = '';
 let db = blank();
 function blank() {
-  const d = { setting: { name: '', phone: '', address: '', footer: 'Please bring this slip at delivery. Thank you!', paper: '80', days: 7, workers: true }, sync: { dirty: {}, pullAt: null, first: false } };
+  const d = { setting: { name: '', phone: '', address: '', footer: 'Please bring this slip at delivery. Thank you!', paper: '80', days: 7, workers: true, cap: 20 }, sync: { dirty: {}, pullAt: null, first: false } };
   KINDS.forEach(k => d[k] = {}); return d;
 }
 function loadDb() { const s = lsJ(KEY, null); db = blank(); if (s) { Object.assign(db, s); KINDS.forEach(k => db[k] = db[k] || {}); db.sync = Object.assign({ dirty: {}, pullAt: null, first: false }, db.sync || {}); db.setting = Object.assign(blank().setting, db.setting || {}); } VER++; }
@@ -96,6 +104,15 @@ function putSetting() { db.sync.dirty['setting|main'] = Date.now(); save(); }
 const isOwner = () => HUB.role === 'owner';
 const S = () => db.setting;
 const wkOn = () => S().workers !== false;
+/* Karigar ki apni login (23 Dec): staff login jis ka worker.uid = us ka user id. Malik "Karigar ki nazar se dekhein" se bhi dekh sakta hai. */
+const myWk = () => VIEW_AS ? db.worker[VIEW_AS] : (!isOwner() && HUB.uid ? list('worker').find(w => w.uid === HUB.uid && !w.off) : null);
+const photosOn = () => DEMO || !!HIDE.on_photos;
+const cap = () => num(S().cap);
+const duePcs = (d, skip) => orders().filter(o => open(o) && o.due === d && o.id !== skip).reduce((a, o) => a + pcs(o), 0);
+function setStatus(o, s) {
+  o.status = s; if (s === 'ready' && !o.readyAt) o.readyAt = Date.now();
+  (o.hist = o.hist || []).push({ s, at: Date.now(), by: HUB.user || '' }); put('order', o);
+}
 
 /* ---------- Cloud sync (Pharmacy jaisa) ---------- */
 const Cloud = (() => {
@@ -177,7 +194,7 @@ function dueTag(o) {
   if (!open(o) || !o.due) return '';
   if (o.status === 'ready') return `<span class="due g">✅ ${T('Ready')}</span>`;
   const d = diffDays(o.due, dayKey());
-  if (d < 0) return `<span class="due late">⚠ ${-d} ${T('days late')}</span>`;
+  if (d < 0) return `<span class="due late">⚠ ${-d} ${T(d === -1 ? 'day late' : 'days late')}</span>`;
   if (d === 0) return `<span class="due today">📅 ${T('Today')}</span>`;
   if (d === 1) return `<span class="due">📅 ${T('Tomorrow')}</span>`;
   return `<span class="due mu">📅 ${niceDay(o.due)}</span>`;
@@ -222,12 +239,94 @@ function readMeas(root, into) {
   return into;
 }
 
+/* ---------- Design photos (Super Admin ON/OFF: features.on_photos), status history ---------- */
+const PHOTO_BUCKET = 'tailor-boutique-design-photos', PH_URL = {};
+function photoCard(o) {
+  const ph = o.photos || []; if (!photosOn() && !ph.length) return '';
+  return `<div class="card"><h2><span>📷 ${T('Design photos')}</span>${photosOn() && ph.length < 4 && live(o) ? `<label class="btn sm ghost">＋ ${T('Add photo')}<input type="file" accept="image/*" id="phIn" hidden></label>` : ''}</h2>
+    ${ph.length ? `<div class="phs">${ph.map((x, i) => `<div class="phx"><img data-ph="${i}" alt="">${isOwner() && !myWk() ? `<button data-phdel="${i}">✕</button>` : ''}</div>`).join('')}</div>` : `<div class="empty">${T('Nothing here')}</div>`}</div>`;
+}
+async function photoSrc(x) {
+  if (x.d) return x.d; if (PH_URL[x.p]) return PH_URL[x.p];
+  try { const { data } = await sb.storage.from(PHOTO_BUCKET).createSignedUrl(x.p, 3600); if (data) return PH_URL[x.p] = data.signedUrl; } catch (e) { }
+  return '';
+}
+function wirePhotos(o) {
+  document.querySelectorAll('[data-ph]').forEach(async img => { const x = (o.photos || [])[+img.dataset.ph]; if (!x) return; img.src = await photoSrc(x); img.onclick = () => img.src && window.open(img.src, '_blank'); });
+  document.querySelectorAll('[data-phdel]').forEach(b => b.onclick = async () => {
+    if (!confirm(T('Are you sure?'))) return; const x = o.photos[+b.dataset.phdel]; o.photos.splice(+b.dataset.phdel, 1); put('order', o);
+    if (x && x.p && !DEMO) { try { await sb.storage.from(PHOTO_BUCKET).remove([x.p]); } catch (e) { } } render();
+  });
+  const inp = $('phIn'); if (!inp) return;
+  inp.onchange = async () => {
+    const f = inp.files && inp.files[0]; if (!f) return;
+    if (!DEMO && !navigator.onLine) return toast('Internet is needed for photos');
+    toast('Saving photo...');
+    try {
+      const blob = await shrink(f);
+      if (DEMO) { const d = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(blob); }); (o.photos = o.photos || []).push({ d }); }
+      else { const path = HUB.bid + '/' + o.id + '/' + uid() + '.jpg'; const { error } = await sb.storage.from(PHOTO_BUCKET).upload(path, blob, { contentType: 'image/jpeg' }); if (error) throw error; (o.photos = o.photos || []).push({ p: path }); }
+      put('order', o); toast('Saved'); render();
+    } catch (e) { toast((e && e.message) || 'Photo not saved'); }
+  };
+}
+/* Photo chhoti kar ke (lambi taraf 1000 px, JPEG): storage ka load kam */
+async function shrink(file) {
+  const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = URL.createObjectURL(file); });
+  const k = Math.min(1, 1000 / Math.max(img.width, img.height)), cv = document.createElement('canvas');
+  cv.width = Math.round(img.width * k); cv.height = Math.round(img.height * k); cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+  URL.revokeObjectURL(img.src);
+  return new Promise(r => cv.toBlob(r, 'image/jpeg', 0.65));
+}
+function histCard(o) {
+  const h = o.hist || []; if (!h.length) return '';
+  return `<div class="card"><h2>🕒 ${T('Status history')}</h2>${h.slice().reverse().map(x => `<div class="row"><div class="l"><b>${esc(T(ST_NAME[x.s] || x.s))}</b><small>${esc(x.by || '')}</small></div><div class="r"><small>${niceDay(dayKey(new Date(x.at)))} ${niceTime(x.at)}</small></div></div>`).join('')}</div>`;
+}
+const niceTime = t => { const d = new Date(t); let h = d.getHours(); const ap = h >= 12 ? 'pm' : 'am'; h = h % 12 || 12; return h + ':' + pad(d.getMinutes()) + ' ' + ap; };
+async function hubFn(body) {
+  const { data, error } = await sb.functions.invoke('hub-admin', { body });
+  if (error) { let m = error.message; try { m = (await error.context.json()).error || m; } catch (e) { } throw new Error(m); }
+  if (data && data.error) throw new Error(data.error); return data;
+}
+
+/* ---------- Karigar ki screens (sirf apne orders, paise nahi) ---------- */
+const NEXT = { booked: 'cutting', cutting: 'stitching', stitching: 'ready' };
+const NEXT_BTN = { cutting: '✂️ Start cutting', stitching: '🧵 Start stitching', ready: '✅ Ready' };
+const KPAGES = {
+  home() {
+    const w = myWk(), t = dayKey(), os = orders().filter(o => live(o) && o.workerId === w.id), act = os.filter(open).filter(o => o.status !== 'ready').sort((a, b) => String(a.due).localeCompare(b.due) || num(a.no) - num(b.no));
+    const late = act.filter(o => o.due < t), done = os.filter(o => o.readyAt && Date.now() - o.readyAt < 7 * 864e5), s = wkStats(w.id);
+    const row = o => `<div class="row click" data-ord="${o.id}"><div class="l"><b>#${esc(o.no)} · ${esc(o.name || '')}</b><small>${esc(itemTxt(o))}</small><small>${dueTag(o)}</small></div><div class="r">${stTag(o.status)}${NEXT[o.status] ? `<button class="btn sm" data-next="${o.id}">${T(NEXT_BTN[NEXT[o.status]])}</button>` : ''}</div></div>`;
+    return (VIEW_AS ? `<div class="opt on"><span>👁 ${T('Worker view')}: <b>${esc(w.name)}</b></span><button class="btn sm" id="kExit">${T('Exit')}</button></div>` : '') + syncBox() +
+    `<div class="hcard"><span>✂️ ${esc(w.name)}</span><b>${act.length} ${T('suits to make')}</b><small>${late.length ? '⚠ ' + late.length + ' ' + T('Late') : ''}</small></div>
+    <div class="tiles"><div class="tile ${late.length ? 'bad' : ''}"><span>${T('Late')}</span><b>${late.length}</b></div><div class="tile"><span>${T('Ready this week')}</span><b>${done.length}</b></div>
+      <div class="tile"><span>${T('Earned')}</span><b>${money(s.earned)}</b></div><div class="tile"><span>${T('Due to me')}</span><b>${money(s.bal)}</b></div></div>
+    <div class="h2">🧵 ${T('My work')}</div><div class="card">${act.length ? act.map(row).join('') : `<div class="empty">${T('Nothing here')}</div>`}</div>
+    ${done.length ? `<div class="h2">✅ ${T('Ready this week')}</div><div class="card">${done.sort((a, b) => b.readyAt - a.readyAt).map(row).join('')}</div>` : ''}`;
+  },
+  order(id) {
+    const o = db.order[id], w = myWk(); if (!o || o.workerId !== w.id) return `<div class="empty">${T('Nothing here')}</div>`;
+    return `<div class="card"><h2><span>#${esc(o.no)} · ${esc(o.name || '')}</span>${stTag(o.status)}</h2>
+      <div class="row"><div class="l"><small>${T('Delivery date')}</small><b>${niceDay(o.due)}</b></div><div class="r">${dueTag(o)}</div></div>
+      ${NEXT[o.status] ? `<button class="btn full" data-next="${o.id}" style="margin-top:10px">${T(NEXT_BTN[NEXT[o.status]])}</button>` : ''}</div>
+    <div class="card"><h2>${T('Item')}</h2>${(o.items || []).map(i => `<div class="row"><div class="l"><b>${ITEMS[i.type] ? ITEMS[i.type][1] : '🧵'} ${num(i.qty)} × ${esc(ITEMS[i.type] ? T(ITEMS[i.type][0]) : i.type)}</b><small>${T('Cloth')}: ${i.cloth === 'shop' ? T('From shop') : T("Customer's own")}</small>${i.notes ? `<small>📝 ${esc(i.notes)}</small>` : ''}</div></div>`).join('')}</div>
+    ${photoCard(o)}
+    <div class="card"><h2>${T('Measurements')}</h2>${measView(o.meas)}</div>`;
+  }
+};
+function wireKarigar() {
+  document.querySelectorAll('[data-next]').forEach(b => b.onclick = e => { e.stopPropagation(); const o = db.order[b.dataset.next]; if (!o || !NEXT[o.status]) return; setStatus(o, NEXT[o.status]); toast(o.status === 'ready' ? 'Owner and customer can now see: Ready' : 'Saved'); render(); });
+  if ($('kExit')) $('kExit').onclick = () => { const w = VIEW_AS; VIEW_AS = ''; document.body.classList.remove('kg'); go('worker', w); };
+  if (PAGE === 'order' && db.order[ARG]) wirePhotos(db.order[ARG]);
+}
+
 /* ---------- Pages ---------- */
 let PAGE = 'home', ARG = null, QRY = '', OTAB = 'active', RFROM = monKey() + '-01', RTO = dayKey(), DRAFT = null;
 const TITLES = { home: 'Dashboard', orders: 'Orders', order: 'Order', newOrder: 'New Order', delivery: 'Delivery Dates', customers: 'Customers', customer: 'Customer', dues: 'Balance Due', workers: 'Workers (Karigar)', worker: 'Worker', reports: 'Reports', settings: 'Settings' };
 const OWN_PAGES = ['workers', 'worker', 'reports', 'settings'];
 function go(p, arg) {
-  if (OWN_PAGES.includes(p) && !isOwner()) { toast('Only owner'); return; }
+  if (myWk() && !['home', 'order'].includes(p)) p = 'home';
+  if (OWN_PAGES.includes(p) && !isOwner() && !myWk()) { toast('Only owner'); return; }
   if (p === 'newOrder' && PAGE !== 'newOrder') DRAFT = null;
   PAGE = p; ARG = arg ?? null; QRY = '';
   render(); scrollTo(0, 0);
@@ -239,8 +338,11 @@ function render() {
   $('pgTitle').textContent = T(PAGE === 'newOrder' && ARG && db.order[ARG] ? 'Edit' : (TITLES[PAGE] || 'Dashboard'));
   $('bizName').textContent = S().name || 'Tailor & Boutique'; $('dName').textContent = S().name || 'Tailor & Boutique';
   document.querySelectorAll('.drawer .wk').forEach(b => b.style.display = isOwner() && wkOn() ? '' : 'none');
+  const K = myWk(); document.body.classList.toggle('kg', !!K);
+  if (K) { if (!KPAGES[PAGE]) PAGE = 'home'; $('pgTitle').textContent = T(PAGE === 'order' ? 'Order' : 'My work'); $('main').innerHTML = KPAGES[PAGE](ARG); applyStatic(); Cloud.note(); wireKarigar(); $('main').querySelectorAll('[data-ord]').forEach(r => r.onclick = () => go('order', r.dataset.ord)); return; }
   const fn = PAGES[PAGE] || PAGES.home; $('main').innerHTML = fn(ARG); applyStatic(); Cloud.note();
   const w = WIRE[PAGE]; if (w) w(ARG);
+  if (PAGE === 'order' && db.order[ARG]) wirePhotos(db.order[ARG]);
   $('main').querySelectorAll('[data-ord]').forEach(r => r.onclick = () => go('order', r.dataset.ord));
   $('main').querySelectorAll('[data-cust]').forEach(r => r.onclick = () => go('customer', r.dataset.cust));
   $('main').querySelectorAll('[data-go]').forEach(r => r.onclick = () => { const [p, a] = r.dataset.go.split(':'); if (p === 'orders' && a) OTAB = a; go(p); });
@@ -289,7 +391,9 @@ const PAGES = {
       ${pays.length ? `<div class="sub">${T('Paid')}</div>${pays.map(p => `<div class="row"><div class="l"><small>${niceDay(p.date)} · ${esc(p.method || '')}${p.type === 'advance' ? ' · ' + T('Advance') : ''}${p.by ? ' · ' + esc(p.by) : ''}</small></div><div class="r"><b>${money(p.amount)}</b></div></div>`).join('')}` : ''}
     </div>
     ${wkOn() && isOwner() ? `<div class="card"><div class="row"><div class="l"><small>${T('Worker')}</small><b>${w ? esc(w.name) : T('Not assigned')}</b></div><div class="r"><small>${T('Wage')}</small><b>${money(o.wage)}</b></div></div></div>` : ''}
+    ${photoCard(o)}
     <div class="card"><h2>${T('Measurements')}</h2>${measView(o.meas)}</div>
+    ${histCard(o)}
     <div class="btns">
       ${open(o) && bal > 0 ? `<button class="btn" id="bPay">💵 ${T('Receive payment')}</button>` : ''}
       ${open(o) ? `<button class="btn gold" id="bDel">✅ ${T('Deliver')}</button>` : ''}
@@ -321,7 +425,7 @@ const PAGES = {
         ${fld('iN_' + i.id, 'Design / notes', i.notes, 'text', 'Ban collar, 2 pockets...')}</div>`).join('')}
       <button class="btn ghost full" id="addIt">＋ ${T('Add item')}</button></div>
     ${groups.length ? `<div class="card"><h2>📏 ${T('Measurements')} <small class="mu">inch</small></h2>${measForm(groups, d.meas)}</div>` : ''}
-    <div class="card"><div class="two">${fld('fDate', 'Order date', d.date, 'date')}${fld('fDue', 'Delivery date', d.due, 'date')}</div>
+    <div class="card"><div class="two">${fld('fDate', 'Order date', d.date, 'date')}${fld('fDue', 'Delivery date', d.due, 'date')}</div><div id="capNote"></div>
       ${wkOn() && isOwner() ? `<div class="two">${sel('fWk', 'Worker', [['', T('Not assigned')]].concat(wk.map(w => [w.id, w.name])), d.workerId)}${fld('fWage', 'Wage', d.wage || '', 'number')}</div>` : ''}
       <div class="tot"><div><span>${T('Total')}</span><b id="tSub">${money(sub)}</b></div></div>
       <div class="two">${fld('fDisc', 'Discount', d.disc || '', 'number')}${d._edit ? '' : fld('fAdv', 'Advance', d.adv, 'number')}</div>
@@ -333,7 +437,8 @@ const PAGES = {
     const t = dayKey(), op = orders().filter(open).sort((a, b) => String(a.due).localeCompare(b.due) || num(a.no) - num(b.no));
     const grp = [['⚠ ' + T('Late'), op.filter(o => o.due < t && o.status !== 'ready')], ['📅 ' + T('Today'), op.filter(o => o.due === t)], ['📅 ' + T('Tomorrow'), op.filter(o => o.due === addDays(t, 1))],
       ['🗓 ' + T('This week'), op.filter(o => o.due > addDays(t, 1) && o.due <= addDays(t, 7))], ['🗓 ' + T('Later'), op.filter(o => o.due > addDays(t, 7))]];
-    return syncBox() + grp.map(([h, a]) => `<div class="h2">${h} <span class="pill">${a.length}</span></div><div class="card">${a.length ? a.map(o => orderRow(o).replace('<small>' + dueTag(o), `<small>${weekDay(o.due)} ${niceDay(o.due)} ` + dueTag(o))).join('') : `<div class="empty">${T('Nothing here')}</div>`}</div>`).join('');
+    const tm = op.filter(o => o.due === addDays(t, 1) && o.phone);
+    return syncBox() + (tm.length ? `<button class="btn wa full" id="remTm" style="margin-bottom:6px">📲 ${T('Remind tomorrow\'s customers')} (${tm.length})</button>` : '') + grp.map(([h, a]) => `<div class="h2">${h} <span class="pill">${a.length}</span>${cap() && a.length && h.includes(T('Tomorrow')) ? ` <small class="mu">${a.reduce((x, o) => x + pcs(o), 0)} / ${cap()} ${T('Suits')}</small>` : ''}</div><div class="card">${a.length ? a.map(o => orderRow(o).replace('<small>' + dueTag(o), `<small>${weekDay(o.due)} ${niceDay(o.due)} ` + dueTag(o))).join('') : `<div class="empty">${T('Nothing here')}</div>`}</div>`).join('');
   },
   customers() {
     return `<input class="search" id="q" placeholder="${esc(T('Search name, phone or order no'))}" value="${esc(QRY)}"><div class="card" id="clist">${custList()}</div>
@@ -366,6 +471,10 @@ const PAGES = {
     return `<div class="card"><h2><span>✂️ ${esc(w.name)}</span><button class="btn sm ghost" id="wEdit">✏️ ${T('Edit')}</button></h2>
       <div class="tot"><div><span>${T('Earned')}</span><b>${money(s.earned)}</b></div><div><span>${T('Paid')}</span><b class="g">${money(s.paid)}</b></div><div class="gt"><span>${T('Due to worker')}</span><span>${money(s.bal)}</span></div></div>
       <div class="btns"><button class="btn" id="wPay">💵 ${T('Pay worker')}</button></div></div>
+    <div class="card"><h2>🔑 ${T('Worker login')}</h2>${w.uid ? `<div class="row"><div class="l"><small>${T('Username')}</small><b>${esc(w.username || '')}</b></div><div class="r"><span class="tag ${w.loginOff ? 'red' : 'grn'}">${w.loginOff ? 'OFF' : 'ON'}</span></div></div>
+      <div class="btns"><button class="btn sm ghost" id="wPw">🔒 ${T('New password')}</button><button class="btn sm ${w.loginOff ? '' : 'red'}" id="wOn">${w.loginOff ? 'ON' : 'OFF'}</button></div>`
+      : `<div class="hint" style="margin:0 0 8px">${T('Worker gets his own login: sees only his orders and marks Cutting, Stitching, Ready. No money is shown.')}</div><button class="btn full" id="wLogin">＋ ${T('Make login')}</button>`}
+      <button class="btn ghost full" id="wView" style="margin-top:8px">👁 ${T('See as worker')}</button></div>
     <div class="h2">${T('Orders')}</div><div class="card">${s.os.length ? s.os.sort((a, b) => num(b.no) - num(a.no)).slice(0, 60).map(o => orderRow(o).replace('<div class="r">', `<div class="r"><small>${T('Wage')} ${money(o.wage)}</small>`)).join('') : `<div class="empty">${T('Nothing here')}</div>`}</div>
     ${pays.length ? `<div class="h2">${T('Paid')}</div><div class="card">${pays.map(p => `<div class="row"><div class="l"><b>${niceDay(p.date)}</b><small>${esc(p.note || '')}</small></div><div class="r"><b>${money(p.amount)}</b>${isOwner() ? `<button class="btn sm red" data-dwp="${p.id}">✕</button>` : ''}</div></div>`).join('')}</div>` : ''}`;
   },
@@ -390,6 +499,7 @@ const PAGES = {
     const s = S();
     return `<div class="card">${fld('sN', 'Shop name', s.name)}${fld('sP', 'Phone', s.phone, 'tel')}${fld('sA', 'Address', s.address)}${fld('sF', 'Slip footer', s.footer)}
       <div class="two">${sel('sW', 'Printer paper', [['58', '58 mm (2 inch)'], ['80', '80 mm (3 inch)'], ['104', '104 mm (4 inch)']], s.paper)}${fld('sD', 'Default delivery days', s.days, 'number')}</div>
+      ${fld('sC', 'Suits per day (Eid rush limit)', s.cap || '', 'number', '0 = no limit')}
       <div class="sub">${T('Workers feature')}</div>${seg('sWk', [['1', 'ON'], ['0', 'OFF']], wkOn() ? '1' : '0')}
       <div class="btns"><button class="btn full" id="sSave">✔ ${T('Save')}</button></div></div>`;
   }
@@ -434,7 +544,7 @@ const WIRE = {
     document.querySelectorAll('[data-st]').forEach(b => b.onclick = () => {
       const s = b.dataset.st; if (s === o.status) return;
       if (s === 'delivered') return deliverSheet(o);
-      o.status = s; if (s === 'ready' && !o.readyAt) o.readyAt = Date.now(); put('order', o); toast('Saved'); render();
+      setStatus(o, s); toast('Saved'); render();
     });
     if ($('bPay')) $('bPay').onclick = () => paySheet(o);
     if ($('bDel')) $('bDel').onclick = () => deliverSheet(o);
@@ -483,6 +593,13 @@ const WIRE = {
       } else el.innerHTML = '';
     };
     $('fPhone').addEventListener('input', hit); hit(); totals();
+    const capNote = () => {
+      const due = gv('fDue'), el = $('capNote'); if (!el || !due) return; const have = duePcs(due, d.id), add = d.items.reduce((a, i) => a + num(i.qty), 0), c = cap();
+      if (!c) { el.innerHTML = have ? `<div class="hint">📅 ${have} ${T('suits already due on this date')}</div>` : ''; return; }
+      el.innerHTML = have + add > c ? `<div class="opt" style="border-color:var(--rd);background:#fde8e6"><span class="rd">⚠ <b>${T('Rush day!')}</b> ${have} ${T('suits already due on this date')} (${T('limit')} ${c}). ${T('Choose another date?')}</span></div>`
+        : `<div class="hint">📅 ${have} / ${c} ${T('suits on this date')}</div>`;
+    };
+    $('fDue').addEventListener('change', capNote); m.querySelectorAll('[id^="iQ_"]').forEach(i => i.addEventListener('input', capNote)); capNote();
     $('saveOrd').onclick = () => {
       const { tot } = totals();
       if (!d.name && !d.phone) return toast('Fill required fields');
@@ -500,10 +617,34 @@ const WIRE = {
       if (d._edit) go('order', so.id); else { PAGE = 'order'; ARG = so.id; render(); showSlip(so, true); }
     };
   },
+  delivery() {
+    if (!$('remTm')) return;
+    $('remTm').onclick = () => {
+      const t = addDays(dayKey(), 1), a = orders().filter(o => open(o) && o.due === t && o.phone);
+      const draw = () => { $('shBody').innerHTML = `<div class="hint" style="margin:0 0 8px">${T('Tap Send for each customer. WhatsApp opens with the message ready.')}</div>` + a.map(o => `<div class="row"><div class="l"><b>#${esc(o.no)} · ${esc(o.name || '')}</b><small>${esc(o.phone)} · ${esc(itemTxt(o))}</small></div><div class="r">${o.remindAt && dayKey(new Date(o.remindAt)) === dayKey() ? '<span class="tag grn">✓ ' + T('Sent') + '</span> ' : ''}<button class="btn sm wa" data-rem="${o.id}">${T('Send')}</button></div></div>`).join('');
+        $('shBody').querySelectorAll('[data-rem]').forEach(b => b.onclick = () => { const o = db.order[b.dataset.rem]; window.open('https://wa.me/' + waNum(o.phone) + '?text=' + encodeURIComponent(remindText(o)), '_blank'); o.remindAt = Date.now(); put('order', o); draw(); }); };
+      openSheet("Remind tomorrow's customers", ''); draw();
+    };
+  },
   workers() { $('addWk').onclick = () => wkSheet(); document.querySelectorAll('[data-wk]').forEach(r => r.onclick = () => go('worker', r.dataset.wk)); },
   worker(id) {
     const w = db.worker[id]; if (!w) return;
     $('wEdit').onclick = () => wkSheet(w);
+    $('wView').onclick = () => { VIEW_AS = w.id; document.body.classList.add('kg'); go('home'); };
+    if ($('wLogin')) $('wLogin').onclick = () => {
+      openSheet('Make login', `${fld('lU', 'Username', w.name.toLowerCase().replace(/[^a-z0-9]+/g, '').slice(0, 20), 'text', 'rafiq')}${fld('lP', 'Password', '', 'text', '6+')}<div class="btns"><button class="btn full" id="lGo">✔ ${T('Save')}</button></div>`);
+      $('lGo').onclick = async () => {
+        const u = gv('lU').toLowerCase(), pw = gv('lP'); if (u.length < 3 || pw.length < 6) return toast('Username 3+ and password 6+ letters');
+        $('lGo').disabled = true;
+        try { const r = DEMO ? { user_id: 'demo_' + uid() } : await hubFn({ action: 'create_user', username: u, password: pw, full_name: w.name }); w.uid = r.user_id; w.username = u; w.loginOff = false; put('worker', w); closeSheet(); toast('Login made'); render(); }
+        catch (e) { $('lGo').disabled = false; toast(e.message); }
+      };
+    };
+    if ($('wPw')) $('wPw').onclick = () => {
+      openSheet('New password', `${fld('lP', 'Password', '', 'text', '6+')}<div class="btns"><button class="btn full" id="lGo">✔ ${T('Save')}</button></div>`);
+      $('lGo').onclick = async () => { const pw = gv('lP'); if (pw.length < 6) return toast('Username 3+ and password 6+ letters'); try { if (!DEMO) await hubFn({ action: 'reset_password', user_id: w.uid, password: pw }); closeSheet(); toast('Saved'); } catch (e) { toast(e.message); } };
+    };
+    if ($('wOn')) $('wOn').onclick = async () => { const on = !!w.loginOff; try { if (!DEMO) await hubFn({ action: 'set_active', user_id: w.uid, active: on }); w.loginOff = !on; put('worker', w); render(); } catch (e) { toast(e.message); } };
     $('wPay').onclick = () => {
       const s = wkStats(id);
       openSheet('Pay worker', `${fld('pA', 'Amount', s.bal > 0 ? s.bal : '', 'number')}${fld('pD', 'Date', dayKey(), 'date')}${fld('pN', 'Note', '')}<div class="btns"><button class="btn full" id="pGo">✔ ${T('Save')}</button></div>`);
@@ -514,7 +655,7 @@ const WIRE = {
   reports() { ['rF', 'rT'].forEach(i => $(i).onchange = () => { RFROM = gv('rF') || RFROM; RTO = gv('rT') || RTO; render(); }); },
   settings() {
     wireSeg($('main'));
-    $('sSave').onclick = () => { Object.assign(S(), { name: gv('sN'), phone: gv('sP'), address: gv('sA'), footer: gv('sF'), paper: gv('sW'), days: num(gv('sD')) || 7, workers: segVal('sWk') !== '0' }); putSetting(); toast('Saved'); render(); };
+    $('sSave').onclick = () => { Object.assign(S(), { name: gv('sN'), phone: gv('sP'), address: gv('sA'), footer: gv('sF'), paper: gv('sW'), days: num(gv('sD')) || 7, cap: num(gv('sC')), workers: segVal('sWk') !== '0' }); putSetting(); toast('Saved'); render(); };
   }
 };
 function custSheet(c) {
@@ -549,7 +690,7 @@ function deliverSheet(o) {
   wireSeg($('shBody'));
   $('dGo').onclick = () => {
     const a = num(gv('dA')); if (a > 0) put('payment', { orderId: o.id, custId: o.custId, amount: a, method: segVal('dM') || 'Cash', date: dayKey(), type: 'payment' });
-    o.status = 'delivered'; o.deliveredAt = dayKey(); o.deliveredBy = HUB.user; put('order', o); closeSheet(); toast('Delivered!'); render();
+    o.deliveredAt = dayKey(); o.deliveredBy = HUB.user; setStatus(o, 'delivered'); closeSheet(); toast('Delivered!'); render();
   };
 }
 
@@ -573,6 +714,7 @@ function slipText(o) {
   return `*${st.name || 'Tailor & Boutique'}*\nOrder #${o.no} · ${niceDay(o.date)}\n${o.name || ''}\n\n` + (o.items || []).map(i => `${num(i.qty)} × ${ITEMS[i.type] ? ITEMS[i.type][0] : i.type}`).join('\n') +
     `\n\n*Delivery: ${weekDay(o.due)} ${niceDay(o.due)}*\nTotal: ${money(o.total)}\nPaid: ${money(paidOf(o.id))}\n*Balance: ${money(balOf(o))}*\n\nTrack your order: ${trackUrl(o)}\n\n${st.footer || ''}`;
 }
+const remindText = o => `Assalam o Alaikum ${o.name || ''},\nYaad-dihani: aap ka order #${o.no} (${itemTxt(o)}) kal ${weekDay(o.due)} ${niceDay(o.due)} ko milega.${balOf(o) > 0 ? '\nBaqaya: ' + money(balOf(o)) : ''}\nHaalat dekhein: ${trackUrl(o)}\n\n${S().name || ''}${S().phone ? ' · ' + S().phone : ''}`;
 const readyText = o => `Assalam o Alaikum ${o.name || ''},\nAap ka order #${o.no} (${itemTxt(o)}) tayyar hai. Meherbani kar ke le jayein.\n${balOf(o) > 0 ? 'Baqaya: ' + money(balOf(o)) + '\n' : ''}\n${S().name || ''}${S().phone ? ' · ' + S().phone : ''}\n\nTrack: ${trackUrl(o)}`;
 /* Customer ka Order track link (23 Dec, Irum): har order ka khufia code (tk). Demo mein data link ke andar (Supabase nahi). */
 function newTk() { const a = new Uint8Array(9); crypto.getRandomValues(a); return btoa(String.fromCharCode(...a)).replace(/\+/g, '-').replace(/\//g, '_'); }
@@ -590,7 +732,11 @@ function trackUrl(o) {
 const trackText = o => `Assalam o Alaikum ${o.name || ''},\nAap ke order #${o.no} ki haalat (Cutting, Silai, Tayyar) is link par dekhein:\n${trackUrl(o)}\n\n${S().name || ''}`;
 function printNow(html) {
   const mm = S().paper === '58' ? '58mm' : S().paper === '104' ? '104mm' : '80mm';
-  $('printArea').innerHTML = `<style>@page{size:${mm} auto;margin:0}</style>` + html;
+  // Android print "auto" lambai nahi maanta aur poora lamba page deta hai (neeche khali kaghaz, Irum 23 Dec): parchi ki asli lambai naap kar page utna hi
+  const t = document.createElement('div'); t.style.cssText = 'position:absolute;left:-9999px;top:0;visibility:hidden'; t.innerHTML = html; document.body.appendChild(t);
+  const rc = t.querySelector('.rc'); if (rc) { rc.style.boxShadow = 'none'; rc.style.margin = '0'; rc.style.padding = '2mm 2mm 6mm'; }
+  const hmm = Math.ceil((rc ? rc.getBoundingClientRect().height : 600) * 25.4 / 96) + 2; t.remove();
+  $('printArea').innerHTML = `<style>@page{size:${mm} ${hmm}mm;margin:0}html,body{height:auto!important;min-height:0!important}</style>` + html;
   setTimeout(() => { try { window.print(); } catch (e) { } }, 60);
 }
 let SLIP = null;
@@ -733,7 +879,7 @@ function seedDemo() {
   SEEDING = true; let r = 11; const rnd = n => { r = (r * 9301 + 49297) % 233280; return Math.floor(r / 233280 * n); };
   db = blank(); Object.assign(db.setting, { name: 'Al-Madina Tailors & Boutique', phone: '0300-1234567', address: 'Kapra Market, Faisalabad', footer: 'Please bring this slip at delivery. Shukriya!', days: 7, workers: true });
   const wk = [['w1', 'Ustad Rafiq', 450], ['w2', 'Karigar Saleem', 400], ['w3', 'Karigar Shabbir', 400], ['w4', 'Nazia (Ladies)', 500]];
-  wk.forEach(([id, name, rate]) => put('worker', { id, name, rate, phone: '03' + (10 + rnd(40)) + '-' + (1000000 + rnd(8999999)) }));
+  wk.forEach(([id, name, rate]) => put('worker', { id, name, rate, ...(id === 'w1' ? { uid: 'demo_w1', username: 'rafiq' } : {}), phone: '03' + (10 + rnd(40)) + '-' + (1000000 + rnd(8999999)) }));
   const men = ['Ahmed Raza', 'Bilal Hussain', 'Usman Tariq', 'Hamza Ali', 'Saad Qureshi', 'Fahad Iqbal', 'Ali Haider', 'Zain Abbas', 'Kashif Mehmood', 'Imran Shah', 'Waqas Ahmed', 'Naveed Akhtar', 'Asif Javed', 'Shahid Mehmood', 'Tariq Aziz', 'Junaid Khan', 'Haris Butt', 'Adnan Sial', 'Rizwan Ali', 'Faisal Nawaz', 'Umar Farooq', 'Danish Ali', 'Arslan Malik', 'Shoaib Akram'];
   const women = ['Ayesha Bibi', 'Fatima Noor', 'Sana Khalid', 'Hina Tariq', 'Rabia Aslam', 'Maryam Ali', 'Nimra Shah', 'Iqra Javed', 'Saima Riaz', 'Kiran Iqbal'];
   const r1 = (a, b) => a + rnd((b - a) * 2 + 1) / 2;
@@ -798,7 +944,7 @@ async function hubBoot() {
   if (!ctx.business.active || ctx.member_active === false) return hubMsg('Account is off', 'Your account is off. Please contact Qureshi Software Hub.');
   if (!m || m.status === 'none') return hubMsg('Module not available', 'Contact Qureshi Software Hub to get this module.');
   if (m.status !== 'active') return hubMsg('Module is off', 'Please contact Qureshi Software Hub.');
-  HUB = { bid: ctx.business.id, uid: uidv, role: ctx.role || 'owner', user: ctx.username || ctx.full_name || '' };
+  HUB = { bid: ctx.business.id, uid: uidv, role: ctx.role || 'owner', user: ctx.username || ctx.full_name || '' }; HIDE = m.features || {};
   DEMO = !!ctx.business.demo;
   KEY = LS + 'data_' + (DEMO ? 'demo_' : '') + HUB.bid;
   if (DEMO) { await import('../module-admin.js').then(m=>m.demoNewDay('tb',ctx,[])).catch(()=>false); seedDemo(); document.body.insertAdjacentHTML('afterbegin', '<div class="demoBar">' + T('DEMO: sample data, saved only on this phone') + '</div>'); }

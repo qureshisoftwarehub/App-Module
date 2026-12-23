@@ -21,6 +21,8 @@ const fresh = (t, days) => t && (Date.now() - new Date(t)) < days * 864e5;
 // Client ke ON/OFF switches (Irum 10 Dec): hub_licenses.features.hide_<key> = true matlab OFF.
 const FEATURES = {
   ms: [['installments', 'Installments (Qist)'], ['investors', 'Investors'], ['dealers', 'Dealers'], ['staff', 'Staff (Salesman)'], ['accessories', 'Accessories'], ['udhaar', 'Shopkeeper udhaar']],
+  // 3rd 'optin' = shuru mein OFF; tick par features.on_<key> = true (Tailor design photo, Irum 23 Dec: storage ka load)
+  tb: [['photos', 'Design photos (storage use)', 'optin']],
   sk: [['size', 'Size & Colour'], ['expiry', 'Expiry date'], ['serial', 'Serial / IMEI / Warranty'], ['weight', 'Sale by weight (kg / gram)'], ['wholesale', 'Wholesale rate'], ['branch', 'Branches'], ['udhaar', 'Customer Udhaar'], ['expenses', 'Expenses']],
 };
 
@@ -123,7 +125,7 @@ export async function show(sb, code) {
         <div><span>Total entries (online)</span><b>${Number(c.entries || 0).toLocaleString('en-PK')}</b></div>
         <div><span>Last login (Hub)</span><b>${esc(ago(c.last_login))}</b></div>
       </div>
-      ${FL.length ? `<details><summary>Features ON/OFF</summary><p class="muted" style="margin:6px 0">Tick = client ko nazar aaye. Untick = chhup jaye.</p>${FL.map(([k, n]) => `<label class="sw"><span>${esc(n)}</span><input type="checkbox" data-sw="${esc(c.id)}" data-k="${k}" ${(feats[c.id] || {})['hide_' + k] ? '' : 'checked'}></label>`).join('')}</details>` : ''}
+      ${FL.length ? `<details><summary>Features ON/OFF</summary><p class="muted" style="margin:6px 0">Tick = client ko nazar aaye. Untick = chhup jaye.</p>${FL.map(([k, n, o]) => `<label class="sw"><span>${esc(n)}</span><input type="checkbox" data-sw="${esc(c.id)}" data-k="${k}" ${o ? 'data-optin="1"' : ''} ${o ? ((feats[c.id] || {})['on_' + k] ? 'checked' : '') : (feats[c.id] || {})['hide_' + k] ? '' : 'checked'}></label>`).join('')}</details>` : ''}
       ${logins ? `<details><summary>Logins (${(c.logins || []).length})</summary>${logins}</details>` : ''}</div>`;
   };
 
@@ -147,7 +149,8 @@ export async function show(sb, code) {
   root.querySelector('#qma-list').addEventListener('change', async e => {
     const cb = e.target.closest('[data-sw]'); if (!cb) return;
     const id = cb.dataset.sw, f = { ...(feats[id] || {}) };
-    if (cb.checked) delete f['hide_' + cb.dataset.k]; else f['hide_' + cb.dataset.k] = true;
+    if (cb.dataset.optin) { if (cb.checked) f['on_' + cb.dataset.k] = true; else delete f['on_' + cb.dataset.k]; }
+    else if (cb.checked) delete f['hide_' + cb.dataset.k]; else f['hide_' + cb.dataset.k] = true;
     cb.disabled = true;
     const { error } = await sb.from('hub_licenses').update({ features: f }).eq('business_id', id).eq('module_code', code);
     cb.disabled = false;

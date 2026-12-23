@@ -241,7 +241,7 @@ async function start() {
   HUB.me = { id: 'me', name: ctx.full_name || ctx.business.name || '', username: ctx.username || (em.endsWith('@users.qureshibrothers.digital') ? em.split('@')[0] : ''), ghar: true, biz: true, admin: false };
   U = { users: [HUB.me] };
   curKey = dataKey();
-  if (HUB.demo) await import('../module-admin.js').then(m=>m.demoNewDay('kh',ctx,[curKey])).catch(()=>false);
+  if (HUB.demo) await import('../module-admin.js').then(m=>m.demoNewDay('kh',ctx,[curKey,kk('demo_saaf')])).catch(()=>false);
   KS.snap = lsJ(kk('snap'), {}) || {}; KS.queue = lsJ(kk('queue'), {}) || {}; KS.cursor = lsJ(kk('cursor'), null);
   let hadLocal = false; try { hadLocal = localStorage.getItem(curKey) != null; } catch (e) { }
 
@@ -260,7 +260,7 @@ async function start() {
       KS.cursor = cursor || new Date(0).toISOString(); saveSync();
     } catch (e) { return hubMsg('Internet check karein', 'Khata online se load nahi ho saka. Dobara koshish karein.', [['Dobara koshish', 'location.reload()']]); }
   } else { D = load(); }
-  if (HUB.demo && !(D.tx || []).length) khDemoSeed();
+  if (HUB.demo && !(D.tx || []).length && !lsJ(kk('demo_saaf'), false)) khDemoSeed();
 
   ss_('khata_uid', 'me');
   enterUser('me');
@@ -277,24 +277,62 @@ async function start() {
 }
 function ss_(k, v) { try { sessionStorage.setItem(k, v); } catch (e) { } }
 
+const KH_DEMO_TX = [
+  ['in', 'Salary', 85000, 30, 'bank', 'November salary'], ['in', 'Salary', 85000, 0, 'bank', 'December salary'],
+  ['in', 'Kiraya Aamdani', 25000, 6, 'cash', 'Upar wala portion'], ['in', 'Business', 18000, 12, 'wallet', 'Online order profit'],
+  ['out', 'Ration', 14500, 1, 'cash', 'Mahana sauda'], ['out', 'Ration', 3200, 4, 'cash', 'Doodh, sabzi'], ['out', 'Ration', 2800, 9, 'cash', 'Atta, chawal'],
+  ['out', 'Bijli', 9800, 8, 'wallet', 'K-Electric bill'], ['out', 'Gas', 2100, 8, 'wallet', 'Sui gas bill'], ['out', 'Pani', 900, 8, 'cash', ''],
+  ['out', 'Internet/Mobile', 3500, 5, 'wallet', 'PTCL + load'], ['out', 'School Fees', 12000, 7, 'bank', 'Bachon ki fees'],
+  ['out', 'Petrol', 4500, 2, 'cash', 'Bike + car'], ['out', 'Petrol', 3000, 10, 'cash', ''], ['out', 'Dawai', 1850, 3, 'cash', 'Ammi ki dawai'],
+  ['out', 'Bahar Khana', 2600, 6, 'cash', 'Family dinner'], ['out', 'Kapre', 7500, 15, 'bank', 'Shaadi ke kapre'],
+  ['out', 'Committee Qist', 10000, 11, 'cash', 'Mohalla committee'], ['out', 'Zakat/Sadqa', 2000, 13, 'cash', ''], ['out', 'Miscellaneous', 1200, 2, 'cash', ''],
+];
+const KH_DEMO_LOG = [['Ahmed Raza', '0300-1234567', 'gave', 15000, 'Udhaar diya'], ['Kashif Bhai', '0321-7654321', 'took', 8000, 'Udhaar liya'], ['Nadia Baji', '0333-1122334', 'gave', 5000, 'Committee']];
+const KH_DEMO_OPEN = { cash: 15000, bank: 120000, wallet: 8000 }, KH_DEMO_BILL = { Bijli: 9800, Gas: 2100, Pani: 900 };
+
 // Demo account (demo / 12345): namoona (farzi) khata, sirf is phone par (Irum, 9 Dec)
 function khDemoSeed() {
   const day = (n) => { const d = new Date(Date.now() - n * 864e5); return d.toISOString().slice(0, 10); };
-  const T = [
-    ['in', 'Salary', 85000, 30, 'bank', 'November salary'], ['in', 'Salary', 85000, 0, 'bank', 'December salary'],
-    ['in', 'Kiraya Aamdani', 25000, 6, 'cash', 'Upar wala portion'], ['in', 'Business', 18000, 12, 'wallet', 'Online order profit'],
-    ['out', 'Ration', 14500, 1, 'cash', 'Mahana sauda'], ['out', 'Ration', 3200, 4, 'cash', 'Doodh, sabzi'], ['out', 'Ration', 2800, 9, 'cash', 'Atta, chawal'],
-    ['out', 'Bijli', 9800, 8, 'wallet', 'K-Electric bill'], ['out', 'Gas', 2100, 8, 'wallet', 'Sui gas bill'], ['out', 'Pani', 900, 8, 'cash', ''],
-    ['out', 'Internet/Mobile', 3500, 5, 'wallet', 'PTCL + load'], ['out', 'School Fees', 12000, 7, 'bank', 'Bachon ki fees'],
-    ['out', 'Petrol', 4500, 2, 'cash', 'Bike + car'], ['out', 'Petrol', 3000, 10, 'cash', ''], ['out', 'Dawai', 1850, 3, 'cash', 'Ammi ki dawai'],
-    ['out', 'Bahar Khana', 2600, 6, 'cash', 'Family dinner'], ['out', 'Kapre', 7500, 15, 'bank', 'Shaadi ke kapre'],
-    ['out', 'Committee Qist', 10000, 11, 'cash', 'Mohalla committee'], ['out', 'Zakat/Sadqa', 2000, 13, 'cash', ''], ['out', 'Miscellaneous', 1200, 2, 'cash', ''],
-  ];
-  D.tx = T.map(([type, cat, amount, ago, acc, note]) => ({ id: uid(), ts: Date.now() - ago * 864e5, type, cat, amount, date: day(ago), note, acc }));
-  (D.accs || []).forEach((a) => { if (a.id === 'cash') a.open = 15000; if (a.id === 'bank') a.open = 120000; if (a.id === 'wallet') a.open = 8000; });
-  const P = [['Ahmed Raza', '0300-1234567', 'gave', 15000, 'Udhaar diya'], ['Kashif Bhai', '0321-7654321', 'took', 8000, 'Udhaar liya'], ['Nadia Baji', '0333-1122334', 'gave', 5000, 'Committee']];
+  D.tx = KH_DEMO_TX.map(([type, cat, amount, ago, acc, note]) => ({ id: uid(), ts: Date.now() - ago * 864e5, type, cat, amount, date: day(ago), note, acc, demo: 1 }));
+  (D.accs || []).forEach((a) => { if (KH_DEMO_OPEN[a.id]) a.open = KH_DEMO_OPEN[a.id]; });
   D.people = []; D.led = [];
-  P.forEach(([name, phone, kind, amount, note], i) => { const id = uid(); D.people.push({ id, name, phone }); D.led.push({ id: uid(), ts: Date.now() - (i + 3) * 864e5, pid: id, kind, amount, date: day(i + 3), note, acc: 'cash', due: '' }); });
-  (D.bills || []).forEach((b) => { if (b.cat === 'Bijli') b.amount = 9800; if (b.cat === 'Gas') b.amount = 2100; if (b.cat === 'Pani') b.amount = 900; });
+  KH_DEMO_LOG.forEach(([name, phone, kind, amount, note], i) => { const id = uid(); D.people.push({ id, name, phone }); D.led.push({ id: uid(), ts: Date.now() - (i + 3) * 864e5, pid: id, kind, amount, date: day(i + 3), note, acc: 'cash', due: '', demo: 1 }); });
+  (D.bills || []).forEach((b) => { if (KH_DEMO_BILL[b.cat]) b.amount = KH_DEMO_BILL[b.cat]; });
   try { save(); } catch (e) { }
 }
+
+/* ---------- Demo data delete (Irum, 23 Dec): sirf namoona hate, apni entries rahein ----------
+   Namoona = 'demo' nishan (ya 23 Dec se pehle wala bina nishan) aur raqam/note abhi tak namoone wale hi.
+   Client ne namoone ki entry badal kar apni bana li ho to wo nahi hatti. */
+function khSeedTime(x, ago) { // purana namoona: id abhi ka, ts utne din pehle ka (asli entry mein dono ek waqt ke)
+  return Math.abs(parseInt(String(x.id).slice(0, 8), 36) - x.ts - ago * 864e5) < 5000;
+}
+function khIsDemoTx(x) { return KH_DEMO_TX.some(([type, cat, amount, ago, , note]) => x.type === type && x.cat === cat && +x.amount === amount && (x.note || '') === note && (x.demo || khSeedTime(x, ago))); }
+function khIsDemoLed(x) { return KH_DEMO_LOG.some(([, , kind, amount, note], i) => x.kind === kind && +x.amount === amount && (x.note || '') === note && (x.demo || khSeedTime(x, i + 3))); }
+function khIsDemoPerson(p) { return KH_DEMO_LOG.some(([name, phone]) => p.name === name && p.phone === phone); }
+function hasDemo() { return (D.tx || []).some(khIsDemoTx) || (D.led || []).some(khIsDemoLed) || (D.people || []).some((p) => khIsDemoPerson(p) && !D.led.some((l) => l.pid === p.id)) || K_BIZ.some((k) => (B()[k] || []).some((x) => x.demo)); }
+function clearDemo() {
+  if (!confirm('Saara demo data delete karein? Aap ki apni entries rahengi.')) return;
+  const old = snapU(), b = B();
+  D.tx = D.tx.filter((x) => !khIsDemoTx(x));
+  D.led = D.led.filter((x) => !khIsDemoLed(x));
+  D.people = D.people.filter((p) => !khIsDemoPerson(p) || D.led.some((l) => l.pid === p.id));
+  D.accs.forEach((a) => { if (KH_DEMO_OPEN[a.id] && +a.open === KH_DEMO_OPEN[a.id]) a.open = 0; });
+  D.bills.forEach((x) => { if (KH_DEMO_BILL[x.cat] && +x.amount === KH_DEMO_BILL[x.cat]) x.amount = 0; });
+  b.profits = b.profits.filter((x) => !x.demo);
+  b.payouts = b.payouts.filter((x) => !x.demo);
+  b.investors = b.investors.filter((x) => !x.demo || b.payouts.some((p) => p.invId === x.id));
+  b.businesses = b.businesses.filter((x) => !x.demo || b.profits.some((p) => p.bizId === x.id) || b.investors.some((v) => v.bizId === x.id));
+  // jis par client ki apni entry lagi hai wo rahe, ab wo us ka apna hai
+  b.investors.concat(b.businesses).forEach((x) => { delete x.demo; });
+  lsS(kk('demo_saaf'), true);
+  save(); stack = []; tab = D.set.mode === 'biz' ? 'bhome' : 'home'; render();
+  toastUndo('Demo data delete ho gaya', () => { D = migrate(JSON.parse(old)); lsS(kk('demo_saaf'), null); save(); render(); });
+}
+function demoCard() {
+  return `<div class="card" style="border:2px solid var(--amber)"><h3>🧹 Demo data</h3><div class="m" style="font-size:13px">Is khate mein namoone ki entries hain. Ek tap mein sab hat jayengi, aap ki apni entries rahengi.</div>
+  <button class="btn full r" style="margin-top:10px" onclick="clearDemo()">🗑 Saara demo data delete karein</button></div>`;
+}
+const _vHome = vHome, _vMore = vMore;
+vHome = function (v) { _vHome(v); if (hasDemo()) v.insertAdjacentHTML('afterbegin', demoCard()); };
+vMore = function (v) { _vMore(v); if (hasDemo()) v.insertAdjacentHTML('afterbegin', demoCard()); };

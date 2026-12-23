@@ -68,7 +68,7 @@ const UR = {
   '☁️ Waiting to send online': '☁️ Online bhejni baqi', 'Walk-in': 'Aam customer', 'days late': 'din late', 'Use saved measurement': 'Purana naap', 'Order saved': 'Order save ho gaya',
   'Payment saved': 'Raqam save ho gayi', 'Delivered!': 'De diya!', 'Old customer found': 'Purana customer mil gaya', 'Not assigned': 'Kisi ko nahi diya',
   'Customer total due': 'Customer ka kul baqaya', 'Suits': 'Suit', 'Note': 'Note', 'Done': 'Ho gaya', 'Date': 'Tareekh', 'This month': 'Is mahine', 'Pending': 'Baqi',
-  'each': 'har ek', 'Show cancelled': 'Cancel wale dikhayein', 'Phone is needed': 'Phone zaroori hai', 'Overpaid': 'Zyada diye',
+  'each': 'har ek', 'Track link': 'Track link', 'Customer can see order status on this link': 'Customer is link par apne order ki haalat dekh sakta hai', 'Copy': 'Copy', 'Open': 'Kholein', 'Copied': 'Copy ho gaya', 'Show cancelled': 'Cancel wale dikhayein', 'Phone is needed': 'Phone zaroori hai', 'Overpaid': 'Zyada diye',
   'Bluetooth print': 'Bluetooth print', 'WhatsApp picture': 'WhatsApp tasveer', 'WhatsApp text': 'WhatsApp text', 'Printing...': 'Print ho raha hai...', 'Printed': 'Print ho gaya',
   'Print failed': 'Print nahi hua', 'Printer not selected': 'Printer nahi chuna', 'This is not a printer': 'Ye printer nahi hai', 'Picture saved. Attach it in WhatsApp': 'Tasveer save ho gayi. WhatsApp mein laga dein',
   'No Bluetooth print here. Use the Print button': 'Yahan Bluetooth print nahi chalta. Print button dabayein'
@@ -294,6 +294,7 @@ const PAGES = {
       ${open(o) && bal > 0 ? `<button class="btn" id="bPay">💵 ${T('Receive payment')}</button>` : ''}
       ${open(o) ? `<button class="btn gold" id="bDel">✅ ${T('Deliver')}</button>` : ''}
       <button class="btn ghost" id="bSlip">🧾 ${T('Order slip')}</button>
+      ${live(o) ? `<button class="btn ghost" id="bTrack">🔗 ${T('Track link')}</button>` : ''}
       ${o.status === 'ready' && o.phone ? `<button class="btn wa" id="bReady">📲 ${T('Tell customer: ready')}</button>` : ''}
       ${open(o) ? `<button class="btn ghost" id="bEdit">✏️ ${T('Edit')}</button>` : ''}
       ${open(o) && isOwner() ? `<button class="btn red" id="bCancel">✕ ${T('Cancel order')}</button>` : ''}
@@ -439,6 +440,14 @@ const WIRE = {
     if ($('bDel')) $('bDel').onclick = () => deliverSheet(o);
     $('bSlip').onclick = () => showSlip(o);
     if ($('bReady')) $('bReady').onclick = () => window.open('https://wa.me/' + waNum(o.phone) + '?text=' + encodeURIComponent(readyText(o)), '_blank');
+    if ($('bTrack')) $('bTrack').onclick = () => {
+      const url = trackUrl(o);
+      openSheet('Track link', `<div class="hint" style="margin:0 0 10px">${T('Customer can see order status on this link')}</div><div class="fld"><input id="tkU" readonly value="${esc(url)}"></div>
+        <div class="btns">${o.phone ? `<button class="btn wa" id="tkWa">📲 WhatsApp</button>` : ''}<button class="btn ghost" id="tkCp">📋 ${T('Copy')}</button><button class="btn ghost" id="tkOp">👁 ${T('Open')}</button></div>`);
+      if ($('tkWa')) $('tkWa').onclick = () => window.open('https://wa.me/' + waNum(o.phone) + '?text=' + encodeURIComponent(trackText(o)), '_blank');
+      $('tkCp').onclick = async () => { try { await navigator.clipboard.writeText(url); } catch (e) { $('tkU').select(); document.execCommand('copy'); } toast('Copied'); };
+      $('tkOp').onclick = () => window.open(url, '_blank');
+    };
     if ($('bEdit')) $('bEdit').onclick = () => { DRAFT = null; PAGE = 'x'; go('newOrder', o.id); };
     if ($('bCancel')) $('bCancel').onclick = () => {
       openSheet('Cancel order', `${fld('xR', 'Reason', '')}<div class="btns"><button class="btn red full" id="xGo">✕ ${T('Cancel order')}</button></div>`);
@@ -484,6 +493,7 @@ const WIRE = {
       if (c) { if (d.name) c.name = d.name; if (d.phone) c.phone = d.phone; c.meas = Object.assign({}, c.meas || {}, JSON.parse(JSON.stringify(d.meas))); c = put('customer', c); d.custId = c.id; }
       const o = d._edit ? db.order[d.id] : { no: nextNo(), status: 'booked', created: Date.now() };
       Object.assign(o, { custId: d.custId || '', name: d.name, phone: d.phone, date: d.date, due: d.due, items: d.items, disc: d.disc, total: tot, meas: Object.fromEntries(Object.entries(JSON.parse(JSON.stringify(d.meas))).filter(([g]) => d.items.some(i => (ITEMS[i.type] || ITEMS.other)[2].includes(g)))), workerId: d.workerId || '', wage: num(d.wage) });
+      if (!o.tk) o.tk = newTk();
       const so = put('order', o);
       if (!d._edit && num(d.adv) > 0) put('payment', { orderId: so.id, custId: so.custId, amount: num(d.adv), method: d.method || 'Cash', date: d.date, type: 'advance' });
       DRAFT = null; toast('Order saved');
@@ -561,9 +571,23 @@ function slipHtml(o) {
 function slipText(o) {
   const st = S();
   return `*${st.name || 'Tailor & Boutique'}*\nOrder #${o.no} · ${niceDay(o.date)}\n${o.name || ''}\n\n` + (o.items || []).map(i => `${num(i.qty)} × ${ITEMS[i.type] ? ITEMS[i.type][0] : i.type}`).join('\n') +
-    `\n\n*Delivery: ${weekDay(o.due)} ${niceDay(o.due)}*\nTotal: ${money(o.total)}\nPaid: ${money(paidOf(o.id))}\n*Balance: ${money(balOf(o))}*\n\n${st.footer || ''}`;
+    `\n\n*Delivery: ${weekDay(o.due)} ${niceDay(o.due)}*\nTotal: ${money(o.total)}\nPaid: ${money(paidOf(o.id))}\n*Balance: ${money(balOf(o))}*\n\nTrack your order: ${trackUrl(o)}\n\n${st.footer || ''}`;
 }
-const readyText = o => `Assalam o Alaikum ${o.name || ''},\nAap ka order #${o.no} (${itemTxt(o)}) tayyar hai. Meherbani kar ke le jayein.\n${balOf(o) > 0 ? 'Baqaya: ' + money(balOf(o)) + '\n' : ''}\n${S().name || ''}${S().phone ? ' · ' + S().phone : ''}`;
+const readyText = o => `Assalam o Alaikum ${o.name || ''},\nAap ka order #${o.no} (${itemTxt(o)}) tayyar hai. Meherbani kar ke le jayein.\n${balOf(o) > 0 ? 'Baqaya: ' + money(balOf(o)) + '\n' : ''}\n${S().name || ''}${S().phone ? ' · ' + S().phone : ''}\n\nTrack: ${trackUrl(o)}`;
+/* Customer ka Order track link (23 Dec, Irum): har order ka khufia code (tk). Demo mein data link ke andar (Supabase nahi). */
+function newTk() { const a = new Uint8Array(9); crypto.getRandomValues(a); return btoa(String.fromCharCode(...a)).replace(/\+/g, '-').replace(/\//g, '_'); }
+function trackUrl(o) {
+  const u = new URL('track.html', location.href); u.search = ''; u.hash = '';
+  if (DEMO) {
+    const d = { shop: S().name, shopPhone: S().phone, shopAddress: S().address, no: o.no, name: o.name, status: o.status, date: o.date, due: o.due, deliveredAt: o.deliveredAt || '', items: (o.items || []).map(i => ({ type: i.type, qty: i.qty })), total: o.total, paid: paidOf(o.id) };
+    u.searchParams.set('d', btoa(unescape(encodeURIComponent(JSON.stringify(d)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''));
+    return u.href;
+  }
+  if (!o.tk) { o.tk = newTk(); put('order', o); }
+  u.searchParams.set('b', HUB.bid); u.searchParams.set('o', o.id); u.searchParams.set('k', o.tk);
+  return u.href;
+}
+const trackText = o => `Assalam o Alaikum ${o.name || ''},\nAap ke order #${o.no} ki haalat (Cutting, Silai, Tayyar) is link par dekhein:\n${trackUrl(o)}\n\n${S().name || ''}`;
 function printNow(html) {
   const mm = S().paper === '58' ? '58mm' : S().paper === '104' ? '104mm' : '80mm';
   $('printArea').innerHTML = `<style>@page{size:${mm} auto;margin:0}</style>` + html;
@@ -641,7 +665,7 @@ function slipCanvas(o, pic) {
 async function shareSlip(o) {
   const b = await new Promise(r => slipCanvas(o, true).toBlob(r, 'image/png')), f = new File([b], 'order-' + o.no + '.png', { type: 'image/png' });
   if (navigator.canShare && navigator.canShare({ files: [f] })) {
-    try { await navigator.share({ files: [f] }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
+    try { await navigator.share({ files: [f], text: 'Track your order: ' + trackUrl(o) }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
   }
   const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 9000);
   toast('Picture saved. Attach it in WhatsApp');

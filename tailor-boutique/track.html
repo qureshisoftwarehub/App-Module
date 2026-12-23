@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#3E1846">
+<title>Order Track</title>
+<link rel="icon" href="../icon.svg">
+<script src="../supabase.min.js"></script>
+<style>
+*{box-sizing:border-box}
+:root{--m1:#6A2C70;--m2:#3E1846;--g1:#F6C177;--g2:#F4E6F3;--bg:#FAF5F9;--tx:#2a1630;--mu:#7a6680;--line:#eee3ee;--gr:#1f8a4c;--rd:#b3261e}
+body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--tx);font-size:15px}
+.hd{background:linear-gradient(135deg,var(--m1),var(--m2));color:#fff;padding:22px 18px 46px;padding-top:calc(22px + env(safe-area-inset-top));text-align:center;position:relative}
+.hd h1{margin:18px 0 0;font-size:21px;color:var(--g1)}.hd p{margin:4px 0 0;font-size:13px;opacity:.85}
+.lang{position:absolute;right:12px;top:calc(12px + env(safe-area-inset-top));background:transparent;color:var(--g1);border:1.5px solid var(--g1);border-radius:20px;padding:3px 11px;font-size:12px;font-weight:600}
+main{max-width:520px;margin:-30px auto 0;padding:0 14px 30px;position:relative}
+.card{background:#fff;border-radius:18px;padding:16px;margin-bottom:12px;box-shadow:0 2px 12px rgba(62,24,70,.08)}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.top b{font-size:20px;color:var(--m1)}.top small{display:block;color:var(--mu);font-size:13px}
+.st{display:inline-block;font-size:13px;font-weight:800;padding:5px 12px;border-radius:20px;background:var(--g2);color:var(--m1);white-space:nowrap}
+.st.ready{background:#e3f4ea;color:var(--gr)}.st.delivered{background:#ececec;color:#555}.st.cancelled{background:#fde8e6;color:var(--rd)}
+.steps{margin:16px 0 4px;position:relative}
+.step{display:flex;align-items:center;gap:12px;padding:8px 0;position:relative}
+.step i{width:30px;height:30px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:15px;background:#f1e7f0;color:#b9a6bd;z-index:1;border:2px solid #fff}
+.step span{font-size:15px;color:#a593a9;font-weight:600}
+.step.done i{background:var(--m1);color:#fff}.step.done span{color:var(--tx)}
+.step.now i{background:var(--g1);color:var(--m2);box-shadow:0 0 0 4px rgba(246,193,119,.35)}.step.now span{color:var(--m1);font-weight:800}
+.step.now em{font-style:normal;font-size:11px;font-weight:800;background:var(--m1);color:#fff;border-radius:10px;padding:2px 8px;margin-left:auto}
+.steps:before{content:"";position:absolute;left:14px;top:22px;bottom:22px;width:2px;background:#eadcea}
+.due{display:flex;justify-content:space-between;align-items:center;background:var(--g2);border-radius:14px;padding:12px 14px;margin-top:10px}
+.due small{color:var(--mu);font-size:12.5px;display:block}.due b{font-size:17px;color:var(--m1)}
+.row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line);font-size:15px}.row:last-child{border:0}
+.row.big{font-size:18px;font-weight:800;color:var(--m1)}.rd{color:var(--rd)}.g{color:var(--gr)}
+h3{margin:0 0 8px;font-size:15px;color:var(--m1)}
+.btns{display:flex;gap:8px}.btn{flex:1;text-align:center;text-decoration:none;border:0;border-radius:12px;padding:12px;font-weight:700;font-size:14.5px;background:var(--m1);color:#fff}
+.btn.wa{background:#25d366}
+.fld{margin-bottom:10px}.fld label{display:block;font-size:12.5px;color:var(--mu);margin-bottom:4px;font-weight:600}
+.fld input{width:100%;padding:12px;border:1px solid #e2cfe0;border-radius:11px;font-size:16px}
+button.btn{width:100%;cursor:pointer}
+.msg{text-align:center;color:var(--mu);padding:20px 6px}
+.ft{text-align:center;font-size:11.5px;color:var(--mu);margin-top:16px}
+.ready-box{background:#e3f4ea;color:var(--gr);border-radius:14px;padding:12px;text-align:center;font-weight:800;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="hd"><button class="lang" id="lang">English</button><h1 id="shop">Order Track</h1><p id="sub"></p></div>
+<main id="main"><div class="card msg">Loading...</div></main>
+<script>
+'use strict';
+/* Tailor & Boutique: customer ka Order track page (bina login). 23 Dec 2026.
+   ?b=<business>&o=<order id>&k=<order.tk>  -> seedha order
+   ?b=<business>                            -> order no + phone likh kar
+   ?d=<base64 JSON>                         -> namoona / demo (Supabase nahi): {shop, shopPhone, shopAddress, no, name, status, date, due, items:[{type,qty}], total, paid} */
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const num = v => { const n = Number(v); return isFinite(n) ? n : 0; };
+const money = n => 'Rs ' + Math.round(num(n)).toLocaleString('en-PK');
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const niceDay = s => { if (!s) return '-'; const [y, m, d] = String(s).split('-').map(Number); return DAYS[new Date(y, m - 1, d).getDay()] + ', ' + d + ' ' + MONTHS[m - 1] + ' ' + y; };
+const ITEMS = { suit: 'Shalwar Kameez', kameez: 'Kameez', shalwar: 'Shalwar', pant: 'Pant / Trouser', waistcoat: 'Waistcoat', coat: 'Coat / Sherwani', ladies: 'Ladies Suit', other: 'Other' };
+const STEPS = [['booked', '📝', 'Order received'], ['cutting', '✂️', 'Cutting'], ['stitching', '🧵', 'Stitching'], ['ready', '✅', 'Ready'], ['delivered', '🎁', 'Delivered']];
+const UR = { 'Order received': 'Order mil gaya', 'Cutting': 'Cutting', 'Stitching': 'Silai ho rahi hai', 'Ready': 'Tayyar hai', 'Delivered': 'De diya gaya', 'Cancelled': 'Cancel',
+  'Delivery date': 'Delivery ki tareekh', 'Order date': 'Order ki tareekh', 'Your order': 'Aap ka order', 'Total': 'Total', 'Paid': 'Diye', 'Balance': 'Baqaya',
+  'Call shop': 'Dukaan ko call', 'Now': 'Abhi', 'Your suit is ready! Please collect it.': 'Aap ka suit tayyar hai! Meherbani kar ke le jayein.',
+  'Track your order': 'Apna order dekhein', 'Order no': 'Order no', 'Phone number': 'Phone number', 'Show': 'Dikhayein', 'Order not found. Check order no and phone.': 'Order nahi mila. Order no aur phone check karein.',
+  'This link is not working. Please contact the shop.': 'Ye link kaam nahi kar raha. Dukaan se raabta karein.', 'Check your internet': 'Internet check karein', 'Delivered on': 'Diya gaya', 'Order Track': 'Order Track' };
+let LANG = localStorage.getItem('qsh_tailor_track_lang') === 'ur' ? 'ur' : 'en', DATA = null;
+const T = s => LANG === 'ur' ? (UR[s] ?? s) : s;
+const P = new URLSearchParams(location.search);
+$('lang').onclick = () => { LANG = LANG === 'ur' ? 'en' : 'ur'; localStorage.setItem('qsh_tailor_track_lang', LANG); paint(); };
+const waNum = p => { let n = String(p || '').replace(/\D/g, ''); if (n.startsWith('0')) n = '92' + n.slice(1); return n; };
+function header(d) {
+  $('shop').textContent = (d && d.shop) || T('Order Track'); $('sub').textContent = d ? [d.shopAddress, d.shopPhone].filter(Boolean).join(' · ') : '';
+  document.title = ((d && d.shop) ? d.shop + ' · ' : '') + T('Order Track');
+}
+function paint() {
+  $('lang').textContent = LANG === 'ur' ? 'Roman Urdu' : 'English';
+  if (!DATA) return;
+  const d = DATA;
+  if (d.form) return form(d.err);
+  if (!d.found) { header(d); $('main').innerHTML = `<div class="card msg">${T(d.off ? 'This link is not working. Please contact the shop.' : 'Order not found. Check order no and phone.')}</div>`; return; }
+  header(d);
+  const idx = STEPS.findIndex(s => s[0] === d.status), bal = num(d.total) - num(d.paid);
+  const stName = d.status === 'cancelled' ? T('Cancelled') : T((STEPS[idx] || STEPS[0])[2]);
+  $('main').innerHTML = `<div class="card"><div class="top"><div><small>${T('Your order')}</small><b>#${esc(d.no)}</b><small>${esc(d.name || '')}</small></div><span class="st ${esc(d.status)}">${esc(stName)}</span></div>
+    ${d.status === 'cancelled' ? '' : `<div class="steps">${STEPS.map((s, i) => `<div class="step ${i < idx ? 'done' : i === idx ? (d.status === 'delivered' ? 'done' : 'now') : ''}"><i>${i < idx || d.status === 'delivered' && i === idx ? '✓' : s[1]}</i><span>${T(s[2])}</span>${i === idx && d.status !== 'delivered' ? `<em>${T('Now')}</em>` : ''}</div>`).join('')}</div>`}
+    ${d.status === 'ready' ? `<div class="ready-box">🎉 ${T('Your suit is ready! Please collect it.')}</div>` : ''}
+    <div class="due"><div><small>${T(d.status === 'delivered' ? 'Delivered on' : 'Delivery date')}</small><b>${niceDay(d.status === 'delivered' && d.deliveredAt ? d.deliveredAt : d.due)}</b></div><div style="text-align:right"><small>${T('Order date')}</small><b style="font-size:14px">${niceDay(d.date)}</b></div></div></div>
+  <div class="card"><h3>🧵 ${T('Your order')}</h3>${(d.items || []).map(i => `<div class="row"><span>${esc(ITEMS[i.type] || i.type)}</span><b>× ${num(i.qty)}</b></div>`).join('')}</div>
+  <div class="card"><div class="row"><span>${T('Total')}</span><b>${money(d.total)}</b></div><div class="row"><span>${T('Paid')}</span><b class="g">${money(d.paid)}</b></div><div class="row big"><span>${T('Balance')}</span><span class="${bal > 0 ? 'rd' : 'g'}">${money(bal)}</span></div></div>
+  ${d.shopPhone ? `<div class="btns"><a class="btn" href="tel:${esc(String(d.shopPhone).replace(/[^\d+]/g, ''))}">📞 ${T('Call shop')}</a><a class="btn wa" href="https://wa.me/${waNum(d.shopPhone)}?text=${encodeURIComponent('Order #' + d.no)}">WhatsApp</a></div>` : ''}
+  <div class="ft">Qureshi Software Hub · 0315-1088246</div>`;
+}
+function form(err) {
+  header(DATA && DATA.shop ? DATA : null);
+  $('main').innerHTML = `<div class="card"><h3>🔎 ${T('Track your order')}</h3><div class="fld"><label>${T('Order no')}</label><input id="fNo" inputmode="numeric" value="${esc(P.get('no') || '')}"></div>
+    <div class="fld"><label>${T('Phone number')}</label><input id="fPh" inputmode="tel" placeholder="03xx-xxxxxxx"></div><button class="btn" id="fGo">${T('Show')}</button>${err ? `<p class="rd" style="text-align:center">${T(err)}</p>` : ''}</div><div class="ft">Qureshi Software Hub · 0315-1088246</div>`;
+  $('fGo').onclick = async () => { const no = $('fNo').value.trim(), ph = $('fPh').value.trim(); if (!no || !ph) return; $('fGo').disabled = true; await load({ b: P.get('b'), no, phone: ph }); };
+}
+let sb = null;
+async function client() {
+  if (sb) return sb;
+  let cfg = null;
+  try { const r = await fetch('../config.json?' + Date.now(), { cache: 'no-store' }); if (r.ok) cfg = await r.json(); } catch (e) { }
+  const mc = cfg && ((cfg.modules && cfg.modules.tb && cfg.modules.tb.url && cfg.modules.tb) || cfg.core);
+  if (!mc || !window.supabase) return null;
+  sb = window.supabase.createClient(mc.url, mc.key, { auth: { persistSession: false, autoRefreshToken: false } });
+  return sb;
+}
+async function load(a) {
+  const c = await client(); if (!c) { $('main').innerHTML = `<div class="card msg">${T('Check your internet')}</div>`; return; }
+  const { data, error } = await c.rpc('tailor_boutique_track', a.o ? { b: a.b, o: a.o, k: a.k } : { b: a.b, no: a.no, phone: a.phone });
+  if (error) { $('main').innerHTML = `<div class="card msg">${T('Check your internet')}</div>`; return; }
+  if (!a.o && data && !data.found && !data.off) { DATA = Object.assign({ form: true, err: 'Order not found. Check order no and phone.' }, data); }
+  else DATA = data || { found: false };
+  paint();
+}
+(async () => {
+  paint();
+  if (P.get('d')) { try { DATA = Object.assign({ found: true }, JSON.parse(decodeURIComponent(escape(atob(P.get('d').replace(/-/g, '+').replace(/_/g, '/')))))); } catch (e) { DATA = { found: false }; } return paint(); }
+  if (!/^[0-9a-f-]{36}$/i.test(P.get('b') || '')) { DATA = { found: false, off: true }; return paint(); }
+  if (P.get('o') && P.get('k')) return load({ b: P.get('b'), o: P.get('o'), k: P.get('k') });
+  DATA = { form: true }; paint();
+})();
+</script>
+</body>
+</html>

@@ -151,6 +151,7 @@ jw Jewellers · ms Mobile Shop & Installment ("Mobile Shop Module") · kh My Acc
 - Offline: phone par `qsh_tailor_boutique_data_<business>`, sync har 60 sec / online par.
 - Parchi ke button (23 Dec, Irum): "Bluetooth print" (Web Bluetooth, seedha BLE thermal printer par, 58 = 384 dot / 80 = 576 dot, sirf Android/PC Chrome; asli printer par test baaqi), "Print" (phone ki print screen), "WhatsApp picture" (parchi ki rangeen tasveer, share sheet se; customer khud chunna parta hai), "WhatsApp text" (number khud khulta hai). Tasveer aur Bluetooth dono `slipCanvas()` se.
 - Demo: "Al-Madina Tailors & Boutique" (34 customers naap ke saath, 4 karigar, 46 din ke orders) sirf phone par.
+- Order track (23 Dec, Irum "karo"): `tailor-boutique/track.html` bina login. `?b=<business>&o=<order id>&k=<order.tk>` seedha order, `?b=<business>` par order no + phone, `?d=<base64 JSON>` namoona/demo (Supabase nahi; shakal {shop, shopPhone, shopAddress, no, name, status, date, due, deliveredAt, items:[{type,qty}], total, paid}). RPC `tailor_boutique_track` (SQL 026, DB mein lagi). Har order ka `tk` (12 harf) save par banta hai; purane order ka link maangne par. Order page > "Track link" (WhatsApp, Copy, Open); parchi WhatsApp text, tasveer share aur "tayyar hai" message mein link. Naap link par nahi dikhta.
 
 ### cl: Clinic Management System (folder `clinic-management-system/`, table `clinic_management_records`)
 - Irum (22 Dec): naam "Clinic Management System" Irum ne chuna. hub code `cl`, sort 16, table_prefix 'clinic_management_'. Rang neela #1464B4 / #0A2F5C + #9BDCFF.

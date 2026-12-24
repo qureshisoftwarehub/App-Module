@@ -23,7 +23,7 @@ Ek app (PWA), ek login. Account sirf admin banata hai. Client ko sirf wo module 
 - `hub_payments`: fee jama; jama karne par license ki date khud aage (trigger)
 
 ## Module codes aur table prefix
-jw Jewellers · ms Mobile Shop & Installment ("Mobile Shop Module") · kh My Account (Khata) · sc School Management System · ws Water Supply Application · pt Profit Tracker (Easy Paisa) · ss Silver Jewellers · dc Death Committee · qn Qaza Namaz Tracker · bk Bike-Workshop · tm Transport Management · rs Restaurant Management System · ph Pharmacy (Medical Store) · tb Tailor & Boutique · sk Sales & Stock · cl Clinic Management System · rf Rijal ul Fajr · ww Welding Workshop · gc Gas Cylinder
+jw Jewellers · ms Mobile Shop & Installment ("Mobile Shop Module") · kh My Account (Khata) · sc School Management System · ws Water Supply Application · pt Profit Tracker (Easy Paisa) · ss Silver Jewellers · dc Death Committee · qn Qaza Namaz Tracker · bk Bike-Workshop · tm Transport Management · rs Restaurant Management System · ph Pharmacy (Medical Store) · tb Tailor & Boutique · sk Sales & Stock · cl Clinic Management System · rf Rijal ul Fajr · ww Welding Workshop · gc Gas Cylinder · mk Milk Shop · uc Umrah Committee · bc Bike Committee
 
 ## Naya module jodne ka tareeqa (har module apni thread mein)
 1. Module ki tables `<code>_` prefix ke saath, har table mein `business_id uuid not null references hub_businesses(id)`.
@@ -216,6 +216,17 @@ jw Jewellers · ms Mobile Shop & Installment ("Mobile Shop Module") · kh My Acc
 - Staff (RLS): customer, sale, daily, payment, receive, make, waste likhta hai; cost, spay, expense server se aate hi nahi.
 - Super Admin band kar sakta: hide_make, hide_fat. Malik Settings: din mein ek ya do dafa, make, fat.
 - Phone ka data IndexedDB `qsh_milk_shop`. Demo: "Punjab Milk Shop". Test flag `window.MK_TEST`.
+
+### uc / bc: Umrah Committee (folder `umrah-committee/`, table `umrah_committee_records`) aur Bike Committee (`bike-committee/`, `bike_committee_records`)
+- Irum (24 Dec): client do committees chalata hai (Umrah 6,500 aur Bike 5,300 mahana, 30 mahine, 200 members, har mahine qur'a andazi). Do ALAG apps taake alag alag di jayein; members, qist, mahine sab badal sakein. sort 21 / 22, SQL 033.
+- Hisaab ka code EK: root `committee.js` + `committee.css`; har folder ka index.html sirf `window.COMMITTEE = 'umrah' | 'bike'` aur rang deta hai. Farq (naam, prize ke khaane, status) `APPS` mein.
+- committee (kai ho sakti hain): start, months, target, `rates` [{from, amount}] (qist kisi mahine se badle, purane mahine purani par), dueDay, drawDay, winners (har mahine kitne naam), afterWin keep/free, drawBy app/hand, drawOnly clear/all, endPlan prize/cash, fine (0 = nahi); bike: model, regBy.
+- member = ek number (ek shakhs ke kai naam = kai member, isi phone se jurte hain). `amount` khaas qist, `from` der se shamil, `before` app se pehle di hui raqam ("Old months already paid" sab ko ek saath), state active/left/settled. Poori list paste (naam + phone).
+- Raqam sab se purani baaqi qist par pehle (`acct`); mahine alag se nahi likhe jate. Late jurmana `payment.fine` mein, qist se alag. Wapsi = `refund`.
+- Draw: id = `<committee>_<mahina>`. App ka naam crypto random se, PEHLE save phir screen par ghoomta hai. Hataya hua naam wajah samet `log` mein rehta hai.
+- Member ka link bina login: `<folder>/?v=<tok>` -> RPC `umrah_committee_view` / `bike_committee_view` (apna hisaab + jeetne walon ke number aur naam; phone / CNIC nahi).
+- Staff (RLS): member aur payment likhta hai (payment sirf apni badle); cost, expense nahi dekhta; draw, prize, refund, usool sirf malik.
+- Demo: 200 members, 11 mahine. Phone ka data IndexedDB `qsh_umrah_committee` / `qsh_bike_committee`. Test flag `window.COMMITTEE_TEST`.
 
 ### ph: Pharmacy (Medical Store) (folder `pharmacy-medical-store/`, table `pharmacy_medical_store_records`)
 - Irum (15 Dec): Pharmacy pehle, Clinic baad mein (alag module, dono ON hon to doctor ki parchi -> pharmacy bill). Prefix mein "pharmacy" + "medical store" dono (Irum). hub code `ph`, sort 13, table_prefix 'pharmacy_medical_store_'.

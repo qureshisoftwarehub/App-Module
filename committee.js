@@ -37,6 +37,34 @@ const niceDay = s => { if (!s) return '-'; const [y, m, d] = s.split('-'); retur
 const niceMonth = s => { const [y, m] = s.split('-'); return MONTHS[+m - 1] + ' ' + y; };
 /* ---------- Zaban: English default, Roman Urdu. Chuni hui zaban mein har cheez (Irum 23 Dec) ---------- */
 const UR = {
+  'Cities': 'Shehr',
+  'City': 'Shehr',
+  'No city': 'Shehr nahi likha',
+  'All cities': 'Saare shehr',
+  'All committees': 'Saari committees',
+  'still to give': 'dena baaqi',
+  'No committee of your city is here yet. Ask the owner to choose your city.': 'Aap ke shehr ki koi committee abhi yahan nahi. Malik se kahein ke aap ka shehr chun lein.',
+  'Cities, and which staff works in which city': 'Shehr, aur kaun sa staff kis shehr mein hai',
+  'Add city': 'Shehr add karein',
+  'No city yet': 'Abhi koi shehr nahi',
+  'City is not written on these committees': 'In committees par shehr nahi likha',
+  'Staff': 'Staff',
+  'Add staff': 'Staff add karein',
+  'Every staff member sees only the city you choose here. Until you choose, nothing is shown.': 'Har staff ko sirf wohi shehr nazar aata hai jo aap yahan chunein. Jab tak na chunein, kuch nazar nahi aata.',
+  'Staff logins cannot be made in the demo.': 'Demo mein staff ke login nahi bante.',
+  'Loading...': 'Khul raha hai...',
+  'Off': 'Band',
+  'Not chosen': 'Nahi chuna',
+  'No staff yet': 'Abhi koi staff nahi',
+  'City name': 'Shehr ka naam',
+  'This city is already here': 'Ye shehr pehle se hai',
+  'This city has a committee, so it cannot be deleted.': 'Is shehr mein committee hai, is liye delete nahi ho sakta.',
+  'Internet is needed for this page': 'Is page ke liye internet chahiye',
+  'Username': 'Username',
+  'Password': 'Password',
+  'Login created': 'Login ban gaya',
+  'The login is made, but the city was not saved. Choose the city again.': 'Login ban gaya, magar shehr save nahi hua. Shehr dobara chunein.',
+  'Choose': 'Chunein',
   'Member leader': 'Member leader',
   'Nothing, installments paid are less than': 'Kuch nahi, di hui qistein is se kam hain:',
   'Guarantee cheque': 'Zamanti ka cheque',
@@ -143,7 +171,19 @@ const byNum = (a, b) => num(a.no) - num(b.no), byDate = (a, b) => String(b.date)
 const thisMonth = () => dayKey().slice(0, 7);
 const committees = () => list('committee').sort((a, b) => String(b.start).localeCompare(a.start) || num(b.at) - num(a.at));
 let CID = '';
-function cur() { if (!db.committee[CID]) { const s = lsJ(LS + 'cid_' + HUB.bid, ''); CID = db.committee[s] ? s : (committees()[0] || {}).id || ''; } return CM(CID); }
+/* ---------- Shehr (Super Admin ON: features.on_cities) ----------
+   setting.cities = [{ id, name }], committee.city = shehr ki id. Staff ka shehr: setting row 'staff' { map: { user_id: shehr id | '*' } }; staff ko doosre shehr ka data server hi nahi deta.
+   CSEL = chuna hua shehr ('' = saare, '-' = jis committee ka shehr nahi likha), ALLC = saari committees ka mila hua hisaab (Dashboard, Report) */
+let CSEL = '', ALLC = true;
+const CITY = () => HIDE.on_cities === true, cities = () => db.setting.cities || [];
+const cityName = c => CITY() ? (cities().find(x => x.id === c.city) || {}).name || '' : '';
+const cName = c => [c.name, cityName(c)].filter(Boolean).join(' · ');
+const inSel = c => !CITY() || !CSEL || (CSEL === '-' ? !cityName(c) : c.city === CSEL);
+const inCity = () => committees().filter(inSel);
+function cityTabs() { if (!CITY()) return []; const a = committees(), o = cities().filter(x => isOwner() || a.some(c => c.city === x.id)).map(x => [x.id, x.name]); if (o.length && a.some(c => !cityName(c))) o.push(['-', T('No city')]); return o; }
+const wide = () => CITY() && ALLC && ['home', 'reports'].includes(PAGE) && inCity().length > 1;
+function cur() { const ok = id => db.committee[id] && inSel(db.committee[id]); if (!ok(CID)) { const s = lsJ(LS + 'cid_' + HUB.bid, ''); CID = ok(s) ? s : (inCity()[0] || {}).id || ''; } return CM(CID); }
+function pickCity(id) { CSEL = id; ALLC = true; CID = ''; if (!cur().id && !['home', 'committees', 'cities', 'settings'].includes(PAGE)) PAGE = 'home'; if (PAGE === 'member') { PAGE = 'members'; ARG = null; } MON = thisMonth(); render(); }
 const lastMonth = c => addMonth(c.start, Math.max(1, num(c.months)) - 1);
 const monthsOf = c => Array.from({ length: Math.max(1, num(c.months)) }, (_, i) => addMonth(c.start, i));
 const monthNo = (c, m) => { const [a, b] = c.start.split('-').map(Number), [x, y] = m.split('-').map(Number); return (x - a) * 12 + y - b + 1; };
@@ -246,14 +286,23 @@ const Cloud = (() => {
         if (snap[k] > 0 && o) { const d = Object.assign({}, o); delete d.id; rows.push({ business_id: HUB.bid, kind, id, data: d, deleted: false }); }
         else if (snap[k] < 0) { const d = Object.assign({}, (S.gone || {})[k] || {}); delete d.id; rows.push({ business_id: HUB.bid, kind, id, data: d, deleted: true }); }
       });
-      for (let i = 0; i < rows.length; i += 300) {
-        const part = rows.slice(i, i + 300), up = r => sb.from(TBL).upsert(r, { onConflict: 'business_id,kind,id' });
+      // Pehle committee aur member, phir baaqi: staff ki qist tab hi qabool hoti hai jab us ka member server par ho
+      const first = r => ['setting', 'committee', 'member'].includes(r.kind), parts = [];
+      [rows.filter(first), rows.filter(r => !first(r))].forEach(a => { for (let i = 0; i < a.length; i += 300) parts.push(a.slice(i, i + 300)); });
+      for (const part of parts) {
+        const up = r => sb.from(TBL).upsert(r, { onConflict: 'business_id,kind,id' });
         const { error } = await up(part);
         // Ek kharab entry baaqi sab ko na roke; jo na jaye wo line mein rahe
         if (error) { let n = 0; for (const r of part) { const { error: e2 } = await up([r]); if (e2) { n++; bad[r.kind + '|' + r.id] = 1; console.log('push', r.kind, e2.message); } } if (n === part.length) throw error; }
       }
       Object.keys(snap).forEach(k => { if (!bad[k] && S.dirty[k] === snap[k]) { delete S.dirty[k]; if (S.gone) delete S.gone[k]; } });
-      const ch = await pull(); S.first = true; VER++; Store.write(); if (ch && !document.querySelector('.ovl.show') && !typing()) render();
+      // Staff ka shehr (ya us shehr ki committees) badle to phone ki copy saaf kar ke dobara poori aaye
+      let fresh = 0;
+      if (!isOwner() && (CITY() || S.sig)) {
+        let sig = ''; if (CITY()) { const { data, error } = await sb.rpc(TBL.replace('_records', '_my_cids')); if (error) throw error; sig = data ? JSON.stringify(data.slice().sort()) : '*'; }
+        if (sig !== (S.sig || '')) { KINDS.forEach(k => Object.keys(db[k]).forEach(id => { if (!S.dirty[k + '|' + id]) delete db[k][id]; })); S.pullAt = null; S.sig = sig; fresh = 1; VER++; if (PAGE !== 'home' && !document.querySelector('.ovl.show')) { PAGE = 'home'; ARG = null; } }
+      }
+      const ch = await pull() + fresh; S.first = true; VER++; Store.write(); if (ch && !document.querySelector('.ovl.show') && !typing()) render();
     } catch (e) { console.log('sync', e); }
     finally { busy = false; note(); }
   }
@@ -304,16 +353,18 @@ document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.close
 $('langPop').addEventListener('click', e => { if (e.target === $('langPop')) $('langPop').classList.remove('show'); });
 /* ---------- Pages ---------- */
 let PAGE = 'home', ARG = null, FILTER = 'all', QRY = '', MON = thisMonth(), RMODE = 'month', OTAB = 'pay';
-const TITLES = { home: 'Dashboard', members: 'Members', member: 'Member', dues: 'Not Paid', payments: 'Payments', draw: 'Lucky Draw', winners: 'Winners', old: 'Old record', committees: 'Committees', expenses: 'Expenses', reports: 'Report', settings: 'Settings' };
-const PARENT = { member: 'members', old: 'committees' };
-const OWNER_PAGES = ['old', 'committees', 'expenses', 'reports', 'settings'];
+const TITLES = { home: 'Dashboard', members: 'Members', member: 'Member', dues: 'Not Paid', payments: 'Payments', draw: 'Lucky Draw', winners: 'Winners', old: 'Old record', committees: 'Committees', cities: 'Cities', expenses: 'Expenses', reports: 'Report', settings: 'Settings' };
+const PARENT = { member: 'members', old: 'committees', cities: 'committees' };
+const OWNER_PAGES = ['old', 'cities', 'committees', 'expenses', 'reports', 'settings'];
 const leaveForm = () => true;
 const C1 = () => ARG && PAGE === 'member' ? CM(M(ARG).cid) : cur();
 function go(p, arg) {
   if (OWNER_PAGES.includes(p) && !isOwner()) p = 'home';
-  if (!cur().id && !['home', 'committees', 'settings'].includes(p)) { toast(isOwner() ? 'First add your committee' : 'Ask the owner to add the committee'); p = 'home'; }
+  if (!cur().id && !['home', 'committees', 'cities', 'settings'].includes(p)) { toast(isOwner() ? 'First add your committee' : 'Ask the owner to add the committee'); p = 'home'; }
   if (p !== PAGE) { QRY = ''; if (!(PAGE === 'member' && p === 'members')) FILTER = 'all'; MON = thisMonth(); }
   if (p === 'old' && PAGE !== 'old') OTAB = 'pay';
+  if (p === 'cities' && !CITY()) p = 'home';
+  if (p === 'cities') { STAFF = null; loadStaff(); }
   PAGE = p; ARG = arg ?? null; render(); scrollTo(0, 0); return true;
 }
 function render() {
@@ -326,25 +377,43 @@ function render() {
   $('main').innerHTML = PAGES[PAGE](ARG); applyStatic(); Cloud.note();
   const s = $('qry'); if (s) s.oninput = () => { QRY = s.value; const c = s.selectionStart; render(); const n = $('qry'); n.focus(); n.setSelectionRange(c, c); };
   document.querySelectorAll('[data-wm]').forEach(i => i.oninput = () => { const x = oldWinner(i); $('wn_' + i.dataset.wm).textContent = x.t; $('wn_' + i.dataset.wm).className = x.ok ? 'g' : 'rd'; });
-  if ($('pickC')) $('pickC').onchange = () => { CID = $('pickC').value; lsS(LS + 'cid_' + HUB.bid, CID); MON = thisMonth(); render(); };
+  document.querySelectorAll('[data-stc]').forEach(i => i.onchange = async () => { i.disabled = true; try { await setStaffCity(i.dataset.stc, i.value); toast('Saved'); } catch (e) { toast(navigator.onLine ? e.message : 'Internet is needed for this page'); } render(); });
+  if ($('pickC')) $('pickC').onchange = () => { ALLC = $('pickC').value === '*'; if (!ALLC) { CID = $('pickC').value; lsS(LS + 'cid_' + HUB.bid, CID); } MON = thisMonth(); render(); };
 }
 const searchBox = () => `<input class="search" id="qry" placeholder="${T('Search name, number or phone')}" aria-label="${T('Search')}" value="${esc(QRY)}">`;
 const hit = (m, q = QRY) => { q = q.trim().toLowerCase(); return !q || (/^\d{1,4}$/.test(q) ? String(m.no) === q || String(m.phone || '').includes(q) : [m.name, m.father, m.phone, m.area, m.cnic, m.leader].join(' ').toLowerCase().includes(q)); };
+const cityBar = () => { const t = cityTabs(); return t.length > 1 ? `<div class="chips city">${[['', T('All cities')], ...t].map(([k, l]) => `<button data-city="${esc(k)}" class="${CSEL === k ? 'on' : ''}">${k && k !== '-' ? '📍 ' : ''}${esc(l)}</button>`).join('')}</div>` : ''; };
 const chips = F => `<div class="chips">${F.map(([k, l, n]) => `<button data-filter="${k}" class="${FILTER === k ? 'on' : ''}">${T(l)}${n !== undefined ? ' (' + n + ')' : ''}</button>`).join('')}</div>`;
 const monthNav = () => `<div class="mn"><button data-mon="-1" aria-label="‹">‹</button><b>${niceMonth(MON)}</b><button data-mon="1" aria-label="›">›</button></div>`;
 const tot = (l, v, c = '', big) => `<div class="tot ${big ? 'gt' : ''}"><span>${T(l)}</span><b class="${c}">${v}</b></div>`;
 const seeAll = (n, k) => n > k ? `<p class="hint">${T('Showing the latest')} ${k} / ${n}</p>` : '';
-const which = () => { const a = committees(); return a.length > 1 ? `<select class="search" id="pickC" aria-label="${T('Committee')}">${opts(a.map(c => [c.id, c.name]), cur().id)}</select>` : ''; };
+const which = () => {
+  const a = inCity(), all = CITY() && ['home', 'reports'].includes(PAGE) && a.length > 1;
+  return cityBar() +
+    (a.length > 1 ? `<select class="search" id="pickC" aria-label="${T('Committee')}">${opts([...(all ? [['*', T('All committees')]] : []), ...a.map(c => [c.id, CSEL ? c.name : cName(c)])], wide() ? '*' : cur().id)}</select>` : '');
+};
+/* Shehr / committee ka mukhtasar hisaab */
+function brief(cs) {
+  const t = thisMonth(), A = cs.flatMap(active), ps = cs.flatMap(memPays), wl = cs.flatMap(winList);
+  return { n: A.length, got: sum(ps.filter(p => monthOf(p.date) === t), p => p.amount), due: sum(A, m => acct(m).due), okN: A.filter(m => !acct(m).due).length, all: sum(ps, p => p.amount) + sum(cs.flatMap(members), m => m.before), won: wl.length, pend: wl.filter(x => !APP.done.includes((db.prize[x.id] || {}).status)).length };
+}
+const briefCard = (attr, title, cs) => { const b = brief(cs); return `<div class="card click" ${attr}><h2>${title}<span>›</span></h2>${tot('Members', String(b.n))}${tot('Received this month', money(b.got), 'g')}${tot('Still to receive', money(b.due), b.due ? 'rd' : '')}${tot('Winners', b.won + (b.pend ? ' (' + b.pend + ' ' + T('still to give') + ')' : ''))}</div>`; };
+function wideHome() {
+  const a = inCity(), b = brief(a), tabs = cityTabs();
+  return `${which()}<div class="sync" id="syncNote"></div><div class="stats">${stat(3, 'Received this month', money(b.got))}${stat(4, 'Still to receive', money(b.due))}${stat(1, 'Members who paid', b.okN + ' / ' + b.n)}${stat(2, 'Total received', money(b.all))}</div>
+    ${!CSEL && tabs.length > 1 ? tabs.map(([k, l]) => { const cs = a.filter(c => k === '-' ? !cityName(c) : c.city === k); return cs.length ? briefCard(`data-city="${esc(k)}"`, '📍 ' + esc(l), cs) : ''; }).join('') : a.map(c => briefCard(`data-comm="${c.id}"`, APP.icon + ' ' + esc(CSEL ? c.name : cName(c)), [c])).join('')}`;
+}
 const numTag = m => `<i class="no">${esc(m.no)}</i>`;
 const nm = m => numTag(m) + esc(m.name || '-');
 const tag = m => { const a = acct(m), w = winOf(m.id); return m.state !== 'active' ? `<span class="tag t-quote">${T(m.state === 'settled' ? 'Account closed' : 'Left')}</span>` : (w ? `<span class="tag t-win">🏆 ${niceMonth(w)}</span> ` : '') + (a.due > 0 ? `<span class="tag ${isLate(CM(m.cid), m) ? 't-late' : 't-booked'}">${T(isLate(CM(m.cid), m) ? 'Late' : 'Not paid')}</span>` : `<span class="tag t-ready">✓ ${T('Paid')}</span>`); };
-const memRow = m => { const a = acct(m); return row(`data-mem="${m.id}"`, nm(m), [esc([m.phone, m.area].filter(Boolean).join(' · '))], a.due ? `<b class="rd">${money(a.due)}</b>` : a.adv ? `<b class="g">${money(a.adv)}</b><small>${T('Advance')}</small>` : m.state === 'left' && a.net > 0 ? `<b class="rd">${money(a.net)}</b><small>${T('To give back')}</small>` : '', `<div>${tag(m)}</div>`); };
+const memRow = (m, cm) => { const a = acct(m); return row(`data-mem="${m.id}"`, nm(m), [cm === true ? esc(cName(CM(m.cid))) : '', esc([m.phone, m.area].filter(Boolean).join(' · '))], a.due ? `<b class="rd">${money(a.due)}</b>` : a.adv ? `<b class="g">${money(a.adv)}</b><small>${T('Advance')}</small>` : m.state === 'left' && a.net > 0 ? `<b class="rd">${money(a.net)}</b><small>${T('To give back')}</small>` : '', `<div>${tag(m)}</div>`); };
 const payRow = p => row(`data-pay="${p.id}"`, PAGE === 'member' ? niceDay(p.date) : nm(M(p.memberId)), [`#${p.no} · ` + (PAGE === 'member' ? '' : niceDay(p.date) + ' · ') + T(p.method || 'Cash') + (p.by && p.by !== 'demo' ? ' · ' + esc(p.by) : ''), num(p.fine) ? T('Late fine') + ' ' + money(p.fine) : '', esc(p.note || '')], `<b class="g">${money(p.amount)}</b>`);
 const memPays = c => list('payment').filter(p => M(p.memberId).cid === c.id);
 const startCard = () => `<div class="card"><h2>${APP.icon} ${T('Start here')}</h2><p>${T('First write the committee: monthly installment, how many months and how many members. You can change everything later.')}</p>${isOwner() ? `<button class="btn full" id="addC">＋ ${T('Add committee')}</button>` : `<div class="empty">${T('Ask the owner to add the committee')}</div>`}</div>`;
 const PAGES = {
   home() {
-    const c = cur(); if (!c.id) return `<div class="sync" id="syncNote"></div>` + startCard();
+    if (wide()) return wideHome();
+    const c = cur(); if (!c.id) return which() + `<div class="sync" id="syncNote"></div>` + (CITY() && !isOwner() ? `<div class="card"><p>${T('No committee of your city is here yet. Ask the owner to choose your city.')}</p></div>` : startCard());
     const t = thisMonth(), begun = t >= c.start, A = active(c), D = A.filter(m => acct(m).due > 0), ps = memPays(c), cm = clampM(c, t), w = winnersOf(c, cm), got = sum(ps.filter(p => monthOf(p.date) === t), p => p.amount), okN = A.length - D.length, wl = winList(c), pend = wl.filter(x => !APP.done.includes((db.prize[x.id] || {}).status)), k = Math.min(num(c.months), Math.max(0, monthNo(c, t)));
     return `${which()}<div class="sync" id="syncNote"></div>
     <div class="card top1"><h2>${APP.icon} ${esc(c.name)}<small class="mu">${T('Month')} ${k} / ${c.months}</small></h2><div class="bar"><i style="width:${Math.round(k / num(c.months) * 100)}%"></i></div>
@@ -412,7 +481,7 @@ const PAGES = {
     ${searchBox()}<div class="card"><h2>${T('One member')}</h2>${a.map(m => { const x = acct(m), n = x.months.filter(d => d.m <= t && d.amt); return row(`data-oldm="${m.id}"`, nm(m), [n.filter(d => d.got >= d.amt).length + ' / ' + n.length + ' ' + T('months paid')], x.due ? `<b class="rd">${money(x.due)}</b>` : `<b class="g">✓</b>`, x.due ? `<small>${T('Not paid')}</small>` : ''); }).join('') || empty()}</div>`;
   },
   committees() {
-    return `<div class="btns tb0"><button class="btn" id="addC">＋ ${T('Add committee')}</button></div>${committees().map(c => { const A = active(c); return `<div class="card"><h2>${APP.icon} ${esc(c.name)}<button class="btn sm ghost" data-edc="${c.id}">${T('Edit')}</button></h2>${kv([['Monthly installment', money(rateAt(c, clampM(c, thisMonth())))], ['Months', c.months + ' (' + niceMonth(c.start) + ' - ' + niceMonth(lastMonth(c)) + ')'], ['Members', A.length + (num(c.target) ? ' / ' + c.target : '')], ['Names out every month', c.winners || 1], ['After winning', T(c.afterWin === 'free' ? 'Rest is forgiven' : 'Keeps paying')], ['Last date to pay', c.dueDay], ['Draw date', c.drawDay], num(c.minBack) && ['Money back after leaving', c.minBack + ' ' + T('installments or more')], num(c.fine) && ['Late fine for one month', money(c.fine)], c.model && ['Bike model', c.model]])}
+    return `${CITY() ? cityBar() + `<div class="card click" data-go="cities"><h2>📍 ${T('Cities')}<span>›</span></h2><p class="hint">${T('Cities, and which staff works in which city')}</p></div>` : ''}<div class="btns tb0"><button class="btn" id="addC">＋ ${T('Add committee')}</button></div>${inCity().map(c => { const A = active(c); return `<div class="card"><h2>${APP.icon} ${esc(c.name)}<button class="btn sm ghost" data-edc="${c.id}">${T('Edit')}</button></h2>${kv([CITY() && ['City', cityName(c) || T('No city')], ['Monthly installment', money(rateAt(c, clampM(c, thisMonth())))], ['Months', c.months + ' (' + niceMonth(c.start) + ' - ' + niceMonth(lastMonth(c)) + ')'], ['Members', A.length + (num(c.target) ? ' / ' + c.target : '')], ['Names out every month', c.winners || 1], ['After winning', T(c.afterWin === 'free' ? 'Rest is forgiven' : 'Keeps paying')], ['Last date to pay', c.dueDay], ['Draw date', c.drawDay], num(c.minBack) && ['Money back after leaving', c.minBack + ' ' + T('installments or more')], num(c.fine) && ['Late fine for one month', money(c.fine)], c.model && ['Bike model', c.model]])}
       ${(c.rates || []).length > 1 ? `<p class="hint">${c.rates.slice().sort((a, b) => a.from.localeCompare(b.from)).map(r => niceMonth(r.from) + ': ' + money(r.amount)).join(' · ')}</p>` : ''}<div class="btns"><button class="btn sm" data-rate="${c.id}">💲 ${T('Change installment')}</button><button class="btn sm ghost" data-old="${c.id}">🗓️ ${T('Old record')}</button></div></div>`; }).join('') || empty()}`;
   },
   expenses() {
@@ -420,12 +489,18 @@ const PAGES = {
     return `${which()}${monthNav()}<div class="card"><h2>${T('Total')}: ${money(sum(es, e => e.amount))}<button class="btn sm" id="addExp">＋ ${T('Add expense')}</button></h2>${es.map(e => row(`data-exp="${e.id}"`, esc(T(e.type)), [niceDay(e.date), esc(e.note || '')], `<b>${money(e.amount)}</b>`)).join('') || empty()}</div>`;
   },
   reports() {
-    const c = cur(), al = RMODE === 'all', inR = d => al || monthOf(d) === MON, mine = k => list(k).filter(x => (x.cid || M(x.memberId || x.id).cid) === c.id && inR(x.date)), ps = mine('payment'), rf = mine('refund'), cs = mine('cost'), ex = mine('expense'), S = a => sum(a, x => x.amount), fn = sum(ps, p => p.fine), bf = al ? sum(members(c), m => m.before) : 0, df = sum(list('prize').filter(z => z.cid === c.id && z.diffOk && inR(z.diffDate)), z => z.diff), net = S(ps) + fn + bf + df - S(rf) - S(cs) - S(ex), grp = (a, f) => { const o = {}; a.forEach(x => o[f(x)] = (o[f(x)] || 0) + num(x.amount) + num(x.fine)); return Object.entries(o).sort((x, y) => y[1] - x[1]); }, neg = v => v ? '-' + money(v) : money(0);
-    const A = active(c), mm = A.map(m => acct(m).months.find(d => d.m === MON)).filter(d => d && d.amt), full = mm.filter(d => d.got >= d.amt).length;
+    const cs = wide() ? inCity() : [cur()], al = RMODE === 'all', inR = d => al || monthOf(d) === MON, of = (k, g) => list(k).filter(x => g.some(c => c.id === (x.cid || M(x.memberId || x.id).cid)) && inR(x.date)), mine = k => of(k, cs), ps = mine('payment'), rf = mine('refund'), ct = mine('cost'), ex = mine('expense'), S = a => sum(a, x => x.amount), fn = sum(ps, p => p.fine), bf = al ? sum(cs.flatMap(members), m => m.before) : 0, df = sum(list('prize').filter(z => cs.some(c => c.id === z.cid) && z.diffOk && inR(z.diffDate)), z => z.diff), net = S(ps) + fn + bf + df - S(rf) - S(ct) - S(ex), grp = (a, f) => { const o = {}; a.forEach(x => o[f(x)] = (o[f(x)] || 0) + num(x.amount) + num(x.fine)); return Object.entries(o).sort((x, y) => y[1] - x[1]); }, neg = v => v ? '-' + money(v) : money(0);
+    const A = cs.flatMap(active), lo = cs.flatMap(leftOwed), part = g => sum(of('payment', g), p => num(p.amount) + num(p.fine)) + (al ? sum(g.flatMap(members), m => m.before) : 0) + sum(list('prize').filter(z => g.some(c => c.id === z.cid) && z.diffOk && inR(z.diffDate)), z => z.diff) - S(of('refund', g)) - S(of('cost', g)) - S(of('expense', g)), rows = !wide() ? [] : !CSEL && cityTabs().length > 1 ? cityTabs().map(([k, l]) => [l, cs.filter(c => k === '-' ? !cityName(c) : c.city === k)]).filter(x => x[1].length) : cs.map(c => [c.name, [c]]), mm = A.map(m => acct(m).months.find(d => d.m === MON)).filter(d => d && d.amt), full = mm.filter(d => d.got >= d.amt).length;
     return `${which()}<div class="seg big2"><button class="P ${al ? '' : 'on'}" data-rm="month">${T('One month')}</button><button class="P ${al ? 'on' : ''}" data-rm="all">${T('From the start')}</button></div>${al ? '' : monthNav()}
-    <div class="card"><h2>📈 ${T('Money in and out')}</h2>${tot('Installments received', money(S(ps)), 'g')}${fn ? tot('Late fine received', money(fn), 'g') : ''}${bf ? tot('Received before this app', money(bf), 'g') : ''}${df ? tot('Price difference', money(df), df > 0 ? 'g' : '') : ''}${tot('Money spent on ' + APP.prize, neg(S(cs)))}${S(rf) ? tot('Money given back', neg(S(rf))) : ''}${tot('Expenses', neg(S(ex)))}${tot('Left in hand', money(net), net < 0 ? 'rd' : 'g', 1)}</div>
-    ${al ? `<div class="card"><h2>🔎 ${T('Till the end of the committee')}</h2>${tot('Still to receive till today', money(sum(A, m => acct(m).due)), 'rd')}${tot('Total still to come', money(sum(A, m => acct(m).rest)))}${leftOwed(c).length ? tot('To give back to members who left', money(sum(leftOwed(c), m => acct(m).net)), 'rd') : ''}${tot('Members who have not won', String(A.filter(m => !winOf(m.id)).length))}</div>` : `<div class="card"><h2>🗓️ ${T('Installment of')} ${niceMonth(MON)}</h2>${tot('Should come', money(sum(mm, d => d.amt)))}${tot('Has come', money(sum(mm, d => d.got)), 'g')}${tot('Not come', money(sum(mm, d => d.amt - d.got)), 'rd')}${tot('Members who paid in full', full + ' / ' + mm.length)}<p class="hint">${T('Some members pay for this month in another month, so this can differ from the money received above.')}</p></div>`}
+    <div class="card"><h2>📈 ${T('Money in and out')}</h2>${tot('Installments received', money(S(ps)), 'g')}${fn ? tot('Late fine received', money(fn), 'g') : ''}${bf ? tot('Received before this app', money(bf), 'g') : ''}${df ? tot('Price difference', money(df), df > 0 ? 'g' : '') : ''}${tot('Money spent on ' + APP.prize, neg(S(ct)))}${S(rf) ? tot('Money given back', neg(S(rf))) : ''}${tot('Expenses', neg(S(ex)))}${tot('Left in hand', money(net), net < 0 ? 'rd' : 'g', 1)}</div>
+    ${al ? `<div class="card"><h2>🔎 ${T('Till the end of the committee')}</h2>${tot('Still to receive till today', money(sum(A, m => acct(m).due)), 'rd')}${tot('Total still to come', money(sum(A, m => acct(m).rest)))}${lo.length ? tot('To give back to members who left', money(sum(lo, m => acct(m).net)), 'rd') : ''}${tot('Members who have not won', String(A.filter(m => !winOf(m.id)).length))}</div>` : `<div class="card"><h2>🗓️ ${T('Installment of')} ${niceMonth(MON)}</h2>${tot('Should come', money(sum(mm, d => d.amt)))}${tot('Has come', money(sum(mm, d => d.got)), 'g')}${tot('Not come', money(sum(mm, d => d.amt - d.got)), 'rd')}${tot('Members who paid in full', full + ' / ' + mm.length)}<p class="hint">${T('Some members pay for this month in another month, so this can differ from the money received above.')}</p></div>`}
+    ${rows.length ? `<div class="card"><h2>📍 ${T('Left in hand')}</h2>${rows.map(([l, g]) => { const v = part(g); return `<div class="tot"><span>${esc(l)}</span><b class="${v < 0 ? 'rd' : 'g'}">${money(v)}</b></div>`; }).join('')}</div>` : ''}
     ${ps.length ? `<div class="card"><h2>💵 ${T('How the money came')}</h2>${grp(ps, p => p.method || 'Cash').map(([k, v]) => tot(k, money(v))).join('')}</div><div class="card"><h2>👤 ${T('Who received the money')}</h2>${grp(ps, p => p.by || '-').map(([k, v]) => `<div class="tot"><span>${esc(k)}</span><b>${money(v)}</b></div>`).join('')}</div>` : ''}`;
+  },
+  cities() {
+    const cs = committees();
+    return `<div class="card"><h2>📍 ${T('Cities')}<button class="btn sm" id="addCity">＋ ${T('Add city')}</button></h2>${cities().map(x => { const a = cs.filter(c => c.city === x.id); return row(`data-edcity="${esc(x.id)}"`, esc(x.name), [a.length + ' ' + T('Committees') + ' · ' + a.reduce((n, c) => n + active(c).length, 0) + ' ' + T('members')], '›'); }).join('') || empty('No city yet')}${cs.some(c => !cityName(c)) ? `<p class="hint">⚠️ ${T('City is not written on these committees')}: ${cs.filter(c => !cityName(c)).map(c => `<button class="lnk" data-edc="${c.id}">${esc(c.name)}</button>`).join(', ')}</p>` : ''}</div>
+    <div class="card"><h2>👤 ${T('Staff')}${DEMO ? '' : `<button class="btn sm" id="addStaff">＋ ${T('Add staff')}</button>`}</h2><p class="hint">${T('Every staff member sees only the city you choose here. Until you choose, nothing is shown.')}</p>${DEMO ? `<p class="hint">${T('Staff logins cannot be made in the demo.')}</p>` : !STAFF ? empty('Loading...') : STAFF.err ? empty(STAFF.err) : STAFF.mem.map(m => `<div class="row"><div class="l"><b>${esc(m.full_name || m.username)}</b><small>${esc(m.username)}${m.is_active ? '' : ' · ' + T('Off')}</small></div><div class="r"><select data-stc="${esc(m.user_id)}" aria-label="${T('City')}">${opts([['', T('Not chosen')], ...cities().map(x => [x.id, x.name]), ['*', T('All cities')]], STAFF.map[m.user_id] || '')}</select></div></div>`).join('') || empty('No staff yet')}</div>`;
   },
   settings() {
     const s = db.setting;
@@ -448,23 +523,24 @@ const days = () => Array.from({ length: 28 }, (_, i) => [i + 1, i + 1]);
 /* Member chunna: number, naam ya phone likh kar */
 function picker(title, arr, cb) {
   openSheet(title, `<input class="search" id="pkQ" placeholder="${T('Search name, number or phone')}" autocomplete="off"><div id="pkL"></div>`);
-  const draw = () => { const a = arr.filter(m => hit(m, $('pkQ').value)); $('pkL').innerHTML = a.slice(0, 50).map(memRow).join('') || empty('No member found'); $('pkL').querySelectorAll('[data-mem]').forEach(r => r.onclick = () => { closeSheet(); cb(r.dataset.mem); }); };
+  const draw = () => { const a = arr.filter(m => hit(m, $('pkQ').value)); $('pkL').innerHTML = a.slice(0, 50).map(m => memRow(m, new Set(arr.map(x => x.cid)).size > 1)).join('') || empty('No member found'); $('pkL').querySelectorAll('[data-mem]').forEach(r => r.onclick = () => { closeSheet(); cb(r.dataset.mem); }); };
   $('pkQ').oninput = draw; draw(); $('pkQ').focus();
 }
 function committeeForm(c) {
   const t = thisMonth(), s0 = c && c.start < addMonth(t, -48) ? c.start : addMonth(t, -48);
-  openForm(T(c ? 'Edit' : 'Add committee'), [{ k: 'name', l: 'Committee name', req: true }, { row: [...(c ? [] : [{ k: 'amount', l: 'Monthly installment', type: 'number', req: true }]), { k: 'months', l: 'How many months', type: 'number', req: true }, ...(c ? [{ k: 'target', l: 'Total members', type: 'number' }] : [])] }, { row: [{ k: 'start', l: 'First month', type: 'select', opts: monOpts(s0, addMonth(t, 12)) }, c ? { k: 'winners', l: 'Names out every month', type: 'number', req: true } : { k: 'target', l: 'Total members', type: 'number' }] }, ...(c ? [] : [{ row: [{ k: 'passed', l: 'Months already passed (new = 0)', type: 'number' }, { k: 'winners', l: 'Names out every month', type: 'number', req: true }] }, { html: '<p class="hint" id="stN"></p>' }]),
+  openForm(T(c ? 'Edit' : 'Add committee'), [{ k: 'name', l: 'Committee name', req: true }, ...(!CITY() ? [] : cities().length ? [{ k: 'city', l: 'City', type: 'select', req: true, blank: 'Choose', opts: cities().map(x => [x.id, x.name]) }] : [{ k: 'newCity', l: 'City', req: true }]), { row: [...(c ? [] : [{ k: 'amount', l: 'Monthly installment', type: 'number', req: true }]), { k: 'months', l: 'How many months', type: 'number', req: true }, ...(c ? [{ k: 'target', l: 'Total members', type: 'number' }] : [])] }, { row: [{ k: 'start', l: 'First month', type: 'select', opts: monOpts(s0, addMonth(t, 12)) }, c ? { k: 'winners', l: 'Names out every month', type: 'number', req: true } : { k: 'target', l: 'Total members', type: 'number' }] }, ...(c ? [] : [{ row: [{ k: 'passed', l: 'Months already passed (new = 0)', type: 'number' }, { k: 'winners', l: 'Names out every month', type: 'number', req: true }] }, { html: '<p class="hint" id="stN"></p>' }]),
     { row: [{ k: 'dueDay', l: 'Last date to pay', type: 'select', opts: days() }, { k: 'drawDay', l: 'Draw date', type: 'select', opts: days() }] },
     { k: 'fine', l: 'Late fine for one month (empty = no fine)', type: 'number' },
     { k: 'afterWin', l: 'After the name comes out', type: 'select', opts: [['keep', T('Member keeps paying till the end')], ['free', T('Rest of the installments are forgiven')]] },
     { k: 'drawBy', l: 'Who does the draw', type: 'select', opts: [['app', T('App picks the name')], ['hand', T('We pick the slip, app only keeps the name')]] },
     { k: 'drawOnly', l: 'Names in the draw', type: 'select', opts: [['clear', T('Only members who have paid')], ['all', T('All members')]] },
     { k: 'endPlan', l: 'At the end, members who did not win get', type: 'select', opts: [['cash', T('Their money back')], ['prize', T(APP.prize)]] }, { k: 'minBack', l: 'Leaving member gets money back after how many installments (0 = always)', type: 'number' }, ...(BIKE ? [{ row: [{ k: 'model', l: 'Bike model' }, { k: 'regBy', l: 'Registration cost is paid by', type: 'select', opts: [['committee', T('Committee')], ['member', T('Member')]] }] }] : [])],
-    c || { name: T(APP.name), months: 30, start: t, winners: 1, target: '', dueDay: 10, drawDay: 10, passed: 0, endPlan: 'cash', minBack: 3, drawBy: APP.drawBy, drawOnly: APP.drawOnly }, v => {
+    c || { city: CSEL && CSEL !== '-' ? CSEL : '', name: T(APP.name), months: 30, start: t, winners: 1, target: '', dueDay: 10, drawDay: 10, passed: 0, endPlan: 'cash', minBack: 3, drawBy: APP.drawBy, drawOnly: APP.drawOnly }, v => {
       delete v.passed;
       if (v.months < 1 || v.months > 240 || v.months % 1) { toast('Months are not correct'); return false; } if (v.winners < 1 || v.winners % 1) { toast('Names out every month is not correct'); return false; }
       if (c) { const e = addMonth(v.start, v.months - 1), bad = list('draw').some(d => d.cid === c.id && d.winners.length && (d.month < v.start || d.month > e)); if (bad) { toast('A name has already come out in a month outside these months'); return false; } }
-      const rates = c ? c.rates : [{ from: v.start, amount: v.amount }]; delete v.amount; const n = put('committee', Object.assign({}, c || {}, v, { rates })); if (!c) { CID = n.id; lsS(LS + 'cid_' + HUB.bid, CID); PAGE = 'home'; }
+      if (v.newCity) { const x = { id: uid(), name: v.newCity }; db.setting.cities = [x]; putSetting(); v.city = x.id; } delete v.newCity;
+      const rates = c ? c.rates : [{ from: v.start, amount: v.amount }]; delete v.amount; const n = put('committee', Object.assign({}, c || {}, v, { rates })); if (CSEL && !inSel(n)) CSEL = ''; if (!c) { ALLC = false; CID = n.id; lsS(LS + 'cid_' + HUB.bid, CID); PAGE = 'home'; }
     }, c ? () => { if (members(c).length) { toast('This committee has members, so it cannot be deleted.'); return false; } del('committee', c.id); } : null);
   if (!c) { const p = $('f_passed'), st = $('f_start'), show = () => $('stN').textContent = st.value > thisMonth() ? '' : T('This month is number') + ' ' + monthNo({ start: st.value }, thisMonth()); p.oninput = () => { const m = addMonth(thisMonth(), -Math.min(48, Math.max(0, Math.round(num(p.value))))); st.value = m; show(); }; st.onchange = () => { p.value = Math.max(0, monthNo({ start: st.value }, thisMonth()) - 1); show(); }; show(); }
 }
@@ -507,6 +583,40 @@ function saveOldWinners() {
   const c = cur(), st = $('owSt').value, a = [...document.querySelectorAll('[data-wm]')].filter(i => i.value.trim()).map(i => [i, oldWinner(i)]), bad = a.find(x => !x[1].ok);
   if (bad) { bad[0].focus(); return toast(bad[1].t); } if (!a.length) return toast('Write the member number');
   a.map(([i, x]) => [i.dataset.k, x.m.id]).forEach(([k, id]) => { addWinner(c, k, id, 'hand'); if (st !== 'Waiting' && !db.prize[id]) put('prize', { id, cid: c.id, end: false, status: st }); const m = M(id), cap = sum(dues(m).filter(d => d.m <= thisMonth()), d => d.amt); if (c.afterWin === 'free' && m.oldBy === 'bulk' && num(m.before) > cap) put('member', Object.assign({}, m, { before: cap })); }); toast('Saved'); render();
+}
+function cityForm(x) {
+  openForm(T(x ? 'Edit' : 'Add city'), [{ k: 'name', l: 'City name', req: true }], x, v => {
+    if (cities().some(y => y.name.toLowerCase() === v.name.toLowerCase() && (!x || y.id !== x.id))) { toast('This city is already here'); return false; }
+    db.setting.cities = x ? cities().map(y => y.id === x.id ? { id: x.id, name: v.name } : y) : [...cities(), { id: uid(), name: v.name }]; putSetting();
+  }, x ? () => { if (committees().some(c => c.city === x.id)) { toast('This city has a committee, so it cannot be deleted.'); return false; } db.setting.cities = cities().filter(y => y.id !== x.id); if (CSEL === x.id) CSEL = ''; putSetting(); } : null);
+}
+/* Staff ke login aur un ka shehr: sirf online (server par hi ijazat lagti hai) */
+let STAFF = null;
+async function hubFn(body) {
+  const { data, error } = await sb.functions.invoke('hub-admin', { body });
+  if (error) { let m = error.message; try { m = (await error.context.json()).error || m; } catch (e) { } throw new Error(m); }
+  if (data && data.error) throw new Error(data.error); return data;
+}
+async function staffMap() { const { data, error } = await sb.from(TBL).select('data').eq('business_id', HUB.bid).eq('kind', 'setting').eq('id', 'staff').maybeSingle(); if (error) throw error; return (data && data.data && data.data.map) || {}; }
+async function loadStaff() {
+  if (DEMO) return;
+  try { const [a, map] = await Promise.all([hubFn({ action: 'list_staff' }), staffMap()]); STAFF = { mem: (a.members || []).filter(m => m.role === 'staff'), map }; } catch (e) { STAFF = { err: navigator.onLine ? e.message : 'Internet is needed for this page', mem: [], map: {} }; }
+  if (PAGE === 'cities' && !document.querySelector('.ovl.show')) render();
+}
+async function setStaffCity(id, city) {
+  const map = await staffMap(); if (city) map[id] = city; else delete map[id];
+  const { error } = await sb.from(TBL).upsert({ business_id: HUB.bid, kind: 'setting', id: 'staff', data: { map }, deleted: false }, { onConflict: 'business_id,kind,id' }); if (error) throw error;
+  if (STAFF) STAFF.map = map;
+}
+function staffForm() {
+  let busy = false;
+  openForm(T('Add staff'), [{ k: 'full', l: 'Name', req: true }, { row: [{ k: 'user', l: 'Username', req: true }, { k: 'pass', l: 'Password', req: true }] }, { k: 'city', l: 'City', type: 'select', opts: [...cities().map(x => [x.id, x.name]), ['*', T('All cities')]] }], {}, v => {
+    if (busy) return false; busy = true;
+    (async () => {
+      try { const d = await hubFn({ action: 'create_user', full_name: v.full, username: v.user, password: v.pass }); closeSheet(); toast('Login created'); try { await setStaffCity(d.user_id, v.city); } catch (e) { alert(T('The login is made, but the city was not saved. Choose the city again.')); } loadStaff(); }
+      catch (e) { busy = false; toast(e.message); }
+    })(); return false;
+  });
 }
 function memberForm(m) {
   const c = m ? CM(m.cid) : cur(), own = isOwner();
@@ -591,18 +701,18 @@ const person = m => ({ name: m.no + ' · ' + m.name, phone: m.phone, address: [m
 const balSums = a => a.due > 0 ? [[T('Left to pay till today'), money(a.due), 1]] : [[T('Paid till today'), '✓'], ...(a.adv > 0 ? [[T('Advance'), money(a.adv), 1]] : [])];
 function receipt(p) {
   const m = M(p.memberId), c = CM(m.cid), a = acct(m), k = covers(p), t = T('Installment') + (k.length ? ': ' + k.map(niceMonth).join(', ') : ''), full = a.months.filter(d => d.amt);
-  return { file: 'receipt-' + p.no, title: T('RECEIPT'), no: '#' + p.no, date: niceDay(p.date), c: person(m), head: ['#', T('Details'), T('Method'), T('Amount')], rows: [[1, `<b>${esc(c.name)}</b><br>${esc(t)}`, T(p.method || 'Cash'), num(p.amount).toLocaleString('en-PK')]], lines: [{ t: c.name, s: [t, T(p.method || 'Cash')], a: money(p.amount) }], sums: [...(num(p.fine) ? [[T('Installment'), money(p.amount)], [T('Late fine'), money(p.fine)]] : []), [T('Received'), money(num(p.amount) + num(p.fine)), 1], [T('Installments paid'), full.filter(d => d.got >= d.amt).length + ' / ' + full.length], [T('Total paid'), money(a.net)], ...(m.state === 'active' ? balSums(a) : [])], note: db.setting.billNote };
+  return { file: 'receipt-' + p.no, title: T('RECEIPT'), no: '#' + p.no, date: niceDay(p.date), c: person(m), head: ['#', T('Details'), T('Method'), T('Amount')], rows: [[1, `<b>${esc(cName(c))}</b><br>${esc(t)}`, T(p.method || 'Cash'), num(p.amount).toLocaleString('en-PK')]], lines: [{ t: cName(c), s: [t, T(p.method || 'Cash')], a: money(p.amount) }], sums: [...(num(p.fine) ? [[T('Installment'), money(p.amount)], [T('Late fine'), money(p.fine)]] : []), [T('Received'), money(num(p.amount) + num(p.fine)), 1], [T('Installments paid'), full.filter(d => d.got >= d.amt).length + ' / ' + full.length], [T('Total paid'), money(a.net)], ...(m.state === 'active' ? balSums(a) : [])], note: db.setting.billNote };
 }
 function memberDoc(id) {
   const m = M(id), c = CM(m.cid), a = acct(m), w = winOf(id), t = thisMonth(), ms = a.months.filter(d => d.m <= t || d.got > 0), st = d => d.free ? T('Forgiven') : d.got >= d.amt ? T('Paid') : d.got ? T('Balance') + ' ' + money(d.amt - d.got) : T('Not paid');
-  return { file: 'account-' + m.no, title: T('ACCOUNT'), no: c.name, date: niceDay(dayKey()), c: person(m), head: ['#', T('Month'), T('Installment'), T('Received'), T('Status')], num: 2, compact: 1, rows: ms.map(d => [monthNo(c, d.m), niceMonth(d.m) + (w === d.m ? ' 🏆' : ''), money(d.amt), money(d.got), st(d)]), lines: ms.map(d => ({ t: monthNo(c, d.m) + '. ' + niceMonth(d.m) + (w === d.m ? ' 🏆' : ''), s: [], a: d.got >= d.amt ? (d.free ? '-' : money(d.amt) + ' ✓') : st(d) })), sums: [[T('Total paid'), money(a.paid)], ...(a.back ? [[T('Money given back'), money(a.back)]] : []), ...(w ? [[T('Name came out in'), niceMonth(w)]] : []), ...(m.state === 'active' ? balSums(a) : [[T('Money of the member with us'), money(a.net), 1]])], note: db.setting.billNote };
+  return { file: 'account-' + m.no, title: T('ACCOUNT'), no: cName(c), date: niceDay(dayKey()), c: person(m), head: ['#', T('Month'), T('Installment'), T('Received'), T('Status')], num: 2, compact: 1, rows: ms.map(d => [monthNo(c, d.m), niceMonth(d.m) + (w === d.m ? ' 🏆' : ''), money(d.amt), money(d.got), st(d)]), lines: ms.map(d => ({ t: monthNo(c, d.m) + '. ' + niceMonth(d.m) + (w === d.m ? ' 🏆' : ''), s: [], a: d.got >= d.amt ? (d.free ? '-' : money(d.amt) + ' ✓') : st(d) })), sums: [[T('Total paid'), money(a.paid)], ...(a.back ? [[T('Money given back'), money(a.back)]] : []), ...(w ? [[T('Name came out in'), niceMonth(w)]] : []), ...(m.state === 'active' ? balSums(a) : [[T('Money of the member with us'), money(a.net), 1]])], note: db.setting.billNote };
 }
 /* Poori list (naam, phone, haalat): print ya tasveer */
-function listDoc(title, ms, last, f) { const c = cur(); return { file: 'list', title, no: c.name, date: niceDay(dayKey()), c: { name: ms.length + ' ' + T('members') }, who: T('Committee'), head: ['#', T('Name'), T('Phone'), last], num: 3, compact: 1, rows: ms.map(m => [esc(m.no), esc(m.name), esc(m.phone || ''), f(m)]), lines: ms.map(m => ({ t: m.no + '. ' + m.name, s: [], a: f(m) })), sums: [[T('Total members'), String(ms.length), 1]], note: '' }; }
+function listDoc(title, ms, last, f) { const c = cur(); return { file: 'list', title, no: cName(c), date: niceDay(dayKey()), c: { name: ms.length + ' ' + T('members') }, who: T('Committee'), head: ['#', T('Name'), T('Phone'), last], num: 3, compact: 1, rows: ms.map(m => [esc(m.no), esc(m.name), esc(m.phone || ''), f(m)]), lines: ms.map(m => ({ t: m.no + '. ' + m.name, s: [], a: f(m) })), sums: [[T('Total members'), String(ms.length), 1]], note: '' }; }
 const dueTxt = m => m.state !== 'active' ? T('Left') : acct(m).due > 0 ? money(acct(m).due) : T('Paid');
 const congrats = id => { const m = M(id), w = winOf(id), c = CM(m.cid); return hello(m.name) + `🎉 ${T('Mubarak ho!')} ${T('Your name has come out in the draw of')} *${niceMonth(w)}*.\n${c.name} · ${T('Member number')}: *${m.no}*`; };
-const remind = id => { const m = M(id), c = CM(m.cid), a = acct(m), ms = a.months.filter(d => d.m <= thisMonth() && d.got < d.amt); return hello(m.name) + `${T('Your installment of')} *${c.name}* ${T('is not paid yet.')}\n${T('Member number')}: ${m.no}\n${T('Months')}: ${ms.map(d => niceMonth(d.m)).join(', ')}\n*${T('To pay')}: ${money(a.due)}*\n${fineOf(m) ? T('Late fine') + ': ' + money(fineOf(m)) + '\n' : ''}${a.lateN ? '' : T('Last date to pay') + ': ' + niceDay(thisMonth() + '-' + pad(c.dueDay || 10)) + '\n'}${T('Thank you')}`; };
-const result = (c, m) => `${APP.icon} *${c.name}*\n${T('Lucky Draw')} · *${niceMonth(m)}* (${T('Month')} ${monthNo(c, m)} / ${c.months})\n\n` + winnersOf(c, m).map(id => `🏆 *${M(id).no} · ${M(id).name}*`).join('\n') + `\n\n${T('Mubarak ho!')}\n${shop()}`;
+const remind = id => { const m = M(id), c = CM(m.cid), a = acct(m), ms = a.months.filter(d => d.m <= thisMonth() && d.got < d.amt); return hello(m.name) + `${T('Your installment of')} *${cName(c)}* ${T('is not paid yet.')}\n${T('Member number')}: ${m.no}\n${T('Months')}: ${ms.map(d => niceMonth(d.m)).join(', ')}\n*${T('To pay')}: ${money(a.due)}*\n${fineOf(m) ? T('Late fine') + ': ' + money(fineOf(m)) + '\n' : ''}${a.lateN ? '' : T('Last date to pay') + ': ' + niceDay(thisMonth() + '-' + pad(c.dueDay || 10)) + '\n'}${T('Thank you')}`; };
+const result = (c, m) => `${APP.icon} *${cName(c)}*\n${T('Lucky Draw')} · *${niceMonth(m)}* (${T('Month')} ${monthNo(c, m)} / ${c.months})\n\n` + winnersOf(c, m).map(id => `🏆 *${M(id).no} · ${M(id).name}*`).join('\n') + `\n\n${T('Mubarak ho!')}\n${shop()}`;
 /* Member ka apna link (bina login, sirf dekhna): ?v=<tok>. Sirf us ka apna hisaab aur jeetne walon ki list */
 async function sendLink(id) {
   if (DEMO) { toast('In the real app a private link is sent to the member. This is what the member sees.'); return openSheet(M(id).name, viewHtml(M(id), winList(CM(M(id).cid)))); }
@@ -679,15 +789,17 @@ $('billPic').onclick = () => sharePic(DOC);
 $('billWa').onclick = () => wa(DOC.c.phone, docText(DOC));
 
 /* ---------- Clicks ---------- */
-const CLICK = '[data-mem],[data-pay],[data-ref],[data-exp],[data-recv],[data-remind],[data-cong],[data-unwin],[data-edc],[data-rate],[data-old],[data-otab],[data-oldm],[data-go],[data-filter],[data-mon],[data-rm],button[id]';
+const CLICK = '[data-city],[data-comm],[data-edcity],[data-mem],[data-pay],[data-ref],[data-exp],[data-recv],[data-remind],[data-cong],[data-unwin],[data-edc],[data-rate],[data-old],[data-otab],[data-oldm],[data-go],[data-filter],[data-mon],[data-rm],button[id]';
 $('main').addEventListener('click', e => {
   const el = e.target.closest(CLICK); if (!el || !$('main').contains(el)) return; const d = el.dataset, own = isOwner(), c = cur();
+  if (d.city !== undefined) return pickCity(d.city); if (d.comm) { CID = d.comm; ALLC = false; lsS(LS + 'cid_' + HUB.bid, CID); render(); return scrollTo(0, 0); } if (d.edcity) return cityForm(cities().find(x => x.id === d.edcity));
   if (d.recv) return payForm(d.recv); if (d.remind) return wa(M(d.remind).phone, remind(d.remind)); if (d.cong) return wa(M(d.cong).phone, congrats(d.cong)); if (d.unwin) return removeWinner(d.unwin);
   if (d.mem) return go('member', d.mem); if (d.pay) return paySheet(db.payment[d.pay]); if (d.ref) return refundForm(db.refund[d.ref].memberId, db.refund[d.ref]); if (d.exp) return expenseForm(db.expense[d.exp]);
   if (d.edc) return committeeForm(CM(d.edc)); if (d.rate) return rateForm(CM(d.rate)); if (d.old) { CID = d.old; lsS(LS + 'cid_' + HUB.bid, CID); return go('old'); } if (d.otab) { OTAB = d.otab; QRY = ''; return render(); } if (d.oldm) return oldOne(d.oldm);
   if (d.go) return go(d.go); if (d.filter) { FILTER = d.filter; return render(); } if (d.rm) { RMODE = d.rm; return render(); }
   if (d.mon) { MON = addMonth(MON, +d.mon); if (PAGE === 'draw') MON = clampM(c, MON); return render(); }
   switch (el.id) {
+    case 'addCity': return cityForm(null); case 'addStaff': return staffForm();
     case 'addC': return own && committeeForm(null); case 'qPay': return picker(T('Receive installment'), active(c), id => payForm(id));
     case 'addM': return memberForm(null); case 'addMany': return manyForm(); case 'mEdit': return memberForm(M(ARG)); case 'mPay': return payForm(ARG); case 'mCard': return showDoc(memberDoc(ARG));
     case 'mLink': return sendLink(ARG); case 'mPrize': return prizeForm(ARG); case 'mRef': return refundForm(ARG); case 'mLeft': return leftForm(ARG);
@@ -705,7 +817,7 @@ $('main').addEventListener('click', e => {
   }
 });
 $('main').addEventListener('submit', e => { e.preventDefault(); if (e.target.id !== 'setFrm') return; const v = {}; ['name', 'phone', 'address', 'billNote', 'paper'].forEach(k => v[k] = $('f_' + k).value.trim()); Object.assign(db.setting, v); putSetting(); toast('Saved'); render(); });
-document.querySelectorAll('.bnav button').forEach(b => b.onclick = () => b.dataset.p === 'pay' ? (cur().id ? picker(T('Receive installment'), active(cur()), id => payForm(id)) : go('home')) : go(b.dataset.p));
+document.querySelectorAll('.bnav button').forEach(b => b.onclick = () => b.dataset.p === 'pay' ? (cur().id ? picker(T('Receive installment'), wide() ? inCity().flatMap(active) : active(cur()), id => payForm(id)) : go('home')) : go(b.dataset.p));
 function menu(open) { $('drawer').classList.toggle('show', open); $('dimmer').classList.toggle('show', open); }
 $('menuBtn').onclick = () => menu(true); $('dimmer').onclick = () => menu(false);
 document.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { menu(false); const m = b.dataset.m; if (m === 'lang') openLang(); else if (m === 'logout') hubLogout(); else go(m); });
@@ -740,6 +852,14 @@ function seedDemo() {
   W.forEach((n, i) => { const mo = addMonth(start, i), id = 'm' + n, date = mo + '-15', dn = i < 7, z = um ? { status: dn ? 'Completed' : i === 7 ? 'Gone for Umrah' : i === 8 ? 'Visa ready' : 'Documents taken', who: M(id).name, passport: 'AB00000' + pad(n % 100), agent: 'Al-Noor Travels', goDate: i < 9 ? addMonth(mo, 1) + '-20' : '', backDate: dn ? addMonth(mo, 2) + '-05' : '' } : { status: i < 9 ? 'Bike given' : 'Bike ordered', model: 'Honda CD 70', color: i % 2 ? 'Black' : 'Red', engine: i < 9 ? 'E00000' + n : '', chassis: i < 9 ? 'C00000' + n : '', giveDate: i < 9 ? mo + '-22' : '' };
     add('draw', { id: drawId(c, mo), cid: 'c1', month: mo, date, winners: [id], log: [{ id, how: 'app', n: 190 - i, at: new Date(date).getTime(), by: '' }] }); add('prize', Object.assign({ id, cid: 'c1', end: false, note: '' }, z)); if (dn || i === 7 || (!um && i === 8)) add('cost', { id, cid: 'c1', amount: um ? 195000 + i * 1500 : 157000 + i * 300, date: mo + '-20' }); });
   for (let i = 0; i < N; i++) { const mo = addMonth(start, i); add('expense', { cid: 'c1', type: 'Staff salary', amount: 25000, date: mo + '-01', note: '' }); if (i % 3 === 0) add('expense', { cid: 'c1', type: 'Printing', amount: 3500, date: mo + '-01', note: '' }); }
+  if (CITY()) { // teen shehr ka namoona
+    db.setting.cities = [{ id: 'k1', name: 'Faisalabad' }, { id: 'k2', name: 'Lahore' }, { id: 'k3', name: 'Multan' }]; c.city = 'k1';
+    [['c2', 'k2', 60, 8], ['c3', 'k3', 40, 5]].forEach(([cid, city, size, n], z) => {
+      const st = addMonth(t, 1 - n), cc = add('committee', Object.assign({}, c, { id: cid, city, start: st, target: size, rates: [{ from: st, amount: amt }] }));
+      for (let i = 1; i <= size; i++) { add('member', { id: cid + 'm' + i, cid, no: i, name: A[(i * 3 + z) % 20] + ' ' + B[(i + z * 4) % 10], father: '', phone: '0300 1' + (z + 1) + '00' + pad(i), area: '', state: 'active', from: '', note: '' }); for (let k = 0; k < n - (i % 11 === 3 ? 1 : 0); k++) add('payment', { id: cid + 'p' + i + '_' + k, no: ++no, memberId: cid + 'm' + i, amount: amt, method: 'Cash', date: k === n - 1 ? today : addMonth(st, k) + '-0' + (1 + i % 9), note: '' }); }
+      for (let k = 0; k < n - 1; k++) { const mo = addMonth(st, k), id = cid + 'm' + (5 + k * 4); add('draw', { id: drawId(cc, mo), cid, month: mo, date: mo + '-10', winners: [id], log: [{ id, how: 'app', n: size - k, at: new Date(mo + '-10').getTime(), by: '' }] }); add('prize', { id, cid, end: false, note: '', status: k < n - 2 ? APP.done[0] : 'Waiting' }); if (k < n - 2) add('cost', { id, cid, amount: um ? 196000 : 158000, date: mo + '-20' }); }
+    });
+  }
   db.sync.dirty = {}; SEEDING = false; VER++; Store.write();
 }
 
@@ -772,6 +892,7 @@ async function startApp(ctx, uidv, features) {
   else { await loadDb(); if (!db.setting.name && ctx.business.name) db.setting.name = ctx.business.name; }
   $('dUser').textContent = ctx.business.name || '';
   if (!isOwner()) document.querySelectorAll('.drawer .own').forEach(b => b.style.display = 'none');
+  $('mCities').style.display = CITY() && isOwner() ? '' : 'none';
   render(); $('hubWait').classList.remove('show'); armBack(); if (!DEMO) Cloud.start();
 }
 async function hubBoot() {

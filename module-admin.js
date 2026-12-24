@@ -23,6 +23,7 @@ const FEATURES = {
   ms: [['installments', 'Installments (Qist)'], ['investors', 'Investors'], ['dealers', 'Dealers'], ['staff', 'Staff (Salesman)'], ['accessories', 'Accessories'], ['udhaar', 'Shopkeeper udhaar']],
   // 3rd 'optin' = shuru mein OFF; tick par features.on_<key> = true (Tailor design photo, Irum 23 Dec: storage ka load)
   tb: [['photos', 'Design photos (storage use)', 'optin']],
+  uc: [['cities', 'Cities (many cities, staff city wise)', 'optin']], bc: [['cities', 'Cities (many cities, staff city wise)', 'optin']],
   ww: [['photos', 'Design photos (storage use)']],
   gc: [['fleet', 'Vehicles & drivers'], ['fill', 'Gas filling by kg']],
   mk: [['make', 'Making dahi, lassi, ghee'], ['fat', 'Milk fat & LR']],

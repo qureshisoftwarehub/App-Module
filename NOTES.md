@@ -176,6 +176,7 @@ jw Jewellers · ms Mobile Shop & Installment ("Mobile Shop Module") · kh My Acc
 
 ### rf: Rijal ul Fajr (رجال الفجر) (folder `rijal-ul-fajr/`, tables `rijal_ul_fajr_records`, `rijal_ul_fajr_attendance`)
 - Irum (23 Dec): client ke liye; bachon ki 5 waqt namaz ki haazri, 40 din. Naam, folder, tables, bucket Irum ne manzoor kiye. hub code `rf`, sort 17, SQL 028. Rang gehra hara + sunehri.
+- Sab ke liye FREE (Irum 24 Dec), payment aur 7 din demo nahi: `/?app=rf` par "Create free account" (madrasa ka naam, apna naam, username, mobile, Gmail, city, password). hub-trial `free: "rf"` -> malik (role owner) + rf license 2099, `features.free_account`. Free apps ki list: app.js `FREE_APPS` + hub-trial `FREE_APPS` + SQL 032. Super Admin > "Free accounts". demo/12345 mein hai.
 - Har bachay ka apna number (101 se, badal sakta hai, server par bhi unique). 40 din har bachay ke apne dakhlay (`child.start`) se. Namaz reh jaye to ginti chalti rehti hai ("Missed"). "Start again" = naye 40 din, purana record `rounds` mein.
 - Ustad/staff login (hub staff): sirf Attendance screen (number ya naam -> tasveer -> Mark present), sirf khuli namaz mein, badal/mita nahi sakta (RLS). Malik: sab screens; bachay ke chart mein din daba kar theek karta hai. Kis ne/kab: server trigger `marked_name`, `marked_at` phone ka waqt.
 - Auqaat: Settings mein Automatic (shehar/location, times.js, Hanafi Asr) ya khud likhe. App waqt dekhti hai; server sirf mumkin ghanton ki hadd (LIMIT = SQL 028), offline haazri 7 din tak bhej sakte hain.

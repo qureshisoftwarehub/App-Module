@@ -1,5 +1,6 @@
 // Qureshi Software Hub: website se aane wale ka 7 din ka apna demo (naam, shop, mobile, email, password)
-// + Qaza Namaz Tracker ka hamesha free account (body.free = "qn"; Irum 22 Dec): username, mobile, email, city, password
+// + hamesha free account: Qaza Namaz (body.free = "qn"; Irum 22 Dec) aur Rijal ul Fajr (body.free = "rf"; Irum 24 Dec):
+//   username, mobile, email, city, password; rf mein madrasa ka naam (shop) aur malik ka naam (name) bhi
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const cors = {
@@ -13,7 +14,13 @@ const json = (b: unknown, s = 200) =>
 const EMAIL_DOMAIN = "users.qureshibrothers.digital";
 const TRIAL_DAYS = 7;
 const MAX_PER_HOUR = 30; // ghalat istemal rokne ke liye
-const FREE_APP = "qn"; // demo nahi, sab ke liye free
+// Demo nahi, sab ke liye free. org = madrasa/masjid: malik ka account, wo apne ustadon ke login bana sakta hai (hub-admin ki hadd tak).
+// Qaza Namaz ka role "staff" jaan boojh kar: aage aur login nahi bana sakta.
+const FREE_APPS: Record<string, { label: string; org: boolean }> = {
+  qn: { label: "Qaza Namaz", org: false },
+  rf: { label: "Rijal ul Fajr", org: true },
+};
+const isFree = (c: unknown): c is string => typeof c === "string" && Object.hasOwn(FREE_APPS, c);
 const MAX_FREE_PER_HOUR = 200;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
@@ -22,16 +29,20 @@ function karachiDate(addDays = 0): string {
   return d.toISOString().slice(0, 10);
 }
 
-// Free account: is_trial nahi, license 2099 tak, fee 0, sirf Qaza Namaz. Pehchan: hub_licenses.features.free_account.
-// Role "staff" jaan boojh kar: malik ki tarah aage aur login nahi bana sakta.
+// Free account: is_trial nahi, license 2099 tak, fee 0, sirf wohi app. Pehchan: hub_licenses.features.free_account.
 // deno-lint-ignore no-explicit-any
-async function freeAccount(admin: any, body: Record<string, unknown>) {
+async function freeAccount(admin: any, code: string, body: Record<string, unknown>) {
+  const app = FREE_APPS[code];
+  const shop = String(body.shop || "").trim().slice(0, 60);
+  const name = String(body.name || "").trim().slice(0, 60);
   const username = String(body.username || "").trim().toLowerCase();
   const phone = String(body.phone || "").replace(/[^0-9]/g, "").replace(/^92/, "0");
   const email = String(body.email || "").trim().toLowerCase().slice(0, 120);
   const city = String(body.city || "").trim().slice(0, 60);
   const password = String(body.password || "");
 
+  if (app.org && shop.length < 2) return json({ error: "Please write the name of your madrasa or masjid" }, 400);
+  if (app.org && name.length < 2) return json({ error: "Please write your name" }, 400);
   // Harf se shuru: mobile number wale username demo ke hain, c<number> Mobile Shop ke customers ke
   if (!/^[a-z][a-z0-9._-]{2,29}$/.test(username) || /^c[0-9]+$/.test(username)) return json({ error: "Username: 3-30 small English letters or numbers, no spaces, starting with a letter (e.g. ali.raza)" }, 400);
   if (!/^03\d{9}$/.test(phone)) return json({ error: "Please write mobile number like 03001234567 (11 digits)" }, 400);
@@ -48,19 +59,19 @@ async function freeAccount(admin: any, body: Record<string, unknown>) {
   if ((count ?? 0) >= MAX_FREE_PER_HOUR) return json({ error: "Too many new accounts right now. Please try again after some time." }, 429);
 
   const { data: biz, error: bErr } = await admin.from("hub_businesses")
-    .insert({ name: username, owner_name: username, phone, city, notes: "Qaza Namaz free account (khud banaya)" }).select("id").single();
+    .insert({ name: app.org ? shop : username, owner_name: app.org ? name : username, phone, city, notes: `${app.label} free account (khud banaya)` }).select("id").single();
   if (bErr || !biz) return json({ error: bErr?.message || "Could not create account" }, 400);
 
   const { data: created, error: uErr } = await admin.auth.admin.createUser({
     email: `${username}@${EMAIL_DOMAIN}`, password, email_confirm: true,
-    user_metadata: { full_name: username, username, hub: true, free_account: true, contact_email: email },
+    user_metadata: { full_name: app.org ? name : username, username, hub: true, free_account: true, contact_email: email },
   });
   if (uErr || !created.user) {
     await admin.from("hub_businesses").delete().eq("id", biz.id);
     return json({ error: /already/i.test(uErr?.message || "") ? TAKEN : (uErr?.message || "Could not create account") }, 400);
   }
-  const { error: mErr } = await admin.from("hub_members").insert({ user_id: created.user.id, business_id: biz.id, role: "staff", full_name: username, username, email });
-  const { error: lErr } = await admin.from("hub_licenses").insert({ business_id: biz.id, module_code: FREE_APP, plan: "yearly", fee_amount: 0, expires_on: "2099-12-31", features: { free_account: true } });
+  const { error: mErr } = await admin.from("hub_members").insert({ user_id: created.user.id, business_id: biz.id, role: app.org ? "owner" : "staff", full_name: app.org ? name : username, username, email });
+  const { error: lErr } = await admin.from("hub_licenses").insert({ business_id: biz.id, module_code: code, plan: "yearly", fee_amount: 0, expires_on: "2099-12-31", features: { free_account: true } });
   if (mErr || lErr) {
     await admin.auth.admin.deleteUser(created.user.id);
     await admin.from("hub_businesses").delete().eq("id", biz.id);
@@ -76,7 +87,7 @@ Deno.serve(async (req) => {
 
   let body: Record<string, unknown>;
   try { body = await req.json(); } catch { return json({ error: "Bad request" }, 400); }
-  if (body.free === FREE_APP) return await freeAccount(admin, body);
+  if (isFree(body.free)) return await freeAccount(admin, body.free, body);
   const name = String(body.name || "").trim().slice(0, 60);
   const shop = String(body.shop || "").trim().slice(0, 60);
   const phone = String(body.phone || "").replace(/[^0-9]/g, "").replace(/^92/, "0");
@@ -110,7 +121,7 @@ Deno.serve(async (req) => {
     return json({ error: /already/i.test(uErr?.message || "") ? "An account already exists with this number. Please log in." : (uErr?.message || "Could not create account") }, 400);
   }
   const { error: mErr } = await admin.from("hub_members").insert({ user_id: created.user.id, business_id: biz.id, role: "owner", full_name: name, username: phone, email: email || null });
-  const { data: mods } = await admin.from("hub_modules").select("code").eq("is_available", true).neq("code", FREE_APP);
+  const { data: mods } = await admin.from("hub_modules").select("code").eq("is_available", true).not("code", "in", `(${Object.keys(FREE_APPS).join(",")})`);
   const exp = karachiDate(TRIAL_DAYS);
   const { error: lErr } = await admin.from("hub_licenses").insert((mods || []).map((m) => ({ business_id: biz.id, module_code: m.code, plan: "monthly", fee_amount: 0, expires_on: exp })));
   if (mErr || lErr) {

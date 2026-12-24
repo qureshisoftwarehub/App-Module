@@ -190,7 +190,7 @@ html:has(#v-login:not([hidden])){background:#016c91}
 
 /* v1.12: poori screen bhar jaye, boxes lambe; tikkiyan khari */
 #v-login{min-height:100svh}
-.sc-list{flex:1;grid-auto-rows:minmax(44px,1fr);max-height:520px}
+.sc-list{flex:1 0 auto;grid-auto-rows:minmax(44px,52px)}
 .sc{height:auto;min-height:44px}
 .sc-ic{flex-basis:42px;width:42px;height:auto}
 .sc-ic img{max-width:42px;max-height:40px}

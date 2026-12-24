@@ -204,6 +204,18 @@ jw Jewellers · ms Mobile Shop & Installment ("Mobile Shop Module") · kh My Acc
 - Staff (RLS): customer, sale, payment, deposit, empty, opening, trip likhta hai; cost, purchase, supplier, spay, expense, dpay server se aate hi nahi.
 - Phone ka data IndexedDB `qsh_gas_cylinder` mein (roz bohat entries). Demo: "Madina Gas Traders". Test flag `window.GC_TEST` (phir `startApp(ctx, uid, features)`).
 
+### mk: Milk Shop (folder `milk-shop/`, table `milk_shop_records`)
+- Irum (24 Dec): doodh dahi ki dukan ke liye; naam "Milk Shop" Irum ne chuna. hub code `mk`, sort 20, SQL 031. Rang hara #23500F / #3F7D20 + sunehra #F4C84A.
+- Rozana ka doodh (`daily`): customer par `plan` { product: { m, e } } subah / shaam. Entry ki id = `tareekh_waqt_customer`, is liye do phone se ek customer do dafa nahi lagta. `off: true` = naagha. "Milk stop" = customer.offFrom / offTo. Ek button se baaqi sab ko "Given".
+- Doodh ki aamad (`receive`) mein rate NAHI hota: staff likh sakta hai magar rate nahi dekhta. Rate sirf malik: cost `s_<supplier>`.rates = [{p, from, rate}] (tareekh ke saath), ek entry ka alag rate cost `in_<entry>`. Fat se rate: supplier.byFat + stdFat (setting.fat ON ho).
+- Bechne ka rate badle to product.hist mein purana rate rehta hai; chuni hui tareekh se rozana ki entries khud naye rate par (`reDaily`), khaas rate bhi utna hi barhta / ghatta hai.
+- Banana (`make`): used -> made; laagat used se made par (bikri ki qeemat ke hisaab se taqseem). Kharab = `waste`, ginti theek = `adjust`; dono munafe mein nuqsan.
+- Bikri: Rs ya litre / kg; order (`status:'order'`) stock / khata par asar nahi jab tak "Given" na ho. Item par `amt` likha hota hai (Rs mein bech kar gol hone ka farq na aaye).
+- Kaghaz: customer ka mahine ka bill (har din), gawale ka hisaab (mahina ya apni tareekhein, 10 / 15 din). A4 / 80 mm, WhatsApp tasveer / text.
+- Staff (RLS): customer, sale, daily, payment, receive, make, waste likhta hai; cost, spay, expense server se aate hi nahi.
+- Super Admin band kar sakta: hide_make, hide_fat. Malik Settings: din mein ek ya do dafa, make, fat.
+- Phone ka data IndexedDB `qsh_milk_shop`. Demo: "Punjab Milk Shop". Test flag `window.MK_TEST`.
+
 ### ph: Pharmacy (Medical Store) (folder `pharmacy-medical-store/`, table `pharmacy_medical_store_records`)
 - Irum (15 Dec): Pharmacy pehle, Clinic baad mein (alag module, dono ON hon to doctor ki parchi -> pharmacy bill). Prefix mein "pharmacy" + "medical store" dono (Irum). hub code `ph`, sort 13, table_prefix 'pharmacy_medical_store_'.
 - Page: `pharmacy-medical-store/` (index.html, app.js, style.css). Rang teal #0E7C6B / #0B4F45 + mint #8FF0D2.

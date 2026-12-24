@@ -223,6 +223,9 @@ jw Jewellers · ms Mobile Shop & Installment ("Mobile Shop Module") · kh My Acc
 - committee (kai ho sakti hain): start, months, target, `rates` [{from, amount}] (qist kisi mahine se badle, purane mahine purani par), dueDay, drawDay, winners (har mahine kitne naam), afterWin keep/free, drawBy app/hand, drawOnly clear/all, endPlan prize/cash, fine (0 = nahi); bike: model, regBy.
 - member = ek number (ek shakhs ke kai naam = kai member, isi phone se jurte hain). `amount` khaas qist, `from` der se shamil, `before` app se pehle di hui raqam ("Old months already paid" sab ko ek saath), state active/left/settled. Poori list paste (naam + phone).
 - Raqam sab se purani baaqi qist par pehle (`acct`); mahine alag se nahi likhe jate. Late jurmana `payment.fine` mein, qist se alag. Wapsi = `refund`.
+- Purana hisaab (page `old`, malik): 1) kis mahine se kis mahine tak ada, sab ka ek saath (`oldBy: 'bulk'`) ya ek member ka baaqi raqam samet (`oldBy: 'one'`, bulk isay nahi badalta); `before` = un mahinon ki qist - us waqt tak ki likhi wasooliyan - baaqi. 2) har mahine ke saamne jeetne wale ka member number. Home par card `oldDone` tak.
+- Chhorne wale (`state: left`) ki raqam committee ke aakhir mein wapas (client 24 Dec): member page, report aur aakhri card par.
+- Nayi committee ke default: Umrah = parchi (hand) + saare members (client ke jawab); Bike = app + sirf saaf qist.
 - Draw: id = `<committee>_<mahina>`. App ka naam crypto random se, PEHLE save phir screen par ghoomta hai. Hataya hua naam wajah samet `log` mein rehta hai.
 - Member ka link bina login: `<folder>/?v=<tok>` -> RPC `umrah_committee_view` / `bike_committee_view` (apna hisaab + jeetne walon ke number aur naam; phone / CNIC nahi).
 - Staff (RLS): member aur payment likhta hai (payment sirf apni badle); cost, expense nahi dekhta; draw, prize, refund, usool sirf malik.

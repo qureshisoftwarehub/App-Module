@@ -171,3 +171,4 @@ table.bt td:first-child{white-space:nowrap}
 body.view .bnav,body.view .qb,body.view #topLogout{display:none}body.view{padding-bottom:20px}.cp{text-align:center}
 @media print{.spin{display:none!important}}
 .card>div+.kv{margin-top:10px}
+.ow{display:flex;gap:12px;align-items:center;padding:7px 0;border-bottom:1px solid #eef0f4;min-height:46px}.ow>span{flex:none;width:78px;font-weight:700;font-size:14px}.ow>div{flex:1;display:flex;gap:10px;align-items:center;min-width:0}.ow input{width:92px;flex:none;padding:9px 10px;border:1px solid #d5dbe6;border-radius:10px;font-size:15px}.ow small{font-size:13px;font-weight:700}.seg.s3b:has(>:nth-child(2):last-child){grid-template-columns:1fr 1fr}.row .r small{display:block}

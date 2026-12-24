@@ -7,10 +7,10 @@
    Offline-first: data phone par (IndexedDB), internet par sync. Demo (business.demo): namoona data sirf phone par. */
 'use strict';
 const APPS = {
-  umrah: { code: 'uc', table: 'umrah_committee_records', store: 'umrah_committee', name: 'Umrah Committee', icon: '🕋', costL: 'Total cost', prize: 'Umrah', dark: '#0B3D2E', soft: '#e8f3ee', gold: '#D9B45B', pale: '#cfe6db',
+  umrah: { code: 'uc', drawBy: 'hand', drawOnly: 'all', table: 'umrah_committee_records', store: 'umrah_committee', name: 'Umrah Committee', icon: '🕋', costL: 'Total cost', prize: 'Umrah', dark: '#0B3D2E', soft: '#e8f3ee', gold: '#D9B45B', pale: '#cfe6db',
     status: ['Waiting', 'Documents taken', 'Visa ready', 'Gone for Umrah', 'Completed', 'Cash given'], done: ['Completed', 'Cash given'],
     fields: [['who', 'Person who will go'], ['passport', 'Passport number'], ['expiry', 'Passport expiry', 'date'], ['agent', 'Travel agent'], ['goDate', 'Going date', 'date'], ['backDate', 'Return date', 'date']] },
-  bike: { code: 'bc', table: 'bike_committee_records', store: 'bike_committee', name: 'Bike Committee', icon: '🏍️', costL: 'Total cost with registration', prize: 'Bike', dark: '#172554', soft: '#eaf0fd', gold: '#FB923C', pale: '#d5e0fa',
+  bike: { code: 'bc', drawBy: 'app', drawOnly: 'clear', table: 'bike_committee_records', store: 'bike_committee', name: 'Bike Committee', icon: '🏍️', costL: 'Total cost with registration', prize: 'Bike', dark: '#172554', soft: '#eaf0fd', gold: '#FB923C', pale: '#d5e0fa',
     status: ['Waiting', 'Bike ordered', 'Bike given', 'Cash given'], done: ['Bike given', 'Cash given'],
     fields: [['model', 'Bike model'], ['color', 'Colour'], ['engine', 'Engine number'], ['chassis', 'Chassis number'], ['regNo', 'Registration number'], ['regFee', 'Registration cost', 'number'], ['giveDate', 'Given on', 'date']] },
 };
@@ -37,6 +37,7 @@ const niceDay = s => { if (!s) return '-'; const [y, m, d] = s.split('-'); retur
 const niceMonth = s => { const [y, m] = s.split('-'); return MONTHS[+m - 1] + ' ' + y; };
 /* ---------- Zaban: English default, Roman Urdu. Chuni hui zaban mein har cheez (Irum 23 Dec) ---------- */
 const UR = {
+  'Old record': 'Purana hisaab', 'To give back': 'Wapas deni hai', 'Is this committee already running?': 'Kya ye committee pehle se chal rahi hai?', 'Write the old months here: installments already paid, names already out, and old money left.': 'Purane mahine yahan likhein: di hui qistein, nikle hue naam aur purani baaqi raqam.', 'Write old record': 'Purana hisaab likhein', 'It is complete': 'Mukammal hai', 'Names out': 'Nikle hue naam', 'First add the members, then write their old record.': 'Pehle members add karein, phir un ka purana hisaab likhein.', 'Names already out': 'Jo naam nikal chuke hain', 'Write the member number in front of the month. The name will show by itself.': 'Mahine ke saamne member number likhein. Naam khud nazar aa jayega.', 'Number': 'Number', 'What did these members get': 'In members ko kya mila', 'For all members at once': 'Sab members ek saath', 'First mark the paid months for everyone. After that change only the members who have old money left.': 'Pehle sab ke ada mahine likh dein. Phir sirf un members ko badlein jin ki purani raqam baaqi hai.', 'Paid from month - to month': 'Kis mahine se kis mahine tak ada', 'One member': 'Ek member', 'months paid': 'mahine ada', 'To give back to members who left': 'Chhorne walon ko wapas deni hai', 'members left the committee. Now give their money back.': 'members ne committee chhori thi. Ab un ki raqam wapas dein.', 'Money to give back': 'Wapas deni raqam', 'Give it back in': 'Kab wapas deni hai', 'end of the committee': 'committee ka aakhir', 'The name will not be in the draw. Record stays safe. The money is given back when the committee ends.': "Naam qur'a andazi mein nahi aayega. Record mehfooz rahega. Raqam committee khatam hone par wapas milegi.", 'This month is number': 'Ye mahina number', 'Months already passed (new = 0)': 'Kitne mahine guzar chuke (nayi = 0)', 'From month': 'Kis mahine se', 'To month': 'Kis mahine tak', 'Old record of every member is already written': 'Har member ka purana hisaab likha ja chuka hai', 'Members whose own record is already written will not change.': 'Jin members ka hisaab alag se likha hai wo nahi badlega.', 'will be marked paid': 'ada likhe jayenge', 'Old money left from these months (Rs)': 'In mahinon ki baaqi raqam (Rs)', 'months left': 'mahine baaqi', 'month left': 'mahina baaqi', 'Nothing left': 'Kuch baaqi nahi', 'Money left is more than these installments': 'Baaqi raqam in qiston se zyada hai', 'Installments of these months': 'In mahinon ki qistein', 'name is already out in': 'naam nikal chuka hai', 'written two times': 'do dafa likha hai', 'Write the member number': 'Member number likhein',
   'A name has already come out in a month outside these months': 'In mahinon se bahar kisi mahine mein naam nikal chuka hai', 'A4': 'A4', '80 mm': '80 mm', 'ACCOUNT': 'HISAAB', 'Account closed': 'Hisaab saaf', 'Account paper': 'Hisaab ka kaghaz',
   'Add committee': 'Committee add karein', 'Add expense': 'Kharcha likhein', 'Add member': 'Member add karein', 'Add members': 'Members add karein', 'Add one by one, or paste the full list of names and phone numbers at once.': 'Ek ek kar ke add karein, ya naam aur phone ki poori list ek saath paste karein.',
   'Address': 'Pata', 'Advance': 'Advance', 'After the name comes out': 'Naam nikalne ke baad', 'After winning': 'Naam nikalne ke baad', 'All': 'Sab', 'All members': 'Saare members', 'All months are complete': 'Saare mahine poore ho gaye', 'All winners': 'Saare jeetne wale',
@@ -57,19 +58,19 @@ const UR = {
   'MEMBERS': 'MEMBERS', 'Make active again': 'Dobara chalu karein', 'Member': 'Member', 'Member is leaving': 'Member chhor raha hai', 'Member keeps paying till the end': 'Member aakhir tak qist deta rahega', 'Member number': 'Member number', 'Members': 'Members', 'Members who have not won': 'Jin ka naam nahi nikla', 'Members who paid': 'Jin members ne di', 'Members who paid in full': 'Poori qist dene wale',
   'Method': 'Tareeqa', 'Mobile & internet': 'Mobile aur internet', 'Money given back': 'Wapas di hui raqam', 'Money in and out': 'Raqam aayi aur gayi', 'Money of the member with us': 'Member ki raqam hamare paas', 'Money spent on Bike': 'Bikes par kharch', 'Money spent on Umrah': 'Umrah par kharch', 'Month': 'Mahina', 'Monthly installment': 'Mahine ki qist', 'Months': 'Mahine', 'Months are not correct': 'Mahine theek nahi', 'Months before this will stay on the old installment.': 'Is se pehle ke mahine purani qist par hi rahenge.', 'Mubarak ho!': 'Mubarak ho!',
   'NOT PAID': 'BAAQI QISTEIN', 'Name': 'Naam', 'Name came out in': 'Naam nikla:', 'Name on the receipt': 'Raseed par naam', 'Names in the draw': "Qur'a andazi mein kaun", 'Names out every month': 'Har mahine kitne naam', 'Names out every month is not correct': 'Har mahine ke naam theek nahi', 'Names out this month': 'Is mahine nikle', 'New installment': 'Nayi qist',
-  'No installment from which month': 'Kis mahine se qist nahi', 'No member found': 'Koi member nahi mila', 'No member without payments': 'Aisa koi member nahi jis ki raqam likhi na ho', 'No name found': 'Koi naam nahi mila', 'No name is left for the draw': "Qur'a andazi ke liye koi naam nahi bacha", 'No winner yet': 'Abhi koi naam nahi nikla', 'Not Paid': 'Baaqi Qistein', 'Not come': 'Nahi aayi', 'Not in the draw': "Qur'a andazi mein shamil nahi", 'Not paid': 'Baaqi', 'Not won yet': 'Naam nahi nikla', 'Note': 'Note', 'Note on receipt': 'Raseed par note', 'Nothing here': 'Yahan kuch nahi',
-  'Office rent': 'Daftar ka kiraya', 'Old months already paid': 'Purane mahine pehle se ada', 'One member on each line: name and phone number': 'Har line mein ek member: naam aur phone number', 'One month': 'Ek mahina', 'Only members who have paid': 'Sirf jin ki qist saaf hai', 'Only the owner can do the draw.': "Qur'a andazi sirf malik kar sakta hai.", 'Open': 'Kholein', 'Open member': 'Member kholein', 'Open the draw': "Qur'a andazi kholein", 'Other': 'Doosra', 'Other numbers on this phone': 'Isi phone par doosre number',
-  'Paid': 'Ada', 'Paid before': 'Pehle di hui raqam', 'Paid before this app': 'App se pehle di hui raqam', 'Paid till today': 'Aaj tak ki ada', 'Paid till which month': 'Kis mahine tak ada', 'Passport expiry': 'Passport ki miyaad', 'Passport number': 'Passport number', 'Paste full list': 'Poori list paste karein', 'Payments': 'Wasooliyan', 'Person who will go': 'Kaun jayega', 'Phone': 'Phone', 'Phone memory is full. Data was not saved.': 'Phone ki memory bhar gayi. Data save nahi hua.', 'Picked by the app': 'App ne nikala', 'Picture saved. Attach it in WhatsApp': 'Tasveer save ho gayi. WhatsApp mein laga dein', 'Please ask the committee office for a new link.': 'Committee ke daftar se naya link mangein.', 'Print': 'Print', 'Print list': 'List print', 'Printing': 'Printing',
+  'No installment from which month': 'Kis mahine se qist nahi', 'No member found': 'Koi member nahi mila', 'No name found': 'Koi naam nahi mila', 'No name is left for the draw': "Qur'a andazi ke liye koi naam nahi bacha", 'No winner yet': 'Abhi koi naam nahi nikla', 'Not Paid': 'Baaqi Qistein', 'Not come': 'Nahi aayi', 'Not in the draw': "Qur'a andazi mein shamil nahi", 'Not paid': 'Baaqi', 'Not won yet': 'Naam nahi nikla', 'Note': 'Note', 'Note on receipt': 'Raseed par note', 'Nothing here': 'Yahan kuch nahi',
+  'Office rent': 'Daftar ka kiraya', 'One member on each line: name and phone number': 'Har line mein ek member: naam aur phone number', 'One month': 'Ek mahina', 'Only members who have paid': 'Sirf jin ki qist saaf hai', 'Only the owner can do the draw.': "Qur'a andazi sirf malik kar sakta hai.", 'Open': 'Kholein', 'Open member': 'Member kholein', 'Open the draw': "Qur'a andazi kholein", 'Other': 'Doosra', 'Other numbers on this phone': 'Isi phone par doosre number',
+  'Paid': 'Ada', 'Paid before': 'Pehle di hui raqam', 'Paid before this app': 'App se pehle di hui raqam', 'Paid till today': 'Aaj tak ki ada', 'Passport expiry': 'Passport ki miyaad', 'Passport number': 'Passport number', 'Paste full list': 'Poori list paste karein', 'Payments': 'Wasooliyan', 'Person who will go': 'Kaun jayega', 'Phone': 'Phone', 'Phone memory is full. Data was not saved.': 'Phone ki memory bhar gayi. Data save nahi hua.', 'Picked by the app': 'App ne nikala', 'Picture saved. Attach it in WhatsApp': 'Tasveer save ho gayi. WhatsApp mein laga dein', 'Please ask the committee office for a new link.': 'Committee ke daftar se naya link mangein.', 'Print': 'Print', 'Print list': 'List print', 'Printing': 'Printing',
   'RECEIPT': 'RASEED', 'Reason': 'Wajah', 'Receipt': 'Raseed', 'Receipt paper size': 'Raseed ka kaghaz', 'Receive installment': 'Qist wasool karein', 'Receive': 'Wasool', 'Received': 'Wasool', 'Received before this app': 'App se pehle wasool', 'Received by': 'Kis ne li', 'Received this month': 'Is mahine wasool', 'Registration cost': 'Registration ka kharcha', 'Registration cost is paid by': 'Registration ka kharcha kaun dega', 'Registration number': 'Registration number', 'Remove': 'Hatayein', 'Removed names': 'Hataye hue naam', 'Report': 'Hisaab', 'Rest is forgiven': 'Baaqi maaf', 'Rest of the installments are forgiven': 'Baaqi qistein maaf', 'Return date': 'Wapsi ki tareekh',
   'Save': 'Save karein', 'Saved': 'Save ho gaya', 'Search': 'Talash', 'Search name, number or phone': 'Naam, number ya phone likhein', 'See these members': 'Ye members dekhein', 'See your installments and the draw result any time on this link': "Apni qistein aur qur'a andazi ka nateeja kabhi bhi is link par dekhein", 'Send own link': 'Us ka apna link bhejein', 'Send reminder on WhatsApp': 'WhatsApp par yaad dilayein', 'Send result to the group': 'Nateeja group mein bhejein', 'Settings': 'Settings', 'Should come': 'Aani chahiye', 'Showing the latest': 'Taaza tareen',
   'Some members pay for this month in another month, so this can differ from the money received above.': 'Kuch log is mahine ki qist kisi aur mahine mein dete hain, is liye ye oopar wali wasooli se alag ho sakta hai.', 'Special installment': 'Khaas qist', 'Special installment (if different)': 'Khaas qist (agar alag ho)', 'Staff salary': 'Staff ki tankhwah', 'Start here': 'Yahan se shuru karein', 'Status': 'Haalat', 'Still to give': 'Dena baaqi', 'Still to receive': 'Wasooli baaqi', 'Still to receive till today': 'Aaj tak ki wasooli baaqi',
-  'Tell the winner': 'Jeetne wale ko batayein', 'Thank you': 'Shukriya', 'The committee has not started yet.': 'Committee abhi shuru nahi hui.', 'The draw of this month is not done yet.': "Is mahine ki qur'a andazi abhi nahi hui.", 'The name will not be in the draw. Record stays safe. After this you can give the money back.': "Naam qur'a andazi mein nahi aayega. Record mehfooz rahega. Is ke baad raqam wapas de sakte hain.", 'The removed name and reason stay in the record. This member will be in the draw again.': "Hataya hua naam aur wajah record mein rahenge. Ye member dobara qur'a andazi mein aa jayega.", 'Their money back': 'Un ki raqam wapas',
+  'Tell the winner': 'Jeetne wale ko batayein', 'Thank you': 'Shukriya', 'The committee has not started yet.': 'Committee abhi shuru nahi hui.', 'The draw of this month is not done yet.': "Is mahine ki qur'a andazi abhi nahi hui.", 'The removed name and reason stay in the record. This member will be in the draw again.': "Hataya hua naam aur wajah record mein rahenge. Ye member dobara qur'a andazi mein aa jayega.", 'Their money back': 'Un ki raqam wapas',
   'This committee has members, so it cannot be deleted.': 'Is committee mein members hain, is liye mit nahi sakti.', 'This date has not come yet': 'Ye tareekh abhi nahi aayi', 'This has records, so it cannot be deleted.': 'Is ka record hai, is liye mit nahi sakta.', 'This is more than all the installments left. Save anyway?': 'Ye saari baaqi qiston se zyada hai. Phir bhi save karein?', 'This is more than the member paid': 'Ye member ki di hui raqam se zyada hai', 'This link is only for you.': 'Ye link sirf aap ke liye hai.', 'This member number is already used': 'Ye member number pehle se laga hua hai', 'This month has not come yet.': 'Ye mahina abhi nahi aaya.', 'Till the end of the committee': 'Committee ke aakhir tak',
   'To pay': 'Baaqi raqam', 'To pay till today': 'Aaj tak ki baaqi', 'Total': 'Kul', 'Total cost': 'Kul kharcha', 'Total cost with registration': 'Kul kharcha registration samet', 'Total members': 'Kul members', 'Total paid': 'Kul ada', 'Total received': 'Kul wasool', 'Total still to come': 'Kul aana baaqi', 'Travel': 'Safar', 'Travel agent': 'Travel agent',
-  'Umrah': 'Umrah', 'Umrah Committee': 'Umrah Committee', 'Umrah details': 'Umrah ki tafseel', 'Umrah still to give': 'Umrah karwana baaqi', 'Use this if the committee was already running. All these months will be marked paid for members who have no payment written yet.': 'Agar committee pehle se chal rahi thi to ye istemal karein. Jin members ki koi raqam nahi likhi un ke ye saare mahine ada ho jayenge.',
+  'Umrah': 'Umrah', 'Umrah Committee': 'Umrah Committee', 'Umrah details': 'Umrah ki tafseel', 'Umrah still to give': 'Umrah karwana baaqi', 
   'Visa ready': 'Visa tayyar', 'WINNERS': 'JEETNE WALE', 'Waiting': 'Intezar', 'We pick the slip, app only keeps the name': 'Parchi hum nikalenge, app mein sirf naam likhenge', 'WhatsApp number': 'WhatsApp number', 'WhatsApp number is missing': 'WhatsApp number nahi likha', 'WhatsApp picture': 'WhatsApp tasveer', 'WhatsApp text': 'WhatsApp paigham', 'Who does the draw': "Qur'a andazi kaun karega", 'Who received the money': 'Raqam kis ne li', 'Whose name came out?': 'Kis ka naam nikla?', 'Winners': 'Jeetne wale', 'Write the name by hand': 'Naam haath se likhein', 'Write this name as the winner of': 'Ye naam jeetne wala likh dein:', 'Written by hand': 'Haath se likha',
   'Your installment of': 'Aap ki qist', 'Your name has come out in the draw of': "Aap ka naam qur'a andazi mein nikal aaya:", 'Your record did not open. Please try again.': 'Aap ka hisaab nahi khula. Dobara koshish karein.', 'is not paid yet.': 'abhi jama nahi hui.', 'members': 'members', 'members are not in the draw because their installment is not paid': "members qur'a andazi mein nahi kyunke un ki qist baaqi hai",
-  'members have not won. Now give Bike to each of them.': 'members ka naam nahi nikla. Ab in sab ko bike deni hai.', 'members have not won. Now give Umrah to each of them.': 'members ka naam nahi nikla. Ab in sab ko Umrah karwana hai.', 'members have not won. Their money is to be given back.': 'members ka naam nahi nikla. In ki raqam wapas karni hai.', 'members will be added. Continue?': 'members add honge. Aage barhein?', 'members will be marked paid till': 'members ki qist ada likhi jayegi:', 'months': 'mahine', '2 months or more': '2 mahine ya zyada', 'names in the draw': "naam qur'a andazi mein", 'start': 'shuru',
+  'members have not won. Now give Bike to each of them.': 'members ka naam nahi nikla. Ab in sab ko bike deni hai.', 'members have not won. Now give Umrah to each of them.': 'members ka naam nahi nikla. Ab in sab ko Umrah karwana hai.', 'members have not won. Their money is to be given back.': 'members ka naam nahi nikla. In ki raqam wapas karni hai.', 'members will be added. Continue?': 'members add honge. Aage barhein?', 'months': 'mahine', '2 months or more': '2 mahine ya zyada', 'names in the draw': "naam qur'a andazi mein", 'start': 'shuru',
   '☁️ All entries are safe online': '☁️ Sab entries online mehfooz hain', '☁️ Waiting to send online': '☁️ Online bhejni baqi'
 };
 let LANG = lsJ(LS + 'lang', 'en'); if (LANG !== 'ur') LANG = 'en';
@@ -176,6 +177,10 @@ function addWinner(c, m, id, how, n) {
   const d = drawOf(c, m) || { id: drawId(c, m), cid: c.id, month: m, winners: [], log: [] };
   return put('draw', Object.assign({}, d, { date: d.date || dayKey(), winners: [...d.winners, id], log: [...(d.log || []), { id, how, n, at: Date.now(), by: HUB.user }] }));
 }
+/* Chalti committee ka purana hisaab: before = chune hue mahinon ki qist - us waqt tak ki app mein likhi wasooliyan - baaqi raqam. oldBy bulk | one */
+const oldPaid = (m, from, to) => sum(dues(m).filter(d => d.m >= from && d.m <= to), d => d.amt) - sum(paysOf(m.id).filter(p => monthOf(p.date) <= to), p => p.amount);
+const oldFree = c => active(c).filter(m => !num(m.before) || m.oldBy === 'bulk');
+const leftOwed = c => members(c).filter(m => m.state === 'left' && acct(m).net > 0);
 const nextMemberNo = c => members(c).reduce((a, m) => Math.max(a, num(m.no)), 0) + 1;
 const nextNo = () => list('payment').reduce((a, p) => Math.max(a, num(p.no)), 1000) + 1;
 /* ---------- Cloud sync ---------- */
@@ -221,7 +226,7 @@ const Cloud = (() => {
         if (error) { let n = 0; for (const r of part) { const { error: e2 } = await up([r]); if (e2) { n++; bad[r.kind + '|' + r.id] = 1; console.log('push', r.kind, e2.message); } } if (n === part.length) throw error; }
       }
       Object.keys(snap).forEach(k => { if (!bad[k] && S.dirty[k] === snap[k]) { delete S.dirty[k]; if (S.gone) delete S.gone[k]; } });
-      const ch = await pull(); S.first = true; VER++; Store.write(); if (ch && !document.querySelector('.ovl.show')) render();
+      const ch = await pull(); S.first = true; VER++; Store.write(); if (ch && !document.querySelector('.ovl.show') && !typing()) render();
     } catch (e) { console.log('sync', e); }
     finally { busy = false; note(); }
   }
@@ -271,16 +276,17 @@ function closeSheet() { $('sheet').classList.remove('show'); }
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('.ovl').classList.remove('show'));
 $('langPop').addEventListener('click', e => { if (e.target === $('langPop')) $('langPop').classList.remove('show'); });
 /* ---------- Pages ---------- */
-let PAGE = 'home', ARG = null, FILTER = 'all', QRY = '', MON = thisMonth(), RMODE = 'month';
-const TITLES = { home: 'Dashboard', members: 'Members', member: 'Member', dues: 'Not Paid', payments: 'Payments', draw: 'Lucky Draw', winners: 'Winners', committees: 'Committees', expenses: 'Expenses', reports: 'Report', settings: 'Settings' };
-const PARENT = { member: 'members' };
-const OWNER_PAGES = ['committees', 'expenses', 'reports', 'settings'];
+let PAGE = 'home', ARG = null, FILTER = 'all', QRY = '', MON = thisMonth(), RMODE = 'month', OTAB = 'pay';
+const TITLES = { home: 'Dashboard', members: 'Members', member: 'Member', dues: 'Not Paid', payments: 'Payments', draw: 'Lucky Draw', winners: 'Winners', old: 'Old record', committees: 'Committees', expenses: 'Expenses', reports: 'Report', settings: 'Settings' };
+const PARENT = { member: 'members', old: 'committees' };
+const OWNER_PAGES = ['old', 'committees', 'expenses', 'reports', 'settings'];
 const leaveForm = () => true;
 const C1 = () => ARG && PAGE === 'member' ? CM(M(ARG).cid) : cur();
 function go(p, arg) {
   if (OWNER_PAGES.includes(p) && !isOwner()) p = 'home';
   if (!cur().id && !['home', 'committees', 'settings'].includes(p)) { toast(isOwner() ? 'First add your committee' : 'Ask the owner to add the committee'); p = 'home'; }
   if (p !== PAGE) { QRY = ''; if (!(PAGE === 'member' && p === 'members')) FILTER = 'all'; MON = thisMonth(); }
+  if (p === 'old' && PAGE !== 'old') OTAB = 'pay';
   PAGE = p; ARG = arg ?? null; render(); scrollTo(0, 0); return true;
 }
 function render() {
@@ -292,6 +298,7 @@ function render() {
   $('pgTitle').textContent = T(TITLES[PAGE]);
   $('main').innerHTML = PAGES[PAGE](ARG); applyStatic(); Cloud.note();
   const s = $('qry'); if (s) s.oninput = () => { QRY = s.value; const c = s.selectionStart; render(); const n = $('qry'); n.focus(); n.setSelectionRange(c, c); };
+  document.querySelectorAll('[data-wm]').forEach(i => i.oninput = () => { const x = oldWinner(i); $('wn_' + i.dataset.wm).textContent = x.t; $('wn_' + i.dataset.wm).className = x.ok ? 'g' : 'rd'; });
   if ($('pickC')) $('pickC').onchange = () => { CID = $('pickC').value; lsS(LS + 'cid_' + HUB.bid, CID); MON = thisMonth(); render(); };
 }
 const searchBox = () => `<input class="search" id="qry" placeholder="${T('Search name, number or phone')}" aria-label="${T('Search')}" value="${esc(QRY)}">`;
@@ -304,7 +311,7 @@ const which = () => { const a = committees(); return a.length > 1 ? `<select cla
 const numTag = m => `<i class="no">${esc(m.no)}</i>`;
 const nm = m => numTag(m) + esc(m.name || '-');
 const tag = m => { const a = acct(m), w = winOf(m.id); return m.state !== 'active' ? `<span class="tag t-quote">${T(m.state === 'settled' ? 'Account closed' : 'Left')}</span>` : (w ? `<span class="tag t-win">🏆 ${niceMonth(w)}</span> ` : '') + (a.due > 0 ? `<span class="tag ${isLate(CM(m.cid), m) ? 't-late' : 't-booked'}">${T(isLate(CM(m.cid), m) ? 'Late' : 'Not paid')}</span>` : `<span class="tag t-ready">✓ ${T('Paid')}</span>`); };
-const memRow = m => { const a = acct(m); return row(`data-mem="${m.id}"`, nm(m), [esc([m.phone, m.area].filter(Boolean).join(' · '))], a.due ? `<b class="rd">${money(a.due)}</b>` : a.adv ? `<b class="g">${money(a.adv)}</b><small>${T('Advance')}</small>` : '', `<div>${tag(m)}</div>`); };
+const memRow = m => { const a = acct(m); return row(`data-mem="${m.id}"`, nm(m), [esc([m.phone, m.area].filter(Boolean).join(' · '))], a.due ? `<b class="rd">${money(a.due)}</b>` : a.adv ? `<b class="g">${money(a.adv)}</b><small>${T('Advance')}</small>` : m.state === 'left' && a.net > 0 ? `<b class="rd">${money(a.net)}</b><small>${T('To give back')}</small>` : '', `<div>${tag(m)}</div>`); };
 const payRow = p => row(`data-pay="${p.id}"`, PAGE === 'member' ? niceDay(p.date) : nm(M(p.memberId)), [`#${p.no} · ` + (PAGE === 'member' ? '' : niceDay(p.date) + ' · ') + T(p.method || 'Cash') + (p.by && p.by !== 'demo' ? ' · ' + esc(p.by) : ''), num(p.fine) ? T('Late fine') + ' ' + money(p.fine) : '', esc(p.note || '')], `<b class="g">${money(p.amount)}</b>`);
 const memPays = c => list('payment').filter(p => M(p.memberId).cid === c.id);
 const startCard = () => `<div class="card"><h2>${APP.icon} ${T('Start here')}</h2><p>${T('First write the committee: monthly installment, how many months and how many members. You can change everything later.')}</p>${isOwner() ? `<button class="btn full" id="addC">＋ ${T('Add committee')}</button>` : `<div class="empty">${T('Ask the owner to add the committee')}</div>`}</div>`;
@@ -316,6 +323,7 @@ const PAGES = {
     <div class="card top1"><h2>${APP.icon} ${esc(c.name)}<small class="mu">${T('Month')} ${k} / ${c.months}</small></h2><div class="bar"><i style="width:${Math.round(k / num(c.months) * 100)}%"></i></div>
       <div class="cnt"><div><b>${A.length}</b><small>${T('Members')}${num(c.target) ? ' / ' + c.target : ''}</small></div><div><b>${fmt(rateAt(c, cm))}</b><small>${T('Monthly installment')}</small></div><div><b>${wl.length}</b><small>${T('Winners')}</small></div></div></div>
     <div class="quick"><button id="qPay"><i>💵</i>${T('Receive installment')}</button><button data-go="dues"><i>🔔</i>${T('Not Paid')}</button><button data-go="draw"><i>🎯</i>${T('Lucky Draw')}</button><button data-go="winners"><i>🏆</i>${T('Winners')}</button></div>
+    ${isOwner() && A.length && begun && c.start < t && !c.oldDone && (oldFree(c).some(m => !num(m.before) && acct(m).lateN) || monthsOf(c).some(k => k < t && !winnersOf(c, k).length)) ? `<div class="card win"><h2>🗓️ ${T('Is this committee already running?')}</h2><p>${T('Write the old months here: installments already paid, names already out, and old money left.')}</p><div class="btns"><button class="btn" data-go="old">${T('Write old record')}</button><button class="btn ghost" id="oldDone">${T('It is complete')}</button></div></div>` : ''}
     ${!A.length ? `<div class="card"><h2>👥 ${T('Add members')}</h2><p>${T('Add one by one, or paste the full list of names and phone numbers at once.')}</p><div class="btns"><button class="btn" id="addM">＋ ${T('Add member')}</button><button class="btn ghost" id="addMany">📋 ${T('Paste full list')}</button></div></div>` : ''}
     <div class="stats">${stat(3, 'Received this month', money(got), 'payments')}${stat(4, 'Still to receive', money(sum(D, m => acct(m).due)), 'dues')}${stat(1, 'Members who paid', okN + ' / ' + A.length, 'members')}${stat(2, 'Total received', money(sum(ps, p => p.amount) + sum(members(c), m => m.before)))}</div>
     ${over(c) ? endCard(c) : `<div class="card"><h2>🎯 ${T('Lucky Draw')} · ${niceMonth(cm)}</h2>${w.length ? w.map(id => winRow({ id, month: cm })).join('') : `<p>${T(begun ? 'The draw of this month is not done yet.' : 'The committee has not started yet.')}${begun && c.drawDay ? ' ' + T('Draw date') + ': <b>' + niceDay(t + '-' + pad(Math.min(28, num(c.drawDay)))) + '</b>' : ''}</p>${begun ? `<button class="btn full" data-go="draw">${T('Open the draw')}</button>` : ''}`}</div>`}
@@ -329,7 +337,7 @@ const PAGES = {
   },
   member(id) {
     const m = M(id), c = CM(m.cid), a = acct(m), w = winOf(id), z = db.prize[id], on = m.state === 'active', own = isOwner(), t = thisMonth(), twin = m.phone ? members(c).filter(x => x.id !== id && normPh(x.phone) === normPh(m.phone)) : [], rs = list('refund').filter(r => r.memberId === id).sort(byDate), canGive = w || (z && z.end) || (over(c) && on && c.endPlan !== 'cash');
-    return `<div class="card"><h2><span>${nm(m)}</span><button class="btn sm ghost" id="mEdit">${T('Edit')}</button></h2><div>${tag(m)}</div>${kv([['Father name', m.father], ['Phone', m.phone], ['CNIC', m.cnic], ['Area', m.area], ['Address', m.address], ['Special installment', num(m.amount) ? money(m.amount) : ''], ['Installments from', m.from && m.from > c.start ? niceMonth(m.from) : ''], m.state === 'left' && ['Left in', niceMonth(m.leftMonth)], ['Note', m.note]])}
+    return `<div class="card"><h2><span>${nm(m)}</span><button class="btn sm ghost" id="mEdit">${T('Edit')}</button></h2><div>${tag(m)}</div>${kv([['Father name', m.father], ['Phone', m.phone], ['CNIC', m.cnic], ['Area', m.area], ['Address', m.address], ['Special installment', num(m.amount) ? money(m.amount) : ''], ['Installments from', m.from && m.from > c.start ? niceMonth(m.from) : ''], m.state === 'left' && ['Left in', niceMonth(m.leftMonth)], m.state === 'left' && a.net > 0 && ['Money to give back', money(a.net)], m.state === 'left' && a.net > 0 && ['Give it back in', niceMonth(lastMonth(c)) + ' (' + T('end of the committee') + ')'], ['Note', m.note]])}
       ${twin.length ? `<p class="hint">${T('Other numbers on this phone')}: ${twin.map(x => `<button class="lnk" data-mem="${x.id}">${esc(x.no)} ${esc(x.name)}</button>`).join(', ')}</p>` : ''}
       <div class="btns">${on ? `<button class="btn green" id="mPay">💵 ${T('Receive installment')}</button>` : ''}<button class="btn ghost" id="mCard">📄 ${T('Account paper')}</button><button class="btn ghost" id="mLink">🔗 ${T('Send own link')}</button>${a.due > 0 ? `<button class="btn wa" data-remind="${id}">💬 ${T('Send reminder on WhatsApp')}</button>` : ''}</div></div>
     <div class="stats">${stat(3, 'Total paid', money(a.paid))}${on ? stat(a.due > 0 ? 4 : 1, a.due > 0 ? 'To pay till today' : 'Advance', money(a.due > 0 ? a.due : a.adv)) + stat(2, 'Left till the end', money(a.rest)) : stat(4, 'Money of the member with us', money(a.net))}</div>
@@ -363,9 +371,22 @@ const PAGES = {
     const c = cur(), wl = winList(c), end = members(c).filter(m => !winOf(m.id) && (db.prize[m.id] || {}).end).map(m => ({ id: m.id, month: '' })), all = [...wl, ...end], dn = x => APP.done.includes((db.prize[x.id] || {}).status), a = all.filter(x => FILTER === 'all' || (FILTER === 'given') === dn(x)).filter(x => hit(M(x.id)));
     return `${which()}${over(c) ? endCard(c) : ''}${searchBox()}${chips([['all', 'All', all.length], ['wait', 'Still to give', all.filter(x => !dn(x)).length], ['given', 'Given', all.filter(dn).length]])}${all.length ? `<div class="btns tb0"><button class="btn ghost" id="wList">🖨️ ${T('Print list')}</button></div>` : ''}<div class="card">${a.map(winRow).join('') || empty('No winner yet')}</div>`;
   },
+  old() {
+    const c = cur(), t = thisMonth(), all = active(c), ms = monthsOf(c).filter(k => k <= t), one = num(c.winners || 1);
+    const head = `${which()}<div class="seg s3b"><button data-otab="pay" class="P ${OTAB === 'pay' ? 'on' : ''}">1. ${T('Installments')}</button><button data-otab="win" class="P ${OTAB === 'win' ? 'on' : ''}">2. ${T('Names out')}</button></div>`;
+    if (!all.length) return head + `<div class="card"><p>${T('First add the members, then write their old record.')}</p><div class="btns"><button class="btn" id="addMany">📋 ${T('Paste full list')}</button><button class="btn ghost" id="addM">＋ ${T('Add member')}</button></div></div>`;
+    if (OTAB === 'win') {
+      const open = ms.some(k => winnersOf(c, k).length < one);
+      return head + `<div class="card"><h2>🏆 ${T('Names already out')}</h2><p class="hint">${T('Write the member number in front of the month. The name will show by itself.')}</p>${ms.map(k => winnersOf(c, k).map(id => `<div class="ow"><span>${niceMonth(k)}</span><button class="lnk" data-mem="${id}">🏆 ${nm(M(id))}</button></div>`).join('') + Array.from({ length: Math.max(0, one - winnersOf(c, k).length) }, (_, i) => `<div class="ow"><span>${niceMonth(k)}</span><div><input data-wm="${k}_${i}" data-k="${k}" type="number" inputmode="numeric" min="1" placeholder="${T('Number')}" aria-label="${niceMonth(k)} ${T('Member number')}"><small id="wn_${k}_${i}"></small></div></div>`).join('')).join('')}
+        ${open ? `<div class="fld" style="margin-top:12px"><label for="owSt">${T('What did these members get')}</label><select id="owSt">${opts([[APP.done[0], T(APP.done[0])], ['Waiting', T(APP.prize + ' still to give')]], APP.done[0])}</select></div><button class="btn full" id="oldWin">✓ ${T('Save')}</button>` : ''}</div>`;
+    }
+    const a = all.filter(m => hit(m));
+    return head + `<div class="card"><h2>👥 ${T('For all members at once')}</h2><p class="hint">${T('First mark the paid months for everyone. After that change only the members who have old money left.')}</p><button class="btn full" id="oldAll" style="margin-top:10px">${T('Paid from month - to month')}</button></div>
+    ${searchBox()}<div class="card"><h2>${T('One member')}</h2>${a.map(m => { const x = acct(m), n = x.months.filter(d => d.m <= t && d.amt); return row(`data-oldm="${m.id}"`, nm(m), [n.filter(d => d.got >= d.amt).length + ' / ' + n.length + ' ' + T('months paid')], x.due ? `<b class="rd">${money(x.due)}</b>` : `<b class="g">✓</b>`, x.due ? `<small>${T('Not paid')}</small>` : ''); }).join('') || empty()}</div>`;
+  },
   committees() {
     return `<div class="btns tb0"><button class="btn" id="addC">＋ ${T('Add committee')}</button></div>${committees().map(c => { const A = active(c); return `<div class="card"><h2>${APP.icon} ${esc(c.name)}<button class="btn sm ghost" data-edc="${c.id}">${T('Edit')}</button></h2>${kv([['Monthly installment', money(rateAt(c, clampM(c, thisMonth())))], ['Months', c.months + ' (' + niceMonth(c.start) + ' - ' + niceMonth(lastMonth(c)) + ')'], ['Members', A.length + (num(c.target) ? ' / ' + c.target : '')], ['Names out every month', c.winners || 1], ['After winning', T(c.afterWin === 'free' ? 'Rest is forgiven' : 'Keeps paying')], ['Last date to pay', c.dueDay], ['Draw date', c.drawDay], num(c.fine) && ['Late fine for one month', money(c.fine)], c.model && ['Bike model', c.model]])}
-      ${(c.rates || []).length > 1 ? `<p class="hint">${c.rates.slice().sort((a, b) => a.from.localeCompare(b.from)).map(r => niceMonth(r.from) + ': ' + money(r.amount)).join(' · ')}</p>` : ''}<div class="btns"><button class="btn sm" data-rate="${c.id}">💲 ${T('Change installment')}</button><button class="btn sm ghost" data-old="${c.id}">🗓️ ${T('Old months already paid')}</button></div></div>`; }).join('') || empty()}`;
+      ${(c.rates || []).length > 1 ? `<p class="hint">${c.rates.slice().sort((a, b) => a.from.localeCompare(b.from)).map(r => niceMonth(r.from) + ': ' + money(r.amount)).join(' · ')}</p>` : ''}<div class="btns"><button class="btn sm" data-rate="${c.id}">💲 ${T('Change installment')}</button><button class="btn sm ghost" data-old="${c.id}">🗓️ ${T('Old record')}</button></div></div>`; }).join('') || empty()}`;
   },
   expenses() {
     const c = cur(), es = list('expense').filter(e => e.cid === c.id && monthOf(e.date) === MON).sort(byDate);
@@ -376,7 +397,7 @@ const PAGES = {
     const A = active(c), mm = A.map(m => acct(m).months.find(d => d.m === MON)).filter(d => d && d.amt), full = mm.filter(d => d.got >= d.amt).length;
     return `${which()}<div class="seg big2"><button class="P ${al ? '' : 'on'}" data-rm="month">${T('One month')}</button><button class="P ${al ? 'on' : ''}" data-rm="all">${T('From the start')}</button></div>${al ? '' : monthNav()}
     <div class="card"><h2>📈 ${T('Money in and out')}</h2>${tot('Installments received', money(S(ps)), 'g')}${fn ? tot('Late fine received', money(fn), 'g') : ''}${bf ? tot('Received before this app', money(bf), 'g') : ''}${tot('Money spent on ' + APP.prize, neg(S(cs)))}${S(rf) ? tot('Money given back', neg(S(rf))) : ''}${tot('Expenses', neg(S(ex)))}${tot('Left in hand', money(net), net < 0 ? 'rd' : 'g', 1)}</div>
-    ${al ? `<div class="card"><h2>🔎 ${T('Till the end of the committee')}</h2>${tot('Still to receive till today', money(sum(A, m => acct(m).due)), 'rd')}${tot('Total still to come', money(sum(A, m => acct(m).rest)))}${tot('Members who have not won', String(A.filter(m => !winOf(m.id)).length))}</div>` : `<div class="card"><h2>🗓️ ${T('Installment of')} ${niceMonth(MON)}</h2>${tot('Should come', money(sum(mm, d => d.amt)))}${tot('Has come', money(sum(mm, d => d.got)), 'g')}${tot('Not come', money(sum(mm, d => d.amt - d.got)), 'rd')}${tot('Members who paid in full', full + ' / ' + mm.length)}<p class="hint">${T('Some members pay for this month in another month, so this can differ from the money received above.')}</p></div>`}
+    ${al ? `<div class="card"><h2>🔎 ${T('Till the end of the committee')}</h2>${tot('Still to receive till today', money(sum(A, m => acct(m).due)), 'rd')}${tot('Total still to come', money(sum(A, m => acct(m).rest)))}${leftOwed(c).length ? tot('To give back to members who left', money(sum(leftOwed(c), m => acct(m).net)), 'rd') : ''}${tot('Members who have not won', String(A.filter(m => !winOf(m.id)).length))}</div>` : `<div class="card"><h2>🗓️ ${T('Installment of')} ${niceMonth(MON)}</h2>${tot('Should come', money(sum(mm, d => d.amt)))}${tot('Has come', money(sum(mm, d => d.got)), 'g')}${tot('Not come', money(sum(mm, d => d.amt - d.got)), 'rd')}${tot('Members who paid in full', full + ' / ' + mm.length)}<p class="hint">${T('Some members pay for this month in another month, so this can differ from the money received above.')}</p></div>`}
     ${ps.length ? `<div class="card"><h2>💵 ${T('How the money came')}</h2>${grp(ps, p => p.method || 'Cash').map(([k, v]) => tot(k, money(v))).join('')}</div><div class="card"><h2>👤 ${T('Who received the money')}</h2>${grp(ps, p => p.by || '-').map(([k, v]) => `<div class="tot"><span>${esc(k)}</span><b>${money(v)}</b></div>`).join('')}</div>` : ''}`;
   },
   settings() {
@@ -391,7 +412,7 @@ function monthGrid(m) {
 }
 function winRow(x) { const m = M(x.id), z = db.prize[x.id] || {}, st = z.status || 'Waiting'; return row(`data-mem="${x.id}"`, nm(m), [x.month ? niceMonth(x.month) : T('At the end of the committee'), acct(m).due ? `<span class="rd">${T('Not paid')}: ${money(acct(m).due)}</span>` : ''], `<span class="tag ${APP.done.includes(st) ? 't-ready' : 't-booked'}">${T(st)}</span>`); }
 /* Muddat poori: jin ka naam nahi nikla un ka kya (committee ki setting) */
-function endCard(c) { const a = active(c).filter(m => !winOf(m.id) && !(db.prize[m.id] || {}).end); return `<div class="card win"><h2>✅ ${T('All months are complete')}</h2>${a.length ? `<p>${a.length} ${T(c.endPlan === 'cash' ? 'members have not won. Their money is to be given back.' : 'members have not won. Now give ' + APP.prize + ' to each of them.')}</p><button class="btn full" id="seeRest">${T('See these members')}</button>` : `<p>${T('Every member has been settled.')}</p>`}</div>`; }
+function endCard(c) { const a = active(c).filter(m => !winOf(m.id) && !(db.prize[m.id] || {}).end); return `<div class="card win"><h2>✅ ${T('All months are complete')}</h2>${a.length ? `<p>${a.length} ${T(c.endPlan === 'cash' ? 'members have not won. Their money is to be given back.' : 'members have not won. Now give ' + APP.prize + ' to each of them.')}</p><button class="btn full" id="seeRest">${T('See these members')}</button>` : leftOwed(c).length ? '' : `<p>${T('Every member has been settled.')}</p>`}${leftOwed(c).length ? `<p style="margin-top:10px">${leftOwed(c).length} ${T('members left the committee. Now give their money back.')} <b>${money(sum(leftOwed(c), m => acct(m).net))}</b></p><button class="btn full ghost" id="seeLeft">${T('See these members')}</button>` : ''}</div>`; }
 
 /* ---------- Forms ---------- */
 const normPh = p => String(p || '').replace(/\D/g, '').replace(/^0092|^92/, '0');
@@ -405,31 +426,60 @@ function picker(title, arr, cb) {
 }
 function committeeForm(c) {
   const t = thisMonth(), s0 = c && c.start < addMonth(t, -48) ? c.start : addMonth(t, -48);
-  openForm(T(c ? 'Edit' : 'Add committee'), [{ k: 'name', l: 'Committee name', req: true }, { row: [...(c ? [] : [{ k: 'amount', l: 'Monthly installment', type: 'number', req: true }]), { k: 'months', l: 'How many months', type: 'number', req: true }, ...(c ? [{ k: 'target', l: 'Total members', type: 'number' }] : [])] }, { row: [{ k: 'start', l: 'First month', type: 'select', opts: monOpts(s0, addMonth(t, 12)) }, c ? { k: 'winners', l: 'Names out every month', type: 'number', req: true } : { k: 'target', l: 'Total members', type: 'number' }] }, ...(c ? [] : [{ k: 'winners', l: 'Names out every month', type: 'number', req: true }]),
+  openForm(T(c ? 'Edit' : 'Add committee'), [{ k: 'name', l: 'Committee name', req: true }, { row: [...(c ? [] : [{ k: 'amount', l: 'Monthly installment', type: 'number', req: true }]), { k: 'months', l: 'How many months', type: 'number', req: true }, ...(c ? [{ k: 'target', l: 'Total members', type: 'number' }] : [])] }, { row: [{ k: 'start', l: 'First month', type: 'select', opts: monOpts(s0, addMonth(t, 12)) }, c ? { k: 'winners', l: 'Names out every month', type: 'number', req: true } : { k: 'target', l: 'Total members', type: 'number' }] }, ...(c ? [] : [{ row: [{ k: 'passed', l: 'Months already passed (new = 0)', type: 'number' }, { k: 'winners', l: 'Names out every month', type: 'number', req: true }] }, { html: '<p class="hint" id="stN"></p>' }]),
     { row: [{ k: 'dueDay', l: 'Last date to pay', type: 'select', opts: days() }, { k: 'drawDay', l: 'Draw date', type: 'select', opts: days() }] },
     { k: 'fine', l: 'Late fine for one month (empty = no fine)', type: 'number' },
     { k: 'afterWin', l: 'After the name comes out', type: 'select', opts: [['keep', T('Member keeps paying till the end')], ['free', T('Rest of the installments are forgiven')]] },
     { k: 'drawBy', l: 'Who does the draw', type: 'select', opts: [['app', T('App picks the name')], ['hand', T('We pick the slip, app only keeps the name')]] },
     { k: 'drawOnly', l: 'Names in the draw', type: 'select', opts: [['clear', T('Only members who have paid')], ['all', T('All members')]] },
     { k: 'endPlan', l: 'At the end, members who did not win get', type: 'select', opts: [['prize', T(APP.prize)], ['cash', T('Their money back')]] }, ...(BIKE ? [{ row: [{ k: 'model', l: 'Bike model' }, { k: 'regBy', l: 'Registration cost is paid by', type: 'select', opts: [['committee', T('Committee')], ['member', T('Member')]] }] }] : [])],
-    c || { name: T(APP.name), months: 30, start: t, winners: 1, target: '', dueDay: 10, drawDay: 15 }, v => {
+    c || { name: T(APP.name), months: 30, start: t, winners: 1, target: '', dueDay: 10, drawDay: 15, passed: 0, drawBy: APP.drawBy, drawOnly: APP.drawOnly }, v => {
+      delete v.passed;
       if (v.months < 1 || v.months > 240 || v.months % 1) { toast('Months are not correct'); return false; } if (v.winners < 1 || v.winners % 1) { toast('Names out every month is not correct'); return false; }
       if (c) { const e = addMonth(v.start, v.months - 1), bad = list('draw').some(d => d.cid === c.id && d.winners.length && (d.month < v.start || d.month > e)); if (bad) { toast('A name has already come out in a month outside these months'); return false; } }
       const rates = c ? c.rates : [{ from: v.start, amount: v.amount }]; delete v.amount; const n = put('committee', Object.assign({}, c || {}, v, { rates })); if (!c) { CID = n.id; lsS(LS + 'cid_' + HUB.bid, CID); PAGE = 'home'; }
     }, c ? () => { if (members(c).length) { toast('This committee has members, so it cannot be deleted.'); return false; } del('committee', c.id); } : null);
+  if (!c) { const p = $('f_passed'), st = $('f_start'), show = () => $('stN').textContent = st.value > thisMonth() ? '' : T('This month is number') + ' ' + monthNo({ start: st.value }, thisMonth()); p.oninput = () => { const m = addMonth(thisMonth(), -Math.min(48, Math.max(0, Math.round(num(p.value))))); st.value = m; show(); }; st.onchange = () => { p.value = Math.max(0, monthNo({ start: st.value }, thisMonth()) - 1); show(); }; show(); }
 }
 function rateForm(c) {
   const t = clampM(c, thisMonth()); openForm(T('Change installment') + ' · ' + c.name, [{ row: [{ k: 'amount', l: 'New installment', type: 'number', req: true }, { k: 'from', l: 'From which month', type: 'select', opts: monOpts(c.start, lastMonth(c)) }] }, { html: `<p class="hint">${T('Months before this will stay on the old installment.')}</p>` }], { amount: rateAt(c, t), from: t }, v => {
     put('committee', Object.assign({}, c, { rates: [...(c.rates || []).filter(r => r.from < v.from), { from: v.from, amount: v.amount }] }));
   });
 }
-/* Pehle se chalti committee: purane mahine ek saath "ada" */
+/* Pehle se chalti committee: "kis mahine se kis mahine tak" ada, sab ke liye ek saath */
+const rangeF = (c, to) => ({ row: [{ k: 'a', l: 'From month', type: 'select', opts: monOpts(c.start, to) }, { k: 'b', l: 'To month', type: 'select', opts: monOpts(c.start, to) }] });
+const lastOld = c => clampM(c, addMonth(thisMonth(), -1));
 function oldForm(c) {
-  const a = active(c).filter(m => !num(m.before) && !paysOf(m.id).length), t = thisMonth(); if (!a.length) return toast('No member without payments');
-  openForm(T('Old months already paid'), [{ html: `<p class="hint">${T('Use this if the committee was already running. All these months will be marked paid for members who have no payment written yet.')} (${a.length})</p>` }, { k: 'm', l: 'Paid till which month', type: 'select', opts: monOpts(c.start, clampM(c, t)) }], { m: clampM(c, addMonth(t, -1)) }, v => {
-    if (!confirm(a.length + ' ' + T('members will be marked paid till') + ' ' + niceMonth(v.m) + '. ' + T('Continue?'))) return false;
-    a.forEach(m => { const b = sum(dues(m).filter(d => d.m <= v.m), d => d.amt); if (b) put('member', Object.assign({}, m, { before: b })); });
+  const a = oldFree(c); if (!a.length) return toast('Old record of every member is already written'); if (thisMonth() < c.start) return toast('The committee has not started yet.');
+  openForm(T('Paid from month - to month'), [rangeF(c, clampM(c, thisMonth())), { html: `<p class="hint">${T('Members whose own record is already written will not change.')} (${a.length} ${T('members')})</p>` }], { a: c.start, b: lastOld(c) }, v => {
+    if (v.b < v.a) { toast('Months are not correct'); return false; }
+    if (!confirm(a.length + ' ' + T('members') + ': ' + niceMonth(v.a) + ' - ' + niceMonth(v.b) + ' ' + T('will be marked paid') + '. ' + T('Continue?'))) return false;
+    a.map(m => [m, Math.max(0, oldPaid(m, v.a, v.b))]).forEach(([m, before]) => put('member', Object.assign({}, m, { before, oldBy: 'bulk' })));
   });
+}
+/* Ek member: kab se kab tak di, aur us mein se kitni raqam baaqi hai */
+function oldOne(id) {
+  const m = M(id), c = CM(m.cid), to = clampM(c, thisMonth()), at = Math.max(0, acct(m).due - acct(m).now);
+  openForm(m.no + ' ' + m.name, [rangeF(c, to), { k: 'l', l: 'Old money left from these months (Rs)', type: 'number' }, { html: `<div class="chips">${[0, 1, 2, 3].map(n => `<button type="button" data-lf="${n}">${n ? n + ' ' + T(n > 1 ? 'months left' : 'month left') : T('Nothing left')}</button>`).join('')}</div><p class="hint" id="oN"></p>` }], { a: m.from || c.start, b: lastOld(c), l: at || '' }, v => {
+    if (v.b < v.a) { toast('Months are not correct'); return false; }
+    const n = Object.assign({}, m, { from: v.a === c.start ? '' : v.a }), b = oldPaid(n, v.a, v.b) - num(v.l); if (b < 0) { toast('Money left is more than these installments'); return false; }
+    put('member', Object.assign(n, { before: b, oldBy: 'one' }));
+  });
+  const tot1 = () => sum(dues(Object.assign({}, m, { from: $('f_a').value })).filter(d => d.m <= $('f_b').value), d => d.amt), show = () => $('oN').textContent = T('Installments of these months') + ': ' + money(tot1()) + ' · ' + T('Paid') + ': ' + money(tot1() - num($('f_l').value));
+  document.querySelectorAll('[data-lf]').forEach(b => b.onclick = () => { $('f_l').value = +b.dataset.lf * (num(m.amount) || rateAt(c, $('f_b').value)) || ''; show(); }); $('f_l').oninput = $('f_a').onchange = $('f_b').onchange = show; show();
+}
+/* Nikle hue naam: mahine ke saamne member number */
+function oldWinner(i) {
+  const c = cur(), v = num(i.value), k = i.dataset.k; if (!i.value.trim()) return { ok: true, t: '' }; const m = members(c).find(x => num(x.no) === v);
+  if (!m) return { t: T('No member found') }; if (winOf(m.id)) return { t: m.name + ': ' + T('name is already out in') + ' ' + niceMonth(winOf(m.id)) };
+  if ([...document.querySelectorAll('[data-wm]')].some(x => x !== i && x.value.trim() && num(x.value) === v)) return { t: m.name + ': ' + T('written two times') };
+  if (m.state !== 'active') return { t: m.name + ': ' + T('Left') }; if (m.from && m.from > k) return { t: m.name + ': ' + T('Installments from') + ' ' + niceMonth(m.from) }; return { ok: true, m, t: '✓ ' + m.name };
+}
+const typing = () => PAGE === 'settings' || [...document.querySelectorAll('[data-wm]')].some(i => i.value.trim()); // likhi hui cheez sync se na mite
+function saveOldWinners() {
+  const c = cur(), st = $('owSt').value, a = [...document.querySelectorAll('[data-wm]')].filter(i => i.value.trim()).map(i => [i, oldWinner(i)]), bad = a.find(x => !x[1].ok);
+  if (bad) { bad[0].focus(); return toast(bad[1].t); } if (!a.length) return toast('Write the member number');
+  a.map(([i, x]) => [i.dataset.k, x.m.id]).forEach(([k, id]) => { addWinner(c, k, id, 'hand'); if (st !== 'Waiting' && !db.prize[id]) put('prize', { id, cid: c.id, end: false, status: st }); const m = M(id), cap = sum(dues(m).filter(d => d.m <= thisMonth()), d => d.amt); if (c.afterWin === 'free' && m.oldBy === 'bulk' && num(m.before) > cap) put('member', Object.assign({}, m, { before: cap })); }); toast('Saved'); render();
 }
 function memberForm(m) {
   const c = m ? CM(m.cid) : cur(), own = isOwner();
@@ -444,7 +494,7 @@ function memberForm(m) {
 }
 /* Poori list ek saath: har line mein naam aur phone (Excel / WhatsApp se copy) */
 function parseList(t) {
-  return String(t).split(/\n+/).map(l => { const p = (l.match(/(?:\+|00)?\d[\d\s-]{8,}\d/) || [''])[0], name = l.replace(p, ' ').replace(/^\s*\d{1,4}\s*[.):\-\t ]\s*/, '').replace(/[,;|\t]+/g, ' ').replace(/\s+/g, ' ').trim().replace(/^[-.:]+|[-:]+$/g, '').trim(); return { name, phone: p.replace(/[\s-]/g, '') }; }).filter(x => x.name);
+  return String(t).split(/\n+/).map(l => { const p = (l.match(/(?:\+|00)?(?:92|0)[\s-]*3(?:[\s-]*\d){9}(?!\d)/) || l.match(/(?:\+|00)?\d[\d\s-]{8,}\d/) || [''])[0], name = l.replace(p, ' ').replace(/^\s*\d{1,4}\s*[.):\-\t ]\s*/, '').replace(/[,;|\t]+/g, ' ').replace(/\s+/g, ' ').trim().replace(/^[-.:]+|[-:]+$/g, '').trim(); return { name, phone: p.replace(/[\s-]/g, '') }; }).filter(x => x.name);
 }
 function manyForm() {
   const c = cur(); openForm(T('Paste full list'), [{ k: 'txt', l: 'One member on each line: name and phone number', type: 'textarea', req: true }, { html: `<p class="hint" id="pkN">Ahmed Raza 0300 1234567<br>Bilal Hussain, 0301 7654321</p>` }], {}, v => {
@@ -475,7 +525,7 @@ function refundForm(id, r) {
   }, r ? () => del('refund', r.id) : null);
 }
 function leftForm(id) {
-  const m = M(id), c = CM(m.cid); openForm(T('Member is leaving') + ' · ' + m.name, [{ k: 'leftMonth', l: 'No installment from which month', type: 'select', opts: monOpts(c.start, addMonth(clampM(c, thisMonth()), 1)) }, { k: 'note', l: 'Note' }, { html: `<p class="hint">${T('The name will not be in the draw. Record stays safe. After this you can give the money back.')}</p>` }], { leftMonth: clampM(c, thisMonth()), note: m.note }, v => { put('member', Object.assign({}, m, v, { state: 'left' })); });
+  const m = M(id), c = CM(m.cid); openForm(T('Member is leaving') + ' · ' + m.name, [{ k: 'leftMonth', l: 'No installment from which month', type: 'select', opts: monOpts(c.start, addMonth(clampM(c, thisMonth()), 1)) }, { k: 'note', l: 'Note' }, { html: `<p class="hint">${T('The name will not be in the draw. Record stays safe. The money is given back when the committee ends.')}</p>` }], { leftMonth: clampM(c, thisMonth()), note: m.note }, v => { put('member', Object.assign({}, m, v, { state: 'left' })); });
 }
 function prizeForm(id) {
   const m = M(id), z = db.prize[id], k = db.cost[id], won = winOf(id), f = APP.fields.map(([k, l, type]) => ({ k, l, type })), rows = []; for (let i = 0; i < f.length; i += 2) rows.push({ row: f.slice(i, i + 2) });
@@ -599,12 +649,12 @@ $('billPic').onclick = () => sharePic(DOC);
 $('billWa').onclick = () => wa(DOC.c.phone, docText(DOC));
 
 /* ---------- Clicks ---------- */
-const CLICK = '[data-mem],[data-pay],[data-ref],[data-exp],[data-recv],[data-remind],[data-cong],[data-unwin],[data-edc],[data-rate],[data-old],[data-go],[data-filter],[data-mon],[data-rm],button[id]';
+const CLICK = '[data-mem],[data-pay],[data-ref],[data-exp],[data-recv],[data-remind],[data-cong],[data-unwin],[data-edc],[data-rate],[data-old],[data-otab],[data-oldm],[data-go],[data-filter],[data-mon],[data-rm],button[id]';
 $('main').addEventListener('click', e => {
   const el = e.target.closest(CLICK); if (!el || !$('main').contains(el)) return; const d = el.dataset, own = isOwner(), c = cur();
   if (d.recv) return payForm(d.recv); if (d.remind) return wa(M(d.remind).phone, remind(d.remind)); if (d.cong) return wa(M(d.cong).phone, congrats(d.cong)); if (d.unwin) return removeWinner(d.unwin);
   if (d.mem) return go('member', d.mem); if (d.pay) return paySheet(db.payment[d.pay]); if (d.ref) return refundForm(db.refund[d.ref].memberId, db.refund[d.ref]); if (d.exp) return expenseForm(db.expense[d.exp]);
-  if (d.edc) return committeeForm(CM(d.edc)); if (d.rate) return rateForm(CM(d.rate)); if (d.old) return oldForm(CM(d.old));
+  if (d.edc) return committeeForm(CM(d.edc)); if (d.rate) return rateForm(CM(d.rate)); if (d.old) { CID = d.old; lsS(LS + 'cid_' + HUB.bid, CID); return go('old'); } if (d.otab) { OTAB = d.otab; QRY = ''; return render(); } if (d.oldm) return oldOne(d.oldm);
   if (d.go) return go(d.go); if (d.filter) { FILTER = d.filter; return render(); } if (d.rm) { RMODE = d.rm; return render(); }
   if (d.mon) { MON = addMonth(MON, +d.mon); if (PAGE === 'draw') MON = clampM(c, MON); return render(); }
   switch (el.id) {
@@ -617,6 +667,9 @@ $('main').addEventListener('click', e => {
     case 'doDraw': return own && doDraw(); case 'handDraw': return own && picker(T('Whose name came out?'), canWin(c, MON), id => { const m = M(id); if (!confirm(m.no + ' ' + m.name + '\n' + T('Write this name as the winner of') + ' ' + niceMonth(MON) + '?')) return; addWinner(c, MON, id, 'hand'); toast('Saved'); render(); });
     case 'dOut': { const s = new Set(inDraw(c, MON)); return picker(T('Not in the draw'), canWin(c, MON).filter(m => !s.has(m)), id => go('member', id)); }
     case 'shareWin': return window.open('https://wa.me/?text=' + encodeURIComponent(result(c, MON)), '_blank');
+    case 'oldAll': return oldForm(c); case 'oldWin': return saveOldWinners();
+    case 'oldDone': put('committee', Object.assign({}, c, { oldDone: 1 })); toast('Saved'); return render();
+    case 'seeLeft': PAGE = 'members'; FILTER = 'left'; ARG = null; render(); return scrollTo(0, 0);
     case 'seeRest': PAGE = 'members'; FILTER = 'wait'; ARG = null; render(); return scrollTo(0, 0);
     case 'addExp': return expenseForm(null);
   }
@@ -645,7 +698,7 @@ addEventListener('popstate', () => {
 function seedDemo() {
   SEEDING = true; db = blank(); const t = thisMonth(), today = dayKey(), add = (k, o) => put(k, Object.assign({ by: 'demo' }, o)), rnd = (() => { let s = 11; return () => (s = s * 16807 % 2147483647) / 2147483647; })(), N = 11, um = APP === APPS.umrah, amt = um ? 6500 : 5300, start = addMonth(t, 1 - N);
   db.setting = Object.assign(defSetting(), { name: um ? 'Al-Noor Umrah Committee' : 'Al-Noor Bike Committee', phone: '0300 0000000', address: 'Main Bazaar, Faisalabad', billNote: LANG === 'ur' ? 'Qist har mahine 10 tareekh tak jama karwayein. Shukriya!' : 'Please pay your installment by the 10th of every month. Thank you!' });
-  const c = add('committee', { id: 'c1', name: um ? 'Umrah Committee 1' : 'Bike Committee 1', start, months: 30, target: 200, rates: [{ from: start, amount: amt }], dueDay: 10, drawDay: 15, winners: 1, afterWin: 'keep', drawBy: 'app', drawOnly: 'clear', endPlan: 'prize' });
+  const c = add('committee', { id: 'c1', name: um ? 'Umrah Committee 1' : 'Bike Committee 1', start, months: 30, target: 200, rates: [{ from: start, amount: amt }], dueDay: 10, drawDay: 15, winners: 1, afterWin: 'keep', drawBy: 'app', drawOnly: 'clear', endPlan: 'prize', oldDone: 1 });
   const A = ['Ahmed', 'Bilal', 'Usman', 'Hamza', 'Imran', 'Kashif', 'Naveed', 'Sajid', 'Tariq', 'Waseem', 'Farhan', 'Shahid', 'Zubair', 'Adnan', 'Rashid', 'Khalid', 'Nasir', 'Asif', 'Junaid', 'Faisal'], B = ['Raza', 'Hussain', 'Ali', 'Mehmood', 'Iqbal', 'Akhtar', 'Sheikh', 'Butt', 'Khan', 'Abbas'], G = ['Gulshan Colony', 'Madina Town', 'Peoples Colony', 'Samanabad', 'Jinnah Colony'];
   let no = 1000; const pays = [], DD = +today.slice(8);
   for (let i = 1; i <= 200; i++) {

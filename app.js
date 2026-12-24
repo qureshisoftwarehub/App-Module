@@ -1,17 +1,17 @@
 /* Qureshi Software Hub: Core app (login, client home, license lock, super admin) */
 {
-const VERSION = 'Version 1.38';
+const VERSION = 'Version 1.39';
 const EMAIL_DOMAIN = 'users.qureshibrothers.digital';
 const CFG_KEY = 'qsh_cfg_v1';
-const MOD_ICON = { jw:'JW', ms:'MS', kh:'MA', sc:'SC', ws:'WS', pt:'PT', ss:'SS', dc:'DC', qn:'QN', bk:'BK', tm:'TM', rs:'RS', ph:'PH', tb:'TB', sk:'SK', cl:'CL', rf:'RF', ww:'WW', gc:'GC' };
+const MOD_ICON = { jw:'JW', ms:'MS', kh:'MA', sc:'SC', ws:'WS', pt:'PT', ss:'SS', dc:'DC', qn:'QN', bk:'BK', tm:'TM', rs:'RS', ph:'PH', tb:'TB', sk:'SK', cl:'CL', rf:'RF', ww:'WW', gc:'GC', mk:'MK' };
 const MOD_SHOW = [
   ['jw','gold-bar.svg'],['ss','silver-bar.svg'],['sc','school.png'],['ms','mobile-shop.png'],['ws','water-supply.png'],['pt','profit-tracker.png'],
-  ['dc','death-committee.png'],['kh',''],['bk',''],['tm',''],['rs',''],['ph',''],['cl',''],['rf',''],['ww',''],['gc',''],['tb',''],['sk',''],['qn','qaza-namaz.png'],['bot','']];
-const SHOW_NAME = { ms: 'Mobile Shop &<br>Installment', sc: 'School Management<br>System', bot: 'Chatbot', bk: 'Bike-<br>Workshop', tm: 'Transport<br>Management', rs: 'Restaurant<br>Management System', ph: 'Pharmacy<br>(Medical Store)', tb: 'Tailor &amp;<br>Boutique', sk: 'Sales &amp;<br>Stock', cl: 'Clinic Management<br>System', rf: 'Rijal ul Fajr<br>رجال الفجر', ww: 'Welding<br>Workshop', gc: 'Gas<br>Cylinder' };
-const SHOW_EMOJI = { kh: '📒', bot: '🤖', bk: '🏍️', tm: '🚚', rs: '🍽️', ph: '💊', tb: '🧵', sk: '🛒', cl: '🩺', rf: '🕌', ww: '👨‍🏭', gc: '🛢️' };
+  ['dc','death-committee.png'],['kh',''],['bk',''],['tm',''],['rs',''],['ph',''],['cl',''],['rf',''],['ww',''],['gc',''],['mk',''],['tb',''],['sk',''],['qn','qaza-namaz.png'],['bot','']];
+const SHOW_NAME = { ms: 'Mobile Shop &<br>Installment', sc: 'School Management<br>System', bot: 'Chatbot', bk: 'Bike-<br>Workshop', tm: 'Transport<br>Management', rs: 'Restaurant<br>Management System', ph: 'Pharmacy<br>(Medical Store)', tb: 'Tailor &amp;<br>Boutique', sk: 'Sales &amp;<br>Stock', cl: 'Clinic Management<br>System', rf: 'Rijal ul Fajr<br>رجال الفجر', ww: 'Welding<br>Workshop', gc: 'Gas<br>Cylinder', mk: 'Milk<br>Shop' };
+const SHOW_EMOJI = { kh: '📒', bot: '🤖', bk: '🏍️', tm: '🚚', rs: '🍽️', ph: '💊', tb: '🧵', sk: '🛒', cl: '🩺', rf: '🕌', ww: '👨‍🏭', gc: '🛢️', mk: '🥛' };
 const DEFAULT_MODULES = [
   ['jw','Jewellers'],['ms','Mobile Shop & Installment'],['kh','My Account (Khata)'],['sc','School Management System'],
-  ['ws','Water Supply Application'],['pt','Profit Tracker (Easy Paisa)'],['ss','Silver Jewellers'],['dc','Death Committee'],['qn','Qaza Namaz Tracker'],['bk','Bike-Workshop'],['tm','Transport Management'],['rs','Restaurant Management System'],['ph','Pharmacy (Medical Store)'],['tb','Tailor & Boutique'],['sk','Sales & Stock'],['cl','Clinic Management System'],['rf','Rijal ul Fajr'],['ww','Welding Workshop'],['gc','Gas Cylinder']];
+  ['ws','Water Supply Application'],['pt','Profit Tracker (Easy Paisa)'],['ss','Silver Jewellers'],['dc','Death Committee'],['qn','Qaza Namaz Tracker'],['bk','Bike-Workshop'],['tm','Transport Management'],['rs','Restaurant Management System'],['ph','Pharmacy (Medical Store)'],['tb','Tailor & Boutique'],['sk','Sales & Stock'],['cl','Clinic Management System'],['rf','Rijal ul Fajr'],['ww','Welding Workshop'],['gc','Gas Cylinder'],['mk','Milk Shop']];
 
 const FREE_APP = 'qn'; // sab ke liye hamesha free, khud account; demo mein nahi (Irum 22 Dec)
 
@@ -118,7 +118,7 @@ document.addEventListener('click', e => {
 addEyes();
 // Login page ke module button: demo account se seedha wo module
 let pendingModule = null, adminReturn = null;
-const MOD_PATHS = [['ms','ms/'],['jw','jewellers/'],['dc','death-committee/'],['qn','qaza-namaz-tracker/'],['kh','khata/'],['sc','school-management-system/'],['ws','water-supply/'],['pt','easy-paisa/'],['ss','silver-jewellers/'],['bk','bike-workshop/'],['tm','transport-management/'],['rs','restaurant/'],['ph','pharmacy-medical-store/'],['tb','tailor-boutique/'],['sk','sales-stock/'],['cl','clinic-management-system/'],['rf','rijal-ul-fajr/'],['ww','welding-workshop/'],['gc','gas-cylinder/']];
+const MOD_PATHS = [['ms','ms/'],['jw','jewellers/'],['dc','death-committee/'],['qn','qaza-namaz-tracker/'],['kh','khata/'],['sc','school-management-system/'],['ws','water-supply/'],['pt','easy-paisa/'],['ss','silver-jewellers/'],['bk','bike-workshop/'],['tm','transport-management/'],['rs','restaurant/'],['ph','pharmacy-medical-store/'],['tb','tailor-boutique/'],['sk','sales-stock/'],['cl','clinic-management-system/'],['rf','rijal-ul-fajr/'],['ww','welding-workshop/'],['gc','gas-cylinder/'],['mk','milk-shop/']];
 
 // ---------- Alag app (Irum 15 Dec): link "/?app=<code>" = sirf wo ek app; platform ki baaqi apps, demo form, branding nazar nahi.
 // Login/data wahi platform wala. Har app ke folder mein app-manifest.json + app-icon-192/512.png (Add to Home screen par usi app ka naam/icon).

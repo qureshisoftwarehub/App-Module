@@ -25,6 +25,7 @@ const FEATURES = {
   tb: [['photos', 'Design photos (storage use)', 'optin']],
   ww: [['photos', 'Design photos (storage use)']],
   gc: [['fleet', 'Vehicles & drivers'], ['fill', 'Gas filling by kg']],
+  mk: [['make', 'Making dahi, lassi, ghee'], ['fat', 'Milk fat & LR']],
   sk: [['size', 'Size & Colour'], ['expiry', 'Expiry date'], ['serial', 'Serial / IMEI / Warranty'], ['weight', 'Sale by weight (kg / gram)'], ['wholesale', 'Wholesale rate'], ['branch', 'Branches'], ['udhaar', 'Customer Udhaar'], ['expenses', 'Expenses']],
 };
 

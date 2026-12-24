@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0B3D2E">
+<title>Umrah Committee</title>
+<link rel="icon" href="../icon.svg">
+<link rel="manifest" href="../manifest.json"><script src="../client-app.js"></script><script src="../demo-clear.js"></script>
+<script src="../supabase.min.js"></script>
+<style>:root{--b1:#0B3D2E;--b2:#14694E;--ac:#D9B45B;--soft:#e8f3ee;--line:#c5ddd3}</style>
+<link rel="stylesheet" href="../committee.css">
+<style id="pgSize"></style>
+</head>
+<body>
+
+<div class="block show" id="hubWait"><div class="logo">🕋</div><p>Loading...</p></div>
+<div class="block" id="payBlock"><div class="logo">🕋</div><h3 id="pbT"></h3><p id="pbM"></p>
+  <button class="btn" id="pbRetry">Try again</button><button class="btn ghost" id="pbHome">Home</button></div>
+
+<header class="hero">
+  <div class="topbar">
+    <div class="brand"><button class="qb" id="menuBtn" aria-label="Menu"><i></i></button>
+      <div><h1 id="pgTitle"></h1><small id="bizName">Umrah Committee</small></div></div>
+    <div class="qrt"><button id="langBtn">English</button><button id="topLogout" data-t>Logout</button></div>
+  </div>
+</header>
+
+<main id="main"></main>
+
+<nav class="bnav">
+  <button data-p="home" class="act"><i>📊</i><span data-t>Dashboard</span></button>
+  <button data-p="members"><i>👥</i><span data-t>Members</span></button>
+  <button data-p="pay" class="plus"><i>＋</i><span data-t>Receive</span></button>
+  <button data-p="draw"><i>🎯</i><span data-t>Lucky Draw</span></button>
+  <button data-p="dues"><i>🔔</i><span data-t>Not Paid</span></button>
+</nav>
+
+<div class="dim" id="dimmer"></div>
+<aside class="drawer" id="drawer">
+  <div class="dhead"><b id="dName">Umrah Committee</b><small id="dUser"></small></div>
+  <button data-m="home">📊 <span data-t>Dashboard</span></button>
+  <button data-m="members">👥 <span data-t>Members</span></button>
+  <button data-m="dues">🔔 <span data-t>Not Paid</span></button>
+  <button data-m="payments">💵 <span data-t>Payments</span></button>
+  <button data-m="draw">🎯 <span data-t>Lucky Draw</span></button>
+  <button data-m="winners">🏆 <span data-t>Winners</span></button>
+  <button data-m="committees" class="own">🕋 <span data-t>Committees</span></button>
+  <button data-m="expenses" class="own">💸 <span data-t>Expenses</span></button>
+  <button data-m="reports" class="own">📈 <span data-t>Report</span></button>
+  <button data-m="settings" class="own">⚙️ <span data-t>Settings</span></button>
+  <button data-m="lang">🌐 <span data-t>Language</span></button>
+  <button data-m="logout">🚪 <span data-t>Logout</span></button>
+  <div class="ver">Qureshi Software Hub</div>
+</aside>
+
+<div class="ovl" id="sheet"><div class="sheetBox"><div class="shHead"><b id="shTitle"></b><button class="x" data-close aria-label="Close">✕</button></div><div id="shBody"></div></div></div>
+<div class="ovl" id="langPop"><div class="sheetBox small"><div class="shHead"><b data-t>Language</b><button class="x" data-close aria-label="Close">✕</button></div>
+  <button class="lopt" data-l="en">English</button><button class="lopt" data-l="ur">Roman Urdu</button></div></div>
+
+<div class="billWrap" id="billWrap">
+  <div class="billBar"><button id="billBack">‹ <span data-t>Back</span></button><button id="billPrint">🖨️ <span data-t>Print</span></button>
+    <button id="billPic" class="wa">🖼️ <span data-t>WhatsApp picture</span></button><button id="billWa" class="wa">💬 <span data-t>WhatsApp text</span></button></div>
+  <div id="billPage" class="billPage"></div>
+</div>
+
+<div class="spin" id="spin"><div class="spT" id="spinT"></div><div class="spN" id="spinN"></div><div class="spB" id="spinB"></div></div>
+
+<div class="toast" id="toast"></div>
+<script>window.COMMITTEE = 'umrah';</script>
+<script src="../committee.js"></script>
+</body>
+</html>

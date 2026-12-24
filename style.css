@@ -190,7 +190,7 @@ html:has(#v-login:not([hidden])){background:#016c91}
 
 /* v1.12: poori screen bhar jaye, boxes lambe; tikkiyan khari */
 #v-login{min-height:100svh}
-.sc-list{flex:1;grid-auto-rows:minmax(44px,1fr);max-height:520px}
+.sc-list{flex:1 0 auto;grid-auto-rows:minmax(44px,52px)}
 .sc{height:auto;min-height:44px}
 .sc-ic{flex-basis:42px;width:42px;height:auto}
 .sc-ic img{max-width:42px;max-height:40px}
@@ -247,6 +247,7 @@ html:has(#v-loading:not([hidden])){background:#016c91}
 /* Alag app (?app=<code>): sirf wo app, platform ki baaqi cheezein chhupi */
 body.only #demo-toggle,body.only #signup-area,body.only #sc-list,body.only .lg-foot{display:none!important}
 body.only .lg-head img{border-color:#fff}
+.fr-org{display:flex;flex-direction:column;gap:5px}.fr-org[hidden]{display:none}
 .free-open{border-top:1px solid #c9dcf5;margin-top:10px;padding-top:10px;text-align:center}
 .free-open p{margin:0 0 6px;font:500 13px/1.2 Poppins,sans-serif;color:#081c59}
 .lg-btn.free-btn{background:#16a34a}

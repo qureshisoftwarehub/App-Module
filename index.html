@@ -44,10 +44,14 @@
       </form>
     </div>
 
-    <!-- Qaza Namaz Tracker: hamesha free, khud account (Irum 22 Dec) -->
+    <!-- Free apps (Qaza Namaz, Rijal ul Fajr): khud account; likhai app.js FREE_APPS se -->
     <form id="free-form" class="tr-card" hidden>
-      <h3>Qaza Namaz Tracker: free account</h3>
-      <p class="tr-mod">Free for everyone, always. Your record is private.</p>
+      <h3 id="fr-title">Free account</h3>
+      <p class="tr-mod" id="fr-text"></p>
+      <div id="fr-org" class="fr-org" hidden>
+        <label for="fr-shop">Name of madrasa / masjid</label><input id="fr-shop" minlength="2" maxlength="60" autocomplete="organization" placeholder="e.g. Madrasa Noor ul Quran">
+        <label for="fr-name">Your name</label><input id="fr-name" minlength="2" maxlength="60" autocomplete="name" placeholder="e.g. Ali Raza">
+      </div>
       <label for="fr-user">Username</label><input id="fr-user" required minlength="3" maxlength="30" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="e.g. ali.raza">
       <label for="fr-phone">Mobile number</label><input id="fr-phone" required inputmode="tel" maxlength="16" autocomplete="tel" placeholder="03001234567">
       <label for="fr-email">Gmail</label><input id="fr-email" type="email" required maxlength="120" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" placeholder="e.g. aliraza@gmail.com">
@@ -154,7 +158,7 @@
       <button data-tab="modules">Modules</button>
       <button data-tab="users">Users</button>
       <button data-tab="trials">Demo log</button>
-      <button data-tab="free">Qaza Namaz free</button>
+      <button data-tab="free">Free accounts</button>
       <button data-tab="me">Mera account</button>
     </nav>
 
@@ -198,7 +202,7 @@
     <div data-pane="free" hidden>
       <div class="stats" id="f-stats"></div>
       <p class="muted small">Jin logon ne Qaza Namaz Tracker ka free account khud banaya. Un ki namazon ka hisaab private hai, yahan nahi dikhta.</p>
-      <input id="f-search" placeholder="Username, number, Gmail ya city dhoondein…">
+      <input id="f-search" placeholder="Naam, username, number, Gmail ya city dhoondein…">
       <div id="f-list"></div>
     </div>
 

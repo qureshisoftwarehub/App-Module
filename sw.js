@@ -1,6 +1,6 @@
 // Network pehle, internet na ho (ya bohat slow ho) to phone wali copy. Kaam karne ka tareeqa: NOTES.md #11
-const C = 'qsh-v51';
-const FILES = ['./', 'style.css', 'app.js', 'client-app.js', 'demo-clear.js', 'module-admin.js', 'supabase.min.js', 'config.json', 'icon.svg', 'login-picture.jpg', 'fonts/poppins-latin-600-normal.woff2', 'fonts/poppins-latin-700-normal.woff2', 'fonts/poppins-latin-800-normal.woff2', 'manifest.json'];
+const C = 'qsh-v52';
+const FILES = ['./', 'style.css', 'app.js', 'client-app.js', 'demo-clear.js', 'module-admin.js', 'supabase.min.js', 'config.json', 'icon.svg', 'login-picture.jpg', 'gas-cylinder/cylinder.svg', 'fonts/poppins-latin-600-normal.woff2', 'fonts/poppins-latin-700-normal.woff2', 'fonts/poppins-latin-800-normal.woff2', 'manifest.json'];
 const SLOW = 6000; // itni der jawab na aaye aur phone mein copy ho to copy kholo
 // Bahar ki files jo badalti nahi (fonts, excel, scanner): pehle phone wali copy
 const CDN = ['fonts.googleapis.com', 'fonts.gstatic.com', 'cdn.jsdelivr.net', 'cdnjs.cloudflare.com', 'unpkg.com'];

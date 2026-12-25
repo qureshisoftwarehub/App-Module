@@ -230,6 +230,15 @@ jw Jewellers · ms Mobile Shop & Installment ("Mobile Shop Module") · kh My Acc
   - Company ke saath cylinder: `supE` (+ company ne dene hain, - hum ne), likhai `pendTxt()`.
   - Bill edit: bill ke safhe aur bill wali screen dono par, kg wale bill bhi. Poora paid bill badle to mili hui raqam bhi badalti hai (naam wale customer se poochh kar).
 
+**25 Dec, teesra daur (v1.50, Irum ke 9 kaam):**
+- **Order link** (`gas-cylinder/order.html?o=<tok>`, `order.js`, SQL 036): pakke customer (`regular`) ki screen > "Order link". Token `customer.tok` app banati hai; "Naya link" se purana band. Bina login: sirf cylinder ke size, tareekh, paigham; baqaya / rate / khata nahi. Order = `sale` jis ka `status:'req'`, bill number nahi, hisaab mein nahi (`done()`); `reqs()` aur page `req` se bill (`reqDraft`, wahi id), delivery order, ya mana (`status:'rejected'`, staff delete nahi kar sakta). Naye jagah `list('sale')` parho to `req` / `rejected` ka khayal rakho. Customer ke 3 se zyada khule order nahi.
+- Demo: link `demo-<customer id>`, order localStorage se isi phone ki demo app mein (`demoOrders`).
+- Dashboard: "Naya order" box sirf ginti (link banaya ho ya order ho tab dikhe); lists `fold()` mein band; box ki ginti hamesha juft; Stock box ke hisse alag click; `dues:cyl` = kis ke paas kitne, kab se (`heldSince`).
+- ＋ menu hamesha 9 box, malik ka nawan "Supplier" (`suppGo`: ek hi supplier ho to seedha us ki screen).
+- Chulha / pipe / regulator: `setting.items`, shuru mein OFF; purane bill mein ho to bill phir bhi khulta hai.
+- Khareed: aam form mein har size ki ek line; naye cylinder aur doosri cheezein sirf "Naye cylinder khareedna" (`DR.nw`) mein. Baghair gas naye cylinder: `out` minus.
+- Tasveer `cylinder.svg` (apni banayi hui) `CY`; Logout sirf ☰ ke aakhir mein (sirf is app mein).
+
 ### mk: Milk Shop (folder `milk-shop/`, table `milk_shop_records`)
 - Irum (24 Dec): doodh dahi ki dukan ke liye; naam "Milk Shop" Irum ne chuna. hub code `mk`, sort 20, SQL 031. Rang hara #23500F / #3F7D20 + sunehra #F4C84A.
 - Rozana ka doodh (`daily`): customer par `plan` { product: { m, e } } subah / shaam. Entry ki id = `tareekh_waqt_customer`, is liye do phone se ek customer do dafa nahi lagta. `off: true` = naagha. "Milk stop" = customer.offFrom / offTo. Ek button se baaqi sab ko "Given".

@@ -45,11 +45,12 @@
   <button data-m="sales">🧾 <span data-t>Bills</span></button>
   <button data-m="stock">🛢️ <span data-t>Stock</span></button>
   <button data-m="customers">👥 <span data-t>Customers</span></button>
-  <button data-m="dues">💰 <span data-t>Money &amp; Cylinders Due</span></button>
+  <button data-m="dues">💰 <span data-t>Recovery</span></button>
   <button data-m="fleet" class="fleetOnly">🚚 <span data-t>Vehicles &amp; Drivers</span></button>
   <button data-m="purchases" class="own">🏭 <span data-t>Purchases</span></button>
   <button data-m="rates" class="own">💲 <span data-t>Change Rates</span></button>
   <button data-m="expenses" class="own">💸 <span data-t>Expenses</span></button>
+  <button data-m="wages" class="own wageOnly">👷 <span data-t>Daily Wages</span></button>
   <button data-m="reports" class="own">📈 <span data-t>Profit Report</span></button>
   <button data-m="settings" class="own">⚙️ <span data-t>Settings</span></button>
   <button data-m="lang">🌐 <span data-t>Language</span></button>
@@ -62,7 +63,8 @@
   <button class="lopt" data-l="en">English</button><button class="lopt" data-l="ur">Roman Urdu</button></div></div>
 
 <div class="billWrap" id="billWrap">
-  <div class="billBar"><button id="billBack">‹ <span data-t>Back</span></button><button id="billPrint">🖨️ <span data-t>Print</span></button>
+  <div class="billBar"><button id="billBack">‹ <span data-t>Back</span></button><select id="billSize" aria-label="Paper size"></select><button id="billPrint">🖨️ <span data-t>Print</span></button>
+    <button id="billBt">🖨️ <span data-t>Bluetooth printer</span></button>
     <button id="billPic" class="wa">🖼️ <span data-t>WhatsApp picture</span></button><button id="billWa" class="wa">💬 <span data-t>WhatsApp text</span></button></div>
   <div id="billPage" class="billPage"></div>
 </div>

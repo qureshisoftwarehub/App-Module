@@ -93,6 +93,9 @@
   Object.defineProperty(window, 'supabase', { configurable: true, enumerable: true, get: function () { return lib; }, set: function (x) { lib = wrap(x); } });
 })();
 
+// Folder -> module code. Naya module yahan bhi likhein.
+var QSH_FOLD = { 'jewellers': 'jw', 'ms': 'ms', 'khata': 'kh', 'school-management-system': 'sc', 'water-supply': 'ws', 'easy-paisa': 'pt', 'silver-jewellers': 'ss', 'death-committee': 'dc', 'qaza-namaz-tracker': 'qn', 'bike-workshop': 'bk', 'transport-management': 'tm', 'restaurant': 'rs', 'pharmacy-medical-store': 'ph', 'tailor-boutique': 'tb', 'sales-stock': 'sk', 'clinic-management-system': 'cl', 'rijal-ul-fajr': 'rf', 'welding-workshop': 'ww', 'gas-cylinder': 'gc', 'milk-shop': 'mk', 'umrah-committee': 'uc', 'bike-committee': 'bc' };
+
 /* Har client ki apni app (Irum 22 Dec 2026): link "/?app=<code>&shop=<link naam>" (Mobile Shop: ms/app.html?shop=<link naam>).
    Dukan ka logo + naam: phone ke icon par, login screen par, tab mein. Data Super Admin > Client > "Client ki apni app" se
    public bucket "client-app-logos" mein jata hai: <link naam>/app.json, <code>.json (manifest), icon PNG.
@@ -110,8 +113,7 @@
   if (!shop) return;
 
   var root = new URL('.', document.currentScript.src).href; // platform ka link (easyinstalment jaise doosre link par bhi sahi)
-  var FOLD = { 'jewellers': 'jw', 'ms': 'ms', 'khata': 'kh', 'school-management-system': 'sc', 'water-supply': 'ws', 'easy-paisa': 'pt', 'silver-jewellers': 'ss', 'death-committee': 'dc', 'qaza-namaz-tracker': 'qn', 'bike-workshop': 'bk', 'transport-management': 'tm', 'restaurant': 'rs', 'pharmacy-medical-store': 'ph', 'tailor-boutique': 'tb', 'sales-stock': 'sk', 'clinic-management-system': 'cl', 'rijal-ul-fajr': 'rf', 'welding-workshop': 'ww', 'gas-cylinder': 'gc', 'milk-shop': 'mk', 'umrah-committee': 'uc', 'bike-committee': 'bc' };
-  var code = FOLD[location.pathname.split('/')[1]];
+  var code = QSH_FOLD[location.pathname.split('/')[1]];
   try { code = code || new URLSearchParams(location.search).get('app') || sessionStorage.getItem('qsh_only'); } catch (e) {}
   if (!code) return;
   drop('manifest'); // jab tak client ka apna na aa jaye, platform wala icon install na ho
@@ -156,4 +158,121 @@
     clean();
     new MutationObserver(function () { if (!q) q = requestAnimationFrame(clean); }).observe(document.documentElement, { childList: true, subtree: true });
   });
+})();
+
+/* "Install app" button (Irum 25 Dec 2026): har alag link (?app=, &shop=, ms/app.html) par hamesha; app install ho kar khuli ho to nahi.
+   Chrome ijazat de to seedha install, warna us phone/browser ka tareeqa. Login screens apna button lagati hain (data-qsh-install);
+   login ke baad (ya jahan login pehle se ho) neeche chhota button isi file se. NOTES.md #12 */
+(function () {
+  var KEY = 'qsh_inst_lang', HIDE = 'qsh_inst_hide', ua = navigator.userAgent;
+  var root = new URL('.', document.currentScript.src).href, folder = location.pathname.split('/')[1], only = null, shop = null;
+  try { only = new URLSearchParams(location.search).get('app') || sessionStorage.getItem('qsh_only'); shop = sessionStorage.getItem('qsh_shop'); } catch (e) {}
+  var ms = !!window.MS_APP, inModule = !!QSH_FOLD[folder] && QSH_FOLD[folder] === only, linkMode = ms || inModule || !!(only && !QSH_FOLD[folder]);
+
+  // Login pehle se ho to seedha module khulta hai, jis ka manifest platform ka hai: usi app ka lagao, warna platform ka icon install hota
+  if (inModule && !shop) {
+    var m = document.querySelector('link[rel=manifest]');
+    if (m) m.href = root + folder + '/app-manifest.json';
+  }
+
+  function installed() {
+    return navigator.standalone === true || ['standalone', 'fullscreen', 'minimal-ui'].some(function (d) { return matchMedia('(display-mode: ' + d + ')').matches; });
+  }
+  addEventListener('beforeinstallprompt', function (e) { if (!linkMode) return; e.preventDefault(); window.__bip = e; });
+  addEventListener('appinstalled', function () {
+    window.__bip = null; window.__qshInstalled = true;
+    document.querySelectorAll('[data-qsh-install],#qsh-inst-chip').forEach(function (b) { b.remove(); });
+  });
+
+  var ios = /iphone|ipad|ipod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1), android = /android/i.test(ua);
+  var webview = android && /; wv\)/.test(ua), inApp = webview || /FBAN|FBAV|FB_IAB|Instagram|WhatsApp|musical_ly|Bytedance|Snapchat|Line\//i.test(ua);
+  var where = inApp ? (ios ? 'iosApp' : 'andApp') : ios ? 'ios' : android ? (/SamsungBrowser/.test(ua) ? 'samsung' : /Chrome\//.test(ua) && !/EdgA|OPR|UCBrowser|MiuiBrowser|HeyTap|VivoBrowser|HuaweiBrowser/.test(ua) ? 'chrome' : 'other') : 'pc';
+  var T = {
+    en: { t: 'Install app', close: 'Close', copy: 'Copy link', copied: 'Link copied', open: 'Open in Chrome', have: 'Already installed? Look for this app\'s icon on your phone, and open the app from there.',
+      chrome: ['Tap the three dots ⋮ at the top right.', 'Tap "Add to Home screen" or "Install app".', 'Tap "Install".'],
+      samsung: ['Tap the menu ☰ at the bottom right.', 'Tap "Add page to", then "Home screen".', 'If you do not see it, open this link in Chrome.'],
+      other: ['Open this link in Chrome.', 'Tap "Install app" there.'],
+      andApp: ['This link is open inside another app, so it cannot be installed here.', 'Tap "Open in Chrome" below.', 'Tap "Install app" there.'],
+      ios: ['Tap the Share button (a square with an arrow pointing up).', 'Tap "Add to Home Screen".', 'Tap "Add".'],
+      iosApp: ['This link is open inside another app, so it cannot be installed here.', 'Copy the link and open it in Safari.', 'Tap Share, then "Add to Home Screen".'],
+      pc: ['Open this link in Chrome or Edge.', 'Click the install icon at the right end of the address bar.', 'Click "Install".'] },
+    ro: { t: 'App install karein', close: 'Band karein', copy: 'Link copy karein', copied: 'Link copy ho gaya', open: 'Chrome mein kholein', have: 'App pehle se install hai? Phone mein is app ka icon dhoondein aur wahin se kholein.',
+      chrome: ['Upar right par teen dots ⋮ dabayein.', '"Add to Home screen" ya "Install app" dabayein.', '"Install" dabayein.'],
+      samsung: ['Neeche right par menu ☰ dabayein.', '"Add page to", phir "Home screen" dabayein.', 'Ye na mile to link Chrome mein kholein.'],
+      other: ['Ye link Chrome mein kholein.', 'Wahan "Install app" dabayein.'],
+      andApp: ['Ye link kisi doosri app ke andar khula hai, yahan install nahi hota.', 'Neeche "Chrome mein kholein" dabayein.', 'Wahan "Install app" dabayein.'],
+      ios: ['Share button dabayein (chokor jis mein upar teer hai).', '"Add to Home Screen" dabayein.', '"Add" dabayein.'],
+      iosApp: ['Ye link kisi doosri app ke andar khula hai, yahan install nahi hota.', 'Link copy kar ke Safari mein kholein.', 'Share dabayein, phir "Add to Home Screen".'],
+      pc: ['Ye link Chrome ya Edge mein kholein.', 'Address bar ke right kinare par install ka nishan dabayein.', '"Install" dabayein.'] },
+    ur: { t: 'ایپ انسٹال کریں', close: 'بند کریں', copy: 'لنک کاپی کریں', copied: 'لنک کاپی ہو گیا', open: 'کروم میں کھولیں', have: 'ایپ پہلے سے انسٹال ہے؟ فون میں اس ایپ کا آئیکن ڈھونڈیں اور وہیں سے کھولیں۔',
+      chrome: ['اوپر دائیں طرف تین ڈاٹس ⋮ دبائیں۔', '"Add to Home screen" یا "Install app" دبائیں۔', '"Install" دبائیں۔'],
+      samsung: ['نیچے دائیں طرف مینیو ☰ دبائیں۔', '"Add page to" پھر "Home screen" دبائیں۔', 'یہ نہ ملے تو لنک کروم میں کھولیں۔'],
+      other: ['یہ لنک کروم میں کھولیں۔', 'وہاں "Install app" دبائیں۔'],
+      andApp: ['یہ لنک کسی دوسری ایپ کے اندر کھلا ہے، یہاں انسٹال نہیں ہوتا۔', 'نیچے "کروم میں کھولیں" دبائیں۔', 'وہاں "Install app" دبائیں۔'],
+      ios: ['شیئر بٹن دبائیں (چوکور جس میں اوپر تیر ہے)۔', '"Add to Home Screen" دبائیں۔', '"Add" دبائیں۔'],
+      iosApp: ['یہ لنک کسی دوسری ایپ کے اندر کھلا ہے، یہاں انسٹال نہیں ہوتا۔', 'لنک کاپی کر کے سفاری میں کھولیں۔', 'شیئر دبائیں، پھر "Add to Home Screen"۔'],
+      pc: ['یہ لنک کروم یا ایج میں کھولیں۔', 'ایڈریس بار کے دائیں کنارے پر انسٹال کا نشان دبائیں۔', '"Install" دبائیں۔'] }
+  };
+  // Module ke andar bhi link wahi do jo client ko diya tha
+  function appLink() {
+    var s = shop ? 'shop=' + encodeURIComponent(shop) : '';
+    if (ms) return location.origin + location.pathname + (s ? '?' + s : '');
+    return root + '?app=' + encodeURIComponent(only) + (s ? '&' + s : '');
+  }
+  function guide() {
+    var lang = 'en'; try { lang = localStorage.getItem(KEY) || 'en'; } catch (e) {}
+    if (!T[lang]) lang = 'en';
+    var old = document.getElementById('qsh-inst'); if (old) old.remove();
+    var w = document.createElement('div'); w.id = 'qsh-inst'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true');
+    w.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:rgba(8,16,40,.6);display:flex;align-items:flex-end;justify-content:center';
+    document.body.appendChild(w);
+    var B = 'border:0;border-radius:12px;padding:13px 10px;font:700 15px system-ui,sans-serif;cursor:pointer;flex:1;margin:0;width:auto;';
+    function draw() {
+      var t = T[lang], u = lang === 'ur';
+      w.innerHTML = '<div dir="' + (u ? 'rtl' : 'ltr') + '" style="background:#fff;color:#111c3a;width:100%;max-width:460px;box-sizing:border-box;border-radius:20px 20px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));font:500 16px/' + (u ? '1.9' : '1.45') + ' system-ui,sans-serif;text-align:start;max-height:92vh;overflow:auto">' +
+        '<div dir="ltr" style="display:flex;gap:6px;margin-bottom:12px">' + [['en', 'English'], ['ro', 'Roman Urdu'], ['ur', 'اردو']].map(function (l) {
+          return '<button type="button" data-l="' + l[0] + '" aria-pressed="' + (l[0] === lang) + '" style="' + B + 'padding:8px 4px;font-size:14px;' + (l[0] === lang ? 'background:#111c3a;color:#fff' : 'background:#e8edf7;color:#111c3a') + '">' + l[1] + '</button>'; }).join('') + '</div>' +
+        '<b style="font-size:20px;display:block;margin-bottom:6px">📲 ' + t.t + '</b>' +
+        '<ol style="margin:0 0 12px;padding:0;padding-inline-start:24px;list-style:decimal">' + t[where].map(function (x) { return '<li style="margin:6px 0">' + x + '</li>'; }).join('') + '</ol>' +
+        '<p style="margin:0 0 14px;padding:10px 12px;border-radius:12px;background:#fff6d6;color:#4a3800;font-size:15px">' + t.have + '</p>' +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
+        (where === 'andApp' || where === 'other' || where === 'samsung' ? '<button type="button" data-a="open" style="' + B + 'background:#16803c;color:#fff;flex:1 0 100%">' + t.open + '</button>' : '') +
+        '<button type="button" data-a="copy" style="' + B + 'background:#e8edf7;color:#111c3a">' + t.copy + '</button>' +
+        '<button type="button" data-a="close" style="' + B + 'background:#111c3a;color:#fff">' + t.close + '</button></div></div>';
+    }
+    draw();
+    w.onclick = function (e) {
+      if (e.target === w) return w.remove();
+      var b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.l) { lang = b.dataset.l; try { localStorage.setItem(KEY, lang); } catch (x) {} return draw(); }
+      if (b.dataset.a === 'close') return w.remove();
+      if (b.dataset.a === 'open') { location.href = 'intent://' + appLink().replace(/^https?:\/\//, '') + '#Intent;scheme=https;package=com.android.chrome;end'; return; }
+      var done = function () { b.textContent = T[lang].copied; };
+      var byHand = function () { var i = document.createElement('input'); i.value = appLink(); w.appendChild(i); i.select(); try { if (document.execCommand('copy')) done(); } catch (x) {} i.remove(); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(appLink()).then(done, byHand); else byHand();
+    };
+  }
+  window.QshInstall = {
+    can: function () { return !installed() && !window.__qshInstalled; },
+    go: async function () {
+      // Page abhi khula ho to Chrome ki ijazat ek lamhe baad aati hai
+      for (var i = 0; !window.__bip && where === 'chrome' && i < 10; i++) await new Promise(function (r) { setTimeout(r, 100); });
+      var ev = window.__bip; if (!ev) return guide();
+      window.__bip = null;
+      try { await ev.prompt(); await ev.userChoice; } catch (e) { guide(); }
+    }
+  };
+
+  // Login ke baad: neeche chhota button. ✕ dabane par 7 din nahi aata. Apni APK (webview) mein nahi.
+  function chip() {
+    if (!(ms || inModule) || webview || !QshInstall.can() || document.getElementById('qsh-inst-chip')) return;
+    try { if (Date.now() - (+localStorage.getItem(HIDE) || 0) < 7 * 864e5) return; } catch (e) {}
+    var c = document.createElement('div'); c.id = 'qsh-inst-chip';
+    c.innerHTML = '<style>#qsh-inst-chip{position:fixed;left:12px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:19;display:flex;background:#fcd34d;border-radius:999px;box-shadow:0 6px 18px rgba(0,0,0,.28)}#qsh-inst-chip button{all:unset;box-sizing:border-box;cursor:pointer;color:#1e1b4b;font:700 14px/20px system-ui,sans-serif;padding:12px 6px 12px 16px}#qsh-inst-chip button+button{padding:12px 16px 12px 10px}#qsh-inst-chip button:focus-visible{outline:2px solid #1e1b4b;border-radius:999px}body:has([data-qsh-install]) #qsh-inst-chip{display:none}@media print{#qsh-inst-chip{display:none!important}}</style>' +
+      '<button type="button">📲 Install app</button><button type="button" aria-label="Close">✕</button>';
+    var b = c.querySelectorAll('button'); b[0].onclick = QshInstall.go;
+    b[1].onclick = function () { c.remove(); try { localStorage.setItem(HIDE, Date.now()); } catch (e) {} };
+    document.body.appendChild(c);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', chip); else chip();
 })();

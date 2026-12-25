@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#13923a">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Gas Order</title>
+<link rel="icon" href="cylinder.svg">
+<link rel="stylesheet" href="style.css">
+<style>
+body{padding-bottom:30px}.wrap{max-width:480px;margin:0 auto;padding:14px}.hd{display:flex;gap:12px;align-items:center}.hd img{height:58px}.hd h1{font-size:19px;margin:0}.hd div{flex:1;min-width:0}
+.lng{background:#fff;color:#1f2937;border:0;border-radius:9px;padding:6px 10px;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
+.sz{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #eef0f4}.sz b{flex:1;font-size:17px}.sz button{width:44px;height:44px;border:0;border-radius:12px;background:#e9f8ec;color:#0f7a30;font-size:24px;font-weight:700;cursor:pointer}.sz input{width:58px;height:44px;text-align:center;font:inherit;font-size:19px;font-weight:700;border:1px solid #cfe6d5;border-radius:12px}
+.ok{text-align:center;font-size:17px}.ok i{display:block;font-style:normal;font-size:46px}a.call{display:block;text-align:center;text-decoration:none;box-sizing:border-box}
+</style>
+</head>
+<body>
+<header class="hero"><div class="hd"><img src="cylinder.svg" alt=""><div><h1 id="shop">Gas Cylinder</h1><small id="cust"></small></div><button class="lng" id="lng"></button></div></header>
+<div class="wrap" id="main"></div>
+<div class="toast" id="toast"></div>
+<script src="../supabase.min.js"></script>
+<script src="order.js"></script>
+</body>
+</html>

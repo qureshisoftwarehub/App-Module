@@ -1,6 +1,6 @@
 /* Qureshi Software Hub: Core app (login, client home, license lock, super admin) */
 {
-const VERSION = 'Version 1.49';
+const VERSION = 'Version 1.50';
 const EMAIL_DOMAIN = 'users.qureshibrothers.digital';
 const CFG_KEY = 'qsh_cfg_v1';
 const MOD_ICON = { jw:'JW', ms:'MS', kh:'MA', sc:'SC', ws:'WS', pt:'PT', ss:'SS', dc:'DC', qn:'QN', bk:'BK', tm:'TM', rs:'RS', ph:'PH', tb:'TB', sk:'SK', cl:'CL', rf:'RF', ww:'WW', gc:'GC', mk:'MK', uc:'UC', bc:'BC', es:'ES' };
@@ -8,7 +8,7 @@ const MOD_SHOW = [
   ['jw','gold-bar.svg'],['ss','silver-bar.svg'],['sc','school.png'],['ms','mobile-shop.png'],['ws','water-supply.png'],['pt','profit-tracker.png'],
   ['dc','death-committee.png'],['kh',''],['bk',''],['tm',''],['rs',''],['ph',''],['cl',''],['rf',''],['ww',''],['gc',''],['mk',''],['uc',''],['bc',''],['es',''],['tb',''],['sk',''],['qn','qaza-namaz.png'],['bot','']];
 const SHOW_NAME = { ms: 'Mobile Shop &<br>Installment', sc: 'School Management<br>System', bot: 'Chatbot', bk: 'Bike-<br>Workshop', tm: 'Transport<br>Management', rs: 'Restaurant<br>Management System', ph: 'Pharmacy<br>(Medical Store)', tb: 'Tailor &amp;<br>Boutique', sk: 'Sales &amp;<br>Stock', cl: 'Clinic Management<br>System', rf: 'Rijal ul Fajr<br>رجال الفجر', ww: 'Welding<br>Workshop', gc: 'Gas<br>Cylinder', mk: 'Milk<br>Shop', uc: 'Umrah<br>Committee', bc: 'Bike<br>Committee', es: 'Electric Shop &amp;<br>Repairing' };
-const SHOW_EMOJI = { kh: '📒', bot: '🤖', bk: '🏍️', tm: '🚚', rs: '🍽️', ph: '💊', tb: '🧵', sk: '🛒', cl: '🩺', rf: '🕌', ww: '👨‍🏭', gc: '🛢️', mk: '🥛', uc: '🕋', bc: '🛵', es: '🔌' };
+const SHOW_EMOJI = { kh: '📒', bot: '🤖', bk: '🏍️', tm: '🚚', rs: '🍽️', ph: '💊', tb: '🧵', sk: '🛒', cl: '🩺', rf: '🕌', ww: '👨‍🏭', gc: '<img src="gas-cylinder/cylinder.svg" alt="">', mk: '🥛', uc: '🕋', bc: '🛵', es: '🔌' };
 const DEFAULT_MODULES = [
   ['jw','Jewellers'],['ms','Mobile Shop & Installment'],['kh','My Account (Khata)'],['sc','School Management System'],
   ['ws','Water Supply Application'],['pt','Profit Tracker (Easy Paisa)'],['ss','Silver Jewellers'],['dc','Death Committee'],['qn','Qaza Namaz Tracker'],['bk','Bike-Workshop'],['tm','Transport Management'],['rs','Restaurant Management System'],['ph','Pharmacy (Medical Store)'],['tb','Tailor & Boutique'],['sk','Sales & Stock'],['cl','Clinic Management System'],['rf','Rijal ul Fajr'],['ww','Welding Workshop'],['gc','Gas Cylinder'],['mk','Milk Shop'],['uc','Umrah Committee'],['bc','Bike Committee'],['es','Electric Shop & Repairing']];

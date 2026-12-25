@@ -1,5 +1,5 @@
 // Alag Mobile Shop app (app.html) ka offline: pehle internet, na ho to aakhri copy.
-// Sirf platform ke bahar wale link (jaise easyinstalment) par lagta hai; apps.qureshibrothers.digital par platform ka sw.js hi chalta hai.
+// Sirf platform ke bahar wale link (jaise easyinstalment) par lagta hai; apps.qureshibrothers.digital par platform ka sw.js hi chalta hai (client-app.js lagata hai).
 const C = 'ms-app-v1';
 const SRC = 'https://apps.qureshibrothers.digital/';
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(['app.html', 'app-manifest.json', 'app-icon.svg', 'app-icon-192.png'])).then(() => self.skipWaiting())); });

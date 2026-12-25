@@ -356,8 +356,8 @@ async function start() {
   const hadLocal = state.entries.length > 0;
   if (!hadLocal && !HUB.demo) {
     show("loading");
-    try { await flush(); await pull(); }
-    catch (err) { return hubMsg(L("Data did not load", "Data load nahi hua"), L("Check the internet and open again. (", "Internet check kar ke dobara kholein. (") + friendly(err) + ")", [[L("Try again", "Dobara koshish"), () => location.reload()]]); }
+    try { await flush(); if (await pull()) lsSet(K("pulled"), 1); }
+    catch (err) { if (!lsGet(K("pulled"), 0)) return hubMsg(L("Data did not load", "Data load nahi hua"), L("Check the internet and open again. (", "Internet check kar ke dobara kholein. (") + friendly(err) + ")", [[L("Try again", "Dobara koshish"), () => location.reload()]]); }
   }
   enterApp(hadLocal);
 }
@@ -887,6 +887,5 @@ document.querySelectorAll("[data-go-app]").forEach((b) => b.addEventListener("cl
   });
 }
 
-if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("../sw.js", { scope: "../" }).catch(() => {});
 
 start().catch((err) => hubMsg(L("Something went wrong", "Masla aa gaya"), friendly(err), [[L("Try again", "Dobara koshish"), () => location.reload()]]));

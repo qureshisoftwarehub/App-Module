@@ -1583,19 +1583,12 @@ if(MS_APP){
   };
   renderCloudLogin=function(){portalView()};
   renderInvestorPortal=function(){portalView()};
-  // "Install app" button login screen par (Irum 15 Dec). Chrome ka install event app.html bhi pakadta hai (window.__bip)
-  addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__bip=e;instBtn()});
-  addEventListener('appinstalled',()=>{window.__bip=null;const b=document.getElementById('pt-inst');if(b)b.remove()});
+  // "Install app" button login screen par (Irum 15 Dec); kaam aur hidayat client-app.js ke QshInstall mein
   function instBtn(){
-    if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)return;
+    if(!window.QshInstall||!QshInstall.can())return;
     const sub=document.querySelector('.pt .pt-sub');if(!sub||document.getElementById('pt-inst'))return;
-    sub.insertAdjacentHTML('afterend','<button id="pt-inst" style="display:block;width:100%;margin:0 0 16px;border:0;border-radius:14px;background:#fcd34d;color:#1e1b4b;font:700 16px system-ui;padding:13px;cursor:pointer">📲 Install app</button>');
-    document.getElementById('pt-inst').onclick=async()=>{
-      const ev=window.__bip;
-      if(ev){window.__bip=null;try{ev.prompt();await ev.userChoice}catch(e){}return}
-      const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
-      alert(ios?'iPhone: neeche Share button (⬆) dabayen, phir "Add to Home Screen".':'Chrome mein upar right par ⋮ dabayen, phir "Install app" ya "Add to Home screen".');
-    };
+    sub.insertAdjacentHTML('afterend','<button id="pt-inst" data-qsh-install style="display:block;width:100%;margin:0 0 16px;border:0;border-radius:14px;background:#fcd34d;color:#1e1b4b;font:700 16px system-ui;padding:13px;cursor:pointer">📲 Install app</button>');
+    document.getElementById('pt-inst').onclick=QshInstall.go;
   }
   const _pvApp=portalView;portalView=function(){_pvApp();instBtn()};
   // Menu se "Qureshi Software Hub" (platform dashboard) wala link hatao

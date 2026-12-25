@@ -1,6 +1,6 @@
 /* Qureshi Software Hub: Core app (login, client home, license lock, super admin) */
 {
-const VERSION = 'Version 1.45';
+const VERSION = 'Version 1.46';
 const EMAIL_DOMAIN = 'users.qureshibrothers.digital';
 const CFG_KEY = 'qsh_cfg_v1';
 const MOD_ICON = { jw:'JW', ms:'MS', kh:'MA', sc:'SC', ws:'WS', pt:'PT', ss:'SS', dc:'DC', qn:'QN', bk:'BK', tm:'TM', rs:'RS', ph:'PH', tb:'TB', sk:'SK', cl:'CL', rf:'RF', ww:'WW', gc:'GC', mk:'MK', uc:'UC', bc:'BC' };
@@ -128,12 +128,11 @@ const MOD_PATHS = [['ms','ms/'],['jw','jewellers/'],['dc','death-committee/'],['
 // ---------- Alag app (Irum 15 Dec): link "/?app=<code>" = sirf wo ek app; platform ki baaqi apps, demo form, branding nazar nahi.
 // Login/data wahi platform wala. Har app ke folder mein app-manifest.json + app-icon-192/512.png (Add to Home screen par usi app ka naam/icon).
 // Naya module: MOD_PATHS + DEFAULT_MODULES mein daalo aur us ke folder mein ye 3 files rakho. Mobile Shop ki apni ms/app.html (4 card login).
-let only = null, installEv = null;
+let only = null;
 const shopQ = new URLSearchParams(location.search).get('shop');
 try { const q = new URLSearchParams(location.search).get('app'); if (q && MOD_PATHS.some(x => x[0] === q)) sessionStorage.setItem('qsh_only', q); only = sessionStorage.getItem('qsh_only'); } catch {}
 if (only && !MOD_PATHS.some(x => x[0] === only)) only = null;
 const onlyPath = () => MOD_PATHS.find(x => x[0] === only)[1];
-addEventListener('beforeinstallprompt', e => { if (!only) return; e.preventDefault(); installEv = e; const b = $('#only-install'); if (b) b.hidden = false; });
 function onlyLook() {
   const p = onlyPath(), nm = Object.fromEntries(DEFAULT_MODULES)[only] || '';
   document.body.classList.add('only'); document.title = nm;
@@ -144,9 +143,12 @@ function onlyLook() {
   $('.lg-head').innerHTML = `${ic}<div><b>${esc(nm)}</b><small>Log in to continue</small></div>`;
   $('#v-loading .brand').innerHTML = `${ic}<div><b>${esc(nm)}</b></div>`;
   $('#v-reset .brand').innerHTML = `${ic}<div><b>${esc(nm)}</b></div>`;
-  const b = document.createElement('button'); b.type = 'button'; b.id = 'only-install'; b.className = 'lg-btn only-install'; b.hidden = !installEv; b.textContent = '📲 Install app';
-  b.onclick = async () => { if (!installEv) return; installEv.prompt(); try { await installEv.userChoice; } catch {} installEv = null; b.hidden = true; };
-  $('#login-form').append(b);
+  // Hamesha nazar aaye; seedha install na ho to tareeqa batata hai (client-app.js: QshInstall)
+  if (window.QshInstall?.can()) {
+    const b = document.createElement('button'); b.type = 'button'; b.id = 'only-install'; b.className = 'lg-btn only-install'; b.dataset.qshInstall = ''; b.textContent = '📲 Install app';
+    b.onclick = QshInstall.go;
+    $('#login-form').append(b);
+  }
   if (isFree(only)) { $('#free-open').hidden = false; $('#li-user').placeholder = 'Username'; }
 }
 // Client ka apna link (&shop=...): app ke logo/naam ki jagah us ki dukan ka logo aur naam (client-app.js)

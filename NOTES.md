@@ -23,7 +23,7 @@ Ek app (PWA), ek login. Account sirf admin banata hai. Client ko sirf wo module 
 - `hub_payments`: fee jama; jama karne par license ki date khud aage (trigger)
 
 ## Module codes aur table prefix
-jw Jewellers · ms Mobile Shop & Installment ("Mobile Shop Module") · kh My Account (Khata) · sc School Management System · ws Water Supply Application · pt Profit Tracker (Easy Paisa) · ss Silver Jewellers · dc Death Committee · qn Qaza Namaz Tracker · bk Bike-Workshop · tm Transport Management · rs Restaurant Management System · ph Pharmacy (Medical Store) · tb Tailor & Boutique · sk Sales & Stock · cl Clinic Management System · rf Rijal ul Fajr · ww Welding Workshop · gc Gas Cylinder · mk Milk Shop · uc Umrah Committee · bc Bike Committee
+jw Jewellers · ms Mobile Shop & Installment ("Mobile Shop Module") · kh My Account (Khata) · sc School Management System · ws Water Supply Application · pt Profit Tracker (Easy Paisa) · ss Silver Jewellers · dc Death Committee · qn Qaza Namaz Tracker · bk Bike-Workshop · tm Transport Management · rs Restaurant Management System · ph Pharmacy (Medical Store) · tb Tailor & Boutique · sk Sales & Stock · cl Clinic Management System · rf Rijal ul Fajr · ww Welding Workshop · gc Gas Cylinder · mk Milk Shop · uc Umrah Committee · bc Bike Committee · es Electric Shop & Repairing
 
 ## Naya module jodne ka tareeqa (har module apni thread mein)
 1. Module ki tables `<code>_` prefix ke saath, har table mein `business_id uuid not null references hub_businesses(id)`.
@@ -229,6 +229,17 @@ jw Jewellers · ms Mobile Shop & Installment ("Mobile Shop Module") · kh My Acc
 - Super Admin band kar sakta: hide_make, hide_fat. Malik Settings: din mein ek ya do dafa, make, fat.
 - Phone ka data IndexedDB `qsh_milk_shop`. Demo: "Punjab Milk Shop". Test flag `window.MK_TEST`.
 
+### es: Electric Shop & Repairing (folder `electric-shop-repairing/`, table `electric_shop_repairing_records`)
+- Irum (25 Dec): client charger, juicer, istri banata, bechta aur repair karta hai. hub code `es`, sort 23, SQL 035. Rang kala #1C1F26 + amber #A16207 + peela #FFD400.
+- Item ki qism: made (khud bana), bought (tayyar maal), part, old (purana / kharab maal jo theek kar ke bechna ho). `recipe` = ek piece ke parts. Banana (`make`): used parts ghat'te hain, `itemId` barhta hai; purana maal bhi isi se theek ho kar bikta hai.
+- Repairing: got > work > (wait) > ready > given, ya back (baghair repair wapas; parts stock mein laut'te hain, sirf check fees). Parts likhte hi stock se nikalte hain. `warr: yes` = customer se 0. Customer ke khate mein raqam tab aati hai jab kaam given / back ho; pehle ki payment advance hai.
+- Laagat `cx()`: har entry tareekh se, chalta ausat rate (din mein: aamad, banana, bikri / repair, wapsi). Wapas aaya maal usi laagat par lautta hai jis par bika tha; `good: no` = kharab, stock mein nahi.
+- Rate sirf malik (kind cost): item id = openRate + lab (tareekh ke saath), `in_<stockin>` = rates, `mk_<make>` = labour / extra, `rp_<repair>` = ext / pay, `s_<supplier>` / `w_<worker>` = open, salary, share % (tareekh ke saath).
+- Karigar: fi piece mazdoori (make), repair ki mazdoori mein % hissa, tankhwah / dihari (`wearn`).
+- Staff (RLS): customer, sale, payment, repair, stockin (baghair rate), make likhta hai; ret, adjust, item sirf dekhta hai; cost, spay, wearn, wpay, expense server se aate hi nahi.
+- ON/OFF: setting.repair / make / whole (malik), Super Admin hide_repair / hide_make / hide_wholesale.
+- Phone ka data IndexedDB `qsh_electric_shop_repairing`. Demo: "Bright Electric Works". Test flag `window.ES_TEST` (phir `startApp(ctx, uid, features)`).
+
 ### uc / bc: Umrah Committee (folder `umrah-committee/`, table `umrah_committee_records`) aur Bike Committee (`bike-committee/`, `bike_committee_records`)
 - Irum (24 Dec): client do committees chalata hai (Umrah 6,500 aur Bike 5,300 mahana, 30 mahine, 200 members, har mahine qur'a andazi). Do ALAG apps taake alag alag di jayein; members, qist, mahine sab badal sakein. sort 21 / 22, SQL 033.
 - Hisaab ka code EK: root `committee.js` + `committee.css`; har folder ka index.html sirf `window.COMMITTEE = 'umrah' | 'bike'` aur rang deta hai. Farq (naam, prize ke khaane, status) `APPS` mein.
@@ -275,6 +286,7 @@ jw Jewellers · ms Mobile Shop & Installment ("Mobile Shop Module") · kh My Acc
 index.html, style.css, app.js, config.json, sw.js, manifest.json, supabase.min.js (supabase-js 2.45.4), supabase/001_hub_core.sql, supabase/functions/hub-admin/index.ts
 
 ## Aakhri update
+25 Dec 2026: Electric Shop & Repairing v1 (electric-shop-repairing/). Platform v1.47.
 22 Dec 2026: Clinic Management System v1 (clinic-management-system/) + Pharmacy se jor. Platform v1.30.
 22 Dec 2026: Har client ka apna logo aur naam wali app (client-app.js, SQL 024). Platform v1.29.
 15 Dec 2026: Sales & Stock v1 (sales-stock/). Platform v1.28.

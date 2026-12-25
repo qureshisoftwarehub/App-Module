@@ -94,7 +94,7 @@
 })();
 
 // Folder -> module code. Naya module yahan bhi likhein.
-var QSH_FOLD = { 'jewellers': 'jw', 'ms': 'ms', 'khata': 'kh', 'school-management-system': 'sc', 'water-supply': 'ws', 'easy-paisa': 'pt', 'silver-jewellers': 'ss', 'death-committee': 'dc', 'qaza-namaz-tracker': 'qn', 'bike-workshop': 'bk', 'transport-management': 'tm', 'restaurant': 'rs', 'pharmacy-medical-store': 'ph', 'tailor-boutique': 'tb', 'sales-stock': 'sk', 'clinic-management-system': 'cl', 'rijal-ul-fajr': 'rf', 'welding-workshop': 'ww', 'gas-cylinder': 'gc', 'milk-shop': 'mk', 'umrah-committee': 'uc', 'bike-committee': 'bc' };
+var QSH_FOLD = { 'jewellers': 'jw', 'ms': 'ms', 'khata': 'kh', 'school-management-system': 'sc', 'water-supply': 'ws', 'easy-paisa': 'pt', 'silver-jewellers': 'ss', 'death-committee': 'dc', 'qaza-namaz-tracker': 'qn', 'bike-workshop': 'bk', 'transport-management': 'tm', 'restaurant': 'rs', 'pharmacy-medical-store': 'ph', 'tailor-boutique': 'tb', 'sales-stock': 'sk', 'clinic-management-system': 'cl', 'rijal-ul-fajr': 'rf', 'welding-workshop': 'ww', 'gas-cylinder': 'gc', 'milk-shop': 'mk', 'umrah-committee': 'uc', 'bike-committee': 'bc', 'electric-shop-repairing': 'es' };
 
 /* Har client ki apni app (Irum 22 Dec 2026): link "/?app=<code>&shop=<link naam>" (Mobile Shop: ms/app.html?shop=<link naam>).
    Dukan ka logo + naam: phone ke icon par, login screen par, tab mein. Data Super Admin > Client > "Client ki apni app" se

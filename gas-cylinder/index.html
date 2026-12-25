@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#7A1220">
+<meta name="theme-color" content="#13923a">
 <title>Gas Cylinder</title>
 <link rel="icon" href="../icon.svg">
 <link rel="manifest" href="../manifest.json"><script src="../client-app.js"></script><script src="../demo-clear.js"></script>
@@ -31,7 +31,7 @@
   <button data-p="home" class="act"><i>📊</i><span data-t>Dashboard</span></button>
   <button data-p="fill" class="fillOnly"><i>🔥</i><span data-t>Fill Gas</span></button>
   <button data-p="sales" class="noFill"><i>🧾</i><span data-t>Bills</span></button>
-  <button data-p="new" class="plus"><i>＋</i><span data-t>New Bill</span></button>
+  <button data-p="new" class="plus"><i>＋</i><span data-t>New</span></button>
   <button data-p="stock"><i>🛢️</i><span data-t>Stock</span></button>
   <button data-p="customers"><i>👥</i><span data-t>Customers</span></button>
 </nav>
@@ -40,18 +40,24 @@
 <aside class="drawer" id="drawer">
   <div class="dhead"><b id="dName">Gas Cylinder</b><small id="dUser"></small></div>
   <button data-m="home">📊 <span data-t>Dashboard</span></button>
+  <div class="dsec" data-t>Daily work</div>
+  <button data-m="bill">🧾 <span data-t>New Bill</span></button>
+  <button data-m="pay">💵 <span data-t>Receive payment</span></button>
+  <button data-m="empty">↩️ <span data-t>Empty received</span></button>
   <button data-m="fill" class="fillOnly">🔥 <span data-t>Fill Gas</span></button>
-  <button data-m="new">➕ <span data-t>New Bill</span></button>
-  <button data-m="sales">🧾 <span data-t>Bills</span></button>
-  <button data-m="stock">🛢️ <span data-t>Stock</span></button>
-  <button data-m="customers">👥 <span data-t>Customers</span></button>
   <button data-m="dues">💰 <span data-t>Recovery</span></button>
-  <button data-m="fleet" class="fleetOnly">🚚 <span data-t>Vehicles &amp; Drivers</span></button>
-  <button data-m="purchases" class="own">🏭 <span data-t>Purchases</span></button>
-  <button data-m="rates" class="own">💲 <span data-t>Change Rates</span></button>
-  <button data-m="expenses" class="own">💸 <span data-t>Expenses</span></button>
   <button data-m="wages" class="own wageOnly">👷 <span data-t>Daily Wages</span></button>
+  <button data-m="fleet" class="fleetOnly">🚚 <span data-t>Vehicles &amp; Drivers</span></button>
+  <div class="dsec" data-t>Accounts</div>
+  <button data-m="sales">📋 <span data-t>Bills</span></button>
+  <button data-m="customers">👥 <span data-t>Customers</span></button>
+  <button data-m="purchases" class="own">🏭 <span data-t>Purchases</span></button>
+  <button data-m="suppliers" class="own">🏢 <span data-t>Suppliers</span></button>
+  <button data-m="expenses" class="own">💸 <span data-t>Expenses</span></button>
   <button data-m="reports" class="own">📈 <span data-t>Profit Report</span></button>
+  <div class="dsec" data-t>Shop</div>
+  <button data-m="stock">🛢️ <span data-t>Stock</span></button>
+  <button data-m="rates" class="own">💲 <span data-t>Change Rates</span></button>
   <button data-m="settings" class="own">⚙️ <span data-t>Settings</span></button>
   <button data-m="lang">🌐 <span data-t>Language</span></button>
   <button data-m="logout">🚪 <span data-t>Logout</span></button>
@@ -63,7 +69,7 @@
   <button class="lopt" data-l="en">English</button><button class="lopt" data-l="ur">Roman Urdu</button></div></div>
 
 <div class="billWrap" id="billWrap">
-  <div class="billBar"><button id="billBack">‹ <span data-t>Back</span></button><select id="billSize" aria-label="Paper size"></select><button id="billPrint">🖨️ <span data-t>Print</span></button>
+  <div class="billBar"><button id="billBack">‹ <span data-t>Back</span></button><button id="billEdit">✏️ <span data-t>Edit bill</span></button><select id="billSize" aria-label="Paper size"></select><button id="billPrint">🖨️ <span data-t>Print</span></button>
     <button id="billBt">🖨️ <span data-t>Bluetooth printer</span></button>
     <button id="billPic" class="wa">🖼️ <span data-t>WhatsApp picture</span></button><button id="billWa" class="wa">💬 <span data-t>WhatsApp text</span></button></div>
   <div id="billPage" class="billPage"></div>

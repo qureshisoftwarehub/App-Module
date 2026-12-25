@@ -223,6 +223,13 @@ jw Jewellers · ms Mobile Shop & Installment ("Mobile Shop Module") · kh My Acc
   - Dihari (page `wages`): banda `cost` mein (`worker: 1`, sirf malik), har din ki dihari `expense` mein (`wid`).
   - Switches: `setting.deposit`, `setting.wages` (dono shuru mein ON); Super Admin `hide_deposit`, `hide_wages`.
   - Bill size: A4, A4x2 (customer + dukan copy), 80, 58. Bill screen par chuna size isi phone / computer par rehta hai, Settings save karne se wohi sab par. Bluetooth thermal = Bike app wala tareeqa.
+- 25 Dec (Irum ki 10 baatein):
+  - Gaariyan ON/OFF SIRF Super Admin (`features.on_fleet`, shuru mein OFF); `setting.fleet` aur `hide_fleet` ab istemal nahi. OFF ho to demo ka namoona bhi gaariyon ke baghair. Baaqi switches malik ki Settings mein.
+  - Rang Qaza Namaz jaisa sabz. Dashboard ke box ek rang ke, har box `stat(.., 'page:arg')` se tafseel kholta hai; page `day` = us din ki bikri / wusooli / kharcha. `pnl()` = munafa (Dashboard aur Report dono).
+  - ＋ button = `plusMenu()`; ＋ aur ☰ dono `QUICK` se chalte hain.
+  - Company ke saath cylinder: `supE` (+ company ne dene hain, - hum ne), likhai `pendTxt()`.
+  - Bill edit: bill ke safhe aur bill wali screen dono par, kg wale bill bhi. Poora paid bill badle to mili hui raqam bhi badalti hai (naam wale customer se poochh kar).
+
 ### mk: Milk Shop (folder `milk-shop/`, table `milk_shop_records`)
 - Irum (24 Dec): doodh dahi ki dukan ke liye; naam "Milk Shop" Irum ne chuna. hub code `mk`, sort 20, SQL 031. Rang hara #23500F / #3F7D20 + sunehra #F4C84A.
 - Rozana ka doodh (`daily`): customer par `plan` { product: { m, e } } subah / shaam. Entry ki id = `tareekh_waqt_customer`, is liye do phone se ek customer do dafa nahi lagta. `off: true` = naagha. "Milk stop" = customer.offFrom / offTo. Ek button se baaqi sab ko "Given".

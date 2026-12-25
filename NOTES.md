@@ -45,6 +45,13 @@ jw Jewellers · ms Mobile Shop & Installment ("Mobile Shop Module") · kh My Acc
    - Khata ka apna (`khata/platform.js`), kyunke us ka namoona asli client ban'ne par saath aa jata hai. Qaza Namaz mein namoona hota hi nahi.
    - Demo ka data (apni entries bhi) sirf phone par hai. Khata ke siwa asli client banne par demo wali entries saath nahi aatin.
 
+11. **Baghair net kholna (25 Dec, Irum)**: ek dafa net par app khul kar login ho jaye to phir har link (`/?app=<code>`, `&shop=`, `ms/app.html`, module folder) baghair net bhi khulta hai.
+   - `client-app.js` (har page ke head mein) `sw.js` lagata hai aur is page ki files usay batata hai. Kisi module mein alag se service worker register NA karein.
+   - `sw.js`: network pehle; net na ho ya 6 sec jawab na aaye to phone wali copy. Query (`?app=`, `?<waqt>`) ko nahi ginta, har file ki ek copy. Naye version (`C` ka number) par purani files saath laata hai. Fonts/CDN aur dukan ka logo bhi.
+   - Token 1 ghante mein khatam hota hai: `client-app.js` supabase client ke `getSession`, `signOut`, `rpc('hub_my_context')` ko net na hone par phone wali copy se chalata hai (`qsh_ctx_<user>`); purana token server ko nahi bhejta.
+   - Koi file jo app baad mein maangti ho (Excel, QR): `client-app.js` ke `LATER` mein likhein.
+   - Water Supply aur Silver Jewellers online-only hain: baghair net sirf aakhri data dikhta hai (`qshKeep`/`qshKept`, cache `qsh-data`), nayi entry nahi.
+
 ## Modules jo ban chuke
 ### ms: Mobile Shop & Installment ("Mobile Shop Module")
 - Page: `ms/index.html` (purani qureshisoftwarehub/mobile-shops app.html se port, logic wahi). `hub_modules.app_url = 'ms/'`.

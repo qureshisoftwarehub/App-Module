@@ -298,6 +298,15 @@ async function hubFn(body){
   if (data && data.error) throw new Error(data.error);
   return data;
 }
+let STALE = false;
+function staleBar(on){
+  STALE = on; let b = $("#staleBar");
+  if (!on){ if (b) b.remove(); return; }
+  if (!b){ b = document.createElement("div"); b.id = "staleBar"; b.className = "demo"; document.body.prepend(b); b.onclick = () => location.reload(); }
+  b.textContent = noNet() + " " + L("Refresh ke liye yahan dabayein.","Tap here to refresh.");
+}
+const noNet = () => L("Internet nahi: aakhri save hua hisaab dikh raha hai. Nayi entry ke liye internet chahiye.","No internet: showing the last saved record. New entries need internet.");
+const live = () => { if (STALE) throw new Error(noNet()); }; // purani copy se koi tabdeeli online na jaye
 const api = {
   async session(){
     if (DEMO) return demo.me;
@@ -329,22 +338,30 @@ const api = {
     let out = [], from = 0;
     for(;;){
       const r = await sb.from(T).select("*").eq("business_id", shopId).is("deleted_at", null).order("created_at").range(from, from + 999);
-      if (r.error) throw r.error;
+      if (r.error){ // net nahi: phone wali aakhri copy, sirf dekhne ke liye (NOTES #11)
+        const old = r.status ? null : await qshKept("ws_" + shopId + "_" + HUB.uid);
+        if (!old) throw r.error;
+        staleBar(true); return old;
+      }
       out = out.concat(r.data.map(mapRow)); if (r.data.length < 1000) break; from += 1000;
     }
+    staleBar(false); qshKeep("ws_" + shopId + "_" + HUB.uid, out);
     return out;
   },
   async add(shopId, kind, day, data){
     if (DEMO){ const r = { id:uid(), shop_id:shopId, kind, day, data, created_by:demo.me.id }; demo.recs.push(r); demoKeep(); return { ...r }; }
+    live();
     const r = await sb.from(T).insert({ business_id:shopId, kind, day, data }).select().single(); if (r.error) throw r.error; return mapRow(r.data);
   },
   async upd(id, data, day){
     if (DEMO){ const x = demo.recs.find(r => r.id === id); x.data = data; if (day) x.day = day; demoKeep(); return; }
+    live();
     const r = await sb.from(T).update(day ? { data, day } : { data }).eq("id", id).select("id"); if (r.error) throw r.error;
     if (!r.data.length) throw new Error(L("Yeh badalne ki ijazat nahi","Not allowed to change this"));
   },
   async del(id){
     if (DEMO){ const x = demo.recs.find(r => r.id === id); if (x) x.deleted_at = new Date().toISOString(); demoKeep(); return; }
+    live();
     const r = await sb.rpc("water_supply_delete", { rec: id }); if (r.error) throw r.error;
     if (!r.data) throw new Error(L("Yeh delete karne ki ijazat nahi","Not allowed to delete this"));
   },
@@ -1271,7 +1288,7 @@ async function reloadRecs(){ S.recs = await api.records(S.shop.id); }
 const acts = {
   tab: el => { S.tab = el.dataset.v; render(); window.scrollTo(0, 0); },
   lang: () => sheet("Language", `<div class="f">${["en","ur","ru"].map(k => `<button class="btn wide ${LANG === k ? "" : "ghost"}" data-act="setLang" data-v="${k}" style="font-size:20px">${LNAME[k]}${LANG === k ? " ✔" : ""}</button>`).join("")}</div>`),
-  setLang: el => { LANG = el.dataset.v; try { localStorage.setItem("qsh_ws_lang", LANG); } catch(_){} setDir(); $("#sheet").innerHTML = ""; if (ORDER_TOK) renderPortal(); else render(); },
+  setLang: el => { LANG = el.dataset.v; try { localStorage.setItem("qsh_ws_lang", LANG); } catch(_){} setDir(); $("#sheet").innerHTML = ""; if (ORDER_TOK) renderPortal(); else { if (STALE) staleBar(true); render(); } },
   olink: async el => {
     const c = cust(el.dataset.id); if (!c) return;
     if (!c.data.tok){ const a = new Uint8Array(18); crypto.getRandomValues(a); const tok = Array.from(a, b => "abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789"[b % 56]).join(""); const d = { ...c.data, tok }; await api.upd(c.id, d); c.data = d; }

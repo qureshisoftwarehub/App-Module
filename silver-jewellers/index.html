@@ -435,7 +435,7 @@ async function hubBoot(){
   $('wait').classList.remove('show');armBack();
   /* "Delete all demo data" (../demo-clear.js): namoona online hai, is liye sirf is phone par chhupta hai */
   if(ctx.business.demo&&(DemoSaaf.cleared('ss',HUB.bid)||PRODS.concat(ORDS).some(x=>!String(x.id).startsWith('demo-'))))DemoSaaf.mount(Object.assign({code:'ss',id:HUB.bid,lang:()=>LANG==='ru'?'ro':LANG},sjDemo.own));
-  setInterval(()=>{if(!document.hidden)load()},60000);
+  setInterval(()=>{if(!document.hidden)load()},60000);addEventListener('online',load);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
 }
 /* Demo account (demo / 12345): dukaan ka namoona data online (store link chalta hai),
@@ -457,11 +457,15 @@ function sjDemo(){
   document.body.insertAdjacentHTML('afterbegin','<div style="background:#e8a33d;color:#fff;text-align:center;font-weight:800;font-size:13px;padding:5px 10px;position:relative;z-index:5">DEMO: sample data. Your changes stay only on this phone.</div>');
 }
 async function load(){
-  const {data,error}=await sb.from('silver_jewellers_records').select('id,kind,data,created_at,updated_at').eq('business_id',HUB.bid).is('deleted_at',null).order('created_at',{ascending:false}).limit(5000);
-  if(error){toast('Internet problem, try again');return}
+  let {data,error,status}=await sb.from('silver_jewellers_records').select('id,kind,data,created_at,updated_at').eq('business_id',HUB.bid).is('deleted_at',null).order('created_at',{ascending:false}).limit(5000);
+  const kk='ss_'+HUB.bid+'_'+HUB.uid;
+  if(error){ // net nahi: phone wali aakhri copy dikhao (NOTES #11); net aate hi taaza
+    toast(SET||PRODS.length||status?'Internet problem, try again':'No internet: showing the last saved record');
+    data=!status&&!SET&&!PRODS.length&&await qshKept(kk);if(!data)return}
+  else qshKeep(kk,data);
   SET=data.find(r=>r.kind==='setting')||null;
   PRODS=data.filter(r=>r.kind==='product');ORDS=data.filter(r=>r.kind==='order');
-  if(!SET&&isOwner()){
+  if(!SET&&isOwner()&&!error){
     const d=Object.assign({},DEF,{name:HUB.bname,tok:randTok()});
     const r=await sb.from('silver_jewellers_records').insert({business_id:HUB.bid,kind:'setting',data:d}).select('id,kind,data,created_at,updated_at').single();
     if(!r.error)SET=r.data;

@@ -26,6 +26,7 @@ const FEATURES = {
   uc: [['cities', 'Cities (many cities, staff city wise)', 'optin']], bc: [['cities', 'Cities (many cities, staff city wise)', 'optin']],
   ww: [['photos', 'Design photos (storage use)']],
   gc: [['fleet', 'Vehicles & drivers'], ['fill', 'Gas filling by kg']],
+  es: [['repair', 'Repairing'], ['make', 'Making goods'], ['wholesale', 'Wholesale rate']],
   mk: [['make', 'Making dahi, lassi, ghee'], ['fat', 'Milk fat & LR']],
   sk: [['size', 'Size & Colour'], ['expiry', 'Expiry date'], ['serial', 'Serial / IMEI / Warranty'], ['weight', 'Sale by weight (kg / gram)'], ['wholesale', 'Wholesale rate'], ['branch', 'Branches'], ['udhaar', 'Customer Udhaar'], ['expenses', 'Expenses']],
 };

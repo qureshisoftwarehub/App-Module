@@ -27,6 +27,7 @@ const niceDay = s => { if (!s) return '-'; const [y, m, d] = s.split('-'); retur
 const niceMonth = s => { const [y, m] = s.split('-'); return MONTHS[+m - 1] + ' ' + y; };
 /* ---------- Zaban: English default, Roman Urdu. Chuni hui zaban mein har cheez (Irum 23 Dec) ---------- */
 const UR = {
+  'Recovery': 'Recovery', 'Promise': 'Wada', 'Late or due today': 'Aaj ya guzra wada', 'Promise date': 'Wade ki tareekh', 'Promised': 'Wada', 'Promised to pay today': 'Aaj paise dene ka wada', 'Promise is late': 'Wada guzar gaya', 'cylinders not paid': 'cylinder ke paise baqi', 'days old': 'din purana', 'Unpaid cylinders': 'Baqi paise wale cylinder', 'Oldest bill date': 'Sab se purane bill ki tareekh', 'Please pay soon': 'Meherbani kar ke jald ada karein', 'You promised to pay on': 'Aap ne is tareekh ka wada kiya tha', 'Remove': 'Hata dein', 'Call': 'Call', 'Reminder': 'Yaad-dehani', 'Receive': 'Wusooli', 'Customer will pay on': 'Customer kis din dega', 'Old payment received now': 'Purane paise jo abhi mile', 'Oldest bill': 'Sab se purana bill', 'Full old balance': 'Poora purana baqaya', 'Old payment received': 'Purane paise mile', 'This is more than the old balance. Save anyway?': 'Ye purane baqaye se zyada hai. Phir bhi save karein?', 'Daily Wages': 'Roz ki Dihari', 'Pay all': 'Sab ko dein', 'Pay': 'Dein', 'Worker': 'Mazdoor / driver', 'Workers': 'Kaam karne wale', 'Add worker': 'Banda add karein', 'Work': 'Kaam', 'Wage of one day': 'Ek din ki dihari', 'Daily wage': 'Dihari', 'Labour': 'Mazdoor', 'Driver daily wage': 'Driver ki dihari', 'Labour daily wage': 'Mazdoor ki dihari', 'Other daily wage': 'Doosri dihari', 'Wages of today are not written yet': 'Aaj ki dihari abhi nahi likhi', 'Wages this month': 'Is mahine ki dihari', 'First add your driver and labour with their daily wage.': 'Pehle apna driver aur mazdoor un ki dihari ke saath add karein.', 'Paid today': 'Aaj diye', 'Paid on this day': 'Is din diye', 'Security deposit for cylinders': 'Cylinder ki security raqam', 'A4, 2 bills on one page': 'A4, ek safhe par 2 bill', 'Thermal 2 inch (58 mm)': 'Thermal 2 inch (58 mm)', 'Thermal 3 inch (80 mm)': 'Thermal 3 inch (80 mm)', 'Customer copy': 'Customer ki copy', 'Shop copy': 'Dukan ki copy', 'Paper size': 'Kaghaz ka size', 'Bluetooth printer': 'Bluetooth printer', 'Connecting to printer...': 'Printer se jor rahe hain...', 'Printed': 'Print ho gaya', 'Printer not selected': 'Printer nahi chuna', 'Print failed. Check that the printer is ON.': 'Print nahi hua. Dekhein printer ON hai.', 'This browser cannot print by Bluetooth. Use the Print button.': 'Is browser mein Bluetooth print nahi chalta. Print button istemal karein.',
   'Account is off': 'Account band hai', 'Add customer': 'Customer add karein', 'Add cylinder': 'Cylinder add karein', 'Add driver': 'Driver add karein', 'Add expense': 'Kharcha likhein',
   'Add item': 'Cheez add karein', 'Add salary of': 'Tankhwah likhein:', 'Add supplier': 'Supplier add karein', 'Add vehicle': 'Gaari add karein', 'Address': 'Pata', 'Advance': 'Advance',
   'Advance with driver': 'Driver par advance', 'All': 'Sab', 'Amount': 'Raqam', 'Amount cannot be negative': 'Raqam minus mein nahi ho sakti',
@@ -67,7 +68,7 @@ const UR = {
   'Leave without saving?': 'Save kiye baghair wapas jayein?', 'Left': 'Baqi', 'Left work': 'Kaam chhor diya', 'Loaded': 'Laade', 'Loader rickshaw': 'Loader rickshaw', 'Loading...': 'Khul raha hai...',
   'Logout': 'Logout', 'Loss': 'Nuqsan', 'MONTHLY ACCOUNT': 'MAHINE KA HISAAB', 'Make a bill now': 'Abhi bill banayein', 'May need gas now': 'Shayad gas chahiye ho',
   'Meter reading at end (km)': 'Wapsi par meter (km)', 'Meter reading at end is less than at start': 'Wapsi ka meter shuru se kam hai', 'Meter reading at start (km)': 'Shuru mein meter (km)',
-  'Method': 'Tareeqa', 'Module is off': 'Module band hai', 'Module not available': 'Ye module nahi mila', 'Money': 'Raqam', 'Money & Cylinders Due': 'Baqaya raqam aur cylinder',
+  'Daily wages of driver and labour': 'Driver aur mazdoor ki roz ki dihari', 'Method': 'Tareeqa', 'Module is off': 'Module band hai', 'Module not available': 'Ye module nahi mila', 'Money': 'Raqam', 
   'Money in and out': 'Paisa aaya aur gaya', 'Money with driver': 'Driver ke paas paisa', 'Monthly account': 'Mahine ka hisaab', 'Monthly salary': 'Mahine ki tankhwah', 'Motorcycle': 'Motorcycle',
   'Name': 'Naam', 'Net loss': 'Asal nuqsan', 'Net profit': 'Asal munafa', 'New Bill': 'Naya Bill', 'New cylinders are more than full cylinders received': 'Naye cylinder bhare aane walon se zyada hain',
   'New cylinders bought': 'Naye cylinder khareede', 'New cylinders bought too': 'Naye cylinder bhi khareede', 'No': 'Nahi', 'Not fixed': 'Koi pakki nahi', 'Not for a vehicle': 'Kisi gaari ka nahi',
@@ -119,7 +120,7 @@ function applyStatic() {
   $('langBtn').textContent = LANG === 'ur' ? 'Roman Urdu' : 'English';
 }
 const METHODS = ['Cash', 'Bank transfer', 'EasyPaisa', 'JazzCash', 'Cheque'];
-const EXP = ['Diesel / petrol', 'Vehicle repair', 'Oil change', 'Tyre', 'Driver food', 'Shop rent', 'Electricity', 'Staff salary', 'Cylinder repair', 'Food & tea', 'Other'];
+const EXP = ['Diesel / petrol', 'Vehicle repair', 'Oil change', 'Tyre', 'Driver food', 'Shop rent', 'Electricity', 'Staff salary', 'Cylinder repair', 'Food & tea', 'Driver daily wage', 'Labour daily wage', 'Other daily wage', 'Other'];
 const VEH_EXP = ['Diesel / petrol', 'Vehicle repair', 'Oil change', 'Tyre', 'Driver food', 'Other'];
 const VTYPES = ['Loader rickshaw', 'Pickup', 'Truck', 'Motorcycle', 'Other'];
 const CTYPES = { home: 'Home', hotel: 'Hotel / restaurant', shop: 'Shop', other: 'Other' };
@@ -128,7 +129,7 @@ const tOpts = a => a.map(x => [x, T(x)]), mOpts = o => Object.entries(o).map(([k
 /* ---------- Data ---------- */
 let sb = null, DEMO = false, SEEDING = false, HIDE = {}, HUB = { bid: '', uid: '', role: 'owner', user: '' }, KEY = '', VER = 0;
 let db = blank();
-function defSetting() { return { name: '', phone: '', address: '', billNote: '', paper: 'A4', fleet: 'no', fill: 'yes' }; }
+function defSetting() { return { name: '', phone: '', address: '', billNote: '', paper: 'A4', fleet: 'no', fill: 'yes', deposit: 'yes', wages: 'yes' }; }
 function blank() { const d = { setting: defSetting(), sync: { dirty: {}, pullAt: null, first: false } }; KINDS.forEach(k => d[k] = {}); return d; }
 /* Roz ki bohat entries hoti hain, is liye localStorage (5 MB) ki jagah IndexedDB; wo na chale to localStorage. */
 const Store = (() => {
@@ -151,6 +152,7 @@ function del(kind, id) { const o = db[kind][id]; if (!o) return; delete db[kind]
 function putSetting() { db.sync.dirty['setting|main'] = Date.now(); save(); }
 const isOwner = () => HUB.role === 'owner';
 const canFleet = () => !HIDE.hide_fleet, canFill = () => !HIDE.hide_fill; // Super Admin
+const depOn = () => !HIDE.hide_deposit && db.setting.deposit !== 'no', wageOn = () => !HIDE.hide_wages && db.setting.wages !== 'no'; // security raqam, roz ki dihari
 const fleetOn = () => canFleet() && db.setting.fleet === 'yes', fillOn = () => canFill() && db.setting.fill !== 'no'; // malik (Settings)
 const C = id => db.customer[id] || {}, P = id => db.product[id] || {}, S = id => db.sale[id] || {}, V = id => db.vehicle[id] || {}, D = id => db.driver[id] || {}, SP = id => db.supplier[id] || {}, K = id => db.cost[id] || {};
 
@@ -201,6 +203,25 @@ const paidOf = o => ix().spaid[o.id] || 0;
 const suppBal = id => num(SP(id).open) + (ix().sup[id] || 0) - (ix().supPaid[id] || 0);
 const suppCyl = p => sum(Object.values(ix().supE), h => h[p]);
 const drvBal = id => num(K('d_' + id).open) + (ix().dr[id] || 0); // + dena hai, - us par advance
+/* Baqaya kis kis bill ka hai: pehle bill ki apni payment, phir khule paise sab se purane bill par */
+let DX = null;
+function dx() {
+  if (DX && DX.v === VER) return DX;
+  const x = { v: VER, sale: {}, cust: {} }, by = {}; list('sale').forEach(o => { if (done(o) && o.custId) (by[o.custId] = by[o.custId] || []).push(o); });
+  Object.entries(by).forEach(([id, os]) => {
+    let rem = custBal(id); const un = [];
+    os.sort(byDate).forEach(o => { const a = Math.min(rem, num(o.total) - paidOf(o)); if (a > 0) { x.sale[o.id] = a; un.unshift({ o, a }); rem -= a; } });
+    x.cust[id] = un;
+  });
+  return DX = x;
+}
+const dueOf = o => !done(o) ? 0 : o.custId ? dx().sale[o.id] || 0 : Math.max(0, num(o.total) - paidOf(o));
+const daysAgo = d => Math.max(0, Math.round((new Date(dayKey()) - new Date(d)) / 864e5));
+function owes(id) { // kitne cylinder ke paise baqi, kab se, wada
+  const un = dx().cust[id] || [], date = un.length ? un[0].o.date : '', pr = C(id).promise;
+  return { un, date, n: sum(un, u => sum(u.o.items, i => P(i.prodId).type === 'cyl' ? i.qty : 0)), days: date ? daysAgo(date) : 0, promise: pr && pr.date && custBal(id) > 0 && (!date || pr.on >= date) ? pr.date : '' };
+}
+const owesTxt = w => [w.n ? fmt(w.n) + ' ' + T('cylinders not paid') : '', w.date ? w.days + ' ' + T('days old') : ''].filter(Boolean).join(' · ');
 const rateFor = (p, c) => { const s = c && C(c).rates && C(c).rates[p]; return num(s) || num(P(p).rate) || ''; };
 function nextNo(kind) { let m = kind === 'trip' ? 0 : 1000; list(kind).forEach(o => { if (num(o.no) > m) m = num(o.no); }); return m + 1; }
 /* Khareed rate (sirf malik): har product ka chalta ausat, tareekh ke hisaab se. Purani entry badle to munafa khud theek. */
@@ -324,9 +345,9 @@ $('langPop').addEventListener('click', e => { if (e.target === $('langPop')) $('
 
 /* ---------- Pages ---------- */
 let PAGE = 'home', ARG = null, FILTER = 'all', QRY = '', MON = dayKey().slice(0, 7), DAY = dayKey(), RMODE = 'day', DR = null, FL = { by: 'rs', val: '', name: '', custId: '', credit: false };
-const TITLES = { home: 'Dashboard', fill: 'Fill Gas', sales: 'Bills', sale: 'Bill', stock: 'Stock', product: 'Stock', rates: 'Change Rates', customers: 'Customers', customer: 'Customer', dues: 'Money & Cylinders Due', purchases: 'Purchases', purchase: 'Purchase', suppliers: 'Suppliers', supplier: 'Supplier', expenses: 'Expenses', reports: 'Profit Report', settings: 'Settings', fleet: 'Vehicles & Drivers', vehicle: 'Vehicle', driver: 'Driver', trip: 'Trip' };
-const PARENT = { sale: 'sales', product: 'stock', rates: 'stock', customer: 'customers', dues: 'customers', purchase: 'purchases', supplier: 'suppliers', vehicle: 'fleet', driver: 'fleet', trip: 'fleet', form: 'new', pform: 'purchases' };
-const OWNER_PAGES = ['purchases', 'purchase', 'pform', 'suppliers', 'supplier', 'rates', 'expenses', 'reports', 'settings', 'vehicle', 'driver'];
+const TITLES = { home: 'Dashboard', fill: 'Fill Gas', sales: 'Bills', sale: 'Bill', stock: 'Stock', product: 'Stock', rates: 'Change Rates', customers: 'Customers', customer: 'Customer', dues: 'Recovery', wages: 'Daily Wages', purchases: 'Purchases', purchase: 'Purchase', suppliers: 'Suppliers', supplier: 'Supplier', expenses: 'Expenses', reports: 'Profit Report', settings: 'Settings', fleet: 'Vehicles & Drivers', vehicle: 'Vehicle', driver: 'Driver', trip: 'Trip' };
+const PARENT = { sale: 'sales', product: 'stock', rates: 'stock', customer: 'customers', dues: 'customers', wages: 'expenses', purchase: 'purchases', supplier: 'suppliers', vehicle: 'fleet', driver: 'fleet', trip: 'fleet', form: 'new', pform: 'purchases' };
+const OWNER_PAGES = ['purchases', 'purchase', 'pform', 'suppliers', 'supplier', 'rates', 'expenses', 'wages', 'reports', 'settings', 'vehicle', 'driver'];
 const FLEET_PAGES = ['fleet', 'vehicle', 'driver', 'trip'];
 const inForm = () => PAGE === 'form' || PAGE === 'pform';
 function leaveForm() { if (!inForm() || !DR || !DR._dirty) return true; if (!confirm(T('Leave without saving?'))) return false; DR = null; return true; }
@@ -334,6 +355,7 @@ function go(p, arg, more) {
   if (!leaveForm()) return false;
   if (OWNER_PAGES.includes(p) && !isOwner()) p = 'home';
   if (FLEET_PAGES.includes(p) && !fleetOn()) p = 'home';
+  if (p === 'wages' && !wageOn()) p = 'expenses';
   if (p === 'fill' && !fillOn()) p = 'sales';
   if (p === 'new') { if (!cyls().length && !items().length) { toast('First add a cylinder in Stock'); p = 'stock'; } else { DR = newDraft(arg, more); p = 'form'; } arg = null; }
   if (p === 'pform') { if (!list('product').some(x => x.type !== 'gas')) { toast('First add a cylinder in Stock'); p = 'stock'; } else DR = newPurchase(arg); arg = null; }
@@ -345,6 +367,7 @@ function render() {
   const main = PARENT[PAGE] || PAGE;
   document.querySelectorAll('.bnav button').forEach(b => b.classList.toggle('act', b.dataset.p === main));
   document.querySelectorAll('.fleetOnly').forEach(b => b.style.display = fleetOn() ? '' : 'none');
+  document.querySelectorAll('.wageOnly').forEach(b => b.style.display = wageOn() && isOwner() ? '' : 'none');
   document.querySelectorAll('.fillOnly').forEach(b => b.style.display = fillOn() ? '' : 'none');
   document.querySelectorAll('.noFill').forEach(b => b.style.display = fillOn() ? 'none' : '');
   $('bizName').textContent = $('dName').textContent = shop();
@@ -363,12 +386,14 @@ const tot = (l, v, c = '', big) => `<div class="tot ${big ? 'gt' : ''}"><span>${
 const cname = o => o.custId ? C(o.custId).name || '-' : o.cname || T('Cash customer');
 const lineTxt = i => P(i.prodId).type === 'gas' ? T('Gas filled') + ' ' + fmtQ(i.qty) + ' ' + T('kg') : fmtQ(i.qty) + ' × ' + (P(i.prodId).name || i.name || '-');
 function saleRow(o) {
-  const cr = done(o) && num(o.total) > paidOf(o), back = sum(o.items, i => P(i.prodId).type === 'cyl' ? num(i.qty) - num(i.back) - num(i.body) : 0);
+  const cr = dueOf(o) > 0, back = sum(o.items, i => P(i.prodId).type === 'cyl' ? num(i.qty) - num(i.back) - num(i.body) : 0);
   return row(`data-sale="${o.id}"`, PAGE === 'customer' ? esc(o.items.map(lineTxt).join(', ')) : esc(cname(o)), [PAGE === 'customer' ? '' : esc((o.items || []).map(lineTxt).join(', ')), `#${o.no} · ${niceDay(o.date)}${o.tripId && fleetOn() ? ' · 🚚' : ''}`], `<b>${money(o.total)}</b>`,
     [o.status === 'order' ? `<span class="tag t-booked">${T('To deliver')}</span>` : o.status === 'cancelled' ? `<span class="tag t-cancelled">${T('Cancelled')}</span>` : '', cr ? `<span class="tag t-late">${T('Credit')}</span>` : '', done(o) && back > 0 ? `<span class="tag t-quote">${T('Empty due')} ${back}</span>` : ''].filter(Boolean).join(' '));
 }
 const payRow = p => row(`data-pay="${p.id}"`, niceDay(p.date), [T(num(p.amount) < 0 ? 'Returned to customer' : 'Received') + ' · ' + T(p.method || 'Cash') + (p.saleId && PAGE !== 'sale' ? ' · #' + (S(p.saleId).no || '') : ''), esc(p.note || '')], `<b class="${num(p.amount) < 0 ? 'rd' : 'g'}">${money(p.amount)}</b>`);
 const custRow = c => { const b = custBal(c.id), h = heldTxt(c.id); return row(`data-cust="${c.id}"`, esc(c.name) + (c.regular === 'yes' ? ' ⭐' : ''), [esc([T(CTYPES[c.type] || 'Home'), c.phone].filter(Boolean).join(' · ')), h ? '🛢️ ' + esc(h) : ''], b ? `<b class="${b > 0 ? 'rd' : 'g'}">${money(Math.abs(b))}</b>` : '', b ? `<small>${T(b > 0 ? 'Balance' : 'Advance')}</small>` : ''); };
+const promTag = w => w.promise ? `<span class="tag ${w.promise < dayKey() ? 't-late' : 't-booked'}">${T(w.promise < dayKey() ? 'Promise is late' : 'Promised')}: ${niceDay(w.promise)}</span>` : '';
+const recRow = (c, w) => `<div class="rec">${row(`data-cust="${c.id}"`, esc(c.name), [owesTxt(w), promTag(w)], `<b class="rd">${money(custBal(c.id))}</b>`)}<div class="recB"><button data-rwa="${c.id}" class="wa">💬 ${T('Reminder')}</button><button data-rprom="${c.id}">📅 ${T('Promise')}</button><button data-rpay="${c.id}">💵 ${T('Receive')}</button>${c.phone ? `<a href="tel:${esc(String(c.phone).replace(/[^\d+]/g, ''))}" aria-label="${T('Call')}">📞</a>` : ''}</div></div>`;
 const expRow = e => row(`data-exp="${e.id}"`, esc(T(e.type)), [niceDay(e.date) + (e.vehicleId && PAGE !== 'vehicle' ? ' · ' + esc(V(e.vehicleId).name || '') : ''), esc(e.note || '')], `<b>${money(e.amount)}</b>`);
 const purRow = p => row(`data-purchase="${p.id}"`, esc(PAGE === 'supplier' ? niceDay(p.date) : SP(p.suppId).name || '-'), [esc(p.lines.filter(i => num(i.qty)).map(i => fmtQ(i.qty) + ' × ' + P(i.prodId).name).join(', ')), PAGE === 'supplier' ? '' : niceDay(p.date)], `<b>${money(p.total)}</b>`);
 const tripRow = t => row(`data-trip="${t.id}"`, `#${t.no} ${esc(V(t.vehicleId).name || '-')}`, [esc([D(t.driverId).name, t.area].filter(Boolean).join(' · ')), niceDay(t.date)], `<b>${sum(Object.values(t.out || {}), n => n)} 🛢️</b>`, `<span class="tag ${t.status === 'back' ? 't-ready' : 't-working'}">${T(t.status === 'back' ? 'Came back' : 'Out now')}</span>`);
@@ -379,11 +404,14 @@ const PAGES = {
     const t = dayKey(), ss = list('sale'), today = ss.filter(o => done(o) && o.date === t), orders = ss.filter(o => o.status === 'order').sort((a, b) => String(a.due || a.date).localeCompare(b.due || b.date) || byNo(b, a));
     const due = refillDue(), low = list('product').filter(p => lowP(p) && (p.type !== 'gas' || fillOn())), out = fleetOn() ? list('trip').filter(x => x.status === 'out').sort(byDate) : [];
     const lic = fleetOn() ? list('driver').filter(d => d.active !== 'no' && d.licExp && d.licExp <= addDays(t, 30)) : [];
+    const prom = list('customer').filter(c => c.promise && c.promise.date <= t).map(c => ({ c, w: owes(c.id) })).filter(x => x.w.promise), ws = isOwner() && wageOn() ? workers().filter(w => w.active !== 'no') : [], noWage = ws.length && !list('expense').some(e => e.wid && e.date === t);
     const filled = sum(today.flatMap(o => o.items).filter(i => i.prodId === GAS), i => i.qty), cylN = sum(today.flatMap(o => o.items).filter(i => P(i.prodId).type === 'cyl'), i => i.qty);
     return `<div id="syncNote" class="sync" style="display:none"></div>
     <div class="quick">${fillOn() ? `<button data-go="fill"><i>🔥</i>${T('Fill Gas')}</button>` : ''}<button data-go="new"><i>🧾</i>${T('New Bill')}</button><button id="qEmpty"><i>↩️</i>${T('Empty received')}</button><button id="qPay"><i>💵</i>${T('Receive payment')}</button></div>
     <div class="stats">${stat(1, 'Cylinders sold today', fmt(cylN), 'sales')}${fillOn() ? stat(4, 'Gas filled today', fmtQ(filled) + ' ' + T('kg'), 'fill') : stat(4, 'Full cylinders', fmt(sum(cyls(), p => fullOf(p.id))), 'stock')}${stat(3, 'Received today', money(sum(list('payment').filter(p => p.date === t), p => p.amount)))}${stat(2, 'To receive', money(sum(list('customer'), c => Math.max(0, custBal(c.id)))), 'dues')}</div>
     <div class="card"><h2>🛢️ ${T('In the shop now')}<button class="btn sm ghost" data-go="stock">${T('Stock')}</button></h2>${cyls().length ? `<table class="tb"><tr><th></th><th class="n">${T('Full')}</th><th class="n">${T('Empty')}</th><th class="n">${T('With customers')}</th></tr>${cyls().map(p => `<tr><td><b>${esc(p.name)}</b></td><td class="n ${lowP(p) ? 'rd' : 'g'}"><b>${fmt(fullOf(p.id))}</b></td><td class="n">${fmt(empOf(p.id))}</td><td class="n">${fmt(heldAll(p.id))}</td></tr>`).join('')}</table>${fillOn() && db.product[GAS] ? tot('Gas for filling', fmtQ(fullOf(GAS)) + ' ' + T('kg'), lowP(gasP()) ? 'rd' : 'g') : ''}` : `<div class="empty">${T('First add your cylinder sizes and rates')}</div>${isOwner() ? `<button class="btn full" id="addProd">＋ ${T('Add cylinder')}</button>` : ''}`}</div>
+    ${prom.length ? `<div class="card"><h2>📅 ${T('Promised to pay today')} (${prom.length})</h2>${prom.slice(0, 6).map(x => recRow(x.c, x.w)).join('')}</div>` : ''}
+    ${noWage ? `<div class="card"><h2>👷 ${T('Wages of today are not written yet')}<button class="btn sm" data-go="wages">${T('Daily Wages')}</button></h2></div>` : ''}
     ${orders.length ? `<div class="card"><h2>📦 ${T('To deliver')} (${orders.length})</h2>${orders.slice(0, 8).map(saleRow).join('')}</div>` : ''}
     ${out.length ? `<div class="card"><h2>🚚 ${T('Vehicles out now')} (${out.length})</h2>${out.map(tripRow).join('')}</div>` : ''}
     ${due.length ? `<div class="card"><h2>⏰ ${T('May need gas now')} (${due.length})</h2>${due.slice(0, 6).map(d => row(`data-cust="${d.id}"`, esc(C(d.id).name), [T('Usually takes gas every') + ' ' + d.g + ' ' + T('days')], `<b>${d.ago}</b>`, `<small>${T('days since last time')}</small>`)).join('')}</div>` : ''}
@@ -404,19 +432,19 @@ const PAGES = {
     <div class="card"><h2>${T('Filled today')}<b>${fmtQ(sum(fs, o => sum(o.items, i => i.qty)))} ${T('kg')} · ${money(sum(fs, o => o.total))}</b></h2>${fs.slice(0, 40).map(saleRow).join('') || empty()}</div>`;
   },
   sales() {
-    const os = list('sale').filter(o => (FILTER === 'all' ? o.status !== 'cancelled' : FILTER === 'order' ? o.status === 'order' : FILTER === 'cyl' ? done(o) && !o.fill : FILTER === 'fill' ? done(o) && o.fill : FILTER === 'credit' ? done(o) && num(o.total) > paidOf(o) : o.status === 'cancelled') && hit([o.no, cname(o), C(o.custId).phone || '', niceDay(o.date)])).sort((a, b) => byNo(a, b));
+    const os = list('sale').filter(o => (FILTER === 'all' ? o.status !== 'cancelled' : FILTER === 'order' ? o.status === 'order' : FILTER === 'cyl' ? done(o) && !o.fill : FILTER === 'fill' ? done(o) && o.fill : FILTER === 'credit' ? dueOf(o) > 0 : o.status === 'cancelled') && hit([o.no, cname(o), C(o.custId).phone || '', niceDay(o.date)])).sort((a, b) => byNo(a, b));
     return `${searchBox()}${chips([['all', 'All'], ['order', 'To deliver'], ['cyl', 'Cylinder'], ...(fillOn() ? [['fill', 'Gas filled']] : []), ['credit', 'Credit'], ['cancelled', 'Cancelled']])}<div class="card">${os.slice(0, 150).map(saleRow).join('') || empty()}</div>`;
   },
   sale(id) {
     const o = db.sale[id]; if (!o) { PAGE = 'sales'; return PAGES.sales(); }
-    const c = C(o.custId), ord = o.status === 'order', dn = done(o), own = isOwner(), pays = list('payment').filter(p => p.saleId === id).sort(byDate), dep = list('deposit').filter(p => p.saleId === id), paid = paidOf(o), cost = own && dn ? cx().sale[id] || 0 : 0;
+    const c = C(o.custId), ord = o.status === 'order', dn = done(o), own = isOwner(), pays = list('payment').filter(p => p.saleId === id).sort(byDate), dep = list('deposit').filter(p => p.saleId === id), old = sum(list('payment').filter(p => p.withSale === id), p => p.amount), paid = paidOf(o), cost = own && dn ? cx().sale[id] || 0 : 0;
     return `<div class="card"><h2><span>${esc(cname(o))}</span>${o.status !== 'cancelled' && !o.fill ? `<button class="btn sm ghost" id="sEdit">${T('Edit')}</button>` : ''}</h2>
       ${ord ? `<span class="tag t-booked">${T('To deliver')}</span>` : o.status === 'cancelled' ? `<span class="tag t-cancelled">${T('Cancelled')}</span>` : ''}
       ${kv([['Phone', c.phone], ['Address', c.address], ['Date', niceDay(o.date)], ord && ['Deliver on', niceDay(o.due)], o.tripId && fleetOn() && ['Trip', '#' + ((db.trip[o.tripId] || {}).no || '') + ' ' + (V((db.trip[o.tripId] || {}).vehicleId).name || '')], ['Note', o.note], ['Reason', o.reason], ['Written by', o.by]])}
       <div class="btns">${ord ? `<button class="btn green" id="sDeliver">✓ ${T('Delivered')}</button>` : ''}<button class="btn" id="sBill">🧾 ${T('View bill')}</button>${o.custId ? `<button class="btn ghost" data-cust="${o.custId}">👤 ${T('Customer account')}</button>` : ''}</div></div>
     <div class="card"><h2>${T('Items')}</h2>${o.items.map(i => row('', esc(P(i.prodId).type === 'gas' ? T('Gas filled') : P(i.prodId).name || i.name), [fmtQ(i.qty) + ' ' + unitOf(P(i.prodId)) + ' × ' + fmt(i.rate), P(i.prodId).type === 'cyl' && !ord ? T('Empty received') + ': ' + fmt(i.back) : '', num(i.body) ? T('Cylinder also sold') + ': ' + fmt(i.body) + ' × ' + fmt(i.bodyRate) : ''], `<b>${money(amtOf(i))}</b>`)).join('')}
       ${num(o.extra) ? tot('Delivery charges', money(o.extra)) : ''}${num(o.disc) ? tot('Discount', '-' + money(o.disc)) : ''}${tot('Total', money(o.total), '', 1)}</div>
-    ${o.status === 'cancelled' ? '' : `<div class="card"><h2>${T('Payments')}${dn && o.custId ? `<button class="btn sm" id="sPay">＋ ${T('Receive payment')}</button>` : ''}</h2>${pays.map(payRow).join('') || empty()}${dep.map(depRow).join('')}${tot('Received on this bill', money(paid), 'g')}${o.custId ? tot(custBal(o.custId) < 0 ? 'Advance' : 'Full account balance', money(Math.abs(custBal(o.custId))), custBal(o.custId) > 0 ? 'rd' : 'g') : ''}</div>`}
+    ${o.status === 'cancelled' ? '' : `<div class="card"><h2>${T('Payments')}${dn && o.custId ? `<button class="btn sm" id="sPay">＋ ${T('Receive payment')}</button>` : ''}</h2>${pays.map(payRow).join('') || empty()}${dep.map(depRow).join('')}${tot('Received on this bill', money(paid), 'g')}${old ? tot('Old payment received', money(old), 'g') : ''}${o.custId ? tot(custBal(o.custId) < 0 ? 'Advance' : 'Full account balance', money(Math.abs(custBal(o.custId))), custBal(o.custId) > 0 ? 'rd' : 'g') : ''}</div>`}
     ${own && dn ? `<div class="card"><h2>📈 ${T('Profit on this bill')}</h2>${tot('Total', money(o.total))}${tot('Buying cost', '-' + money(cost))}${tot(o.total - cost < 0 ? 'Loss' : 'Profit', money(Math.abs(o.total - cost)), o.total - cost < 0 ? 'rd' : 'g', 1)}</div>` : ''}
     ${own && o.status !== 'cancelled' ? `<div class="btns"><button class="btn red" id="sCancel">${T('Cancel bill')}</button></div>` : ''}`;
   },
@@ -452,16 +480,17 @@ const PAGES = {
     return `${searchBox()}${chips([['all', 'All'], ['regular', '⭐ Permanent'], ...Object.entries(CTYPES)])}<div class="card"><h2>${T('Customers')} (${cs.length})<button class="btn sm" id="addCust">＋ ${T('Add customer')}</button></h2>${cs.slice(0, 300).map(custRow).join('') || empty()}</div>`;
   },
   dues() {
-    const m = FILTER === 'money', val = c => m ? custBal(c.id) : heldN(c.id), cs = list('customer').filter(c => val(c) > 0 && hit([c.name, c.phone])).sort((a, b) => val(b) - val(a));
-    return `<div class="stats">${stat(2, 'To receive', money(sum(list('customer'), c => Math.max(0, custBal(c.id)))))}${stat(1, 'Empty cylinders due', fmt(sum(list('customer'), c => Math.max(0, heldN(c.id)))))}</div>${searchBox()}${chips([['money', 'Money'], ['cyl', 'Empty cylinders']])}<div class="card">${cs.map(custRow).join('') || empty()}</div>`;
+    const cy = FILTER === 'cyl', t = dayKey(), cs = list('customer').filter(c => (cy ? heldN(c.id) : custBal(c.id)) > 0 && hit([c.name, c.phone, c.address])).map(c => ({ c, w: owes(c.id) })).filter(x => FILTER !== 'late' || (x.w.promise && x.w.promise <= t));
+    cs.sort((a, b) => cy ? heldN(b.c.id) - heldN(a.c.id) : b.w.days - a.w.days || custBal(b.c.id) - custBal(a.c.id));
+    return `<div class="stats">${stat(2, 'To receive', money(sum(list('customer'), c => Math.max(0, custBal(c.id)))))}${stat(1, 'Empty cylinders due', fmt(sum(list('customer'), c => Math.max(0, heldN(c.id)))))}</div>${searchBox()}${chips([['money', 'Money'], ['late', 'Late or due today'], ['cyl', 'Empty cylinders']])}<div class="card">${cs.slice(0, 300).map(x => cy ? custRow(x.c) : recRow(x.c, x.w)).join('') || empty()}</div>`;
   },
   customer(id) {
     const c = db.customer[id]; if (!c) { PAGE = 'customers'; return PAGES.customers(); }
     const b = custBal(id), h = heldOf(id), dep = ix().dep[id] || 0, ss = list('sale').filter(o => o.custId === id).sort(byDate), ps = list('payment').filter(p => p.custId === id).sort(byDate), es = list('empty').filter(e => e.custId === id).sort(byDate), ds = list('deposit').filter(e => e.custId === id).sort(byDate);
-    const sr = Object.entries(c.rates || {}).filter(([p, r]) => num(r) && db.product[p]).map(([p, r]) => pName(P(p)) + ' ' + money(r)).join(', ');
-    return `<div class="card"><h2>${esc(c.name)}${c.regular === 'yes' ? ' ⭐' : ''}<button class="btn sm ghost" id="cEdit">${T('Edit')}</button></h2>${kv([['Type', T(CTYPES[c.type] || 'Home')], ['Phone', c.phone], ['Address', c.address], ['Special rate', sr], ['Note', c.note], num(c.open) && ['Old balance', money(c.open)]])}
-      <div class="btns"><button class="btn" data-newfor="${id}">＋ ${T('New Bill')}</button><button class="btn green" id="cPay">${T('Receive payment')}</button><button class="btn ghost" id="cEmpty">↩️ ${T('Empty received')}</button><button class="btn ghost" id="cDep">🔒 ${T('Security deposit')}</button>${isOwner() ? `<button class="btn ghost" id="cRates">💲 ${T('Special rate')}</button>` : ''}<button class="btn ghost" id="cStat">📄 ${T('Monthly account')}</button>${b > 0 || h.length ? `<button class="btn wa" id="cWa">💬 ${T('Send reminder on WhatsApp')}</button>` : ''}</div></div>
-    <div class="stats">${stat(2, b < 0 ? 'Advance' : 'Balance', money(Math.abs(b)))}${stat(1, 'Cylinders with customer', fmt(heldN(id)))}${stat(4, 'Security deposit', money(dep))}</div>
+    const w = owes(id), sr = Object.entries(c.rates || {}).filter(([p, r]) => num(r) && db.product[p]).map(([p, r]) => pName(P(p)) + ' ' + money(r)).join(', ');
+    return `<div class="card"><h2>${esc(c.name)}${c.regular === 'yes' ? ' ⭐' : ''}<button class="btn sm ghost" id="cEdit">${T('Edit')}</button></h2>${kv([['Type', T(CTYPES[c.type] || 'Home')], ['Phone', c.phone], ['Address', c.address], ['Special rate', sr], ['Note', c.note], num(c.open) && ['Old balance', money(c.open)], b > 0 && w.n && ['Unpaid cylinders', fmt(w.n)], b > 0 && w.date && ['Oldest bill date', niceDay(w.date) + ' (' + w.days + ' ' + T('days') + ')']])}${promTag(w)}
+      <div class="btns"><button class="btn" data-newfor="${id}">＋ ${T('New Bill')}</button><button class="btn green" id="cPay">${T('Receive payment')}</button><button class="btn ghost" id="cEmpty">↩️ ${T('Empty received')}</button>${depOn() ? `<button class="btn ghost" id="cDep">🔒 ${T('Security deposit')}</button>` : ''}${b > 0 ? `<button class="btn ghost" data-rprom="${id}">📅 ${T('Promise date')}</button>` : ''}${isOwner() ? `<button class="btn ghost" id="cRates">💲 ${T('Special rate')}</button>` : ''}<button class="btn ghost" id="cStat">📄 ${T('Monthly account')}</button>${b > 0 || h.length ? `<button class="btn wa" id="cWa">💬 ${T('Send reminder on WhatsApp')}</button>` : ''}</div></div>
+    <div class="stats">${stat(2, b < 0 ? 'Advance' : 'Balance', money(Math.abs(b)))}${stat(1, 'Cylinders with customer', fmt(heldN(id)))}${depOn() || dep ? stat(4, 'Security deposit', money(dep)) : ''}</div>
     ${h.length ? `<div class="card"><h2>🛢️ ${T('Cylinders with customer')}</h2>${h.map(([p, n]) => row('', esc(P(p).name || '-'), [], `<b class="${n < 0 ? 'g' : 'rd'}">${fmt(n)}</b>`)).join('')}</div>` : ''}
     <div class="card"><h2>${T('Bills')} (${ss.length})</h2>${ss.slice(0, 40).map(saleRow).join('') || empty()}</div>
     <div class="card"><h2>${T('Payments')}</h2>${ps.slice(0, 40).map(payRow).join('') || empty()}</div>
@@ -491,7 +520,12 @@ const PAGES = {
   },
   expenses() {
     const es = list('expense').filter(e => monthOf(e.date) === MON).sort(byDate);
-    return `${monthNav()}<div class="card"><h2>${T('Total')}: ${money(sum(es, e => e.amount))}<button class="btn sm" id="addExp">＋ ${T('Add expense')}</button></h2>${es.map(expRow).join('') || empty()}</div>`;
+    return `${monthNav()}<div class="card"><h2>${T('Total')}: ${money(sum(es, e => e.amount))}<button class="btn sm" id="addExp">＋ ${T('Add expense')}</button></h2>${wageOn() ? `<button class="btn ghost full" data-go="wages">👷 ${T('Daily Wages')}</button>` : ''}${es.map(expRow).join('') || empty()}</div>`;
+  },
+  wages() {
+    const ws = workers(), day = ws.filter(w => w.active !== 'no'), mon = dayKey(new Date(DAY + 'T12:00')).slice(0, 7), pd = (w, d) => list('expense').find(e => e.wid === w.id && e.date === d), left = day.filter(w => !pd(w, DAY)), ms = w => sum(list('expense').filter(e => e.wid === w.id && monthOf(e.date) === mon), e => e.amount);
+    return `${dayNav()}${ws.length ? `<div class="card"><h2>👷 ${T(DAY === dayKey() ? 'Paid today' : 'Paid on this day')}: ${money(sum(list('expense').filter(e => e.wid && e.date === DAY), e => e.amount))}</h2>${ws.filter(w => w.active !== 'no' || pd(w, DAY)).map(w => { const e = pd(w, DAY); return e ? row(`data-exp="${e.id}"`, esc(w.name), [T(w.job), esc(e.note !== w.name ? e.note || '' : '')], `<b class="g">✓ ${money(e.amount)}</b>`) : row('', esc(w.name), [T(w.job)], `<button class="btn sm green" data-wpay="${w.id}">${T('Pay')} ${money(w.amount)}</button>`); }).join('')}${left.length > 1 ? `<button class="btn green full" id="wAll" style="margin-top:10px">${T('Pay all')} · ${money(sum(left, w => w.amount))}</button>` : ''}</div>` : `<div class="card"><p>${T('First add your driver and labour with their daily wage.')}</p></div>`}
+    <div class="card"><h2>${T('Workers')} (${day.length})<button class="btn sm" id="addWrk">＋ ${T('Add worker')}</button></h2>${ws.map(w => row(`data-wrk="${w.id}"`, esc(w.name), [T(w.job) + ' · ' + money(w.amount), w.active === 'no' ? T('Left work') : ''], `<b>${money(ms(w))}</b>`, `<small>${niceMonth(mon)}</small>`)).join('') || empty()}</div>`;
   },
   reports() {
     const dy = RMODE === 'day', inR = d => dy ? d === DAY : monthOf(d) === MON, L = k => list(k).filter(a => inR(a.date)), x = cx();
@@ -511,7 +545,8 @@ const PAGES = {
   settings() {
     const s = db.setting, yn = [['yes', T('ON')], ['no', T('OFF')]];
     return `<div class="card"><form id="setFrm" novalidate>${fieldHtml({ k: 'name', l: 'Business name' }, s)}${fieldHtml({ k: 'phone', l: 'Phone', type: 'tel' }, s)}${fieldHtml({ k: 'address', l: 'Address' }, s)}${fieldHtml({ k: 'billNote', l: 'Note on bill', type: 'textarea' }, s)}
-      ${fieldHtml({ k: 'paper', l: 'Bill paper size', type: 'select', opts: [['A4', 'A4'], ['80', '80 mm']] }, s)}
+      ${fieldHtml({ k: 'paper', l: 'Bill paper size', type: 'select', opts: PAPERS() }, s)}
+      ${HIDE.hide_deposit ? '' : fieldHtml({ k: 'deposit', l: 'Security deposit for cylinders', type: 'select', opts: yn }, s)}${HIDE.hide_wages ? '' : fieldHtml({ k: 'wages', l: 'Daily wages of driver and labour', type: 'select', opts: yn }, s)}
       ${canFill() ? fieldHtml({ k: 'fill', l: 'Gas filling by kg', type: 'select', opts: yn }, s) : ''}${canFleet() ? fieldHtml({ k: 'fleet', l: 'Own vehicles and drivers', type: 'select', opts: yn }, s) + `<p class="hint">${T('Turn ON only if you deliver on your own vehicles. Records stay safe when it is OFF.')}</p>` : ''}
       <button class="btn full" type="submit">${T('Save')}</button></form></div>`;
   },
@@ -563,10 +598,10 @@ const newItem = p => ({ prodId: p || '', qty: 1, rate: p ? rateFor(p, DR && DR.c
 const tripsOut = cur => list('trip').filter(t => t.status === 'out' || t.id === cur).sort(byDate);
 function newDraft(custId, more) {
   const c = C(custId), first = (cyls()[0] || items()[0]).id, last = list('sale').filter(o => o.custId === custId && custId && done(o) && !o.fill).sort(byDate)[0];
-  DR = { status: 'done', custId: c.id || '', cname: c.name || '', cphone: c.phone || '', caddr: c.address || '', date: dayKey(), due: dayKey(), items: [], extra: '', disc: '', note: '', auto: c.regular !== 'yes', paid: '', method: 'Cash', dep: '', tripId: '' };
+  DR = { status: 'done', custId: c.id || '', cname: c.name || '', cphone: c.phone || '', caddr: c.address || '', date: dayKey(), due: dayKey(), items: [], extra: '', disc: '', note: '', auto: c.regular !== 'yes', paid: '', method: 'Cash', dep: '', prev: '', tripId: '' };
   Object.assign(DR, more || {}); const pr = last ? last.items.map(i => i.prodId).filter(p => db.product[p]) : []; DR.items = (pr.length ? [...new Set(pr)] : [first]).map(newItem); return DR;
 }
-function editDraft(o, deliver) { const c = C(o.custId), d = Object.assign(JSON.parse(JSON.stringify(o)), { cname: o.custId ? c.name : o.cname || '', cphone: c.phone || '', caddr: c.address || '', auto: c.regular !== 'yes', paid: '', method: 'Cash', dep: '' }); if (deliver) Object.assign(d, { status: 'done', date: dayKey(), was: 'order', _dirty: true }); return d; }
+function editDraft(o, deliver) { const c = C(o.custId), d = Object.assign(JSON.parse(JSON.stringify(o)), { cname: o.custId ? c.name : o.cname || '', cphone: c.phone || '', caddr: c.address || '', auto: c.regular !== 'yes', paid: '', method: 'Cash', dep: '', prev: '' }); if (deliver) Object.assign(d, { status: 'done', date: dayKey(), was: 'order', _dirty: true }); return d; }
 const askPay = d => d.status === 'done' && (!d.id || d.was === 'order');
 const prodOpts = () => [...cyls(), ...(fillOn() && db.product[GAS] ? [gasP()] : []), ...items()].map(p => [p.id, pName(p)]);
 function itemForm(i, n) {
@@ -587,8 +622,9 @@ PAGES.form = () => {
     <div class="card"><h2>${T('Items')}</h2>${o.items.map(itemForm).join('')}<button class="btn ghost full" id="dAdd">＋ ${T('Add item')}</button></div>
     <div class="card"><div class="two"><div class="fld"><label for="d_extra">${T('Delivery charges')}</label><input id="d_extra" type="number" inputmode="decimal" min="0" value="${esc(o.extra)}"></div><div class="fld"><label for="d_disc">${T('Discount')}</label><input id="d_disc" type="number" inputmode="decimal" min="0" value="${esc(o.disc)}"></div></div>
       ${tot('Total', '<span id="dTot"></span>', '', 1)}
+      ${askPay(o) && c.id && b > 0 ? `<div class="old" id="oldBox"><b>${T('Old balance')}: ${money(b)}</b><small>${owesTxt(owes(c.id))}</small><div class="fld"><label for="d_prev">${T('Old payment received now')}</label><input id="d_prev" type="number" inputmode="decimal" min="0" value="${esc(o.prev)}"></div><div class="chips">${owes(c.id).un.length > 1 ? `<button data-prev="${owes(c.id).un[0].a}">${T('Oldest bill')} · ${money(owes(c.id).un[0].a)}</button>` : ''}<button data-prev="${b}">${T('Full old balance')} · ${money(b)}</button></div></div>` : ''}
       ${askPay(o) ? `<div class="two"><div class="fld"><label for="d_paid">${T('Received now')}</label><input id="d_paid" type="number" inputmode="decimal" min="0" value="${esc(o.paid)}"></div><div class="fld"><label for="d_method">${T('Method')}</label><select id="d_method">${opts(tOpts(METHODS), o.method)}</select></div></div><div class="chips"><button id="dFull">${T('Full amount')}</button><button id="dNone">${T('Nothing (credit)')}</button></div>
-      <div class="fld"><label for="d_dep">${T('Security deposit taken for cylinder')}</label><input id="d_dep" type="number" inputmode="decimal" min="0" value="${esc(o.dep)}"></div>` : ord ? '' : `<p class="hint">${T('Change payments from the bill page.')}</p>`}
+      ${depOn() ? `<div class="fld"><label for="d_dep">${T('Security deposit taken for cylinder')}</label><input id="d_dep" type="number" inputmode="decimal" min="0" value="${esc(o.dep)}"></div>` : ''}` : ord ? '' : `<p class="hint">${T('Change payments from the bill page.')}</p>`}
       <div class="fld"><label for="d_note">${T('Note')}</label><input id="d_note" value="${esc(o.note)}"></div>
       <button class="btn full" id="dSave">${T(ord ? 'Save delivery order' : 'Save bill')}</button>${!o.id ? `<button class="btn ghost full" id="dMode" style="margin-top:8px">${T(ord ? 'Make a bill now' : '📦 Deliver later (order)')}</button>` : ''}</div>`;
 };
@@ -596,7 +632,7 @@ function drawTotals() { DR.items.forEach((i, n) => { $('amt' + n).textContent = 
 const normPh = p => String(p || '').replace(/\D/g, '').replace(/^0092|^92/, '0');
 function wireForm() {
   const box = $('main'), set = (k, v) => { DR[k] = v; DR._dirty = true; };
-  ['cname', 'cphone', 'caddr', 'extra', 'disc', 'note', 'paid', 'dep'].forEach(k => { const el = $('d_' + k); if (el) el.oninput = () => { set(k, el.value); if (k === 'paid') DR.auto = false; if (k === 'cname' || k === 'cphone') { DR.custId = ''; suggest(DR.cname, DR.cphone, pickCust); } if (k === 'extra' || k === 'disc') drawTotals(); }; });
+  ['cname', 'cphone', 'caddr', 'extra', 'disc', 'note', 'paid', 'dep', 'prev'].forEach(k => { const el = $('d_' + k); if (el) el.oninput = () => { set(k, el.value); if (k === 'paid') DR.auto = false; if (k === 'cname' || k === 'cphone') { DR.custId = ''; DR.prev = ''; if ($('oldBox')) $('oldBox').remove(); suggest(DR.cname, DR.cphone, pickCust); } if (k === 'extra' || k === 'disc') drawTotals(); }; });
   $('d_date').onchange = () => set(DR.status === 'order' ? 'due' : 'date', $('d_date').value || dayKey());
   ['method', 'tripId'].forEach(k => { const el = $('d_' + k); if (el) el.onchange = () => set(k, el.value); });
   box.querySelectorAll('[data-i]').forEach(el => el[el.tagName === 'SELECT' ? 'onchange' : 'oninput'] = () => {
@@ -610,6 +646,7 @@ function wireForm() {
   box.querySelectorAll('[data-sb]').forEach(b => b.onclick = () => { const i = DR.items[+b.dataset.sb]; i.sb = 1; i.body = num(i.qty); i.back = 0; DR._dirty = true; render(); });
   $('dAdd').onclick = () => { const used = DR.items.map(i => i.prodId), nx = prodOpts().find(([p]) => !used.includes(p)); DR.items.push(newItem((nx || prodOpts()[0])[0])); DR._dirty = true; render(); };
   if ($('dFull')) { $('dFull').onclick = () => { DR.auto = true; drawTotals(); }; $('dNone').onclick = () => { DR.auto = false; DR.paid = 0; $('d_paid').value = 0; }; }
+  box.querySelectorAll('[data-prev]').forEach(b => b.onclick = () => { set('prev', b.dataset.prev); $('d_prev').value = b.dataset.prev; });
   if ($('dMode')) $('dMode').onclick = () => { DR.status = DR.status === 'order' ? 'done' : 'order'; DR._dirty = true; render(); };
   $('dSave').onclick = saveDraft; drawTotals();
 }
@@ -618,7 +655,7 @@ function suggest(nm, ph, pick) {
   $('sug').innerHTML = cs.map(c => `<button data-sug="${c.id}">👤 <b>${esc(c.name)}</b> ${esc(c.phone || '')} ${custBal(c.id) > 0 ? '· ' + T('Balance') + ' ' + money(custBal(c.id)) : ''}</button>`).join('');
   $('sug').querySelectorAll('button').forEach(b => b.onclick = () => pick(C(b.dataset.sug)));
 }
-function pickCust(c) { Object.assign(DR, { custId: c.id, cname: c.name, cphone: c.phone || '', caddr: c.address || '', auto: c.regular !== 'yes', _dirty: true }); if (!DR.auto) DR.paid = ''; DR.items.forEach(i => i.rate = rateFor(i.prodId, c.id) || i.rate); render(); }
+function pickCust(c) { Object.assign(DR, { custId: c.id, prev: '', cname: c.name, cphone: c.phone || '', caddr: c.address || '', auto: c.regular !== 'yes', _dirty: true }); if (!DR.auto) DR.paid = ''; DR.items.forEach(i => i.rate = rateFor(i.prodId, c.id) || i.rate); render(); }
 /* Naam/number se customer: pehle se ho to wohi, warna naya */
 function custFor(name, phone, addr) {
   const ph = normPh(phone), all = list('customer'), low = name.toLowerCase(), same = all.filter(c => ph && normPh(c.phone) === ph), ex = same.find(c => c.name.trim().toLowerCase() === low) || (!ph && all.find(c => c.name.trim().toLowerCase() === low));
@@ -630,9 +667,9 @@ function saveDraft() {
   const d = DR, name = d.cname.trim(), its = d.items.filter(i => i.prodId && num(i.qty) > 0).map(i => ({ prodId: i.prodId, qty: num(i.qty), rate: num(i.rate), back: P(i.prodId).type === 'cyl' && d.status === 'done' ? num(i.back) : 0, body: num(i.body), bodyRate: num(i.bodyRate) }));
   if (!its.length) return toast('Write how many');
   if (its.some(i => !(i.rate > 0))) return toast('Rate is missing');
-  if (its.some(i => i.back < 0 || i.body < 0 || i.bodyRate < 0) || num(d.extra) < 0 || num(d.disc) < 0 || num(d.paid) < 0 || num(d.dep) < 0) return toast('Amount cannot be negative');
+  if (its.some(i => i.back < 0 || i.body < 0 || i.bodyRate < 0) || num(d.extra) < 0 || num(d.disc) < 0 || num(d.paid) < 0 || num(d.dep) < 0 || num(d.prev) < 0) return toast('Amount cannot be negative');
   if (its.some(i => i.body > i.qty)) return toast('Cylinders sold are more than cylinders given');
-  const tmp = Object.assign({}, d, { items: its }), total = totalOf(tmp), paid = askPay(d) ? num(d.paid) : 0, dep = askPay(d) ? num(d.dep) : 0; if (total < 0) return toast('Discount is more than the total');
+  const tmp = Object.assign({}, d, { items: its }), total = totalOf(tmp), paid = askPay(d) ? num(d.paid) : 0, dep = askPay(d) ? num(d.dep) : 0, prev = askPay(d) && d.custId ? num(d.prev) : 0; if (total < 0) return toast('Discount is more than the total');
   const need = m => { $('d_cname').focus(); toast(m); };
   if (!name) {
     if (d.status === 'order') return need('Write the customer name');
@@ -640,6 +677,7 @@ function saveDraft() {
     if (askPay(d) ? paid < total : total > paidOf(d)) return need('Write the customer name for credit');
   }
   if (paid > total && !confirm(T('Received amount is more than the bill. Save anyway?'))) return;
+  if (prev > custBal(d.custId) && prev && !confirm(T('This is more than the old balance. Save anyway?'))) return;
   if (d.status === 'done') { // pehle se done bill ki apni miqdar wapas gin kar
     const old = d.id && db.sale[d.id].status === 'done' ? db.sale[d.id].items : [], nd = {}; its.forEach(i => nd[i.prodId] = (nd[i.prodId] || 0) + i.qty); old.forEach(i => { if (i.prodId in nd) nd[i.prodId] -= num(i.qty); });
     const sh = Object.keys(nd).filter(p => nd[p] > 0 && nd[p] > fullOf(p)); if (sh.length && !confirm(T('This is more than the stock. Save anyway?') + '\n' + sh.map(p => pName(P(p)) + ': ' + fmtQ(fullOf(p))).join('\n'))) return;
@@ -648,8 +686,9 @@ function saveDraft() {
   if (cid && d.custId && normPh(d.cphone) && !C(cid).phone) put('customer', Object.assign(C(cid), { phone: d.cphone.trim() }));
   const o = Object.assign({}, old || { no: nextNo('sale') }, { status: d.status, custId: cid, date: d.date || dayKey(), items: its, extra: num(d.extra), disc: num(d.disc), total, note: d.note.trim(), tripId: d.status === 'done' ? d.tripId || '' : '' }); if (d.status === 'order') o.due = d.due || dayKey();
   put('sale', o);
-  if (old && !askPay(d)) ['payment', 'deposit'].forEach(k => list(k).filter(p => p.saleId === o.id && (p.custId !== cid || (p.tripId || '') !== o.tripId)).forEach(p => put(k, Object.assign(p, { custId: cid, tripId: o.tripId }))));
+  if (old && !askPay(d)) ['payment', 'deposit'].forEach(k => list(k).filter(p => (p.saleId === o.id || p.withSale === o.id) && (p.custId !== cid || (p.tripId || '') !== o.tripId)).forEach(p => put(k, Object.assign(p, { custId: cid, tripId: o.tripId }))));
   if (paid) put('payment', { custId: cid, saleId: o.id, amount: paid, method: d.method, date: o.date, tripId: o.tripId, note: '' });
+  if (prev) put('payment', { custId: cid, saleId: '', withSale: o.id, amount: prev, method: d.method, date: o.date, tripId: o.tripId, note: '' });
   if (dep) put('deposit', { custId: cid, saleId: o.id, amount: dep, date: o.date, tripId: o.tripId, note: '' });
   DR = null; toast('Saved'); PAGE = 'sale'; go('sale', o.id);
 }
@@ -789,6 +828,22 @@ function expenseForm(e, pre) {
     e || Object.assign({ date: dayKey() }, pre || {}), v => { put('expense', Object.assign({}, pre || {}, e || {}, v)); }, e ? () => del('expense', e.id) : null);
 }
 
+/* Roz ki dihari: banda cost mein (sirf malik), har din ki dihari kharche mein (wid) */
+const JOBS = { Driver: 'Driver daily wage', Labour: 'Labour daily wage', Other: 'Other daily wage' };
+const workers = () => list('cost').filter(c => c.worker).sort((a, b) => (a.active === 'no') - (b.active === 'no') || byName(a, b));
+function payWage(w, date) { if (!list('expense').some(e => e.wid === w.id && e.date === date)) put('expense', { type: JOBS[w.job], amount: num(w.amount), date, note: w.name, wid: w.id }); }
+function workerForm(w) {
+  openForm(T(w ? 'Edit' : 'Add worker'), [{ k: 'name', l: 'Name', req: true }, { row: [{ k: 'job', l: 'Work', type: 'select', opts: tOpts(Object.keys(JOBS)) }, { k: 'amount', l: 'Wage of one day', type: 'number', req: true }] }, ...(w ? [{ k: 'active', l: 'Working now', type: 'select', opts: [['yes', T('Yes')], ['no', T('No')]] }] : [])], w, v => { put('cost', Object.assign({ id: 'w_' + uid(), worker: 1, active: 'yes' }, w || {}, v)); }, w ? () => { if (used('wid', w.id, ['expense'])) return noDel(); del('cost', w.id); } : null);
+}
+function promiseForm(id) {
+  const c = C(id), w = owes(id);
+  openForm(c.name + ' · ' + money(custBal(id)), [{ k: 'date', l: 'Customer will pay on', type: 'date', req: true }], { date: w.promise || addDays(dayKey(), 1) }, v => { put('customer', Object.assign(c, { promise: { date: v.date, on: dayKey() } })); }, w.promise ? () => { put('customer', Object.assign(c, { promise: null })); } : null);
+}
+function remind(id) {
+  const b = custBal(id), h = heldOf(id).filter(x => x[1] > 0), w = owes(id);
+  wa(C(id).phone, hello(C(id).name) + (b > 0 ? T('Your balance is') + ': *' + money(b) + '*\n' + (w.n ? T('Unpaid cylinders') + ': ' + fmt(w.n) + '\n' : '') + (w.date ? T('Oldest bill date') + ': ' + niceDay(w.date) + '\n' : '') + (w.promise ? T('You promised to pay on') + ': ' + niceDay(w.promise) + '\n' : '') + T('Please pay soon') + '\n' : '') + (h.length ? T('Our empty cylinders with you') + ': *' + h.map(([p, n]) => fmt(n) + ' × ' + P(p).name).join(', ') + '*\n' : '') + T('Thank you'));
+}
+
 /* ---------- Gaariyan, drivers, trip (ON/OFF) ---------- */
 const actF = l => ({ k: 'active', l, type: 'select', opts: [['yes', T('Yes')], ['no', T('No')]] });
 function vehicleForm(v) { openForm(T(v ? 'Edit' : 'Add vehicle'), [{ k: 'name', l: 'Vehicle name and number', req: true, ph: 'Shehzore FDA-1234' }, { row: [{ k: 'type', l: 'Type', type: 'select', opts: tOpts(VTYPES) }, actF('In use')] }, { k: 'note', l: 'Note' }], v, o => { put('vehicle', Object.assign({}, v || {}, o)); }, v ? () => { if (used('vehicleId', v.id, ['trip', 'expense', 'driver'])) return noDel(); del('vehicle', v.id); PAGE = 'fleet'; } : null); }
@@ -813,7 +868,7 @@ function tripForm(t, back) {
   }, t && !back && isOwner() ? () => { if (used('tripId', t.id, ['sale', 'payment', 'empty', 'expense'])) return noDel(); del('trip', t.id); PAGE = 'fleet'; } : null);
 }
 
-/* ---------- Bill aur mahine ka hisaab: print (A4 / 80 mm), WhatsApp tasveer, WhatsApp paigham ----------
+/* ---------- Bill aur mahine ka hisaab: print (A4 / A4 par 2 / 80 mm / 58 mm), WhatsApp tasveer, WhatsApp paigham ----------
    doc = { title, no, date, c, meta, head, rows (print), lines (tasveer / 80 mm / paigham), sums, note } */
 let DOC = null;
 const shop = () => db.setting.name || 'Gas Cylinder';
@@ -827,7 +882,7 @@ function billDoc(o) {
   });
   if (num(o.extra)) sums.push([T('Delivery charges'), money(o.extra)]); if (num(o.disc)) sums.push([T('Discount'), '-' + money(o.disc)]);
   sums.push([T('Total'), money(o.total), 1]);
-  if (dn) { sums.push([T('Received'), money(paid)]); if (o.custId) { const b = custBal(o.custId), h = heldTxt(o.custId); if (b) sums.push([T(b < 0 ? 'Advance' : 'Full account balance'), money(Math.abs(b)), 1]); if (h) sums.push([T('Cylinders with customer'), h]); const d = sum(list('deposit').filter(x => x.saleId === o.id), x => x.amount); if (d) sums.push([T('Security deposit taken'), money(d)]); } }
+  if (dn) { const old = sum(list('payment').filter(p => p.withSale === o.id), p => p.amount); sums.push([T('Received'), money(paid)]); if (old) sums.push([T('Old payment received'), money(old)]); if (o.custId) { const b = custBal(o.custId), h = heldTxt(o.custId); if (b) sums.push([T(b < 0 ? 'Advance' : 'Full account balance'), money(Math.abs(b)), 1]); if (h) sums.push([T('Cylinders with customer'), h]); const d = sum(list('deposit').filter(x => x.saleId === o.id), x => x.amount); if (d) sums.push([T('Security deposit taken'), money(d)]); } }
   return { file: 'bill-' + o.no, title: T(o.status === 'order' ? 'DELIVERY ORDER' : 'BILL'), no: '#' + o.no, date: niceDay(o.status === 'order' ? o.due : o.date), c: cust(o), head: ['#', T('Item'), T('Empty received'), T('Quantity'), T('Rate'), T('Amount')], rows, lines, sums, note: db.setting.billNote };
 }
 function statDoc(id, m) {
@@ -843,20 +898,26 @@ function statDoc(id, m) {
   if (h) sums.push([T('Cylinders with customer'), h]); if (dep) sums.push([T('Security deposit'), money(dep)]);
   return { file: 'account-' + m, title: T('MONTHLY ACCOUNT'), no: niceMonth(m), date: niceDay(dayKey()), c, head: [T('Date'), T('Details'), T('Bill'), T('Received'), T('Balance')], num: 2, rows, lines, sums, note: db.setting.billNote };
 }
-const small = () => db.setting.paper === '80';
-function showDoc(d) {
-  const s = db.setting, nc = d.num || 2; DOC = d; $('billPage').className = 'billPage' + (small() ? ' p80' : '');
-  $('billPage').innerHTML = small() ? `<div class="rc"><h2>${esc(shop())}</h2>${s.address ? `<p>${esc(s.address)}</p>` : ''}${s.phone ? `<p>${esc(s.phone)}</p>` : ''}<h3>${d.title} ${esc(d.no)}</h3><p>${d.date}</p></div><p><b>${esc(d.c.name || '-')}</b>${d.c.phone ? '<br>' + esc(d.c.phone) : ''}${d.c.address ? '<br>' + esc(d.c.address) : ''}</p>${d.lines.map(l => `<div class="rl"><div><b>${esc(l.t)}</b>${l.s.map(x => `<br>${esc(x)}`).join('')}</div><b>${l.a}</b></div>`).join('')}<div class="rs">${d.sums.map(([l, v, g]) => `<div class="rl ${g ? 'gt' : ''}"><span>${l}</span><b>${esc(v)}</b></div>`).join('')}</div>${d.note ? `<p class="rn">${esc(d.note)}</p>` : ''}`
-    : `<div class="bHead"><div><h2>${esc(shop())}</h2>${s.address ? `<p>${esc(s.address)}</p>` : ''}${s.phone ? `<p>📞 ${esc(s.phone)}</p>` : ''}</div><div class="bTitle"><h3>${d.title}</h3><p><b>${esc(d.no)}</b></p><p>${T('Date')}: ${d.date}</p></div></div>
+const PAPERS = () => [['A4', 'A4'], ['A4x2', T('A4, 2 bills on one page')], ['58', T('Thermal 2 inch (58 mm)')], ['80', T('Thermal 3 inch (80 mm)')]];
+const paper = () => lsJ(LS + 'paper', '') || db.setting.paper || 'A4'; // bill par chuna size isi phone / computer ka, warna Settings wala
+const small = () => ['58', '80'].includes(paper()), two = d => paper() === 'A4x2' && !d.num; // mahine ka hisaab poore safhe par
+const rcHtml = (d, s) => `<div class="rc"><h2>${esc(shop())}</h2>${s.address ? `<p>${esc(s.address)}</p>` : ''}${s.phone ? `<p>${esc(s.phone)}</p>` : ''}<h3>${d.title} ${esc(d.no)}</h3><p>${d.date}</p></div><p><b>${esc(d.c.name || '-')}</b>${d.c.phone ? '<br>' + esc(d.c.phone) : ''}${d.c.address ? '<br>' + esc(d.c.address) : ''}</p>${d.lines.map(l => `<div class="rl"><div><b>${esc(l.t)}</b>${l.s.map(x => `<br>${esc(x)}`).join('')}</div><b>${l.a}</b></div>`).join('')}<div class="rs">${d.sums.map(([l, v, g]) => `<div class="rl ${g ? 'gt' : ''}"><span>${l}</span><b>${esc(v)}</b></div>`).join('')}</div>${d.note ? `<p class="rn">${esc(d.note)}</p>` : ''}`;
+const a4Html = (d, s, nc) => `<div class="bHead"><div><h2>${esc(shop())}</h2>${s.address ? `<p>${esc(s.address)}</p>` : ''}${s.phone ? `<p>📞 ${esc(s.phone)}</p>` : ''}</div><div class="bTitle"><h3>${d.title}</h3><p><b>${esc(d.no)}</b></p><p>${T('Date')}: ${d.date}</p></div></div>
     <div class="bTo"><div><small>${T('Customer')}</small><b>${esc(d.c.name || '-')}</b>${d.c.phone ? `<br>${esc(d.c.phone)}` : ''}${d.c.address ? `<br>${esc(d.c.address)}` : ''}</div></div>
     <table class="bt"><tr>${d.head.map((h, i) => `<th class="${i >= nc ? 'n' : ''}">${h}</th>`).join('')}</tr>${d.rows.map(r => `<tr>${r.map((v, i) => `<td class="${i >= nc ? 'n' : ''}">${v}</td>`).join('')}</tr>`).join('')}</table>
     <div class="bTot"><table>${d.sums.map(([l, v, g]) => `<tr class="${g ? 'gt' : ''}"><td>${l}</td><td class="n">${esc(v)}</td></tr>`).join('')}</table></div>
     ${d.note ? `<div class="bNote" style="white-space:pre-line">${esc(d.note)}</div>` : ''}<div class="bFoot"><div>${T('Customer')}</div><div>${esc(shop())}</div></div>`;
-  $('billWrap').classList.add('show'); $('billWrap').scrollTop = 0; fitBill(); armBack();
+function showDoc(d) {
+  const s = db.setting, w2 = two(d); DOC = d; $('billPage').className = 'billPage' + (small() ? ' p80' + (paper() === '58' ? ' p58' : '') : w2 ? ' a2' : ''); $('billPage').style.zoom = '';
+  $('billPage').innerHTML = small() ? rcHtml(d, s) : w2 ? ['Customer copy', 'Shop copy'].map(l => `<div class="half"><div class="hIn"><small class="cpy">${T(l)}</small>${a4Html(d, s, 2)}</div></div>`).join('') : a4Html(d, s, d.num || 2);
+  $('billSize').innerHTML = opts(PAPERS(), paper()); $('billBt').style.display = small() ? '' : 'none';
+  $('billWrap').classList.add('show'); $('billWrap').scrollTop = 0;
+  if (w2) document.querySelectorAll('.half').forEach(h => { const i = h.firstChild, z = (h.clientHeight - 4) / i.scrollHeight; if (z < 1) i.style.zoom = Math.max(.35, z * .98); }); // lamba bill aadhe safhe mein poora aaye
+  fitBill(); armBack();
 }
-function fitBill() { const z = Math.min(1, (innerWidth - 12) / (small() ? 303 : 794)); $('billPage').style.zoom = z < 1 ? z : ''; }
+function fitBill() { const z = Math.min(1, (innerWidth - 12) / (paper() === '58' ? 220 : small() ? 303 : 794)); $('billPage').style.zoom = z < 1 ? z : ''; }
 addEventListener('resize', () => { if ($('billWrap').classList.contains('show')) fitBill(); });
-addEventListener('beforeprint', () => { $('billPage').style.zoom = ''; $('pgSize').textContent = `@media print{@page{size:${small() ? '80mm ' + Math.max(80, Math.ceil($('billPage').scrollHeight * 25.4 / 96) + 4) + 'mm' : 'A4'};margin:0}}`; }); addEventListener('afterprint', fitBill);
+addEventListener('beforeprint', () => { $('billPage').style.zoom = ''; $('pgSize').textContent = `@media print{@page{size:${small() ? paper() + 'mm ' + Math.max(80, Math.ceil($('billPage').scrollHeight * 25.4 / 96) + 4) + 'mm' : 'A4'};margin:0}}`; }); addEventListener('afterprint', fitBill);
 function wrap(x, t, w) { const out = []; let c = ''; String(t).split(/\s+/).forEach(p => { const q = c ? c + ' ' + p : p; if (c && x.measureText(q).width > w) { out.push(c); c = p; } else c = q; }); if (c) out.push(c); return out; }
 /* Tasveer: phone par seedhi parhi jaye, is liye chaurai 900 aur bare harf */
 function docCanvas(d) {
@@ -894,20 +955,63 @@ const docText = d => `*${d.title} ${d.no}*\n${T('Date')}: ${d.date}\n${T('Custom
 const hello = n => `${T('Assalam o Alaikum')} ${n || ''},\n`;
 $('billBack').onclick = () => $('billWrap').classList.remove('show');
 $('billPrint').onclick = () => window.print();
+$('billSize').onchange = () => { lsS(LS + 'paper', $('billSize').value); showDoc(DOC); };
+/* Bluetooth thermal printer (Bike app wala tareeqa): parchi ki tasveer bana kar seedhi printer ko. 58 mm = 384 nuqte, 80 mm = 576 */
+function slipCanvas(d) {
+  const s = db.setting, W = paper() === '58' ? 384 : 576, Q = 6, cv = document.createElement('canvas'), x = cv.getContext('2d'), F = (n, b) => x.font = (b ? 'bold ' : '') + n + 'px system-ui, Roboto, sans-serif';
+  const paint = dr => {
+    let y = 6; const mid = (t, n, b) => { F(n, b); wrap(x, t, W - Q * 2).forEach(l => { y += n + 6; if (dr) { x.textAlign = 'center'; x.fillText(l, W / 2, y); } }); }, line = () => { y += 12; if (dr) x.fillRect(Q, y, W - Q * 2, 2); y += 4; };
+    const pair = (l, v, n, b) => { F(n, b); let vw = x.measureText(v).width; const own = vw > W * .55, ls = wrap(x, l, W - Q * 2 - (own ? 0 : vw + 12)), y0 = y + n + 6; ls.forEach(t => { y += n + 6; if (dr) { x.textAlign = 'left'; x.fillText(t, Q, y); } }); if (own) wrap(x, v, W - Q * 2).forEach(t => { y += n + 6; if (dr) { x.textAlign = 'right'; x.fillText(t, W - Q, y); } }); else if (dr && v) { x.textAlign = 'right'; x.fillText(v, W - Q, y0); } };
+    mid(shop(), 32, 1); if (s.address) mid(s.address, 21); if (s.phone) mid(s.phone, 23, 1); mid(d.title + ' ' + d.no, 26, 1); mid(d.date, 22); line();
+    pair(d.c.name || '-', '', 26, 1); if (d.c.phone) pair(d.c.phone, '', 22); if (d.c.address) pair(d.c.address, '', 22); line();
+    d.lines.forEach(l => { pair(l.t, l.a, 24, 1); l.s.forEach(t => pair(t, '', 22)); y += 6; }); line();
+    d.sums.forEach(([l, v, g]) => pair(l, String(v), g ? 26 : 23, g)); if (d.note) { line(); String(d.note).split('\n').forEach(t => mid(t, 21)); }
+    return y + 16;
+  };
+  cv.width = W; cv.height = 10; const H = Math.ceil(paint(false)); cv.height = H; x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.fillStyle = '#000'; paint(true); return cv;
+}
+function slipBytes(cv) {
+  const W = cv.width, H = cv.height, n = W / 8, px = cv.getContext('2d').getImageData(0, 0, W, H).data, out = [new Uint8Array([0x1b, 0x40])];
+  for (let y0 = 0; y0 < H; y0 += 100) {
+    const h = Math.min(100, H - y0), b = new Uint8Array(8 + n * h); b.set([0x1d, 0x76, 0x30, 0, n & 255, n >> 8, h & 255, h >> 8]);
+    for (let y = 0; y < h; y++) for (let x = 0; x < W; x++) { const i = ((y0 + y) * W + x) * 4; if (px[i] * .3 + px[i + 1] * .59 + px[i + 2] * .11 < 140) b[8 + y * n + (x >> 3)] |= 0x80 >> (x & 7); }
+    out.push(b);
+  }
+  out.push(new Uint8Array([0x1b, 0x64, 4])); return out;
+}
+const BT_SVC = ['000018f0-0000-1000-8000-00805f9b34fb', '0000ff00-0000-1000-8000-00805f9b34fb', 'e7810a71-73ae-499d-8c15-faa9aef0c3f2', '49535343-fe7d-4ae5-8fa9-9fafd205e455', '0000ffe0-0000-1000-8000-00805f9b34fb', '0000fee7-0000-1000-8000-00805f9b34fb'];
+let btDev = null, btCh = null, btBusy = false;
+async function btConnect() {
+  if (btCh && btDev && btDev.gatt.connected) return;
+  if (!btDev) btDev = await navigator.bluetooth.requestDevice({ acceptAllDevices: true, optionalServices: BT_SVC });
+  const g = await btDev.gatt.connect();
+  for (const sv of await g.getPrimaryServices()) for (const c of await sv.getCharacteristics()) if (c.properties.write || c.properties.writeWithoutResponse) { btCh = c; return; }
+  throw new Error('no port');
+}
+$('billBt').onclick = async () => {
+  if (!navigator.bluetooth) return toast('This browser cannot print by Bluetooth. Use the Print button.'); if (btBusy) return; btBusy = true; toast('Connecting to printer...');
+  try {
+    await btConnect();
+    for (const b of slipBytes(slipCanvas(DOC))) for (let i = 0; i < b.length; i += 100) { const c = b.slice(i, i + 100); if (btCh.properties.writeWithoutResponse) await btCh.writeValueWithoutResponse(c); else await btCh.writeValue(c); await new Promise(r => setTimeout(r, 25)); }
+    toast('Printed');
+  } catch (e) { btCh = null; if (!(e && e.name === 'NotFoundError')) btDev = null; toast(e && e.name === 'NotFoundError' ? 'Printer not selected' : 'Print failed. Check that the printer is ON.'); }
+  btBusy = false;
+};
 $('billPic').onclick = () => sharePic(DOC);
 $('billWa').onclick = () => wa(DOC.c.phone, docText(DOC));
 
 /* ---------- Clicks ---------- */
-const CLICK = '[data-sale],[data-cust],[data-prod],[data-purchase],[data-supp],[data-trip],[data-veh],[data-driver],[data-pay],[data-dep],[data-empty],[data-spay],[data-dpay],[data-exp],[data-opening],[data-adjust],[data-go],[data-filter],[data-mon],[data-day],[data-rm],[data-newfor],[data-newpur],[data-newtrip],button[id]';
+const CLICK = '[data-sale],[data-cust],[data-prod],[data-purchase],[data-supp],[data-trip],[data-veh],[data-driver],[data-pay],[data-dep],[data-empty],[data-spay],[data-dpay],[data-exp],[data-opening],[data-adjust],[data-go],[data-filter],[data-mon],[data-day],[data-rm],[data-newfor],[data-newpur],[data-newtrip],[data-rwa],[data-rprom],[data-rpay],[data-wpay],[data-wrk],.rec a,button[id]';
 $('main').addEventListener('click', e => {
   const el = e.target.closest(CLICK); if (!el || inForm()) return;
   const d = el.dataset, own = isOwner(), o = PAGE === 'sale' ? db.sale[ARG] : null;
+  if (el.tagName === 'A') return; if (d.rwa) return remind(d.rwa); if (d.rprom) return promiseForm(d.rprom); if (d.rpay) return paymentForm(d.rpay, ''); if (d.wrk) return workerForm(db.cost[d.wrk]); if (d.wpay) { payWage(db.cost[d.wpay], DAY); toast('Saved'); return render(); }
   if (d.sale) return go('sale', d.sale); if (d.cust) return go('customer', d.cust); if (d.purchase) return go('purchase', d.purchase); if (d.supp) return go('supplier', d.supp); if (d.trip) return go('trip', d.trip);
   if (d.veh || d.driver) { MON = dayKey().slice(0, 7); return go(d.veh ? 'vehicle' : 'driver', d.veh || d.driver); }
   if (d.pay) { const p = db.payment[d.pay]; return paymentForm(p.custId, p.saleId, p); } if (d.dep) { const x = db.deposit[d.dep]; return depositForm(x.custId, x); } if (d.empty) { const x = db.empty[d.empty]; return emptyForm(x.custId, x); }
   if (d.spay) return spayForm(db.spay[d.spay].suppId, db.spay[d.spay]); if (d.dpay) return dpayForm(db.dpay[d.dpay].driverId, db.dpay[d.dpay]); if (d.exp) return expenseForm(db.expense[d.exp]);
   if (d.opening || d.adjust) { if (own && confirm(T('Are you sure? This will be deleted.'))) { d.opening ? del('opening', d.opening) : del('adjust', d.adjust); toast('Deleted'); render(); } return; }
-  if (d.go) return go(d.go);
+  if (d.go) { if (d.go === 'wages') DAY = dayKey(); return go(d.go); }
   if (d.filter) { FILTER = d.filter; if (PAGE === 'fleet') MON = dayKey().slice(0, 7); return render(); }
   if (d.mon) { MON = addMonth(MON, +d.mon); return render(); }
   if (d.day) { const n = addDays(DAY, +d.day); if (n > dayKey()) return; DAY = n; return render(); }
@@ -923,7 +1027,7 @@ $('main').addEventListener('click', e => {
     case 'rAll': { const k = num($('rKg').value); if (!k) return toast('Rate is missing'); cyls().forEach(p => { if (num(p.kg)) $('r_' + p.id).value = Math.round(k * num(p.kg) / 10) * 10; }); return; }
     case 'addCust': return customerForm(null); case 'cEdit': return customerForm(db.customer[ARG]); case 'cPay': return paymentForm(ARG, ''); case 'cEmpty': return emptyForm(ARG); case 'cDep': return depositForm(ARG); case 'cRates': return ratesForm(ARG);
     case 'cStat': { const m0 = dayKey().slice(0, 7); openSheet(T('Monthly account'), [0, 1, 2, 3, 4, 5].map(i => `<button class="lopt" data-sm="${addMonth(m0, -i)}">${niceMonth(addMonth(m0, -i))}</button>`).join('')); const id = ARG; document.querySelectorAll('[data-sm]').forEach(b => b.onclick = () => { closeSheet(); showDoc(statDoc(id, b.dataset.sm)); }); return; }
-    case 'cWa': { const b = custBal(ARG), h = heldOf(ARG).filter(x => x[1] > 0); return wa(C(ARG).phone, hello(C(ARG).name) + (b > 0 ? T('Your balance is') + ': *' + money(b) + '*\n' : '') + (h.length ? T('Our empty cylinders with you') + ': *' + h.map(([p, n]) => fmt(n) + ' × ' + P(p).name).join(', ') + '*\n' : '') + T('Thank you')); }
+    case 'cWa': return remind(ARG); case 'addWrk': return workerForm(null); case 'wAll': workers().filter(w => w.active !== 'no').forEach(w => payWage(w, DAY)); toast('Saved'); return render();
     case 'uEdit': DR = JSON.parse(JSON.stringify(db.purchase[ARG])); PAGE = 'pform'; render(); return scrollTo(0, 0);
     case 'uDel': if (confirm(T('Are you sure? This will be deleted.') + ' ' + T('Payment made with it will also be deleted.'))) { list('spay').filter(p => p.purchId === ARG).forEach(p => del('spay', p.id)); del('load', ARG); del('purchase', ARG); toast('Deleted'); go('purchases'); } return;
     case 'addSupp': return supplierForm(null); case 'fEdit': return supplierForm(db.supplier[ARG]); case 'fPay': return spayForm(ARG);
@@ -936,7 +1040,7 @@ $('main').addEventListener('click', e => {
 });
 $('main').addEventListener('submit', e => {
   e.preventDefault(); const g = k => $(k).value.trim();
-  if (e.target.id === 'setFrm') { const v = {}; ['name', 'phone', 'address', 'billNote', 'paper', 'fill', 'fleet'].forEach(k => { if ($('f_' + k)) v[k] = g('f_' + k); }); Object.assign(db.setting, v); putSetting(); toast('Saved'); render(); }
+  if (e.target.id === 'setFrm') { const v = {}; ['name', 'phone', 'address', 'billNote', 'paper', 'deposit', 'wages', 'fill', 'fleet'].forEach(k => { if ($('f_' + k)) v[k] = g('f_' + k); }); Object.assign(db.setting, v); lsS(LS + 'paper', ''); putSetting(); toast('Saved'); render(); }
   if (e.target.id === 'rateFrm') {
     const nw = {}; [...cyls(), ...items()].forEach(p => nw[p.id] = num(g('r_' + p.id))); if (db.product[GAS]) nw[GAS] = num(g('rKg')); if (Object.values(nw).some(n => !(n > 0))) return toast('Rate is missing');
     const df = {}; Object.entries(nw).forEach(([id, r]) => { const p = P(id), x = r - num(p.rate); if (x) { df[id] = x; put('product', Object.assign(p, { rate: r })); } });
@@ -946,7 +1050,7 @@ $('main').addEventListener('submit', e => {
 document.querySelectorAll('.bnav button').forEach(b => b.onclick = () => go(b.dataset.p));
 function menu(open) { $('drawer').classList.toggle('show', open); $('dimmer').classList.toggle('show', open); }
 $('menuBtn').onclick = () => menu(true); $('dimmer').onclick = () => menu(false);
-document.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { menu(false); const m = b.dataset.m; if (m === 'lang') openLang(); else if (m === 'logout') hubLogout(); else { if (m === 'reports') DAY = dayKey(); if (['reports', 'expenses', 'purchases', 'fleet'].includes(m)) MON = dayKey().slice(0, 7); go(m); } });
+document.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { menu(false); const m = b.dataset.m; if (m === 'lang') openLang(); else if (m === 'logout') hubLogout(); else { if (m === 'reports' || m === 'wages') DAY = dayKey(); if (['reports', 'expenses', 'purchases', 'fleet'].includes(m)) MON = dayKey().slice(0, 7); go(m); } });
 function openLang() { document.querySelectorAll('.lopt').forEach(b => b.classList.toggle('on', b.dataset.l === LANG)); $('langPop').classList.add('show'); }
 $('langBtn').onclick = openLang; $('topLogout').onclick = hubLogout;
 document.querySelectorAll('.lopt').forEach(b => b.onclick = () => { LANG = b.dataset.l; lsS(LS + 'lang', LANG); $('langPop').classList.remove('show'); render(); });
@@ -985,13 +1089,13 @@ function seedDemo() {
       const lines = [['p45', 18, 20900], ['p11', 40, 5430], ['p6', 14, 2760]].map(([p, top, rate]) => { const q = Math.max(0, Math.min(top, empOf(p))); return { prodId: p, qty: q, rate: rate + (b > 30 ? -120 : 0), out: q, body: 0, bodyRate: 0 }; }).filter(l => l.qty), o = { id: 'pu' + b, suppId: 's1', date: d, billNo: 'PL-' + (3300 - b), lines, extra: 2500, note: '' };
       if (lines.length) { o.total = purTotal(o); add('purchase', o); putLoad(o); add('spay', { suppId: 's1', purchId: o.id, amount: Math.round(o.total * (b < 6 ? .6 : 1) / 1000) * 1000, method: 'Bank transfer', date: d, note: '' }); }
     }
-    if (wd !== 5) {
-      const who = cs.map((c, i) => i).filter(i => next[i] >= b && !(b === 0 && i > 5)), trip = who.length ? { id: 't' + b, no: ++tno, date: d, vehicleId: b % 3 ? 'v1' : 'v2', driverId: b % 3 ? 'd1' : 'd2', area: areas[b % 6], out: {}, backFull: {}, backEmpty: {}, status: b === 0 ? 'out' : 'back', note: '', kmOut: 0, kmIn: '' } : null;
+    if (wd !== 5 || b === 0) {
+      const who = cs.map((c, i) => i).filter(i => b ? next[i] >= b : [0, 4, 5].includes(i)), trip = who.length ? { id: 't' + b, no: ++tno, date: d, vehicleId: b % 3 ? 'v1' : 'v2', driverId: b % 3 ? 'd1' : 'd2', area: areas[b % 6], out: {}, backFull: {}, backEmpty: {}, status: b === 0 ? 'out' : 'back', note: '', kmOut: 0, kmIn: '' } : null;
       who.forEach(i => {
         const [, , reg, p, gap] = cs[i]; next[i] = b - gap - rnd(2); const want = reg === 'yes' ? 1 + rnd(2) : 1, q = Math.min(want, full(p)); if (q <= 0) return;
         const o = { id: 'o' + (++no), no, status: 'done', custId: 'c' + i, date: d, items: [it(p, q, rateFor(p, 'c' + i), rnd(9) ? q : Math.max(0, q - 1))], extra: reg === 'yes' ? 0 : 100, disc: 0, note: '', tripId: trip.id }; o.total = totalOf(o); add('sale', o);
         trip.out[p] = (trip.out[p] || 0) + q; trip.backEmpty[p] = (trip.backEmpty[p] || 0) + o.items[0].back;
-        if (reg !== 'yes') pay(o, rnd(8) ? o.total : Math.round(o.total / 2000) * 1000); else if (rnd(3)) pay(o, o.total, rnd(2) ? 'Cash' : 'EasyPaisa');
+        if (reg !== 'yes') pay(o, rnd(8) ? o.total : Math.round(o.total / 2000) * 1000); else if (rnd(3) && b > (i < 3 ? 13 : 0)) pay(o, o.total, rnd(2) ? 'Cash' : 'EasyPaisa');
       });
       if (trip && Object.keys(trip.out).length) { const v = trip.vehicleId, run = 18 + rnd(25); trip.kmOut = km[v]; km[v] += run; if (b) trip.kmIn = km[v]; const ex = full('p11') > 3 ? 2 : 0; if (ex) { trip.out.p11 = (trip.out.p11 || 0) + ex; if (b) trip.backFull.p11 = ex; } add('trip', trip); if (b && b % 2 === 0) add('expense', { type: 'Diesel / petrol', amount: v === 'v1' ? 3000 + rnd(3) * 500 : 1200, date: d, vehicleId: v, tripId: trip.id, note: '' }); }
     }
@@ -1003,13 +1107,16 @@ function seedDemo() {
       if (fullOf(GAS) < kg) continue; const o = { id: 'o' + (++no), no, status: 'done', fill: true, custId: '', date: d, items: [it(GAS, kg, 550)], extra: 0, disc: 0, total: amt, note: '', tripId: '' }; add('sale', o); pay(o, amt);
     }
     if (rnd(3) === 0) { const p = ['i1', 'i2', 'i3'][rnd(3)]; if (full(p) > 3) { const o = { id: 'o' + (++no), no, status: 'done', custId: '', date: d, items: [it(p, 1, P(p).rate)], extra: 0, disc: 0, note: '', tripId: '' }; o.total = totalOf(o); add('sale', o); pay(o, o.total); } }
-    if (wd === 1) cs.forEach((c, i) => { const bal = custBal('c' + i); if (c[2] === 'yes' && bal > 0 && b > 2) add('payment', { custId: 'c' + i, saleId: '', amount: rnd(3) ? bal : Math.round(bal * .6 / 1000) * 1000, method: METHODS[rnd(3)], date: d, tripId: '', note: '' }); });
+    if (wd === 1) cs.forEach((c, i) => { const bal = custBal('c' + i); if (c[2] === 'yes' && bal > 0 && b > (i < 3 ? 13 : 2)) add('payment', { custId: 'c' + i, saleId: '', amount: rnd(3) ? bal : Math.round(bal * .6 / 1000) * 1000, method: METHODS[rnd(3)], date: d, tripId: '', note: '' }); });
   }
   [['c9', 3000, 40], ['c10', 3000, 35], ['c6', 5000, 50]].forEach(([custId, amount, b]) => add('deposit', { custId, amount, date: addDays(t, -b), saleId: '', tripId: '', note: '' }));
   add('sale', { id: 'o' + (++no), no, status: 'order', custId: 'c8', date: t, due: t, items: [{ prodId: 'p11', qty: 1, rate: 6250, back: 0, body: 0, bodyRate: 0 }], extra: 100, disc: 0, total: 6350, note: '', tripId: '' });
   add('sale', { id: 'o' + (++no), no, status: 'order', custId: 'c1', date: t, due: addDays(t, 1), items: [{ prodId: 'p45', qty: 2, rate: 23300, back: 0, body: 0, bodyRate: 0 }], extra: 0, disc: 0, total: 46600, note: '', tripId: '' });
   [1, 2].forEach(m => { const mm = addMonth(t.slice(0, 7), -m), e = addDays(addMonth(mm, 1) + '-01', -1); ['d1', 'd2'].forEach(d => { const s = K('d_' + d).salary; add('dpay', { id: mm + '_' + d, type: 'salary', driverId: d, amount: s, date: e, note: niceMonth(mm) }); add('dpay', { type: 'paid', driverId: d, amount: s, method: 'Cash', date: e, note: '' }); }); add('expense', { type: 'Shop rent', amount: 30000, date: addMonth(mm, 1) + '-01', note: '' }); add('expense', { type: 'Electricity', amount: 9500 + m * 400, date: mm + '-12', note: '' }); });
   add('dpay', { type: 'paid', driverId: 'd1', amount: 5000, method: 'Cash', date: t, note: '' }); add('expense', { type: 'Oil change', amount: 6500, date: addDays(t, -9), vehicleId: 'v1', note: '' });
+  add('cost', { id: 'w_1', worker: 1, name: 'Allah Ditta', job: 'Labour', amount: 1200, active: 'yes' }); add('cost', { id: 'w_2', worker: 1, name: 'Naveed', job: 'Driver', amount: 1500, active: 'yes' });
+  for (let b = 6; b > 0; b--) { const d = addDays(t, -b); if (new Date(d + 'T12:00').getDay() !== 5) ['w_1', 'w_2'].forEach(w => { payWage(db.cost[w], d); }); }
+  list('customer').filter(c => custBal(c.id) > 0).sort((a, b) => custBal(b.id) - custBal(a.id)).slice(0, 2).forEach((c, i) => { c.promise = { date: addDays(t, i ? 3 : 0), on: t }; });
   db.sync.dirty = {}; SEEDING = false; VER++; Store.write();
 }
 

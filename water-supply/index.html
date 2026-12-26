@@ -659,8 +659,9 @@ function fDay(v){
   const row = (r, sub, val) => `<div class="row"><div class="g"><b>${nm(r)}</b><small>${sub}${by(r)}</small></div><b>${val}</b></div>`;
   if (v === "cash"){
     title = L("Aaj naqd mila","Cash today");
-    rows = dl.filter(r => num(r.data.paid) > 0).map(r => row(r, typ(r), rs(r.data.paid))).concat(pays.map(r => row(r, "💰 " + L("Paisa wasool","Payment"), rs(r.data.amount))));
-    total = rs(dl.reduce((x, r) => x + num(r.data.paid), 0) + pays.reduce((x, r) => x + num(r.data.amount), 0));
+    const sl = fl && mods().plant ? of("sale").filter(r => r.day === t) : [];
+    rows = dl.filter(r => num(r.data.paid) > 0).map(r => row(r, typ(r), rs(r.data.paid))).concat(pays.map(r => row(r, "💰 " + L("Paisa wasool","Payment"), rs(r.data.amount)))).concat(sl.map(r => `<div class="row"><div class="g"><b>🏪 ${L("Counter Sale","Counter sale")}</b><small>${saleL(r).toLocaleString()}${LT()}</small></div><b>${rs(r.data.amount)}</b></div>`));
+    total = rs(dl.reduce((x, r) => x + num(r.data.paid), 0) + pays.reduce((x, r) => x + num(r.data.amount), 0) + sl.reduce((x, r) => x + num(r.data.amount), 0));
   } else if (v === "credit"){
     title = L("Aaj ka udhaar","Credit today");
     const c = dl.filter(r => num(r.data.amount) - num(r.data.paid) > 0);
@@ -717,7 +718,7 @@ function vToday(){
   if (!fl){ dl = dl.filter(mine); pays = pays.filter(mine); }
   const bot = dl.filter(r => r.data.type === "bottle"), tk = dl.filter(r => r.data.type === "tank");
   const sum = (a, f) => a.reduce((x, r) => x + num(f(r)), 0);
-  const cash = sum(dl, r => r.data.paid) + sum(pays, r => r.data.amount);
+  const cash = sum(dl, r => r.data.paid) + sum(pays, r => r.data.amount) + (fl && mods().plant ? sum(of("sale").filter(r => r.day === t), r => r.data.amount) : 0); // Counter Sale bhi naqd hai
   const credit = sum(dl, r => num(r.data.amount) - num(r.data.paid));
   const st = (cls, label, val, act, v) => `<button class="statbtn ${cls}" data-act="${act}" data-v="${v || ""}"><span>${label}</span><b>${val}</b></button>`;
   let top = "";

@@ -128,6 +128,8 @@ jw Jewellers · ms Mobile Shop & Installment ("Mobile Shop Module") · kh My Acc
 - Grahak ka order link bina login: `water-supply/?o=<tok>` -> RPC `water_supply_portal`, `water_supply_order` (anon; business + license chalu ho to).
 - Staff login: module ke andar Staff se (hub-admin create_user, username), ya Home page Staff se.
 - PIN bhool gaye: malik apna login password likh kar PIN hata sakta hai.
+- Settings page (26 Dec, Irum ka mashwara): malik ke liye ek ⚙️ Settings (menu, neeche tab, More): dukaan ka naam (raseed/header, shop rec `name`), mobile, pata, kaam (Botal/Suzuki/Plant), staff/driver/rider ki ID (Kaam: shop rec `staffKind[user_id]`), Malik PIN, Backup, Language.
+- Demo mein Malik PIN 12345 hai magar app ab khuli shuru hoti hai (S.unlocked = DEMO); pehle lock hone se demo mein Plant / Pani bana / Counter Sale / Kharcha nazar nahi aate the.
 - Online-only (purani app jaisi). Demo (business.demo) mein namoona data sirf phone par.
 - Purani live app digitalwatersupply.qureshibrothers.digital (Supabase doosre account par) ko haath nahi lagaya; data abhi nahi laya.
 

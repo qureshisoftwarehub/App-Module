@@ -326,8 +326,8 @@ const api = {
     return r.data.map(m => ({ id:m.user_id, name:m.full_name || m.username, username:m.username, email:m.username, active:m.is_active }));
   },
   async createWorker(shopId, o){
-    if (DEMO){ demo.profiles.push({ id:uid(), email:o.username + "@demo.pk", name:o.name, role:"worker", shop_id:shopId, active:true }); demoKeep(); return; }
-    await hubFn({ action:"create_user", full_name:o.name, username:o.username, password:o.pw });
+    if (DEMO){ const id = uid(); demo.profiles.push({ id, email:o.username + "@demo.pk", name:o.name, role:"worker", shop_id:shopId, active:true }); demoKeep(); return id; }
+    const d = await hubFn({ action:"create_user", full_name:o.name, username:o.username, password:o.pw }); return d && d.user_id;
   },
   async setProfileActive(id, active){
     if (DEMO){ demo.profiles.find(p => p.id === id).active = active; demoKeep(); return; }
@@ -417,7 +417,8 @@ async function saveShop(patch){
   const s = shopRec();
   if (s){ const d = { ...s.data, ...patch }; await api.upd(s.id, d); s.data = d; }
   else S.recs.push(await api.add(S.shop.id, "shop", today(), patch));
-  if (DEMO && S.shop) Object.assign(S.shop, patch.modules ? { modules:patch.modules } : {});
+  if (DEMO && S.shop && patch.modules) S.shop.modules = patch.modules;
+  if (patch.name) S.shop.name = patch.name;
 }
 async function saveSetting(patch){
   const s = setting();
@@ -493,7 +494,8 @@ async function boot(){
     S.recs = await api.records(S.shop.id);
     if (isOwner()) S.workers = await api.workers(S.shop.id).catch(() => []);
   }catch(err){ S.loading = false; return hubMsg(L("Internet check karein","Check your internet"), (err && err.message) || String(err), true); }
-  S.loading = false; S.tab = "aaj"; S.unlocked = false; S.cv = "all"; render(); armBack(); startOrderPoll(); if (DEMO) demoButton();
+  { const sr = shopRec(); if (sr && sr.data.name) S.shop.name = sr.data.name; }
+  S.loading = false; S.tab = "aaj"; S.unlocked = DEMO; /* demo: malik ka hissa shuru se khula (PIN 12345 se lock/unlock dikha sakte hain) */ S.cv = "all"; render(); armBack(); startOrderPoll(); if (DEMO) demoButton();
 }
 
 /* ================= render ================= */
@@ -525,12 +527,13 @@ function render0(){
   if (full() && mods().plant) tabs.push(["plant","Plant",IC.plant]);
   if (full()) tabs.push(["exp",L("Kharcha","Expense"),IC.cash],["his",L("Hisaab","Accounts"),IC.chart]);
   if (supply()) tabs.push(["route",L("Route","Route"),IC.route]);
+  if (isOwner()) tabs.push(["set",L("Settings","Settings"),IC.more]);
   tabs.push(["more","More",IC.more]);
   if (!tabs.some(t => t[0] === S.tab)) S.tab = "aaj";
   // neeche sirf 4 button (+ ke dono taraf 2-2); baqi page 3 lakeeron wale menu se
   const pick = full() ? (supply() ? ["aaj","cust","his","more"] : ["aaj","plant","his","more"]) : ["aaj","cust","route","more"];
   const navTabs = pick.map(k => tabs.find(t => t[0] === k)).filter(Boolean);
-  const view = {aaj:vToday, cust:vCust, plant:vPlant, exp:vExp, his:vHisaab, route:vRoute, more:vMore}[S.tab]();
+  const view = {aaj:vToday, cust:vCust, plant:vPlant, exp:vExp, his:vHisaab, route:vRoute, more:vMore, set:vSet}[S.tab]();
   app.innerHTML = banner + `<header><button class="qb" data-act="drawer" aria-label="Menu"><i></i></button><h1>${e(S.shop.name)}<small>${e(S.me.name || S.me.username || "")} · ${isOwner() ? L("Malik","Owner") : L("Delivery wala","Delivery staff")}</small></h1>${isOwner() && pin() ? `<button class="hbtn" data-act="${S.unlocked ? "pinLock" : "pinUnlock"}">${S.unlocked ? "Lock" : L("Malik PIN","Owner PIN")}</button>` : ""}<div class="qrt"><button data-act="lang">🌐 Language</button><button data-act="logout">${L("Logout","Logout")}</button></div></header>
   <main>${view}</main>
   <nav><div class="in">${navHtml(navTabs)}</div></nav>`;
@@ -879,7 +882,7 @@ const DASH = { t:"--------------------------------", c:1 };
 const pn = n => String(Math.round(num(n)));
 function shopInfo(){
   const s = (shopRec() || setting() || { data:{} }).data;
-  return { phone:(s.phone || S.shop.phone || "").trim(), addr:(s.addr || "").trim(), addr2:(s.addr2 || "").trim() };
+  return { name:(s.name || "").trim(), phone:(s.phone || S.shop.phone || "").trim(), addr:(s.addr || "").trim(), addr2:(s.addr2 || "").trim() };
 }
 function head(L, c){
   const dt = new Date(), si = shopInfo();
@@ -1217,9 +1220,18 @@ function pinHtml(){
     : !S.unlocked ? `<p class="mute" style="margin:0">${L("Abhi lock hai. Hisaab, kharcha aur udhaar dekhne ke liye PIN likhein.","Locked. Enter the PIN to see accounts, expenses and credit.")}</p><button class="btn wide" data-act="pinUnlock">${L("PIN se kholein","Unlock with PIN")}</button>`
     : `<button class="btn wide" data-act="pinLock">${L("Abhi lock karein","Lock now")}</button><button class="btn wide ghost" data-act="pinSet">${L("PIN badlein","Change PIN")}</button><button class="btn wide danger" data-act="pinRemove">${L("PIN hata dein","Remove PIN")}</button>`;
 }
+function shopForm(){ const si = shopInfo(); return `<form class="f" data-form="shopinfo">
+      <div><label for="si_n">${L("Dukaan / karobar ka naam","Shop / business name")}</label><input id="si_n" name="name" maxlength="40" value="${e(si.name || S.shop.name)}"></div>
+      <div><label for="si_p">${L("Mobile number","Mobile number")}</label><input id="si_p" name="phone" inputmode="tel" value="${e(si.phone)}"></div>
+      <div><label for="si_a">${L("Pata (pehli line)","Address (line 1)")}</label><input id="si_a" name="addr" maxlength="32" value="${e(si.addr)}" placeholder="Shop No. 14, Main Road"></div>
+      <div><label for="si_b">${L("Pata (doosri line, zaroori nahi)","Address (line 2, optional)")}</label><input id="si_b" name="addr2" maxlength="32" value="${e(si.addr2)}" placeholder="Rehmat Colony, Karachi"></div>
+      <div><label>${L("Is dukaan ka kaam","Work in this shop")}</label>${[["bottle",L("Botal supply","Bottle supply")],["tank",L("Suzuki supply","Suzuki supply")],["plant",L("RO plant","RO plant")]].map(k => `<label style="display:flex;gap:10px;align-items:center;font-weight:600;margin:8px 0"><input type="checkbox" name="m_${k[0]}" ${mods()[k[0]] ? "checked" : ""} style="width:22px;height:22px">${k[1]}</label>`).join("")}</div>
+      <button class="btn wide">${L("Save","Save")}</button></form>`; }
+const SKIND = () => ({ delivery:L("Delivery wala","Delivery boy"), driver:L("Driver","Driver"), rider:L("Rider","Rider"), helper:L("Helper","Helper"), plant:L("Plant wala","Plant operator") });
+const staffKind = id => { const r = shopRec(), k = r && r.data.staffKind && r.data.staffKind[id]; return SKIND()[k] || SKIND().delivery; };
 function staffHtml(){
-  return `${S.workers.map(w => `<div class="row"><div class="g"><b>${e(w.name)}</b><small>${L("Username","Username")}: ${e(w.username)}</small></div><span class="pill ${w.active ? "good" : "bad"}">${w.active ? L("Chalu","On") : L("Band","Off")}</span><button class="btn sm ghost" data-act="wActive" data-id="${w.id}">${w.active ? L("Band karein","Turn off") : L("Chalu karein","Turn on")}</button></div>`).join("") || `<p class="mute">${L("Abhi koi ladka nahi banaya.","No staff added yet.")}</p>`}
-    <button class="btn wide" data-act="newWorker" style="margin-top:12px">+ ${L("Naye ladkay ka login banayein","Add staff login")}</button>`;
+  return `${S.workers.map(w => `<div class="row"><div class="g"><b>${e(w.name)}</b><small>${e(staffKind(w.id))} · ${L("Username","Username")}: ${e(w.username)}</small></div><span class="pill ${w.active ? "good" : "bad"}">${w.active ? L("Chalu","On") : L("Band","Off")}</span><button class="btn sm ghost" data-act="wActive" data-id="${w.id}">${w.active ? L("Band karein","Turn off") : L("Chalu karein","Turn on")}</button></div>`).join("") || `<p class="mute">${L("Abhi koi ladka nahi banaya.","No staff added yet.")}</p>`}
+    <button class="btn wide" data-act="newWorker" style="margin-top:12px">+ ${L("Staff / driver / rider ki ID banayein","Create staff / driver / rider ID")}</button>`;
 }
 function bkInfo(){
   const s = (setting() || { data:{} }).data, every = s.bkEvery || "w", last = s.bkLast || "";
@@ -1234,12 +1246,20 @@ function backupHtml(){
     <button class="btn wide" data-act="xlsx" style="background:#16a34a">📊 ${L("Poora hisaab Excel mein utaarein","Download everything in Excel")}</button>
     ${supply() ? `<button class="btn wide ghost" data-act="csv">${L("Udhaar ki list (Excel) utaarein","Download credit list (Excel)")}</button>` : ""}`;
 }
+function vSet(){
+  if (!full()) return `<div class="card"><h2>⚙️ ${L("Settings","Settings")}</h2><p class="mute">${L("Settings kholne ke liye Malik PIN likhein.","Enter the owner PIN to open settings.")}</p><button class="btn wide" data-act="pinUnlock">${L("PIN se kholein","Unlock with PIN")}</button></div>`;
+  return `<div class="card"><h2>🏪 ${L("Dukaan ki maloomat","Shop details")}</h2><p class="mute" style="margin:0 0 8px">${L("Naam, number aur pata raseed ke upar chhapta hai.","Name, number and address print at the top of the receipt.")}</p>${shopForm()}</div>
+  <div class="card" id="setStaff"><h2>👷 ${L("Staff, driver aur rider ki ID","Staff, driver and rider IDs")}</h2><p class="mute" style="margin:0 0 8px">${L("Har bande ki apni ID (username aur password). Woh sirf apna kaam dekhta hai.","Each person gets their own ID (username and password). They see only their own work.")}</p>${staffHtml()}</div>
+  <div class="card"><h2>🔒 ${L("Malik PIN","Owner PIN")}</h2><div class="f">${pinHtml()}</div></div>
+  <div class="card"><h2>💾 ${L("Backup","Backup")}</h2><div class="f">${backupHtml()}</div></div>
+  <div class="card"><h2>🌐 Language</h2><button class="btn wide ghost" data-act="lang">🌐 Language: ${LNAME[LANG]}</button></div>`;
+}
 function vMore(){
   const N = MODN(), fl = full(), act = ["bottle","tank","plant"].filter(k => mods()[k]).map(k => `<span class="pill">${N[k]}</span>`).join(" ");
   const b = (a, ico, t) => `<button class="mbox" data-act="${a}"><span>${ico}</span>${t}</button>`;
   let x = "";
+  if (isOwner()) x += b("tab\" data-v=\"set", "⚙️", L("Settings","Settings"));
   if (fl){ x += b("moreStaff", "👷", "Staff"); x += b("moreBackup", "💾", "Backup"); }
-  if (fl) x += b("moreShop", "🏪", L("Dukaan / Raseed","Shop / Receipt"));
   if (isOwner()) x += b("morePin", "🔒", L("Malik PIN","Owner PIN"));
   if (fl && supply()) x += b("goDue", "📒", L("Udhaar khata","Credit ledger"));
   if (fl) x += b("tab\" data-v=\"his", "📊", L("Hisaab","Accounts"));
@@ -1248,8 +1268,9 @@ function vMore(){
   return `<div class="card"><h2>${e(S.shop.name)}</h2><p class="mute" style="margin:0 0 8px">${e(S.me.name || "")}${S.me.username ? " (" + e(S.me.username) + ")" : ""}</p>${fl ? act : ""}</div>
   <div class="card"><div class="boxes">${x}</div></div>`;
 }
-function fWorker(){ sheet(L("Naya ladka","New staff"), `<form class="f" data-form="worker">
+function fWorker(){ sheet(L("Nayi staff ID","New staff ID"), `<form class="f" data-form="worker">
   <div><label for="wk_n">${L("Naam","Name")}</label><input id="wk_n" name="name" required></div>
+  <div><label for="wk_k">${L("Kaam","Job")}</label><select id="wk_k" name="kind">${Object.entries(SKIND()).map(([k, t]) => `<option value="${k}">${e(t)}</option>`).join("")}</select></div>
   <div><label for="wk_e">${L("Username (login ke liye)","Username (for login)")}</label><input id="wk_e" name="username" required autocomplete="off" autocapitalize="off" spellcheck="false" pattern="[a-z0-9][a-z0-9._\-]{2,29}" placeholder="imran123"><small class="mute">${L("Chhote English harf aur number","Small English letters and numbers")}</small></div>
   <div><label for="wk_p">${L("Password (kam az kam 6 harf)","Password (min 6 characters)")}</label><input id="wk_p" name="pw" minlength="6" required autocomplete="off"></div>
   <button class="btn wide">${L("Login banayein","Create login")}</button></form>`); }
@@ -1267,7 +1288,8 @@ function drawer(){
     if (supply()) x += it("route", "🛣️", L("Aaj ka route","Today's route"));
     if (fl && mods().plant) x += it("tab", "🏭", "Plant", "plant");
     if (fl) x += it("tab", "💸", L("Kharcha","Expense"), "exp") + it("tab", "📊", L("Hisaab","Accounts"), "his");
-    if (fl) x += it("moreStaff", "👷", "Staff") + it("moreBackup", "💾", "Backup") + it("moreShop", "🏪", L("Dukaan / Raseed","Shop / Receipt"));
+    if (isOwner()) x += it("tab", "⚙️", L("Settings","Settings"), "set");
+    if (fl) x += it("moreStaff", "👷", "Staff") + it("moreBackup", "💾", "Backup");
     if (isOwner()) x += pin() ? (S.unlocked ? it("pinLock", "🔒", L("Lock karein","Lock")) : it("pinUnlock", "🔓", L("Malik PIN se kholein","Unlock with PIN"))) : it("morePin", "🔒", L("Malik PIN","Owner PIN"));
   }
   x += it("home", "🏠", L("Qureshi Software Hub","Qureshi Software Hub"));
@@ -1324,15 +1346,9 @@ const acts = {
   handover: el => fHand(el.dataset.v), stock: fStock,
   pinSet: () => fPin("set"), pinUnlock: () => fPin("unlock"),
   plus: plusMenu, newLoad: () => fLoad(null), editLoad: el => fLoad(S.recs.find(r => r.id === el.dataset.id)), payPick: () => fPick("pay"),
-  moreStaff: () => sheet(L("Delivery walay ladkay","Delivery staff"), staffHtml()),
+  moreStaff: () => { S.tab = "set"; render(); setTimeout(() => { const n = document.getElementById("setStaff"); if (n) n.scrollIntoView({ block:"start" }); }, 60); },
   moreBackup: () => sheet(L("Backup (data ki hifazat)","Backup (keep your data safe)"), `<div class="f">${backupHtml()}</div>`),
-  moreShop: () => { const si = shopInfo(); sheet(L("Raseed par dukaan ki maloomat","Shop details on receipt"), `<form class="f" data-form="shopinfo">
-      <p class="mute" style="margin:0">${L("Yeh raseed ke bilkul upar chhapta hai.","This prints at the very top of the receipt.")}</p>
-      <div><label for="si_p">${L("Mobile number","Mobile number")}</label><input id="si_p" name="phone" inputmode="tel" value="${e(si.phone)}"></div>
-      <div><label for="si_a">${L("Pata (pehli line)","Address (line 1)")}</label><input id="si_a" name="addr" maxlength="32" value="${e(si.addr)}" placeholder="Shop No. 14, Main Road"></div>
-      <div><label for="si_b">${L("Pata (doosri line, zaroori nahi)","Address (line 2, optional)")}</label><input id="si_b" name="addr2" maxlength="32" value="${e(si.addr2)}" placeholder="Rehmat Colony, Karachi"></div>
-      <div><label>${L("Is dukaan ka kaam","Work in this shop")}</label>${[["bottle",L("Botal supply","Bottle supply")],["tank",L("Suzuki supply","Suzuki supply")],["plant",L("RO plant","RO plant")]].map(k => `<label style="display:flex;gap:10px;align-items:center;font-weight:600;margin:8px 0"><input type="checkbox" name="m_${k[0]}" ${mods()[k[0]] ? "checked" : ""} style="width:22px;height:22px">${k[1]}</label>`).join("")}</div>
-      <button class="btn wide">${L("Save","Save")}</button></form>`); },
+  moreShop: () => { S.tab = "set"; render(); window.scrollTo(0, 0); },
   morePin: () => sheet(L("Malik PIN","Owner PIN"), `<div class="f">${pinHtml()}</div>`),
   go: el => {
     const v = el.dataset.v, jump = id => setTimeout(() => { const n = document.getElementById(id); if (n) n.scrollIntoView({ behavior:"smooth", block:"start" }); }, 60);
@@ -1370,7 +1386,7 @@ const acts = {
     download(name, JSON.stringify({ app:"Paani Supply Hisaab", date:new Date().toISOString(), shop:S.shop, staff:S.workers.map(w => ({ name:w.name, username:w.username, active:w.active })), records:S.recs.filter(r => r.kind !== "setting") }, null, 1), "application/json");
     saveSetting({ bkLast:today() }).then(() => { S.bkLater = false; if ($("#sheet").innerHTML) acts.moreBackup(); else render(); }).catch(() => {});
   },
-  bkfreq: async el => { await saveSetting({ bkEvery:el.dataset.v }); acts.moreBackup(); toast(L("Save ho gaya","Saved")); },
+  bkfreq: async el => { await saveSetting({ bkEvery:el.dataset.v }); if (S.tab === "set" && !$("#sheet").innerHTML) render(); else acts.moreBackup(); toast(L("Save ho gaya","Saved")); },
   bkLater: () => { S.bkLater = true; render(); },
   xlsx: async el => {
     const old = el.innerHTML; el.textContent = L("Ruk jayein...","Please wait...");
@@ -1410,7 +1426,7 @@ const acts = {
   },
   deleted: el => sDeleted(el.dataset.id),
   restore: async el => { await api.restore(el.dataset.id); toast(L("Entry wapas aa gayi","Entry restored")); await sDeleted(el.dataset.shop); },
-  wActive: async el => { const w = S.workers.find(x => x.id === el.dataset.id); await api.setProfileActive(w.id, !w.active); S.workers = await api.workers(S.shop.id); render(); sheet(L("Delivery walay ladkay","Delivery staff"), staffHtml()); },
+  wActive: async el => { const w = S.workers.find(x => x.id === el.dataset.id); await api.setProfileActive(w.id, !w.active); S.workers = await api.workers(S.shop.id); render(); },
   maint: async el => { if (el.dataset.sure !== "1"){ el.dataset.sure = "1"; el.textContent = L("Pakka? Dobara dabayein","Sure? Tap again"); return; } S.recs.push(await api.add(S.shop.id, "plant", today(), { t:"maint", item: el.dataset.v })); render(); toast(L("Likh diya","Saved")); },
   del: async el => {
     if (el.dataset.sure !== "1"){ el.dataset.sure = "1"; el.textContent = L("Pakka?","Sure?"); setTimeout(() => { if (el.isConnected){ el.dataset.sure = ""; el.textContent = "✕"; } }, 3000); return; }
@@ -1477,7 +1493,7 @@ const forms = {
   },
   hand: async (o, f) => { if (num(o.amount) <= 0) throw new Error(L("Raqam likhein","Enter an amount")); S.recs.push(await api.add(S.shop.id, "handover", o.day || today(), { by:f.dataset.v, amount:num(o.amount) })); closeSheet(); render(); toast(L("Cash jama likh diya","Cash-in saved")); },
   stock: async o => { await saveSetting({ bottles:num(o.bottles) }); closeSheet(); render(); toast(L("Save ho gaya","Saved")); },
-  shopinfo: async o => { const modules = { bottle:!!o.m_bottle, tank:!!o.m_tank, plant:!!o.m_plant }; if (!modules.bottle && !modules.tank && !modules.plant) throw new Error(L("Kam az kam ek kaam chunein","Choose at least one")); await saveShop({ phone:o.phone.trim(), addr:o.addr.trim(), addr2:o.addr2.trim(), modules }); closeSheet(); render(); toast(L("Save ho gaya","Saved")); },
+  shopinfo: async o => { const modules = { bottle:!!o.m_bottle, tank:!!o.m_tank, plant:!!o.m_plant }; if (!modules.bottle && !modules.tank && !modules.plant) throw new Error(L("Kam az kam ek kaam chunein","Choose at least one")); await saveShop({ name:String(o.name || "").trim() || S.shop.name, phone:o.phone.trim(), addr:o.addr.trim(), addr2:o.addr2.trim(), modules }); closeSheet(); render(); toast(L("Save ho gaya","Saved")); },
   pin: async (o, f) => {
     if (!/^[0-9]{4,8}$/.test(o.pin)) throw new Error(L("PIN sirf hindson mein likhein (kam az kam 4)","PIN must be digits only (at least 4)"));
     if (f.dataset.mode === "set"){ await saveSetting({ pin:o.pin }); S.unlocked = true; closeSheet(); render(); toast(L("PIN lag gaya","PIN set")); }
@@ -1493,7 +1509,9 @@ const forms = {
     closeSheet(); render(); toast(L("Suzuki ka record likh diya","Suzuki load saved"));
   },
   sale: async o => { const amt = num(o.amount), rt = num(o.rate) || saleRate(), q = num(o.qty) || (rt ? Math.round(amt / rt) : 0); S.recs.push(await api.add(S.shop.id, "sale", o.day || today(), { qty:q, amount:amt, rate:rt, note:"" })); closeSheet(); render(); toast(L("Likh diya","Saved")); },
-  worker: async o => { await api.createWorker(S.shop.id, { name:o.name.trim(), username:String(o.username || "").trim().toLowerCase(), pw:o.pw }); S.workers = await api.workers(S.shop.id); closeSheet(); render(); sheet(L("Delivery walay ladkay","Delivery staff"), staffHtml()); toast(L("Login ban gaya","Login created")); }
+  worker: async o => { const id = await api.createWorker(S.shop.id, { name:o.name.trim(), username:String(o.username || "").trim().toLowerCase(), pw:o.pw });
+    if (id){ const r = shopRec(); try { await saveShop({ staffKind:{ ...((r && r.data.staffKind) || {}), [id]:o.kind || "delivery" } }); } catch(_){} }
+    S.workers = await api.workers(S.shop.id); closeSheet(); render(); toast(L("Login ban gaya","Login created")); }
 };
 let busy = false;
 document.addEventListener("click", async ev => {

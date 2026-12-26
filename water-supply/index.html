@@ -675,7 +675,9 @@ function fDay(v){
     const ld = of("load").filter(r => r.day === t && (fl || mine(r)));
     title = L("Suzuki mein bhara","Loaded in Suzuki");
     rows = ld.map(r => `<div class="row"><div class="g"><b>🚚 ${L("Suzuki bhari","Suzuki loaded")}</b><small>${r.data.by ? e(r.data.by) : ""}</small></div><b>${num(r.data.litres).toLocaleString()}${LT()}</b></div>`);
-    total = ld.reduce((x, r) => x + num(r.data.litres), 0).toLocaleString() + LT();
+    const lz = loadStats(t);
+    rows.push(`<div class="row" style="border-top:2px solid var(--line)"><div class="g"><b>${L("Grahakon ko diya","Given to customers")}</b></div><b>${lz.given.toLocaleString()}${LT()}</b></div><div class="row"><div class="g"><b>${L("Suzuki mein bacha","Left in Suzuki")}</b></div><b class="${lz.left < 0 ? "bad" : "good"}">${lz.left.toLocaleString()}${LT()}</b></div>`);
+    total = lz.loaded.toLocaleString() + LT();
   } else {
     const k = dl.filter(r => r.data.type === "tank");
     title = L("Suzuki Supply","Suzuki supply");

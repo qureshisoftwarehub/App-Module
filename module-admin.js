@@ -25,6 +25,7 @@ const FEATURES = {
   tb: [['photos', 'Design photos (storage use)', 'optin']],
   uc: [['cities', 'Cities (many cities, staff city wise)', 'optin']], bc: [['cities', 'Cities (many cities, staff city wise)', 'optin']],
   ww: [['photos', 'Design photos (storage use)']],
+  ws: [['bottle', 'Bottle supply'], ['plant', 'RO plant & counter sale'], ['tank', 'Suzuki supply', 'optin'], ['staff', 'Staff (delivery boy, driver, rider)']],
   gc: [['fleet', 'Vehicles & drivers', 'optin'], ['fill', 'Gas filling by kg'], ['deposit', 'Security deposit'], ['wages', 'Daily wages (driver, labour)']],
   es: [['repair', 'Repairing'], ['make', 'Making goods'], ['wholesale', 'Wholesale rate']],
   mk: [['make', 'Making dahi, lassi, ghee'], ['fat', 'Milk fat & LR']],

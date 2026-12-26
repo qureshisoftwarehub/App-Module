@@ -130,6 +130,7 @@ jw Jewellers · ms Mobile Shop & Installment ("Mobile Shop Module") · kh My Acc
 - PIN bhool gaye: malik apna login password likh kar PIN hata sakta hai.
 - Settings page (26 Dec, Irum ka mashwara): malik ke liye ek ⚙️ Settings (menu, neeche tab, More): dukaan ka naam (raseed/header, shop rec `name`), mobile, pata, kaam (Botal/Suzuki/Plant), staff/driver/rider ki ID (Kaam: shop rec `staffKind[user_id]`), Malik PIN, Backup, Language.
 - Demo mein Malik PIN 12345 hai magar app ab khuli shuru hoti hai (S.unlocked = DEMO); pehle lock hone se demo mein Plant / Pani bana / Counter Sale / Kharcha nazar nahi aate the.
+- 26 Dec corrections: header mein sirf "Language" (Logout ☰ mein); Home boxes par "View" nahi, poora box click, chhota font, "Litre" poora; "Suzuki mein bacha" hataya, "Suzuki mein bhara" sirf loads; Route upar ke boxes mein; route/deliveries list button se sheet; New Order mein 🖨️ parchi (delivery count nahi hoti); ＋ menu line-wise; Hisaab: period grid, tiles click par tafseel, munafa/staff/botal stock fold, "Grahakon ke paas" list. Kaam ON/OFF: default bottle+plant+staff ON, tank OFF; Super Admin (module-admin.js FEATURES.ws: hide_bottle/hide_plant/hide_staff, on_tank; Suzuki ka data ho to chalu); demo Settings mein sab switch. Excel backup: pehla sheet "Khulasa" + har cheez alag sheet (Cash Jama bhi).
 - Online-only (purani app jaisi). Demo (business.demo) mein namoona data sirf phone par.
 - Purani live app digitalwatersupply.qureshibrothers.digital (Supabase doosre account par) ko haath nahi lagaya; data abhi nahi laya.
 

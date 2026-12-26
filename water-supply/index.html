@@ -46,16 +46,16 @@ nav button.plus svg{width:34px;height:34px}
 .card h2{margin:0 0 10px;font-size:19px;font-weight:800}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.statbtn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:start;border:0;border-radius:14px;padding:16px 14px;background:var(--accent);color:var(--accent-ink);cursor:pointer;box-shadow:0 1px 2px #0001;min-width:0}
+.statbtn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:start;border:0;border-radius:14px;padding:11px 12px;background:var(--accent);color:var(--accent-ink);cursor:pointer;box-shadow:0 1px 2px #0001;min-width:0}
 .statbtn:active{background:var(--accent-dk)}
-.statbtn span{font-size:15px;font-weight:600;color:var(--onacc)}
-.statbtn b{font-size:28px;font-weight:800;line-height:1.15;overflow-wrap:anywhere}
+.statbtn span{font-size:14px;font-weight:600;color:var(--onacc)}
+.statbtn b{font-size:21px;font-weight:800;line-height:1.2;white-space:nowrap}
 .statbtn i{font-style:normal;font-size:14px;color:var(--onacc);margin-top:auto;padding-top:2px}
-@supports (grid-template-rows:subgrid){.stats{row-gap:0}.statbtn{display:grid;grid-row:span 3;grid-template-rows:subgrid;align-content:start;justify-items:start;margin-bottom:10px}.statbtn span{align-self:start}.statbtn b{align-self:end}.statbtn i{align-self:end;margin-top:0}}
+@supports (grid-template-rows:subgrid){.stats{row-gap:0}.statbtn{display:grid;grid-row:span 2;grid-template-rows:subgrid;align-content:start;justify-items:start;margin-bottom:10px}.statbtn span{align-self:start}.statbtn b{align-self:end}.statbtn i{align-self:end;margin-top:0}}
 .statbtn.light{background:var(--soft);border:1px solid var(--soft-line);color:var(--navy)}
 .statbtn.light:active{background:#d6e5f8}
 .statbtn.light span{color:var(--navy);font-weight:700}
-.statbtn.light b{color:var(--accent);font-size:24px}
+.statbtn.light b{color:var(--accent);font-size:19px}
 .statbtn.light i{color:var(--accent)}
 .statbtn.red{background:var(--accent)}
 .boxes{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
@@ -63,7 +63,8 @@ nav button.plus svg{width:34px;height:34px}
 .mbox span{font-size:32px;line-height:1}
 .mbox:active{background:#d6e5f8}
 .tile{background:var(--soft);border:1px solid var(--soft-line);border-radius:14px;padding:14px;color:var(--navy)}
-.tile b{display:block;font-size:26px;font-weight:800;overflow-wrap:anywhere;color:var(--accent)}
+.tile{font:inherit;text-align:start;cursor:pointer}
+.tile b{display:block;font-size:20px;font-weight:800;white-space:nowrap;color:var(--accent)}
 .tile span{font-size:15px;color:var(--navy);font-weight:700}
 .tile.good b{color:var(--good)} .tile.bad b{color:var(--bad)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--save);color:#fff;border:0;border-radius:12px;padding:16px 18px;font-weight:800;font-size:19px;min-height:56px;cursor:pointer;text-decoration:none}
@@ -97,6 +98,14 @@ input[type=checkbox]{width:30px;height:30px;accent-color:var(--accent);flex:none
 .days{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .chk{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--ink);font-size:18px;margin:0}
 .seg{display:flex;gap:6px;flex-wrap:wrap}
+.pgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:12px}
+.pgrid button{grid-column:span 2;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:11px 4px;font:inherit;font-weight:700;font-size:15px;cursor:pointer;color:var(--mute);line-height:1.2}
+.pgrid button:nth-child(n+4){grid-column:span 3}
+.pgrid button.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.lines{display:flex;flex-direction:column;gap:8px}
+.lines .mbox{flex-direction:row;justify-content:flex-start;gap:14px;padding:12px 16px;text-align:start;font-size:17px;width:100%;font-family:inherit}
+.lines .mbox span{font-size:24px;width:30px;text-align:center;flex:none}
+.g.nw b{white-space:nowrap}
 .seg button{background:var(--card);border:2px solid var(--line);border-radius:99px;padding:10px 16px;font-weight:700;font-size:17px;cursor:pointer;color:var(--mute)}
 .seg button.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .foldh{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;padding:2px 0;font:inherit;color:inherit;text-align:start;cursor:pointer}
@@ -176,6 +185,7 @@ input[type=checkbox]{width:30px;height:30px;accent-color:var(--accent);flex:none
 let DEMO = false; /* Qureshi Software Hub ka demo account: namoona data sirf phone par */
 const $ = s => document.querySelector(s);
 const e = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const LT = () => " " + L("litre","Litre");
 const pad = n => String(n).padStart(2,"0");
 const dstr = d => d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
 const today = () => dstr(new Date());
@@ -401,8 +411,19 @@ const api = {
 const S = { me:null, shop:null, recs:[], tab:"aaj", period:"m", q:"", admin:null, workers:[], loading:true, unlocked:false, cv:"all", rday:today() };
 const shopRec = () => S.recs.find(r => r.kind === "shop");
 /* Kaam (Botal / Suzuki / RO plant): malik "Dukaan" settings mein chunta hai; shuru mein teeno chalu */
-const DEF_MODS = { bottle:true, tank:true, plant:true };
-const mods = () => { const r = shopRec(); return (r && r.data.modules) || (S.shop && S.shop.modules) || DEF_MODS; };
+/* Kaam ON/OFF (Irum 26 Dec): shuru mein Botal + Counter (plant) + Staff chalu, Suzuki band.
+   Super Admin (Admin page) hide_<kaam> se band kar sakta hai; Suzuki on_tank se chalu (ya pehle se Suzuki ka data ho).
+   Demo mein sab switch Settings mein, taake client ke kaam jaisa dashboard dikha sakein. */
+const DEF_MODS = { bottle:true, tank:false, plant:true, staff:true };
+const KAAM = () => [["bottle",L("Botal supply","Bottle supply")],["plant",L("RO plant aur Counter Sale","RO plant & counter sale")],["tank",L("Suzuki supply","Suzuki supply")],["staff",L("Staff (delivery wala, driver, rider)","Staff (delivery boy, driver, rider)")]];
+function allowFeat(k){
+  if (DEMO) return true;
+  const lic = ((HUB.ctx && HUB.ctx.modules) || []).find(x => x.code === "ws"), f = (lic && lic.features) || {};
+  if (f["hide_" + k]) return false;
+  if (k === "tank") return !!f.on_tank || S.recs.some(r => r.kind === "load" || (r.kind === "delivery" && r.data.type === "tank"));
+  return true;
+}
+const mods = () => { const r = shopRec(), own = { ...DEF_MODS, ...((r && r.data.modules) || {}) }, o = {}; KAAM().forEach(([k]) => o[k] = allowFeat(k) && own[k] !== false); if (!o.bottle && !o.tank && !o.plant) o.bottle = true; return o; };
 const isOwner = () => S.me && S.me.role === "owner";
 const supply = () => mods().bottle || mods().tank;
 const of = kind => S.recs.filter(r => r.kind === kind);
@@ -511,14 +532,14 @@ function render0(){
   const banner = DEMO ? `<div class="demo">${demoMsg()}</div>` : "";
   if (S.loading){ app.innerHTML = banner + `<main><p class="mute">${L("Khul raha hai...","Loading...")}</p></main>`; return; }
   if (!S.me){ app.innerHTML = banner + vLogin(); return; }
-  const langBtn = `<button class="hbtn" data-act="lang">🌐 Language</button>`;
+  const langBtn = `<button class="hbtn" data-act="lang">Language</button>`;
   if (S.me.role === "admin"){
     app.innerHTML = banner + `<header><button class="ham" data-act="drawer" aria-label="Menu">${IC.menu}</button><h1>${L("Admin Panel","Admin Panel")}<small>${e(S.me.email)}</small></h1>${langBtn}<button class="hbtn" data-act="logout">${L("Bahar","Logout")}</button></header><main>${vAdmin()}</main>`;
     return;
   }
   const blocked = !S.shop || !S.shop.active || !S.me.active || S.me.role === "none";
   if (blocked){
-    app.innerHTML = banner + `<header><h1>${e(S.shop ? S.shop.name : "Water Supply Application")}</h1><div class="qrt"><button data-act="lang">🌐 Language</button><button data-act="logout">${L("Logout","Logout")}</button></div></header>
+    app.innerHTML = banner + `<header><h1>${e(S.shop ? S.shop.name : "Water Supply Application")}</h1><div class="qrt"><button data-act="lang">Language</button></div></header>
     <main><div class="card"><h2>${L("Account band hai","Account is off")}</h2><p class="mute">${L("Yeh account abhi chalu nahi. Admin se rabta karein.","This account is not active. Please contact the admin.")}</p></div></main>`;
     return;
   }
@@ -534,7 +555,7 @@ function render0(){
   const pick = full() ? (supply() ? ["aaj","cust","his","more"] : ["aaj","plant","his","more"]) : ["aaj","cust","route","more"];
   const navTabs = pick.map(k => tabs.find(t => t[0] === k)).filter(Boolean);
   const view = {aaj:vToday, cust:vCust, plant:vPlant, exp:vExp, his:vHisaab, route:vRoute, more:vMore, set:vSet}[S.tab]();
-  app.innerHTML = banner + `<header><button class="qb" data-act="drawer" aria-label="Menu"><i></i></button><h1>${e(S.shop.name)}<small>${e(S.me.name || S.me.username || "")} · ${isOwner() ? L("Malik","Owner") : L("Delivery wala","Delivery staff")}</small></h1>${isOwner() && pin() ? `<button class="hbtn" data-act="${S.unlocked ? "pinLock" : "pinUnlock"}">${S.unlocked ? "Lock" : L("Malik PIN","Owner PIN")}</button>` : ""}<div class="qrt"><button data-act="lang">🌐 Language</button><button data-act="logout">${L("Logout","Logout")}</button></div></header>
+  app.innerHTML = banner + `<header><button class="qb" data-act="drawer" aria-label="Menu"><i></i></button><h1>${e(S.shop.name)}<small>${e(S.me.name || S.me.username || "")} · ${isOwner() ? L("Malik","Owner") : L("Delivery wala","Delivery staff")}</small></h1>${isOwner() && pin() ? `<button class="hbtn" data-act="${S.unlocked ? "pinLock" : "pinUnlock"}">${S.unlocked ? "Lock" : L("Malik PIN","Owner PIN")}</button>` : ""}<div class="qrt"><button data-act="lang">Language</button></div></header>
   <main>${view}</main>
   <nav><div class="in">${navHtml(navTabs)}</div></nav>`;
 }
@@ -558,7 +579,7 @@ function vLogin(){
       <div><label for="lg_e">Email</label><input id="lg_e" name="email" type="email" autocomplete="username" autocapitalize="off" spellcheck="false" required></div>
       <div><label for="lg_p">Password</label><div class="pw"><input id="lg_p" name="pw" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" required><button type="button" class="eye" data-act="eye" data-v="lg_p" aria-label="${L("Dikhayein","Show")}">${IC.eyeOff}</button></div></div>
       <button class="btn wide">${L("Login","Login")}</button></form>`}
-    <button class="btn ghost sm" data-act="lang" style="align-self:flex-start">🌐 Language: ${LNAME[LANG]}</button>
+    <button class="btn ghost sm" data-act="lang" style="align-self:flex-start">Language: ${LNAME[LANG]}</button>
   </div>`;
 }
 
@@ -605,13 +626,13 @@ function vAdmin(){
 }
 function describe(r, cm){
   const d = r.data || {}, c = cm[d.cust] || "?";
-  if (r.kind === "delivery") return `${c} · ${d.qty} ${d.type === "tank" ? "L" : L("botal","bottles")} · ${rs(d.amount)}`;
+  if (r.kind === "delivery") return `${c} · ${d.qty} ${d.type === "tank" ? L("litre","Litre") : L("botal","bottles")} · ${rs(d.amount)}`;
   if (r.kind === "payment") return `${c} · ${L("wasool","payment")} ${rs(d.amount)}`;
   if (r.kind === "expense") return `${L("Kharcha","Expense")}: ${d.cat} ${rs(d.amount)}`;
   if (r.kind === "sale") return `${L("Counter Sale","Counter sale")} ${rs(d.amount)}`;
-  if (r.kind === "plant") return d.t === "maint" ? `${d.item} ${L("badla","changed")}` : `${L("Pani bana","Production")} ${d.litres} L`;
+  if (r.kind === "plant") return d.t === "maint" ? `${d.item} ${L("badla","changed")}` : `${L("Pani bana","Production")} ${d.litres}${LT()}`;
   if (r.kind === "customer") return `${L("Grahak","Customer")}: ${d.name}`;
-  if (r.kind === "load") return `Suzuki bhari ${d.litres} L`;
+  if (r.kind === "load") return `Suzuki bhari ${d.litres}${LT()}`;
   if (r.kind === "order") return `${c} · ${L("order","order")} ${d.qty}`;
   return r.kind;
 }
@@ -634,7 +655,7 @@ function fDay(v){
   if (!fl){ dl = dl.filter(mine); pays = pays.filter(mine); }
   const nm = r => { const c = cust(r.data.cust); return e(c ? c.data.name : "-"); }, by = r => r.data.by ? " · " + e(r.data.by) : "";
   let rows = [], title = "", total = "";
-  const typ = r => r.data.type === "tank" ? "🚚 " + L("Suzuki Supply","Suzuki supply") + " · " + num(r.data.qty).toLocaleString() + " L" : "🧴 " + L("Botal Supply","Bottle supply") + " · " + num(r.data.qty) + " " + L("botal","btl");
+  const typ = r => r.data.type === "tank" ? "🚚 " + L("Suzuki Supply","Suzuki supply") + " · " + num(r.data.qty).toLocaleString() + LT() : "🧴 " + L("Botal Supply","Bottle supply") + " · " + num(r.data.qty) + " " + L("botal","btl");
   const row = (r, sub, val) => `<div class="row"><div class="g"><b>${nm(r)}</b><small>${sub}${by(r)}</small></div><b>${val}</b></div>`;
   if (v === "cash"){
     title = L("Aaj naqd mila","Cash today");
@@ -650,10 +671,15 @@ function fDay(v){
     title = v === "bot" ? L("Bottles Di","Bottles given") : L("Khali wapas","Empties back");
     rows = b.map(r => row(r, "🧴 " + L("Botal Supply","Bottle supply") + " · " + (v === "bot" ? L("Khali wapas","Empties back") + " " + num(r.data.ret) : L("Bottles Di","Bottles given") + " " + num(r.data.qty)), (v === "bot" ? num(r.data.qty) : num(r.data.ret)) + " " + L("botal","btl")));
     total = b.reduce((x, r) => x + (v === "bot" ? num(r.data.qty) : num(r.data.ret)), 0) + " " + L("botal","btl");
+  } else if (v === "load"){
+    const ld = of("load").filter(r => r.day === t && (fl || mine(r)));
+    title = L("Suzuki mein bhara","Loaded in Suzuki");
+    rows = ld.map(r => `<div class="row"><div class="g"><b>🚚 ${L("Suzuki bhari","Suzuki loaded")}</b><small>${r.data.by ? e(r.data.by) : ""}</small></div><b>${num(r.data.litres).toLocaleString()}${LT()}</b></div>`);
+    total = ld.reduce((x, r) => x + num(r.data.litres), 0).toLocaleString() + LT();
   } else {
     const k = dl.filter(r => r.data.type === "tank");
     title = L("Suzuki Supply","Suzuki supply");
-    rows = k.map(r => row(r, "🚚 " + L("Suzuki Supply","Suzuki supply") + " · " + rs(r.data.amount), num(r.data.qty).toLocaleString() + " L"));
+    rows = k.map(r => row(r, "🚚 " + L("Suzuki Supply","Suzuki supply") + " · " + rs(r.data.amount), num(r.data.qty).toLocaleString() + LT()));
     total = k.reduce((x, r) => x + num(r.data.qty), 0).toLocaleString() + " L · " + k.length + " " + L("chakkar","trips");
   }
   sheet(title, `<div class="row" style="border-bottom:2px solid var(--line)"><div class="g"><b>Total</b><small>${nice(t)}</small></div><b style="font-size:22px">${total}</b></div>${rows.join("") || `<p class="mute">${L("Aaj abhi koi delivery nahi likhi.","No deliveries recorded today yet.")}</p>`}`);
@@ -691,7 +717,7 @@ function vToday(){
   const sum = (a, f) => a.reduce((x, r) => x + num(f(r)), 0);
   const cash = sum(dl, r => r.data.paid) + sum(pays, r => r.data.amount);
   const credit = sum(dl, r => num(r.data.amount) - num(r.data.paid));
-  const st = (cls, label, val, act, v) => `<button class="statbtn ${cls}" data-act="${act}" data-v="${v || ""}"><span>${label}</span><b>${val}</b><i>${L("Dekhein","View")} ›</i></button>`;
+  const st = (cls, label, val, act, v) => `<button class="statbtn ${cls}" data-act="${act}" data-v="${v || ""}"><span>${label}</span><b>${val}</b></button>`;
   let top = "";
   if (supply()){
     top += st("", fl ? L("Aaj naqd mila","Cash today") : L("Maine wasool kiya","I collected"), rs(cash), "day", "cash");
@@ -699,11 +725,13 @@ function vToday(){
   }
   if (m.bottle){ top += st("", L("Bottles Di","Bottles given"), sum(bot, r => r.data.qty), "day", "bot"); top += st("", L("Khali wapas","Empties back"), sum(bot, r => r.data.ret), "day", "ret"); }
   if (m.tank){ top += st("", L("Suzuki Supply","Litres by Suzuki"), sum(tk, r => r.data.qty).toLocaleString(), "day", "tank"); top += st("", L("Suzuki chakkar","Suzuki trips"), tk.length, "day", "tank");
-    const lz = loadStats(t); if (lz.loaded){ top += st("", "🚚 " + L("Suzuki mein bhara","Loaded in Suzuki"), lz.loaded.toLocaleString() + " L", m.plant && fl ? "tab" : "go", m.plant && fl ? "plant" : "list"); top += st(lz.left < 0 ? "red" : "", L("Suzuki mein bacha","Left in Suzuki"), lz.left.toLocaleString() + " L", "go", "list"); } }
+    top += st("", "🚚 " + L("Suzuki mein bhara","Loaded in Suzuki"), loadStats(t).loaded.toLocaleString() + LT(), "day", "load"); }
   /* aaj ka route: jin grahakon ka aaj din hai aur abhi delivery nahi hui */
   const dow = new Date().getDay(), done = new Set(allToday.map(r => r.data.cust));
   const route = of("customer").filter(c => (c.data.days || []).includes(dow));
   const left = route.filter(c => !done.has(c.id)).sort((a, b) => a.data.name.localeCompare(b.data.name));
+  if (supply()) top += st("", "🛣️ " + L("Aaj ka route","Today's route"), `${route.length - left.length}/${route.length}`, "go", "route");
+  if ((top.match(/class="statbtn/g) || []).length % 2 === 1 && supply()){ const no = of("order").filter(r => r.data.status === "new").length; top += st("", "📲 New Order", no, "go", "orders"); }
   const routeCard = route.length ? `<div class="card" id="routeCard"><h2>${L("Aaj ka route","Today's route")} · ${route.length - left.length}/${route.length} ${L("ho gaye","done")}</h2>${left.map(c => `<div class="row tap" data-act="deliver" data-id="${c.id}"><div class="g"><b>${e(c.data.name)}</b><small>${e(c.data.addr || "")}</small></div><span class="pill warn">${L("Baqi","Pending")}</span></div>`).join("") || `<p class="mute">${L("Aaj ke sab ghar ho gaye.","All of today's stops are done.")}</p>`}</div>` : "";
   const rows = dl.slice().reverse().map(r => rowDelivery(r, true)).join("");
   /* halke boxes */
@@ -715,7 +743,6 @@ function vToday(){
     low += st("light", "📅 " + L("Is Mahine Ki Sale","Sales this month"), rs(monInc), "go", "his");
     if (m.bottle){ const held = of("customer").reduce((x, c) => x + (c.data.type === "bottle" ? ((stx[c.id] || {}).held || 0) : 0), 0); low += st("light", BOT + " " + L("Botal grahakon ke paas","Bottles with customers"), held, "go", "stock"); }
   }
-  if (route.length) low += st("light", "🚚 " + L("Aaj ka route","Today's route"), `${route.length - left.length}/${route.length}`, "go", "route");
   /* khali jagah na rahe: naye order, warna kul grahak */
   if (supply() && ((low.match(/statbtn light/g) || []).length + (m.plant && fl ? 2 : 0)) % 2 === 1){
     const no = of("order").filter(r => r.data.status === "new").length;
@@ -724,23 +751,17 @@ function vToday(){
   if (m.plant && fl){
     const pr = of("plant").filter(r => r.day === t && r.data.t === "prod"), sl = of("sale").filter(r => r.day === t);
     const W = waterToday(t);
-    low += st("light", "💧 " + L("Aaj pani bana","Water produced"), sum(pr, r => r.data.litres).toLocaleString() + " L" + `<small style="display:block;font-size:15px;font-weight:700;color:${W.restL < 0 ? "var(--bad)" : "var(--good)"}">${L("Remaining","Remaining")}: ${W.restL.toLocaleString()} L</small>`, "tab", "plant");
+    low += st("light", "💧 " + L("Aaj pani bana","Water produced"), sum(pr, r => r.data.litres).toLocaleString() + LT() + `<small style="display:block;font-size:13px;font-weight:700;white-space:nowrap;color:${W.restL < 0 ? "var(--bad)" : "var(--good)"}">${L("Baqi","Left")}: ${W.restL.toLocaleString()}${LT()}</small>`, "tab", "plant");
     low += st("light", "🏪 " + L("Counter Sale","Counter sales"), rs(sum(sl, r => r.data.amount)), "tab", "plant");
   }
   return `<div class="mute" style="font-weight:700">${nice(t)}${!fl ? " · " + L("sirf mera kaam","my work only") : ""}</div>
   ${supply() ? ordersCard() : ""}
   ${fl && !S.bkLater && bkInfo().due ? `<div style="border:2px solid var(--warn);border-radius:18px;margin-bottom:14px">${fold("bk", "💾 Backup Reminder", "", `<p class="mute" style="margin:8px 0">${bkInfo().last ? L("Aakhri backup","Last backup") + " " + bkInfo().days + " " + L("din pehle liya tha.","days ago.") : L("Abhi tak koi backup nahi liya.","No backup taken yet.")}</p>
-    <div class="acts"><button class="btn" data-act="backup">💾 ${L("Abhi backup lein","Back up now")}</button><button class="btn ghost" data-act="bkLater">${L("Baad mein","Later")}</button></div>`).replace('class="card fold"', 'class="card fold" style="margin:0"')}</div>` : ""}
+    <div class="acts"><button class="btn" data-act="xlsx">💾 ${L("Abhi backup lein","Back up now")}</button><button class="btn ghost" data-act="bkLater">${L("Baad mein","Later")}</button></div>`).replace('class="card fold"', 'class="card fold" style="margin:0"')}</div>` : ""}
   ${top ? `<div class="card"><div class="stats">${top}</div></div>` : ""}
   ${low ? `<div class="card"><div class="stats">${low}</div></div>` : ""}
-  ${supply() ? `<button class="btn wide" data-act="pick">+ ${L("New Delivery","New delivery")}</button>${routeCard}
-  <div class="card" id="todayList">
-    <button type="button" class="listhead" data-act="toggleList" aria-expanded="${S.showList ? "true" : "false"}">
-      <span><b>${fl ? L("Aaj ki deliveries","Today's deliveries") : L("Meri aaj ki deliveries","My deliveries today")} · ${dl.length}</b><small>${L("Kul","Total")} ${rs(sum(dl, r => r.data.amount))}</small></span>
-      <span class="lh-btn">${S.showList ? L("Band karein ▲","Hide ▲") : L("Dekhein ▼","Show ▼")}</span>
-    </button>
-    ${S.showList ? `<div style="margin-top:6px">${rows || `<p class="mute">${L("Aaj abhi koi delivery nahi likhi.","No deliveries recorded today.")}</p>`}</div>` : ""}
-  </div>` : ""}`;
+  ${supply() ? `<button class="btn wide" data-act="pick">+ ${L("New Delivery","New delivery")}</button>
+  <div class="two" style="margin-top:10px">${route.length ? `<button class="btn ghost" data-act="go" data-v="route">🛣️ ${L("Aaj ka route","Today's route")} · ${route.length - left.length}/${route.length}</button>` : ""}<button class="btn ghost" data-act="todayList">${fl ? L("Aaj ki deliveries","Today's deliveries") : L("Meri aaj ki deliveries","My deliveries today")} · ${dl.length}</button></div>` : ""}`;
 }
 function ago(iso){
   const m = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
@@ -759,7 +780,7 @@ function ordersCard(){
   if (!os.length) return "";
   return `<div id="ordersCard" style="border:2px solid var(--accent);border-radius:18px;margin-bottom:14px">${fold("orders", `📲 New Order (${os.length})`, "", os.map(r => { const c = cust(r.data.cust), tank = c && c.data.type === "tank";
     return `<div class="row"><div class="g"><b>${e(c ? c.data.name : "?")}</b><small>${num(r.data.qty).toLocaleString()} ${tank ? L("litre","litres") : L("botal","bottles")} · ${ago(r.data.at || r.created_at)}${c && c.data.addr ? " · " + e(c.data.addr) : ""}${r.data.note ? `<br>"${e(r.data.note)}"` : ""}</small></div>
-    <button class="btn sm" data-act="deliver" data-id="${r.data.cust}" data-q="${num(r.data.qty)}">${L("Delivery","Deliver")}</button><button class="btn sm danger" data-act="ocancel" data-id="${r.id}" aria-label="Cancel">✕</button></div>`; }).join("")).replace('class="card fold"', 'class="card fold" style="margin:0"')}</div>`;
+    <button class="btn sm ghost" data-act="oprint" data-id="${r.id}" aria-label="Print">🖨️</button><button class="btn sm" data-act="deliver" data-id="${r.data.cust}" data-q="${num(r.data.qty)}">${L("Delivery","Deliver")}</button><button class="btn sm danger" data-act="ocancel" data-id="${r.id}" aria-label="Cancel">✕</button></div>`; }).join("")).replace('class="card fold"', 'class="card fold" style="margin:0"')}</div>`;
 }
 function vRoute(){
   const t = today(), dow = new Date().getDay(), allToday = of("delivery").filter(r => r.day === t), done = new Set(allToday.map(r => r.data.cust));
@@ -925,6 +946,20 @@ function slipDelivery(rec){
   L.push({ t:"Shukriya!", c:1 });
   return drawLines(L);
 }
+/* naye order ki parchi (rider ko dene ke liye): print se delivery NAHI hoti, wo Delivery dabane par hi */
+function slipOrder(r){
+  const c = cust(r.data.cust), L = [], st = custStats()[c.id] || { bal:0, held:0 }, tank = c.data.type === "tank";
+  head(L, c);
+  if (c.data.phone) L.push({ t:"Ph: " + c.data.phone });
+  L.push({ t:"DELIVERY ORDER", c:1, b:1, big:1 });
+  L.push({ t:pn(r.data.qty) + (tank ? " litre" : " botal"), r:c.data.rate ? "x " + c.data.rate : "", b:1, big:1 });
+  if (r.data.note) L.push({ t:"Note: " + r.data.note });
+  L.push(DASH);
+  if (Math.round(st.bal)) L.push({ t:"Purana baqaya", r:"Rs " + pn(st.bal) });
+  if (!tank) L.push({ t:"Botal us ke paas", r:pn(st.held) });
+  L.push({ t:"Mile: ________" });
+  return drawLines(L);
+}
 /* grahak ka poora hisaab (aakhri 10 entries) */
 function slipStatement(id){
   const c = cust(id), s = custStats()[id] || { bal:0, held:0 }, L = [];
@@ -993,9 +1028,9 @@ function delText(rec){
   return t.join("\n");
 }
 function waDel(rec){ const c = cust(rec.data.cust); return c && c.data.phone ? "https://wa.me/" + waNum(c.data.phone) + "?text=" + encodeURIComponent(delText(rec)) : ""; }
-function showSlip(cv, title, printed, note, rec, waFirst){
+function showSlip(cv, title, printed, note, rec, waFirst, info){
   S.slipCv = cv;
-  sheet(title, `${note ? `<p class="bad" style="margin:0 0 10px;font-weight:700">${e(note)}</p>` : printed ? `<p class="good" style="margin:0 0 10px;font-weight:700">✔ ${L("Save aur print ho gaya","Saved and printed")}</p>` : ""}
+  sheet(title, `${info ? `<p class="mute" style="margin:0 0 10px;font-weight:700">${e(info)}</p>` : ""}${note ? `<p class="bad" style="margin:0 0 10px;font-weight:700">${e(note)}</p>` : printed ? `<p class="good" style="margin:0 0 10px;font-weight:700">✔ ${L("Save aur print ho gaya","Saved and printed")}</p>` : ""}
     <div class="slipwrap"><img alt="${L("Raseed","Receipt")}" src="${cv.toDataURL("image/png")}"></div>
     <div class="f" style="margin-top:14px">
     ${rec && waDel(rec) ? `<a class="btn wide wa" target="_blank" rel="noopener" href="${waDel(rec)}">${waFirst ? "✔ " + L("Save ho gaya, ab WhatsApp par bhejein","Saved, now send on WhatsApp") : "WhatsApp"}</a>` : ""}
@@ -1024,7 +1059,7 @@ function plusMenu(){
   if (m.tank) x += b("newLoad", "", "🚚", L("Suzuki bhari","Suzuki load"));
   if (fl) x += b("newExp", "", "🧾", L("Kharcha","Expense"));
   if (fl && m.plant){ x += b("newProd", "", "💧", L("Aaj ka pani","Production")); x += b("newSale", "", "🏪", L("Counter Sale","Counter sale")); }
-  sheet(L("Kya karna hai?","What do you want to do?"), `<div class="boxes">${x}</div><button class="btn wide ghost" data-act="close" style="margin-top:14px">${L("Band karein","Close")}</button>`);
+  sheet(L("Kya karna hai?","What do you want to do?"), `<div class="lines">${x}</div><button class="btn wide ghost" data-act="close" style="margin-top:14px">${L("Band karein","Close")}</button>`);
 }
 function fDeliver(id, rec, preQ){
   const c = cust(id); if (!c) return; const tank = c.data.type === "tank", d = rec ? rec.data : null;
@@ -1090,27 +1125,27 @@ function vPlant(){
   const rem = (item, label, lim) => { const d = last(item); if (!d) return `<div class="row"><div class="g"><b>${label}</b><small>${L("Abhi tak koi tabdeeli nahi likhi","No change recorded yet")}</small></div><span class="pill warn">?</span></div>`;
     const n = days(d), st = n >= lim ? "bad" : n >= lim * 0.8 ? "warn" : "good";
     return `<div class="row"><div class="g"><b>${label}</b><small>${L("Aakhri tabdeeli","Last changed")}: ${nice(d)} · ${L("har","every")} ${lim} ${L("din","days")}</small></div><span class="pill ${st}">${n} ${L("din","days")}</span></div>`; };
-  const prod = pl.filter(r => r.data.t === "prod").slice().reverse().slice(0, 10).map(r => `<div class="row"><div class="g"><b>${nice(r.day)}</b><small>${num(r.data.bottles)} ${L("botal bhari","bottles filled")}</small></div><div class="r">${num(r.data.litres).toLocaleString()} L</div><button class="btn sm danger" data-act="del" data-id="${r.id}" aria-label="Delete">✕</button></div>`).join("");
+  const prod = pl.filter(r => r.data.t === "prod").slice().reverse().slice(0, 10).map(r => `<div class="row"><div class="g"><b>${nice(r.day)}</b><small>${num(r.data.bottles)} ${L("botal bhari","bottles filled")}</small></div><div class="r">${num(r.data.litres).toLocaleString()}${LT()}</div><button class="btn sm danger" data-act="del" data-id="${r.id}" aria-label="Delete">✕</button></div>`).join("");
   const sales = of("sale").slice().reverse().slice(0, 10).map(r => `<div class="row"><div class="g"><b>${nice(r.day)}</b><small>${num(r.data.qty)} ${L("botal counter par bhari","bottles filled at counter")}</small></div><div class="r good">${rs(r.data.amount)}</div><button class="btn sm danger" data-act="del" data-id="${r.id}" aria-label="Delete">✕</button></div>`).join("");
   const t = today(), sumD = (a, f) => a.reduce((x, r) => x + num(f(r)), 0);
   const W = waterToday(t), madeL = W.madeL, botL = W.botL, cntL = W.cntL, ls = { loaded:W.loaded }, restL = W.restL;
   const flow = `<div class="card"><h2>💧 ${L("Aaj plant ka pani kahan gaya","Where today's plant water went")}</h2>
-    <div class="row"><div class="g"><b>${L("Pani bana","Water produced")}</b></div><div class="r">${madeL.toLocaleString()} L</div></div>
-    <div class="row"><div class="g"><b>${L("Botalon mein","Into bottles")}</b><small>${L("19 litre fi botal","19 litres per bottle")}</small></div><div class="r">${botL.toLocaleString()} L</div></div>
-    <div class="row"><div class="g"><b>${L("Counter par bika","Sold at counter")}</b></div><div class="r">${cntL.toLocaleString()} L</div></div>
-    ${mods().tank ? `<div class="row"><div class="g"><b>🚚 ${L("Suzuki mein gaya","Into the Suzuki")}</b></div><div class="r">${ls.loaded.toLocaleString()} L</div></div>` : ""}
-    <div class="total" style="font-size:22px"><span>${L("Remaining (Baqi Pani)","Remaining water")}</span><span class="${restL < 0 ? "bad" : "good"}">${restL.toLocaleString()} L</span></div>
+    <div class="row"><div class="g"><b>${L("Pani bana","Water produced")}</b></div><div class="r">${madeL.toLocaleString()}${LT()}</div></div>
+    <div class="row"><div class="g"><b>${L("Botalon mein","Into bottles")}</b><small>${L("19 litre fi botal","19 litres per bottle")}</small></div><div class="r">${botL.toLocaleString()}${LT()}</div></div>
+    <div class="row"><div class="g"><b>${L("Counter par bika","Sold at counter")}</b></div><div class="r">${cntL.toLocaleString()}${LT()}</div></div>
+    ${mods().tank ? `<div class="row"><div class="g"><b>🚚 ${L("Suzuki mein gaya","Into the Suzuki")}</b></div><div class="r">${ls.loaded.toLocaleString()}${LT()}</div></div>` : ""}
+    <div class="total" style="font-size:22px"><span>${L("Remaining (Baqi Pani)","Remaining water")}</span><span class="${restL < 0 ? "bad" : "good"}">${restL.toLocaleString()}${LT()}</span></div>
     <p class="mute" style="margin:6px 0 0;font-size:14px">${L("Pani bana − Botalon mein − Counter Sale − Suzuki","Produced − Bottles − Counter − Suzuki")}</p></div>`;
-  const loads = of("load").slice().reverse().slice(0, 10).map(r => `<div class="row rw"><div class="g"><b>${nice(r.day)}</b><small>🚚 ${L("Suzuki bhari","Suzuki loaded")}${r.data.by ? " · " + e(r.data.by) : ""}</small></div><div class="r">${num(r.data.litres).toLocaleString()} L</div><div class="rbtns"><button class="btn sm ghost" data-act="editLoad" data-id="${r.id}" aria-label="Edit">✎</button><button class="btn sm danger" data-act="del" data-id="${r.id}" aria-label="Delete">✕</button></div></div>`).join("");
+  const loads = of("load").slice().reverse().slice(0, 10).map(r => `<div class="row rw"><div class="g"><b>${nice(r.day)}</b><small>🚚 ${L("Suzuki bhari","Suzuki loaded")}${r.data.by ? " · " + e(r.data.by) : ""}</small></div><div class="r">${num(r.data.litres).toLocaleString()}${LT()}</div><div class="rbtns"><button class="btn sm ghost" data-act="editLoad" data-id="${r.id}" aria-label="Edit">✎</button><button class="btn sm danger" data-act="del" data-id="${r.id}" aria-label="Delete">✕</button></div></div>`).join("");
   const ym = today().slice(0, 7), mL = a => a.filter(r => r.day.slice(0, 7) === ym);
   const none = `<p class="mute">${L("Abhi kuch nahi likha.","Nothing recorded yet.")}</p>`;
   return `${flow}
   ${mods().tank ? `<button class="btn wide" data-act="newLoad">🚚 ${L("Suzuki bhari","Suzuki load")}</button>
-  ${fold("loads", "🚚 " + L("Suzuki mein kitna gaya","Suzuki loads"), sumD(mL(of("load")), r => r.data.litres).toLocaleString() + " L", loads || none)}` : ""}
+  ${fold("loads", "🚚 " + L("Suzuki mein kitna gaya","Suzuki loads"), sumD(mL(of("load")), r => r.data.litres).toLocaleString() + LT(), loads || none)}` : ""}
   <div class="card"><h2>${L("Filter aur membrane ki yaad-dehani","Filter and membrane reminders")}</h2>${rem("Filter", L("Filter (sediment / carbon)","Filters (sediment / carbon)"), 90)}${rem("Membrane", "RO Membrane", 365)}
     <div class="acts" style="margin-top:12px"><button class="btn sm ghost" data-act="maint" data-v="Filter">${L("Filter aaj badla","Filter changed today")}</button><button class="btn sm ghost" data-act="maint" data-v="Membrane">${L("Membrane aaj badli","Membrane changed today")}</button></div></div>
   <div class="acts"><button class="btn" data-act="newProd">+ ${L("Aaj ka pani","Today's production")}</button><button class="btn ghost" data-act="newSale">+ ${L("Counter Sale","Counter sale")}</button></div>
-  ${fold("prod", "💧 " + L("Pani kitna bana","Production log"), sumD(mL(pl.filter(r => r.data.t === "prod")), r => r.data.litres).toLocaleString() + " L", prod || none)}
+  ${fold("prod", "💧 " + L("Pani kitna bana","Production log"), sumD(mL(pl.filter(r => r.data.t === "prod")), r => r.data.litres).toLocaleString() + LT(), prod || none)}
   ${fold("sales", "🏪 " + L("Counter Sale","Counter sales"), rs(sumD(mL(of("sale")), r => r.data.amount)), sales || none)}`;
 }
 function fProd(){ sheet(L("Aaj ka pani","Today's production"), `<form class="f" data-form="prod">
@@ -1166,7 +1201,7 @@ function vHisaab(){
   const act = ["bottle","tank","plant"].filter(k => m[k]);
   const tInc = act.reduce((x, k) => x + inc[k], 0), tExp = act.reduce((x, k) => x + exp[k], 0) + exp.all, profit = tInc - tExp;
   const cash = sum(dl, r => r.data.paid) + sum(py, r => r.data.amount) + (m.plant ? inc.plant : 0);
-  const modRows = act.map(k => `<div class="row"><div class="g"><b>${k === "plant" ? L("Counter Sale","Counter sale") : N[k]}</b><small>${L("Sale","Sales")} ${rs(inc[k])} · ${L("Kharcha","Expense")} ${rs(exp[k])}${k === "tank" ? ` · ${dl.filter(r => r.data.type === "tank").length} ${L("chakkar","trips")} · ${L("bhara","loaded")} ${of("load").filter(r => inPeriod(r.day)).reduce((x, r) => x + num(r.data.litres), 0).toLocaleString()} L · ${L("diya","given")} ${dl.filter(r => r.data.type === "tank").reduce((x, r) => x + num(r.data.qty), 0).toLocaleString()} L` : ""}</small></div><div class="r ${inc[k] - exp[k] < 0 ? "bad" : "good"}">${rs(inc[k] - exp[k])}</div></div>`).join("") +
+  const modRows = act.map(k => `<div class="row"><div class="g"><b>${k === "plant" ? L("Counter Sale","Counter sale") : N[k]}</b><small>${L("Sale","Sales")} ${rs(inc[k])} · ${L("Kharcha","Expense")} ${rs(exp[k])}${k === "tank" ? ` · ${dl.filter(r => r.data.type === "tank").length} ${L("chakkar","trips")} · ${L("bhara","loaded")} ${of("load").filter(r => inPeriod(r.day)).reduce((x, r) => x + num(r.data.litres), 0).toLocaleString()}${LT()} · ${L("diya","given")} ${dl.filter(r => r.data.type === "tank").reduce((x, r) => x + num(r.data.qty), 0).toLocaleString()}${LT()}` : ""}</small></div><div class="r ${inc[k] - exp[k] < 0 ? "bad" : "good"}">${rs(inc[k] - exp[k])}</div></div>`).join("") +
     (exp.all ? `<div class="row"><div class="g"><b>${L("Mushtarka kharcha","Shared expense")}</b></div><div class="r bad">-${rs(exp.all)}</div></div>` : "");
   /* har banday ka kaam (is muddat mein) aur us par kul baqi cash (shuru se ab tak) */
   const by = {}, g = k => by[k] || (by[k] = { n:0, cash:0, amt:0 });
@@ -1181,10 +1216,10 @@ function vHisaab(){
   let stock = "";
   if (m.bottle){
     const st = custStats(), held = of("customer").reduce((x, c) => x + (c.data.type === "bottle" ? ((st[c.id] || {}).held || 0) : 0), 0), total = num((setting() || { data:{} }).data.bottles);
-    stock = `<div class="card" id="stockCard"><h2>${L("Botal ka stock","Bottle stock")}</h2>
-      <div class="row"><div class="g"><b>${L("Kul botalen (aap ki)","Total bottles owned")}</b></div><div class="r">${total || "?"}</div><button class="btn sm ghost" data-act="stock">${L("Badlein","Edit")}</button></div>
-      <div class="row"><div class="g"><b>${L("Grahakon ke paas","With customers")}</b></div><div class="r">${held}</div></div>
-      ${total ? `<div class="row"><div class="g"><b>${L("Godaam / gaari mein","In store / vehicle")}</b></div><div class="r ${total - held < 0 ? "bad" : "good"}">${total - held}</div></div>` : ""}</div>`;
+    stock = `<div id="stockCard">${fold("hstock", BOT + " " + L("Botal ka stock","Bottle stock"), (total || "?") + " " + L("botal","bottles"), `
+      <div class="row"><div class="g nw"><b>${L("Kul botalen","Total bottles")}</b></div><div class="r">${total || "?"}</div><button class="btn sm ghost" data-act="stock">${L("Badlein","Edit")}</button></div>
+      <div class="row tap" data-act="heldList"><div class="g nw"><b>${L("Grahakon ke paas","With customers")} ›</b></div><div class="r">${held}</div></div>
+      ${total ? `<div class="row"><div class="g nw"><b>${L("Godaam / gaari mein","In store / vehicle")}</b></div><div class="r ${total - held < 0 ? "bad" : "good"}">${total - held}</div></div>` : ""}`)}</div>`;
   }
   let dayCard = "";
   if (S.period === "day"){
@@ -1192,13 +1227,13 @@ function vHisaab(){
       ho.map(r => `<div class="row"><div class="g"><b>${e(r.data.by)}</b><small>${L("Cash jama karaya","Cash handed in")}</small></div><div class="r good">${rs(r.data.amount)}</div><button class="btn sm danger" data-act="del" data-id="${r.id}" aria-label="Delete">✕</button></div>`).join("");
     dayCard = `<div class="card"><h2>${nice(S.rday)} ${L("ki entries","entries")}</h2>${rows || `<p class="mute">${L("Is din koi entry nahi.","No entries on this day.")}</p>`}</div>`;
   }
-  return `<div class="seg">${P.map(p => `<button class="${S.period === p[0] ? "on" : ""}" data-act="period" data-v="${p[0]}">${p[1]}</button>`).join("")}</div>
+  return `<div class="pgrid">${P.map(p => `<button class="${S.period === p[0] ? "on" : ""}" data-act="period" data-v="${p[0]}">${p[1]}</button>`).join("")}</div>
   ${S.period === "day" ? `<div><label for="rday">${L("Kis din ka record dekhna hai","Which day's record")}</label><input id="rday" type="date" value="${S.rday}" max="${today()}"></div>` : ""}
-  <div class="tiles"><div class="tile"><b>${rs(tInc)}</b><span>${L("Kul Sale","Total sales")}</span></div><div class="tile bad"><b>${rs(tExp)}</b><span>${L("Kul kharcha","Total expense")}</span></div>
-  <div class="tile ${profit < 0 ? "bad" : "good"}"><b>${rs(profit)}</b><span>${profit < 0 ? L("Nuqsan","Loss") : L("Munafa","Profit")}</span></div><div class="tile good"><b>${rs(cash)}</b><span>${L("Naqd haath mein aaya","Cash received")}</span></div></div>
+  <div class="tiles"><button class="tile" data-act="hisTile" data-v="sale"><b>${rs(tInc)}</b><span>${L("Kul Sale","Total sales")}</span></button><button class="tile bad" data-act="hisTile" data-v="exp"><b>${rs(tExp)}</b><span>${L("Kul kharcha","Total expense")}</span></button>
+  <button class="tile ${profit < 0 ? "bad" : "good"}" data-act="hisTile" data-v="profit"><b>${rs(profit)}</b><span>${profit < 0 ? L("Nuqsan","Loss") : L("Munafa","Profit")}</span></button><button class="tile good" data-act="hisTile" data-v="cash"><b>${rs(cash)}</b><span>${L("Naqd haath mein aaya","Cash received")}</span></button></div>
   ${dayCard}
-  ${act.length > 1 || exp.all ? `<div class="card"><h2>${L("Har kaam ka alag munafa","Profit by work")}</h2>${modRows}</div>` : ""}
-  ${supply() ? `<div class="card"><h2>${L("Kis ne kitna kaam kiya","Work by staff")}</h2>${wr || `<p class="mute">${L("Is muddat mein koi delivery nahi.","No deliveries in this period.")}</p>`}</div>` : ""}
+  ${act.length > 1 || exp.all ? fold("hmod", "💹 " + L("Har kaam ka alag munafa","Profit by work"), rs(profit), modRows) : ""}
+  ${supply() ? fold("hstaff", "👷 " + L("Kis ne kitna kaam kiya","Work by staff"), Object.keys(by).length + " " + L("bande","people"), wr || `<p class="mute">${L("Is muddat mein koi delivery nahi.","No deliveries in this period.")}</p>`) : ""}
   ${stock}
   ${supply() ? `<button class="btn wide ghost" data-act="goDue">${L("Udhaar khata dekhein","Open credit ledger")}</button>` : ""}`;
 }
@@ -1225,7 +1260,7 @@ function shopForm(){ const si = shopInfo(); return `<form class="f" data-form="s
       <div><label for="si_p">${L("Mobile number","Mobile number")}</label><input id="si_p" name="phone" inputmode="tel" value="${e(si.phone)}"></div>
       <div><label for="si_a">${L("Pata (pehli line)","Address (line 1)")}</label><input id="si_a" name="addr" maxlength="32" value="${e(si.addr)}" placeholder="Shop No. 14, Main Road"></div>
       <div><label for="si_b">${L("Pata (doosri line, zaroori nahi)","Address (line 2, optional)")}</label><input id="si_b" name="addr2" maxlength="32" value="${e(si.addr2)}" placeholder="Rehmat Colony, Karachi"></div>
-      <div><label>${L("Is dukaan ka kaam","Work in this shop")}</label>${[["bottle",L("Botal supply","Bottle supply")],["tank",L("Suzuki supply","Suzuki supply")],["plant",L("RO plant","RO plant")]].map(k => `<label style="display:flex;gap:10px;align-items:center;font-weight:600;margin:8px 0"><input type="checkbox" name="m_${k[0]}" ${mods()[k[0]] ? "checked" : ""} style="width:22px;height:22px">${k[1]}</label>`).join("")}</div>
+      <div><label>${L("Is dukaan ka kaam (ON/OFF)","Work in this shop (ON/OFF)")}</label>${KAAM().filter(k => allowFeat(k[0])).map(k => `<label style="display:flex;gap:10px;align-items:center;font-weight:600;margin:8px 0"><input type="checkbox" name="m_${k[0]}" ${mods()[k[0]] ? "checked" : ""} style="width:22px;height:22px">${k[1]}</label>`).join("")}</div>
       <button class="btn wide">${L("Save","Save")}</button></form>`; }
 const SKIND = () => ({ delivery:L("Delivery wala","Delivery boy"), driver:L("Driver","Driver"), rider:L("Rider","Rider"), helper:L("Helper","Helper"), plant:L("Plant wala","Plant operator") });
 const staffKind = id => { const r = shopRec(), k = r && r.data.staffKind && r.data.staffKind[id]; return SKIND()[k] || SKIND().delivery; };
@@ -1242,28 +1277,28 @@ function backupHtml(){
   const b = bkInfo(), F = [["d",L("Rozana","Daily")],["w",L("Har hafte","Weekly")],["m",L("Har mahine","Monthly")]];
   return `<div><label>${L("Backup ki yaad-dehani","Backup reminder")}</label><div class="seg">${F.map(x => `<button type="button" class="${b.every === x[0] ? "on" : ""}" data-act="bkfreq" data-v="${x[0]}">${x[1]}</button>`).join("")}</div></div>
     <p class="mute" style="margin:0">${b.last ? L("Aakhri backup","Last backup") + ": <b>" + nice(b.last) + "</b>" + (b.days > 0 ? ` (${b.days} ${L("din pehle","days ago")})` : ` (${L("aaj","today")})`) : L("Abhi tak koi backup nahi liya.","No backup taken yet.")}<br>${L("File utaar kar WhatsApp ya Google Drive mein rakh lein.","Keep the file in WhatsApp or Google Drive.")}</p>
-    <button class="btn wide" data-act="backup">${L("Poora backup utaarein","Download full backup")}</button>
-    <button class="btn wide" data-act="xlsx" style="background:#16a34a">📊 ${L("Poora hisaab Excel mein utaarein","Download everything in Excel")}</button>
+    <button class="btn wide" data-act="xlsx" style="background:#16a34a">📊 ${L("Poora backup Excel mein (har cheez alag sheet + khulasa)","Full backup in Excel (each item own sheet + summary)")}</button>
+    <button class="btn wide ghost" data-act="backup">${L("Backup file (JSON)","Backup file (JSON)")}</button>
     ${supply() ? `<button class="btn wide ghost" data-act="csv">${L("Udhaar ki list (Excel) utaarein","Download credit list (Excel)")}</button>` : ""}`;
 }
 function vSet(){
   if (!full()) return `<div class="card"><h2>⚙️ ${L("Settings","Settings")}</h2><p class="mute">${L("Settings kholne ke liye Malik PIN likhein.","Enter the owner PIN to open settings.")}</p><button class="btn wide" data-act="pinUnlock">${L("PIN se kholein","Unlock with PIN")}</button></div>`;
   return `<div class="card"><h2>🏪 ${L("Dukaan ki maloomat","Shop details")}</h2><p class="mute" style="margin:0 0 8px">${L("Naam, number aur pata raseed ke upar chhapta hai.","Name, number and address print at the top of the receipt.")}</p>${shopForm()}</div>
-  <div class="card" id="setStaff"><h2>👷 ${L("Staff, driver aur rider ki ID","Staff, driver and rider IDs")}</h2><p class="mute" style="margin:0 0 8px">${L("Har bande ki apni ID (username aur password). Woh sirf apna kaam dekhta hai.","Each person gets their own ID (username and password). They see only their own work.")}</p>${staffHtml()}</div>
+  ${mods().staff ? `<div class="card" id="setStaff"><h2>👷 ${L("Staff, driver aur rider ki ID","Staff, driver and rider IDs")}</h2><p class="mute" style="margin:0 0 8px">${L("Har bande ki apni ID (username aur password). Woh sirf apna kaam dekhta hai.","Each person gets their own ID (username and password). They see only their own work.")}</p>${staffHtml()}</div>` : ""}
   <div class="card"><h2>🔒 ${L("Malik PIN","Owner PIN")}</h2><div class="f">${pinHtml()}</div></div>
   <div class="card"><h2>💾 ${L("Backup","Backup")}</h2><div class="f">${backupHtml()}</div></div>
-  <div class="card"><h2>🌐 Language</h2><button class="btn wide ghost" data-act="lang">🌐 Language: ${LNAME[LANG]}</button></div>`;
+  <div class="card"><h2>Language</h2><button class="btn wide ghost" data-act="lang">Language: ${LNAME[LANG]}</button></div>`;
 }
 function vMore(){
   const N = MODN(), fl = full(), act = ["bottle","tank","plant"].filter(k => mods()[k]).map(k => `<span class="pill">${N[k]}</span>`).join(" ");
   const b = (a, ico, t) => `<button class="mbox" data-act="${a}"><span>${ico}</span>${t}</button>`;
   let x = "";
   if (isOwner()) x += b("tab\" data-v=\"set", "⚙️", L("Settings","Settings"));
-  if (fl){ x += b("moreStaff", "👷", "Staff"); x += b("moreBackup", "💾", "Backup"); }
+  if (fl){ if (mods().staff) x += b("moreStaff", "👷", "Staff"); x += b("moreBackup", "💾", "Backup"); }
   if (isOwner()) x += b("morePin", "🔒", L("Malik PIN","Owner PIN"));
   if (fl && supply()) x += b("goDue", "📒", L("Udhaar khata","Credit ledger"));
   if (fl) x += b("tab\" data-v=\"his", "📊", L("Hisaab","Accounts"));
-  x += b("lang", "🌐", "Language");
+  x += b("lang", "Aa", "Language");
   x += b("logout", "🚪", L("Logout","Log out"));
   return `<div class="card"><h2>${e(S.shop.name)}</h2><p class="mute" style="margin:0 0 8px">${e(S.me.name || "")}${S.me.username ? " (" + e(S.me.username) + ")" : ""}</p>${fl ? act : ""}</div>
   <div class="card"><div class="boxes">${x}</div></div>`;
@@ -1289,11 +1324,11 @@ function drawer(){
     if (fl && mods().plant) x += it("tab", "🏭", "Plant", "plant");
     if (fl) x += it("tab", "💸", L("Kharcha","Expense"), "exp") + it("tab", "📊", L("Hisaab","Accounts"), "his");
     if (isOwner()) x += it("tab", "⚙️", L("Settings","Settings"), "set");
-    if (fl) x += it("moreStaff", "👷", "Staff") + it("moreBackup", "💾", "Backup");
+    if (fl) x += (mods().staff ? it("moreStaff", "👷", "Staff") : "") + it("moreBackup", "💾", "Backup");
     if (isOwner()) x += pin() ? (S.unlocked ? it("pinLock", "🔒", L("Lock karein","Lock")) : it("pinUnlock", "🔓", L("Malik PIN se kholein","Unlock with PIN"))) : it("morePin", "🔒", L("Malik PIN","Owner PIN"));
   }
   x += it("home", "🏠", L("Qureshi Software Hub","Qureshi Software Hub"));
-  x += it("lang", "🌐", "Language");
+  x += it("lang", "Aa", "Language");
   $("#sheet").innerHTML = `<div class="drw" data-act="bg"><div class="pn" role="dialog" aria-label="Menu"><div class="hd"><b>${e(ttl)}</b><small>${e(S.me.name && who ? S.me.name + " · " + who : (S.me.name || who))}</small></div>${x}${it("logout", "🚪", L("Logout","Log out"), "", "out")}</div></div>`;
 }
 
@@ -1339,6 +1374,22 @@ const acts = {
   bg: (el, ev) => { if (ev.target === el) closeSheet(); },
   period: el => { S.period = el.dataset.v; render(); },
   noop: () => {},
+  oprint: el => { const r = S.recs.find(x => x.id === el.dataset.id); if (!r || !cust(r.data.cust)) return; showSlip(slipOrder(r), L("Order parchi","Order slip") + ": " + cust(r.data.cust).data.name, false, "", null, false, L("Print se delivery count nahi hoti. Maal pohanchne par Delivery dabayein.","Printing does not count as delivery. Tap Deliver after it is delivered.")); },
+  heldList: () => { const st = custStats(), l = of("customer").filter(c => c.data.type === "bottle" && ((st[c.id] || {}).held || 0) > 0).sort((a, b) => st[b.id].held - st[a.id].held);
+    sheet(L("Botal grahakon ke paas","Bottles with customers"), l.map(c => `<div class="row tap" data-act="cust" data-id="${c.id}"><div class="g"><b>${e(c.data.name)}</b><small>${e(c.data.addr || "")}${c.data.phone ? " · " + e(c.data.phone) : ""}</small></div><b>${st[c.id].held} ${L("botal","bottles")}</b></div>`).join("") || `<p class="mute">${L("Kisi grahak ke paas botal nahi.","No customer has bottles.")}</p>`); },
+  hisTile: el => {
+    const v = el.dataset.v, m = mods(), act = ["bottle","tank","plant"].filter(k => m[k]), inP = r => inPeriod(r.day);
+    const dl = of("delivery").filter(r => inP(r) && act.includes(r.data.type === "tank" ? "tank" : "bottle")), sl = m.plant ? of("sale").filter(inP) : [], ex = of("expense").filter(inP), py = of("payment").filter(inP);
+    const saleRow = r => `<div class="row"><div class="g"><b>🏪 ${L("Counter Sale","Counter sale")}</b><small>${nice(r.day)} · ${num(r.data.qty)} ${L("botal","btl")}</small></div><div class="r good">${rs(r.data.amount)}</div></div>`;
+    let t = "", h = "";
+    if (v === "sale"){ t = L("Kul Sale","Total sales"); h = dl.slice().reverse().map(r => rowDelivery(r, true)).join("") + sl.slice().reverse().map(saleRow).join(""); }
+    else if (v === "exp"){ t = L("Kul kharcha","Total expense"); h = ex.slice().reverse().map(rowExp).join(""); }
+    else if (v === "cash"){ t = L("Naqd haath mein aaya","Cash received"); h = dl.filter(r => num(r.data.paid) > 0).reverse().map(r => { const c = cust(r.data.cust); return `<div class="row"><div class="g"><b>${e(c ? c.data.name : "-")}</b><small>${nice(r.day)} · ${L("Delivery","Delivery")}${r.data.by ? " · " + e(r.data.by) : ""}</small></div><div class="r good">${rs(r.data.paid)}</div></div>`; }).join("") + py.slice().reverse().map(r => rowPay(r, true)).join("") + sl.slice().reverse().map(saleRow).join(""); }
+    else { t = L("Munafa","Profit"); const tmp = document.createElement("div"); tmp.innerHTML = vHisaab(); const sale = tmp.querySelectorAll(".tile b"); h = `<div class="row"><div class="g"><b>${L("Kul Sale","Total sales")}</b></div><div class="r good">${sale[0].textContent}</div></div><div class="row"><div class="g"><b>${L("Kul kharcha","Total expense")}</b></div><div class="r bad">− ${sale[1].textContent}</div></div><div class="total"><span>${L("Munafa","Profit")}</span><span>${sale[2].textContent}</span></div>`; }
+    sheet(t, h || `<p class="mute">${L("Is muddat mein kuch nahi.","Nothing in this period.")}</p>`);
+  },
+  todayList: () => { const t = today(), fl = full(); let dl = of("delivery").filter(r => r.day === t); if (!fl) dl = dl.filter(mine);
+    sheet((fl ? L("Aaj ki deliveries","Today's deliveries") : L("Meri aaj ki deliveries","My deliveries today")) + " · " + dl.length, `<div class="row" style="border-bottom:2px solid var(--line)"><div class="g"><b>Total</b><small>${nice(t)}</small></div><b>${rs(dl.reduce((x, r) => x + num(r.data.amount), 0))}</b></div>${dl.slice().reverse().map(r => rowDelivery(r, true)).join("") || `<p class="mute">${L("Aaj abhi koi delivery nahi likhi.","No deliveries recorded today.")}</p>`}`); },
   toggleList: () => { S.showList = !S.showList; render(); if (S.showList){ const n = document.getElementById("todayList"); if (n) n.scrollIntoView({ behavior:"smooth", block:"start" }); } },
   cv: el => { S.cv = el.dataset.v; render(); },
   goDue: () => { S.cv = "due"; S.tab = "cust"; render(); window.scrollTo(0, 0); },
@@ -1354,11 +1405,12 @@ const acts = {
     const v = el.dataset.v, jump = id => setTimeout(() => { const n = document.getElementById(id); if (n) n.scrollIntoView({ behavior:"smooth", block:"start" }); }, 60);
     if (v === "orders"){ jump("ordersCard"); return; }
     if (v === "route" && supply()){ S.tab = "route"; render(); window.scrollTo(0, 0); return; }
+    if (v === "orders" && !$("#ordersCard")){ toast(L("Abhi koi naya order nahi","No new orders right now")); return; }
     if (v === "list"){ S.showList = true; render(); jump("todayList"); return; }
     if (v === "route"){ jump("routeCard"); return; }
     if (v === "due"){ S.cv = "due"; S.tab = "cust"; render(); window.scrollTo(0, 0); return; }
     if (v === "his"){ S.tab = "his"; render(); window.scrollTo(0, 0); return; }
-    if (v === "stock"){ S.tab = "his"; render(); jump("stockCard"); return; }
+    if (v === "stock"){ S.tab = "his"; S.fold = S.fold || {}; S.fold.hstock = true; render(); jump("stockCard"); return; }
   },
   pinLock: () => { S.unlocked = false; S.tab = "aaj"; closeSheet(); render(); toast(L("Lock ho gaya","Locked")); },
   pinRemove: async el => { if (el.dataset.sure !== "1"){ el.dataset.sure = "1"; el.textContent = L("Pakka hata dein? Dobara dabayein","Really remove? Tap again"); return; } await saveSetting({ pin:"" }); S.unlocked = false; closeSheet(); render(); toast(L("PIN hat gaya","PIN removed")); },
@@ -1395,6 +1447,20 @@ const acts = {
       const cn = id => { const c = cust(id); return c ? c.data.name : ""; }, st = custStats(), wb = XLSX.utils.book_new();
       const add = (name, head, rows) => { const ws = XLSX.utils.aoa_to_sheet([head, ...rows]); ws["!cols"] = head.map(h => ({ wch: Math.max(12, String(h).length + 4) })); XLSX.utils.book_append_sheet(wb, ws, name); };
       const by = k => of(k).slice().sort((a, b) => a.day.localeCompare(b.day));
+      /* pehla sheet: poora khulasa ek nazar mein (Irum 26 Dec) */
+      { const sm = (a, f) => a.reduce((x, r) => x + num(f(r)), 0), ym = today().slice(0, 7), mo = a => a.filter(r => r.day.slice(0, 7) === ym);
+        const D = of("delivery"), SL = of("sale"), EX = full() ? of("expense") : [], PY = of("payment"), m = mods();
+        const due = of("customer").reduce((x, c) => x + Math.max(0, (st[c.id] || {}).bal || 0), 0), held = of("customer").reduce((x, c) => x + (c.data.type === "bottle" ? ((st[c.id] || {}).held || 0) : 0), 0);
+        const salesAll = sm(D, r => r.data.amount) + (full() ? sm(SL, r => r.data.amount) : 0), salesMo = sm(mo(D), r => r.data.amount) + (full() ? sm(mo(SL), r => r.data.amount) : 0);
+        const rows = [["Dukaan", S.shop.name], ["Backup ki tareekh", nice(today())], [], ["", "Is mahine", "Shuru se ab tak"],
+          ["Kul Sale (Rs)", salesMo, salesAll], ["Deliveries (ginti)", mo(D).length, D.length], ["Naqd mila (Rs)", sm(mo(D), r => r.data.paid) + sm(mo(PY), r => r.data.amount) + (full() ? sm(mo(SL), r => r.data.amount) : 0), sm(D, r => r.data.paid) + sm(PY, r => r.data.amount) + (full() ? sm(SL, r => r.data.amount) : 0)]];
+        if (full()) rows.push(["Kul Kharcha (Rs)", sm(mo(EX), r => r.data.amount), sm(EX, r => r.data.amount)], ["Munafa (Rs)", salesMo - sm(mo(EX), r => r.data.amount), salesAll - sm(EX, r => r.data.amount)]);
+        if (m.bottle) rows.push(["Botal di", sm(mo(D.filter(r => r.data.type === "bottle")), r => r.data.qty), sm(D.filter(r => r.data.type === "bottle"), r => r.data.qty)]);
+        if (m.tank) rows.push(["Suzuki se litre", sm(mo(D.filter(r => r.data.type === "tank")), r => r.data.qty), sm(D.filter(r => r.data.type === "tank"), r => r.data.qty)]);
+        if (full() && m.plant) rows.push(["Pani bana (litre)", sm(mo(of("plant").filter(r => r.data.t === "prod")), r => r.data.litres), sm(of("plant").filter(r => r.data.t === "prod"), r => r.data.litres)], ["Counter Sale (Rs)", sm(mo(SL), r => r.data.amount), sm(SL, r => r.data.amount)]);
+        rows.push([], ["Kul grahak", of("customer").length], ["Kul udhaar abhi (Rs)", Math.round(due)]);
+        if (m.bottle) rows.push(["Botal grahakon ke paas", held]);
+        const ws = XLSX.utils.aoa_to_sheet(rows); ws["!cols"] = [{ wch:26 }, { wch:16 }, { wch:18 }]; XLSX.utils.book_append_sheet(wb, ws, "Khulasa"); }
       add("Grahak", ["Naam","Phone","Pata","Kaam","Rate","Baqaya (Udhaar)","Botal Us Ke Paas","Security"], of("customer").slice().sort((a, b) => a.data.name.localeCompare(b.data.name)).map(c => { const x = st[c.id] || { bal:0, held:0 }; return [c.data.name, c.data.phone || "", c.data.addr || "", c.data.type === "tank" ? "Suzuki" : "Botal", num(c.data.rate), num(x.bal), c.data.type === "tank" ? "" : num(x.held), num(c.data.deposit)]; }));
       add("Deliveries", ["Tareekh","Grahak","Kaam","Botal / Litre","Khali Wapas","Rate","Bill","Naqd Mila","Udhaar","Kis Ne Di"], by("delivery").map(d => [d.day, cn(d.data.cust), d.data.type === "tank" ? "Suzuki" : "Botal", num(d.data.qty), d.data.type === "tank" ? "" : num(d.data.ret), num(d.data.rate), num(d.data.amount), num(d.data.paid), num(d.data.amount) - num(d.data.paid), d.data.by || ""]));
       add("Paisa Wasool", ["Tareekh","Grahak","Raqam","Kis Ne Liya"], by("payment").map(d => [d.day, cn(d.data.cust), num(d.data.amount), d.data.by || ""]));
@@ -1404,6 +1470,7 @@ const acts = {
           add("Pani Bana", ["Tareekh","Litre","Botal Bhari"], by("plant").filter(d => d.data.t === "prod").map(d => [d.day, num(d.data.litres), num(d.data.bottles)]));
           add("Counter Sale", ["Tareekh","Botal","Rate","Raqam"], by("sale").map(d => [d.day, num(d.data.qty), num(d.data.rate), num(d.data.amount)]));
         }
+        add("Cash Jama", ["Tareekh","Kis Ne","Raqam"], by("handover").map(d => [d.day, d.data.by || "", num(d.data.amount)]));
         if (mods().tank) add("Suzuki Bhari", ["Tareekh","Litre","Kis Ne"], by("load").map(d => [d.day, num(d.data.litres), d.data.by || ""]));
       }
       add("Orders", ["Tareekh","Grahak","Botal","Note","Halat"], by("order").map(d => [d.day, cn(d.data.cust), num(d.data.qty), d.data.note || "", d.data.status === "new" ? "Naya" : d.data.status === "done" ? "Ho Gaya" : d.data.status || ""]));
@@ -1461,7 +1528,7 @@ const forms = {
       catch(err){ btChar = null; o.doprint = ""; o.printFail = printErr(err); }
     }
     const c = cust(f.dataset.id), qty = num(o.qty), rate = num(o.rate), old = f.dataset.rid ? S.recs.find(r => r.id === f.dataset.rid) : null;
-    if (c.data.type === "tank" && !old){ const lz = loadStats(o.day || today()); if (lz.loaded && qty > lz.left && f.dataset.okl !== String(qty)){ f.dataset.okl = String(qty); throw new Error(L(`Suzuki mein aaj sirf ${lz.left.toLocaleString()} litre bacha hai, aap ne ${qty.toLocaleString()} likha hai. Sahi hai to dobara dabayein.`, `Only ${lz.left.toLocaleString()} L left in the Suzuki today, you entered ${qty.toLocaleString()}. Tap again if correct.`)); } }
+    if (c.data.type === "tank" && !old){ const lz = loadStats(o.day || today()); if (lz.loaded && qty > lz.left && f.dataset.okl !== String(qty)){ f.dataset.okl = String(qty); throw new Error(L(`Suzuki mein aaj sirf ${lz.left.toLocaleString()} litre bacha hai, aap ne ${qty.toLocaleString()} likha hai. Sahi hai to dobara dabayein.`, `Only ${lz.left.toLocaleString()}${LT()} left in the Suzuki today, you entered ${qty.toLocaleString()}. Tap again if correct.`)); } }
     if (qty <= 0) throw new Error(L("Miqdaar likhein","Enter a quantity"));
     const prev = (custStats()[c.id] || { bal:0 }).bal - (old ? num(old.data.amount) - num(old.data.paid) : 0);
     const most = qty * rate + Math.max(0, prev), pd = num(o.paid);
@@ -1493,7 +1560,7 @@ const forms = {
   },
   hand: async (o, f) => { if (num(o.amount) <= 0) throw new Error(L("Raqam likhein","Enter an amount")); S.recs.push(await api.add(S.shop.id, "handover", o.day || today(), { by:f.dataset.v, amount:num(o.amount) })); closeSheet(); render(); toast(L("Cash jama likh diya","Cash-in saved")); },
   stock: async o => { await saveSetting({ bottles:num(o.bottles) }); closeSheet(); render(); toast(L("Save ho gaya","Saved")); },
-  shopinfo: async o => { const modules = { bottle:!!o.m_bottle, tank:!!o.m_tank, plant:!!o.m_plant }; if (!modules.bottle && !modules.tank && !modules.plant) throw new Error(L("Kam az kam ek kaam chunein","Choose at least one")); await saveShop({ name:String(o.name || "").trim() || S.shop.name, phone:o.phone.trim(), addr:o.addr.trim(), addr2:o.addr2.trim(), modules }); closeSheet(); render(); toast(L("Save ho gaya","Saved")); },
+  shopinfo: async o => { const modules = { ...mods() }; KAAM().forEach(([k]) => { if (allowFeat(k)) modules[k] = !!o["m_" + k]; }); if (!modules.bottle && !modules.tank && !modules.plant) throw new Error(L("Kam az kam ek kaam chunein","Choose at least one")); await saveShop({ name:String(o.name || "").trim() || S.shop.name, phone:o.phone.trim(), addr:o.addr.trim(), addr2:o.addr2.trim(), modules }); closeSheet(); render(); toast(L("Save ho gaya","Saved")); },
   pin: async (o, f) => {
     if (!/^[0-9]{4,8}$/.test(o.pin)) throw new Error(L("PIN sirf hindson mein likhein (kam az kam 4)","PIN must be digits only (at least 4)"));
     if (f.dataset.mode === "set"){ await saveSetting({ pin:o.pin }); S.unlocked = true; closeSheet(); render(); toast(L("PIN lag gaya","PIN set")); }
@@ -1569,7 +1636,7 @@ async function loadPortal(){
 }
 function renderPortal(){
   const app = $("#app"), banner = DEMO ? `<div class="demo">${demoMsg()}</div>` : "";
-  const langBtn = `<button class="hbtn" data-act="lang">🌐 Language</button>`;
+  const langBtn = `<button class="hbtn" data-act="lang">Language</button>`;
   const d = P.data;
   if (P.loading && !d){ app.innerHTML = banner + `<main><p class="mute">${L("Khul raha hai...","Loading...")}</p></main>`; return; }
   if (!d){

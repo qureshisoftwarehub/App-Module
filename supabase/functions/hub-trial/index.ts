@@ -1,6 +1,7 @@
 // Qureshi Software Hub: website se aane wale ka 7 din ka apna demo (naam, shop, mobile, email, password)
 // + hamesha free account: Qaza Namaz (body.free = "qn"; Irum 22 Dec) aur Rijal ul Fajr (body.free = "rf"; Irum 24 Dec):
 //   username, mobile, email, city, password; rf mein madrasa ka naam (shop) aur malik ka naam (name) bhi
+// + ek app ka demo (body.app = "<code>"; Irum 27 Dec): app ke alag link se, 7 din, sirf wohi app
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const cors = {
@@ -80,6 +81,23 @@ async function freeAccount(admin: any, code: string, body: Record<string, unknow
   return json({ ok: true, username });
 }
 
+// Isi number ka demo pehle se hai aur ab doosri app ke link se aaya: password sahi ho to ye app bhi 7 din ke liye. Har app ek hi dafa.
+// deno-lint-ignore no-explicit-any
+async function addApp(admin: any, userId: string, phone: string, password: string, code: string) {
+  const login = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, { auth: { persistSession: false } });
+  const { data: s } = await login.auth.signInWithPassword({ email: `${phone}@${EMAIL_DOMAIN}`, password });
+  if (s?.user?.id !== userId) return json({ error: "An account already exists with this number. Please write the password of that account, or tap Log in.", exists: true }, 409);
+  await login.auth.signOut({ scope: "local" });
+  const { data: m } = await admin.from("hub_members").select("business_id, role, hub_businesses(is_trial)").eq("user_id", userId).single();
+  if (m?.role === "owner" && m.hub_businesses?.is_trial) {
+    const { error } = await admin.from("hub_licenses").upsert(
+      { business_id: m.business_id, module_code: code, plan: "monthly", fee_amount: 0, expires_on: karachiDate(TRIAL_DAYS) },
+      { onConflict: "business_id,module_code", ignoreDuplicates: true });
+    if (error) return json({ error: error.message }, 400);
+  }
+  return json({ ok: true, username: phone });
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return json({ error: "POST only" }, 405);
@@ -100,8 +118,17 @@ Deno.serve(async (req) => {
   if (password.length < 6) return json({ error: "Password must be at least 6 characters" }, 400);
   if (email && !EMAIL_RE.test(email)) return json({ error: "Please write a correct email (e.g. name@gmail.com). Password reset link comes here." }, 400);
 
+  // Alag link (/?app=<code>, ms/app.html): sirf wohi app
+  let app: { code: string; name: string } | null = null;
+  if (body.app) {
+    const { data } = await admin.from("hub_modules").select("code, name").eq("code", String(body.app)).eq("is_available", true).maybeSingle();
+    if (!data || isFree(data.code)) return json({ error: "Demo is not available for this app" }, 400);
+    app = data;
+  }
+
   // Ek number se ek hi demo
   const { data: taken } = await admin.from("hub_members").select("user_id").eq("username", phone).maybeSingle();
+  if (taken && app) return await addApp(admin, taken.user_id, phone, password, app.code);
   if (taken) return json({ error: "A demo already exists with this number. Tap Log in and use this number and your password.", exists: true }, 409);
 
   const hourAgo = new Date(Date.now() - 3600e3).toISOString();
@@ -109,7 +136,7 @@ Deno.serve(async (req) => {
   if ((count ?? 0) >= MAX_PER_HOUR) return json({ error: "Too many demos right now. Please try again after some time." }, 429);
 
   const { data: biz, error: bErr } = await admin.from("hub_businesses")
-    .insert({ name: shop, owner_name: name, phone, is_trial: true, notes: "Website se demo (7 din)" }).select("id").single();
+    .insert({ name: shop, owner_name: name, phone, is_trial: true, notes: app ? `${app.name} ke link se demo (7 din)` : "Website se demo (7 din)" }).select("id").single();
   if (bErr || !biz) return json({ error: bErr?.message || "Could not create demo" }, 400);
 
   const { data: created, error: uErr } = await admin.auth.admin.createUser({
@@ -121,7 +148,7 @@ Deno.serve(async (req) => {
     return json({ error: /already/i.test(uErr?.message || "") ? "An account already exists with this number. Please log in." : (uErr?.message || "Could not create account") }, 400);
   }
   const { error: mErr } = await admin.from("hub_members").insert({ user_id: created.user.id, business_id: biz.id, role: "owner", full_name: name, username: phone, email: email || null });
-  const { data: mods } = await admin.from("hub_modules").select("code").eq("is_available", true).not("code", "in", `(${Object.keys(FREE_APPS).join(",")})`);
+  const { data: mods } = app ? { data: [app] } : await admin.from("hub_modules").select("code").eq("is_available", true).not("code", "in", `(${Object.keys(FREE_APPS).join(",")})`);
   const exp = karachiDate(TRIAL_DAYS);
   const { error: lErr } = await admin.from("hub_licenses").insert((mods || []).map((m) => ({ business_id: biz.id, module_code: m.code, plan: "monthly", fee_amount: 0, expires_on: exp })));
   if (mErr || lErr) {

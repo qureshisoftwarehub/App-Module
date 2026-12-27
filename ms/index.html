@@ -1590,6 +1590,37 @@ if(MS_APP){
     sub.insertAdjacentHTML('afterend','<button id="pt-inst" data-qsh-install style="display:block;width:100%;margin:0 0 16px;border:0;border-radius:14px;background:#fcd34d;color:#1e1b4b;font:700 16px system-ui;padding:13px;cursor:pointer">📲 Install app</button>');
     document.getElementById('pt-inst').onclick=QshInstall.go;
   }
+  // Sign up (Irum 27 Dec): 7 din ka demo, sirf Mobile Shop. Client ke apne logo wale link par nahi.
+  function demoBtn(){
+    const body=document.getElementById('pt-body');if(window.CLIENT_APP_READY||!body||document.getElementById('pt-demo'))return;
+    body.insertAdjacentHTML('beforeend','<button type="button" id="pt-demo" style="display:block;width:100%;margin:16px 0 0;border:0;border-radius:14px;background:#15803d;color:#fff;font:700 16px system-ui;padding:14px;cursor:pointer">New here? Create demo account</button>');
+    document.getElementById('pt-demo').onclick=demoForm;
+  }
+  function demoForm(){
+    $('pt-body').innerHTML=`<form class="pt-f" id="pt-form"><h2>Free demo for 7 days</h2><p class="pt-msg">No payment needed.</p>
+<label for="dm-n">Your name</label><input id="dm-n" required maxlength="60" autocomplete="name">
+<label for="dm-s">Shop name</label><input id="dm-s" required maxlength="60">
+<label for="dm-p">Mobile number</label><input id="dm-p" required inputmode="tel" maxlength="14" autocomplete="tel" placeholder="03001234567">
+<label for="dm-e">Your email (Gmail)</label><input id="dm-e" type="email" required maxlength="120" autocomplete="email" autocapitalize="none" spellcheck="false">
+<p class="pt-msg">If you forget your password, a reset link will come to this email.</p>
+<label for="dm-w">Create a password (min 6 characters)</label><input id="dm-w" type="password" required minlength="6" autocomplete="new-password">
+<button class="go" id="dm-go">Start free demo</button><p class="pt-err" id="dm-er" hidden></p>
+<p class="pt-msg">Next time, log in from the Admin card with your mobile number and this password.</p>
+<div><button type="button" class="lnk" onclick="portalCards()">← Back</button></div></form>`;
+    scrollTo(0,0);
+    $('pt-form').onsubmit=async e=>{e.preventDefault();const b=$('dm-go'),er=$('dm-er');er.hidden=true;b.disabled=true;b.textContent='Please wait…';
+      const phone=$('dm-p').value.replace(/[^0-9]/g,'').replace(/^92/,'0'),password=$('dm-w').value;
+      try{
+        const{data,error}=await CL.sb.functions.invoke('hub-trial',{body:{app:'ms',name:$('dm-n').value,shop:$('dm-s').value,phone,email:$('dm-e').value.trim(),password}});
+        let m=data&&data.error;if(error){m='Could not create the demo. Check internet and try again.';try{m=(await error.context.json()).error||m}catch(_){}}
+        if(m)throw new Error(m);
+        const{error:le}=await CL.sb.auth.signInWithPassword({email:phone+'@'+EMAIL_DOMAIN_HUB,password});
+        if(le)throw new Error('Your demo is ready. Please go back and log in from the Admin card.');
+        location.replace(location.pathname);
+      }catch(x){er.textContent=x.message;er.hidden=false;b.disabled=false;b.textContent='Start free demo'}
+    };
+  }
+  const _pcApp=portalCards;portalCards=function(){_pcApp();demoBtn()};window.portalCards=portalCards;
   const _pvApp=portalView;portalView=function(){_pvApp();instBtn()};
   // Menu se "Qureshi Software Hub" (platform dashboard) wala link hatao
   {let q=0;new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;

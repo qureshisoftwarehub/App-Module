@@ -1,6 +1,6 @@
 /* Qureshi Software Hub: Core app (login, client home, license lock, super admin) */
 {
-const VERSION = 'Version 1.50';
+const VERSION = 'Version 1.51';
 const EMAIL_DOMAIN = 'users.qureshibrothers.digital';
 const CFG_KEY = 'qsh_cfg_v1';
 const MOD_ICON = { jw:'JW', ms:'MS', kh:'MA', sc:'SC', ws:'WS', pt:'PT', ss:'SS', dc:'DC', qn:'QN', bk:'BK', tm:'TM', rs:'RS', ph:'PH', tb:'TB', sk:'SK', cl:'CL', rf:'RF', ww:'WW', gc:'GC', mk:'MK', uc:'UC', bc:'BC', es:'ES' };
@@ -150,6 +150,8 @@ function onlyLook() {
     $('#login-form').append(b);
   }
   if (isFree(only)) { $('#free-open').hidden = false; $('#li-user').placeholder = 'Username'; }
+  // Sign up (Irum 27 Dec): 7 din ka demo, sirf isi app ka. Client ke apne logo wale link (&shop=) par nahi.
+  else if (!window.CLIENT_APP_READY) { $('#free-btn').textContent = 'Create demo account'; $('#free-open').hidden = false; $('#tr-mod').textContent = nm + '. No payment needed.'; }
 }
 // Client ka apna link (&shop=...): app ke logo/naam ki jagah us ki dukan ka logo aur naam (client-app.js)
 function shopLook() {
@@ -168,7 +170,7 @@ function openFree(code) {
   $('#free-form').scrollIntoView({ block: 'start' }); setTimeout(() => $(f.org ? '#fr-shop' : '#fr-user').focus({ preventScroll: true }), 200);
 }
 function closeFree() { $('#free-form').hidden = true; $('#login-area').hidden = false; }
-$('#free-btn').addEventListener('click', () => openFree(only));
+$('#free-btn').addEventListener('click', () => isFree(only) ? openFree(only) : openDemo());
 $('#free-login').addEventListener('click', () => showLoginArea(true));
 $('#free-form').addEventListener('submit', async e => {
   e.preventDefault(); const b = $('#fr-btn'), err = $('#fr-err'); err.hidden = true; busy(b, true);
@@ -189,7 +191,7 @@ $('#free-form').addEventListener('submit', async e => {
 // Muft demo (7 din): naam, shop, mobile, password
 function openDemo(code) {
   closeFree();
-  openDemoState(); $('#signup-area').hidden = false; $('#demo-toggle').classList.add('open'); $('#demo-toggle').setAttribute('aria-expanded', 'true');
+  openDemoState(); $('#signup-area').hidden = false; if (only) $('#login-area').hidden = true; $('#demo-toggle').classList.add('open'); $('#demo-toggle').setAttribute('aria-expanded', 'true');
   if (code !== undefined) {
     pendingModule = code;
     $$('#login-chips .chip').forEach(x => x.classList.toggle('on', x.dataset.chip === code));
@@ -199,7 +201,7 @@ function openDemo(code) {
   $('#trial-form').scrollIntoView({ block: 'start', behavior: 'smooth' }); setTimeout(() => $('#tr-name').focus({ preventScroll: true }), 400);
 }
 function openDemoState() { if (!(history.state && history.state.demo)) history.pushState({ demo: 1 }, ''); }
-function closeDemo() { $('#signup-area').hidden = true; $('#demo-toggle').classList.remove('open'); $('#demo-toggle').setAttribute('aria-expanded', 'false'); }
+function closeDemo() { $('#signup-area').hidden = true; if (only) $('#login-area').hidden = false; $('#demo-toggle').classList.remove('open'); $('#demo-toggle').setAttribute('aria-expanded', 'false'); }
 function showLoginArea(login) {
   if (!login) return openDemo();
   closeDemo(); closeFree(); window.scrollTo(0, 0); setTimeout(() => $('#li-user').focus(), 200);
@@ -241,7 +243,7 @@ $('#trial-form').addEventListener('submit', async e => {
   e.preventDefault(); const b = $('#tr-btn'), err = $('#tr-err'); err.hidden = true; busy(b, true);
   const phone = $('#tr-phone').value.replace(/[^0-9]/g, '').replace(/^92/, '0'), password = $('#tr-pass').value;
   try {
-    const { data, error } = await sb.functions.invoke('hub-trial', { body: { name: $('#tr-name').value, shop: $('#tr-shop').value, phone, email: $('#tr-email').value.trim(), password } });
+    const { data, error } = await sb.functions.invoke('hub-trial', { body: { name: $('#tr-name').value, shop: $('#tr-shop').value, phone, email: $('#tr-email').value.trim(), password, app: only || undefined } });
     let msg = data?.error;
     if (error) { msg = error.message; try { msg = (await error.context.json()).error || msg; } catch {} }
     if (msg) throw new Error(msg);
@@ -694,7 +696,7 @@ async function renderTrials() {
       const total = en.reduce((s, x) => s + Number(x.n), 0), lastE = en.map(x => x.last_at).filter(Boolean).sort().pop();
       const chips = en.length ? en.map(x => `<span class="tag ok">${esc(A.modName[x.code] || x.code)}: ${Number(x.n)}</span>`).join(' ') : '<span class="tag mute">Abhi koi entry nahi</span>';
       return `<div class="li"><div>${esc(t.b.owner_name || '-')} · <b>${esc(t.b.name)}</b> ${t.left >= 0 ? `<span class="tag ${t.left <= 1 ? 'warn' : 'ok'}">${t.left === 0 ? 'Aaj aakhri din' : t.left + ' din baaqi'}</span>` : '<span class="tag bad">Khatam</span>'}
-        <small>Username: <b>${esc(t.user || '-')}</b> · ${t.mine ? 'Aap ne banaya' : 'Website se'} · Mobile: ${esc(t.b.phone || '-')} · aaya: ${esc(fmtD(String(t.b.created_at).slice(0, 10)))}</small>
+        <small>Username: <b>${esc(t.user || '-')}</b> · ${t.mine ? 'Aap ne banaya' : / ke link se demo/.test(t.b.notes || '') ? esc(t.b.notes.split(' ke link se demo')[0]) + ' ke link se' : 'Website se'} · Mobile: ${esc(t.b.phone || '-')} · aaya: ${esc(fmtD(String(t.b.created_at).slice(0, 10)))}</small>
         <small>Aakhri login: ${esc(ago(t.last))} · ${t.opens} dafa khola · kul entries: <b>${total}</b>${lastE ? ` · aakhri entry: ${esc(ago(lastE))}` : ''}</small>
         <div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:6px">${chips}</div></div>
         <div class="acts"><button class="btn sm" data-tview="${esc(t.b.id)}">👁 Dekho</button><button class="btn sm ghost" data-tconvert="${esc(t.b.id)}">Asli client banao</button><button class="btn sm danger" data-tdel="${esc(t.b.id)}">Data mitao</button></div></div>`;

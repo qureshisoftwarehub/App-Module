@@ -57,6 +57,10 @@ jw Jewellers · ms Mobile Shop & Installment ("Mobile Shop Module") · kh My Acc
    - Login screen ka apna button (`data-qsh-install`). Login pehle se ho to app ke andar neeche chhota button; ✕ se 7 din chhup jata hai.
    - Module page ka manifest alag link par usi app ka lagta hai (pehle platform ka icon install ho jata).
 
+13. **Alag link par sign up (27 Dec, Irum)**: `/?app=<code>` aur `ms/app.html` par "Create demo account": 7 din, sirf wohi app (hub-trial body `app`). `&shop=` wale link par nahi; free apps (qn, rf) ka apna free account.
+   - Notes "<App> ke link se demo (7 din)" (jaan boojh kar "Website se demo" nahi, warna `hub_module_to_trials` nayi apps bhi de deta).
+   - Usi number ka demo pehle se ho: password sahi ho to doosri app bhi 7 din ke liye jud jati hai, har app ek hi dafa.
+
 ## Modules jo ban chuke
 ### ms: Mobile Shop & Installment ("Mobile Shop Module")
 - Page: `ms/index.html` (purani qureshisoftwarehub/mobile-shops app.html se port, logic wahi). `hub_modules.app_url = 'ms/'`.

@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0B2545">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Mobile Repair Status</title>
+<link rel="icon" href="app-icon-192.png">
+<link rel="stylesheet" href="style.css">
+<style>
+body{padding-bottom:30px}.wrap{max-width:520px;margin:0 auto;padding:14px}.hd{display:flex;gap:12px;align-items:center;max-width:520px;margin:0 auto}.hd h1{font-size:20px;margin:0}.hd div{flex:1;min-width:0}
+.lng{background:#fff;color:#1f2937;border:0;border-radius:9px;padding:6px 10px;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
+.now{border-radius:18px;color:#fff;padding:20px 18px;margin-bottom:12px;background:linear-gradient(135deg,#0E7C86,#0B2545)}.now.ready{background:linear-gradient(135deg,#0f9d58,#075231)}.now.wait{background:linear-gradient(135deg,#FF7A1A,#a83c06)}.now.no{background:linear-gradient(135deg,#7f1d1d,#450a0a)}
+.now i{font-style:normal;font-size:44px;display:block}.now h2{font-size:23px;margin:4px 0}.now p{margin:0;font-size:15px}
+.stp{display:grid;grid-template-columns:repeat(4,1fr);margin:4px 0}.stp div{text-align:center;font-size:12.5px;color:var(--mu);position:relative}.stp div:before{content:'';display:block;width:22px;height:22px;border-radius:50%;background:#d7e0e6;margin:0 auto 6px;position:relative;z-index:1}.stp div:after{content:'';position:absolute;top:9px;left:-50%;width:100%;height:4px;background:#d7e0e6}.stp div:first-child:after{display:none}.stp .on{color:var(--tx);font-weight:700}.stp .on:before,.stp .on:after{background:#0E7C86}.stp .cur:before{box-shadow:0 0 0 5px rgba(14,124,134,.22)}
+.dt{display:flex;justify-content:space-between;align-items:center;gap:10px}.dt b{font-size:19px}a.call{display:block;text-align:center;text-decoration:none;box-sizing:border-box}.old{color:var(--mu);font-size:13.5px;margin:6px 0 0}
+</style>
+</head>
+<body>
+<header class="hero"><div class="hd"><div><h1 id="shop">Mobile Repairing</h1><small id="tok"></small></div><button class="lng" id="lng"></button></div></header>
+<div class="wrap" id="main"></div>
+<script src="../supabase.min.js"></script>
+<script src="status.js"></script>
+</body>
+</html>

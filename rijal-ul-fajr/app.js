@@ -30,7 +30,7 @@ const WORDS = [
   ['Running', 'Jaari', 'جاری'], ['Completed', 'Mukammal', 'مکمل'], ['Not started', 'Shuru nahi', 'شروع نہیں'], ['Left', 'Chhor gaye', 'چھوڑ گئے'], ['All', 'Sab', 'سب'], ['No missed prayer', 'Koi namaz nahi rahi', 'کوئی نماز نہیں رہی'],
   ['Add child', 'Naya bacha', 'نیا بچہ'], ['Edit child', 'Bachay ki tafseel badlein', 'بچے کی تفصیل بدلیں'], ['No children yet', 'Abhi koi bacha nahi', 'ابھی کوئی بچہ نہیں'], ['Number', 'Number', 'نمبر'], ['Name', 'Naam', 'نام'], ['Father name', 'Walid ka naam', 'والد کا نام'], ['Parent phone', 'Walidain ka phone', 'والدین کا فون'], ['Age', 'Umar', 'عمر'], ['Start date', 'Shuru ki tareekh', 'شروع کی تاریخ'], ['Note', 'Note', 'نوٹ'], ['Photo', 'Tasveer', 'تصویر'], ['Change photo', 'Tasveer badlein', 'تصویر بدلیں'], ['Add photo', 'Tasveer lagayein', 'تصویر لگائیں'], ['Camera', 'Camera', 'کیمرا'], ['Gallery', 'Gallery', 'گیلری'],
   ['Save', 'Save karein', 'محفوظ کریں'], ['Saved', 'Save ho gaya', 'محفوظ ہو گیا'], ['Edit', 'Badlein', 'بدلیں'], ['Remove', 'Hatayein', 'ہٹائیں'], ['Delete child', 'Bacha mitayein', 'بچہ مٹائیں'], ['Are you sure?', 'Pakka?', 'کیا آپ کو یقین ہے؟'], ['Print', 'Print', 'پرنٹ'], ['Yes', 'Haan', 'ہاں'], ['No', 'Nahi', 'نہیں'],
-  ['Write the name', 'Naam likhein', 'نام لکھیں'], ['This number belongs to {n}', 'Ye number {n} ka hai', 'یہ نمبر {n} کا ہے'], ['Write a correct number', 'Sahi number likhein', 'صحیح نمبر لکھیں'], ['Number changed to {n}, because the old one was taken', 'Number {n} kar diya, pehle wala kisi aur ka tha', 'نمبر {n} کر دیا، پہلے والا کسی اور کا تھا'],
+  ['Write the name', 'Naam likhein', 'نام لکھیں'], ['This number belongs to {n}', 'Ye number {n} ka hai', 'یہ نمبر {n} کا ہے'], ['Child number: digits only, 6 at most. Not a phone number.', 'Bachay ka number: sirf hindse, zyada se zyada 6. Phone number nahi.', 'بچے کا نمبر: صرف ہندسے، زیادہ سے زیادہ 6۔ فون نمبر نہیں۔'], ['Number changed to {n}, because the old one was taken', 'Number {n} kar diya, pehle wala kisi aur ka tha', 'نمبر {n} کر دیا، پہلے والا کسی اور کا تھا'],
   ['Photo needs internet. Try again.', 'Tasveer ke liye internet chahiye. Dobara koshish karein.', 'تصویر کے لیے انٹرنیٹ چاہیے۔ دوبارہ کوشش کریں۔'], ['Start again', 'Dobara shuru karein', 'دوبارہ شروع کریں'], ['Start {n} new days for this child. The old record stays saved below.', 'Is bachay ke naye {n} din shuru honge. Purana record neeche mehfooz rahega.', 'اس بچے کے نئے {n} دن شروع ہوں گے۔ پرانا ریکارڈ نیچے محفوظ رہے گا۔'], ['Earlier records', 'Purane record', 'پرانے ریکارڈ'],
   ['Marked by {n}', '{n} ne lagayi', '{n} نے لگائی'], ['Marked by', 'Kis ne lagayi', 'کس نے لگائی'], ['Not marked', 'Haazri nahi lagi', 'حاضری نہیں لگی'], ['The time has not come yet', 'Abhi waqt nahi aaya', 'ابھی وقت نہیں آیا'], ['Tap a day to correct it', 'Theek karne ke liye din dabayein', 'درست کرنے کے لیے دن دبائیں'],
   ['Children running', 'Jaari bachay', 'جاری بچے'], ['Date', 'Tareekh', 'تاریخ'], ['Yesterday', 'Kal', 'کل'], ['Today', 'Aaj', 'آج'], ['Message', 'Paigham', 'پیغام'],
@@ -239,7 +239,7 @@ function nowPrayer() {
 /* ---------- Bachay aur hisaab ---------- */
 const kids = () => Object.values(db.child).filter(c => !c.off).sort((a, b) => num(a.no) - num(b.no));
 const byNo = n => Object.values(db.child).find(c => String(c.no) === String(n));
-function nextNo(skip) { let m = 100; Object.values(db.child).forEach(c => { if (c.id !== skip && num(c.no) > m) m = num(c.no); }); return m + 1; }
+function nextNo(skip) { let m = 100; Object.values(db.child).forEach(c => { if (c.id !== skip && num(c.no) > m) m = num(c.no); }); if (m < 999999) return m + 1; let n = 101; while (byNo(n)) n++; return n; } // 6 hindson ki hadd: bhar jaye to pehla khaali number
 const endOf = c => dayAdd(c.start, DAYS() - 1);
 const inRound = (c, day) => day >= c.start && day <= endOf(c);
 /* Aaj ki Fajr guzar chuki ho to naya bacha kal se */
@@ -421,15 +421,15 @@ function childForm(id) {
   const c = db.child[id] || { no: nextNo(), start: nextStart() }; NEWPH = null;
   const used = id && Object.values(db.att[id] || {}).some(d => Object.keys(d).length);
   openSheet(T(id ? 'Edit child' : 'Add child'), `<div class="pbox" style="margin-bottom:12px">${av({ name: c.name || '👦', ph: c.ph }, 'mid')}<div class="l"><b style="font-size:14px;margin-bottom:6px">${T(c.ph ? 'Change photo' : 'Add photo')}</b><div style="display:flex;flex-wrap:wrap;gap:8px"><label class="btn ghost sm">📷 ${T('Camera')}<input type="file" accept="image/*" capture="environment" id="fCam" hidden></label><label class="btn ghost sm">🖼️ ${T('Gallery')}<input type="file" accept="image/*" id="fPh" hidden></label></div></div></div>
-    <div class="two">${fld('fNo', 'Number', c.no, 'number')}${fld('fStart', 'Start date', c.start, 'date')}</div>${fld('fName', 'Name', c.name)}${fld('fFather', 'Father name', c.father)}
+    <div class="two">${fld('fNo', 'Child number', c.no, 'number')}${fld('fStart', 'Start date', c.start, 'date')}</div>${fld('fName', 'Name', c.name)}${fld('fFather', 'Father name', c.father)}
     <div class="two">${fld('fPhone', 'Parent phone', c.phone, 'tel')}${fld('fAge', 'Age', c.age, 'number')}</div>${fld('fNote', 'Note', c.note)}
     ${id ? `<label class="sw">${T('This child has left')}<input type="checkbox" id="fOff" ${c.off ? 'checked' : ''}></label>` : ''}
     <div class="btns">${id && !used ? `<button class="btn red" data-act="delChild" data-id="${esc(id)}">${T('Delete child')}</button>` : ''}<button class="btn" data-act="saveChild" data-id="${esc(id || '')}">${T('Save')}</button></div>`);
   $('fCam').onchange = $('fPh').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; try { NEWPH = await Photos.shrink(f); const a = $('shBody').querySelector('.av'); a.style.backgroundImage = `url(${URL.createObjectURL(NEWPH)})`; a.textContent = ''; } catch (x) { toast('Photo needs internet. Try again.'); } };
 }
 async function saveChild(id, btn) {
-  const n = gv('fNo'), name = gv('fName'), start = gv('fStart'), old = db.child[id];
-  if (!/^[1-9]\d{0,5}$/.test(n)) return toast('Write a correct number'); if (!name) { $('fName').focus(); return toast('Write the name'); }
+  const n = gv('fNo').replace(/^0+/, '') || ($('fNo').validity.badInput || gv('fNo') ? '' : String(nextNo(id))), name = gv('fName'), start = gv('fStart'), old = db.child[id];
+  if (!/^[1-9]\d{0,5}$/.test(n)) { $('fNo').focus(); $('fNo').select(); return toast('Child number: digits only, 6 at most. Not a phone number.'); } if (!name) { $('fName').focus(); return toast('Write the name'); }
   const same = byNo(n); if (same && same.id !== id) return toast(T('This number belongs to {n}', { n: same.name }));
   const c = Object.assign({ id: id || uid() }, old, { no: +n, name, father: gv('fFather'), phone: gv('fPhone'), age: gv('fAge'), note: gv('fNote'), start: start || (old && old.start) || nextStart() });
   if ($('fOff')) c.off = $('fOff').checked;

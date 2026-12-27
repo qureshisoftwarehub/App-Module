@@ -904,7 +904,7 @@ function demoButton(){DemoSaaf.mount({code:'pt',id:HUB.bid,key:KEY,lang:()=>LANG
   db.tx=db.tx.filter(x=>!/^d[0-4]$/.test(x.id));
   Object.keys(db.bal).forEach(k=>{const b=db.bal[k];if(+b.open===200000&&!+b.add)delete db.bal[k]});
   delete db.sync;save()}})}
-async function hubLogout(){menu(false);if(!DEMO){try{await sb.auth.signOut({scope:'local'})}catch(e){}}location.replace('../')}
+async function hubLogout(){menu(false);if (!DEMO || sessionStorage.getItem('qsh_only')) {try{await sb.auth.signOut({scope:'local'})}catch(e){}}location.replace('../')}
 
 /* Back button: pehle popup/menu band, phir Home, aakhir mein Qureshi Software Hub home */
 function armBack(){try{if(!(history.state&&history.state.qshBack))history.pushState({qshBack:1},'')}catch(e){}}

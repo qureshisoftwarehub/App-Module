@@ -323,7 +323,7 @@ const api = {
     const c = HUB.ctx;
     return { id:HUB.uid, username:c.username || "", email:c.username || "", name:c.full_name || c.username || "", role:c.role === "owner" ? "owner" : "worker", shop_id:HUB.bid, active:c.member_active !== false };
   },
-  async logout(){ if (DEMO) return; try { await sb.auth.signOut({ scope:"local" }); } catch(_){} },
+  async logout(){ if (DEMO && !sessionStorage.getItem("qsh_only")) return; try { await sb.auth.signOut({ scope:"local" }); } catch(_){} },
   async shop(id){
     if (DEMO) return demo.shops.find(s => s.id === id) || null;
     const b = HUB.ctx.business;

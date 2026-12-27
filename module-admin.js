@@ -28,6 +28,7 @@ const FEATURES = {
   ws: [['bottle', 'Bottle supply'], ['plant', 'RO plant & counter sale'], ['tank', 'Suzuki supply', 'optin'], ['staff', 'Staff (delivery boy, driver, rider)']],
   gc: [['fleet', 'Vehicles & drivers', 'optin'], ['fill', 'Gas filling by kg'], ['deposit', 'Security deposit'], ['wages', 'Daily wages (driver, labour)']],
   es: [['repair', 'Repairing'], ['make', 'Making goods'], ['wholesale', 'Wholesale rate']],
+  mr: [['sale', 'Accessories sale']],
   mk: [['make', 'Making dahi, lassi, ghee'], ['fat', 'Milk fat & LR']],
   sk: [['size', 'Size & Colour'], ['expiry', 'Expiry date'], ['serial', 'Serial / IMEI / Warranty'], ['weight', 'Sale by weight (kg / gram)'], ['wholesale', 'Wholesale rate'], ['branch', 'Branches'], ['udhaar', 'Customer Udhaar'], ['expenses', 'Expenses']],
 };

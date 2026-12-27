@@ -23,7 +23,7 @@ Ek app (PWA), ek login. Account sirf admin banata hai. Client ko sirf wo module 
 - `hub_payments`: fee jama; jama karne par license ki date khud aage (trigger)
 
 ## Module codes aur table prefix
-jw Jewellers · ms Mobile Shop & Installment ("Mobile Shop Module") · kh My Account (Khata) · sc School Management System · ws Water Supply Application · pt Profit Tracker (Easy Paisa) · ss Silver Jewellers · dc Death Committee · qn Qaza Namaz Tracker · bk Bike-Workshop · tm Transport Management · rs Restaurant Management System · ph Pharmacy (Medical Store) · tb Tailor & Boutique · sk Sales & Stock · cl Clinic Management System · rf Rijal ul Fajr · ww Welding Workshop · gc Gas Cylinder · mk Milk Shop · uc Umrah Committee · bc Bike Committee · es Electric Shop & Repairing
+jw Jewellers · ms Mobile Shop & Installment ("Mobile Shop Module") · kh My Account (Khata) · sc School Management System · ws Water Supply Application · pt Profit Tracker (Easy Paisa) · ss Silver Jewellers · dc Death Committee · qn Qaza Namaz Tracker · bk Bike-Workshop · tm Transport Management · rs Restaurant Management System · ph Pharmacy (Medical Store) · tb Tailor & Boutique · sk Sales & Stock · cl Clinic Management System · rf Rijal ul Fajr · ww Welding Workshop · gc Gas Cylinder · mk Milk Shop · uc Umrah Committee · bc Bike Committee · es Electric Shop & Repairing · mr Mobile Repairing Shop
 
 ## Naya module jodne ka tareeqa (har module apni thread mein)
 1. Module ki tables `<code>_` prefix ke saath, har table mein `business_id uuid not null references hub_businesses(id)`.
@@ -268,6 +268,18 @@ jw Jewellers · ms Mobile Shop & Installment ("Mobile Shop Module") · kh My Acc
 - Staff (RLS): customer, sale, payment, repair, stockin (baghair rate), make likhta hai; ret, adjust, item sirf dekhta hai; cost, spay, wearn, wpay, expense server se aate hi nahi.
 - ON/OFF: setting.repair / make / whole (malik), Super Admin hide_repair / hide_make / hide_wholesale.
 - Phone ka data IndexedDB `qsh_electric_shop_repairing`. Demo: "Bright Electric Works". Test flag `window.ES_TEST` (phir `startApp(ctx, uid, features)`).
+
+### mr: Mobile Repairing Shop (folder `mobile-repairing-shop/`, table `mobile_repairing_shop_records`)
+- Irum (27-28 Dec): repairing ki dukan jahan ek malik ke kai ustad hon; har ustad ko alag mobile. hub code `mr`, sort 24, SQL 037, v1.53. Rang navy #0B2545 + teal #0E7C86 + orange #FF7A1A.
+- TEEN login: malik, counter, ustad. Setting row `staff` = { map: { user_id: '*' (counter) | ustad (worker) ki id } }; malik Ustads > Logins se chunta hai. Na chuna = kuch nazar nahi aata. RPC `mobile_repairing_shop_me()`. Is module mein malik 15 staff login bana sakta hai (hub-admin MAX_STAFF_REPAIR; baaqi apps 2).
+- Ustad ko server sirf apne mobile (repair.workerId), item, apna worker row aur setting main deta hai; customer, bill, payment, cost NAHI. Trigger use sirf halat, parts, note, log badalne deta hai. Is liye raqam `bill` (id = repair ki id) mein alag, `repair` mein nahi.
+- repair.status: got > work > (wait: part / test / other) > ready > given; `no` = theek nahi ho sakta; `back` = baghair repair wapas. Mobile dete hi taala (lock) mit jata hai.
+- MERGE: repair / bill ki phone wali tabdeeli server wali entry mein milti hai (`merged`, base = db.sync.base). Malik tareekh barhaye aur ustad saath halat badle to dono rehti hain.
+- Customer ka link `status.html?t=<bill.tok>` (bina login; RPC `mobile_repairing_shop_status` / `_agree`): halat, tareekh + badalne ki wajah, andazan bill, advance, dead risk par "I agree". `riskOk` sirf is RPC se likha jata hai (server ka waqt), phir matn lock. Mobile dene ke 60 din baad link band. Demo ka link localStorage `qsh_mrs_demo_links` (sirf isi phone par).
+- "Approval" ka matlab sirf dead risk ("dukan zimmedar nahi"), kharche ki ijazat NAHI (Irum).
+- Ustad ki kamai: tankhwah / fi mobile / munafe ka % (cost `w_<id>`, tareekh ke saath). Laagat sab `cost` mein, sirf malik.
+- Super Admin band kar sakta: hide_sale (accessories). Phone ka data IndexedDB `qsh_mobile_repairing_shop`. Demo: "Smart Mobile Repairing". Test flag `window.MR_TEST` (phir `startApp(ctx, uid, features)`).
+- Abhi NAHI: naye mobile / qist, IMEI camera se scan, mobile ki photo, ek se zyada dukan.
 
 ### uc / bc: Umrah Committee (folder `umrah-committee/`, table `umrah_committee_records`) aur Bike Committee (`bike-committee/`, `bike_committee_records`)
 - Irum (24 Dec): client do committees chalata hai (Umrah 6,500 aur Bike 5,300 mahana, 30 mahine, 200 members, har mahine qur'a andazi). Do ALAG apps taake alag alag di jayein; members, qist, mahine sab badal sakein. sort 21 / 22, SQL 033.

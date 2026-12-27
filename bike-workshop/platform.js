@@ -60,7 +60,7 @@ async function hubFn(name,init){
   return fetch(HUB.cfg.url+"/functions/v1/"+name,{method:"POST",...init,headers:{apikey:HUB.cfg.key,Authorization:"Bearer "+t,...(init.headers||{})}});
 }
 function hubSaveMe(me){lsS("qsh_bk_me_"+HUB.bid,me)}
-async function hubLogout(){try{flush()}catch(e){}if(!DEMO){try{await sb.auth.signOut({scope:"local"})}catch(e){}}location.replace("../")}
+async function hubLogout(){try{flush()}catch(e){}if(!DEMO||sessionStorage.getItem("qsh_only")){try{await sb.auth.signOut({scope:"local"})}catch(e){}}location.replace("../")}
 
 async function hubBoot(){
   applyStatic(document.body);

@@ -880,6 +880,7 @@ async function hubBoot() {
   render(); $('hubWait').classList.remove('show'); armBack();
   if (!DEMO) Cloud.start();
 }
-async function hubLogout() { menu(false); if (!DEMO) { try { await Cloud.sync(); } catch (e) { } try { await sb.auth.signOut({ scope: 'local' }); } catch (e) { } } location.replace('../'); }
+// Alag link (?app=) par demo ka bhi asli logout, warna hub app ko dobara khol deta hai (Irum 27 Dec)
+async function hubLogout() { menu(false); if (!DEMO || sessionStorage.getItem('qsh_only')) { try { await Promise.race([Cloud.sync(), new Promise(r => setTimeout(r, 6000))]); } catch (e) { } try { await sb.auth.signOut({ scope: 'local' }); } catch (e) { } } location.replace('../'); }
 applyStatic();
 if (!window.PH_TEST) hubBoot();

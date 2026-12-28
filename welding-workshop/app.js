@@ -11,7 +11,7 @@ const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const num = v => { const n = Number(v); return isFinite(n) ? n : 0; };
 const r2 = n => Math.round(num(n) * 100) / 100;
 const fmt = n => r2(n).toLocaleString('en-PK');
-const money = n => { const v = Math.round(num(n)); return (v < 0 ? '-' : '') + 'Rs ' + Math.abs(v).toLocaleString('en-PK'); };
+const money = n => { const v = Math.round(num(n)); return QshRs(LG(), (v < 0 ? '-' : '') + 'Rs ' + Math.abs(v).toLocaleString('en-PK')); };
 const sum = (a, f) => a.reduce((t, x) => t + num(f(x)), 0);
 const pad = n => String(n).padStart(2, '0');
 const dayKey = (d = new Date()) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
@@ -21,7 +21,7 @@ const addMonth = (s, n) => { const [y, m] = s.split('-').map(Number); return day
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 const lsJ = (k, d) => { try { const s = localStorage.getItem(k); return s ? JSON.parse(s) : d; } catch (e) { return d; } };
 const lsS = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const MONTHS = new Proxy([], { get: (a, i) => QshMonths(LG())[i] }); // mahinon ke naam chuni hui zubaan mein
 const niceDay = s => { if (!s) return '-'; const [y, m, d] = s.split('-'); return +d + ' ' + MONTHS[+m - 1] + ' ' + y; };
 const niceMonth = s => { const [y, m] = s.split('-'); return MONTHS[+m - 1] + ' ' + y; };
 
@@ -59,12 +59,14 @@ const UR = {
   'Assalam o Alaikum': 'Assalam o Alaikum', 'your work is ready': 'aap ka kaam tayyar hai', 'Your balance is': 'Aap ka baqaya hai', 'Your account': 'Aap ka hisaab', 'Thank you': 'Shukriya', 'First remove its payments and costs': 'Pehle is ki payments aur kharche hatayein'
 };
 const URNO = 'Nahi'; // 'No' upar number ke liye hai
-let LANG = lsJ(LS + 'lang', 'en'); if (LANG !== 'ur') LANG = 'en';
+let LANG = lsJ(LS + 'lang', 'en'); if (LANG !== 'ur' && LANG !== 'pk') LANG = 'en'; // 'ur' = Roman Urdu (shuru se yehi likha jata hai), 'pk' = اردو
+const LG = () => LANG === 'pk' ? 'ur' : LANG === 'ur' ? 'ro' : 'en', LX = (en, ro) => QshSay(LG(), en, ro); // ../urdu.js
 const MISSING = new Set();
-const T = s => { if (!(s in UR)) MISSING.add(s); return LANG === 'ur' ? (UR[s] ?? s) : s; };
+const T = s => { if (!(s in UR)) MISSING.add(s); return LANG !== 'en' && s in UR ? LX(s, UR[s]) : s; };
 function applyStatic() {
   document.querySelectorAll('[data-t]').forEach(el => { if (el._o === undefined) el._o = el.textContent.trim(); el.textContent = T(el._o); });
-  $('langBtn').textContent = LANG === 'ur' ? 'Roman Urdu' : 'English';
+  $('langBtn').textContent = '🌐 ' + { en: 'English', ur: 'Roman Urdu', pk: 'اردو' }[LANG];
+  QshDir(LG(), ['main', 'drawer', 'sheet', 'langPop', 'billPage', 'printArea', 'pageForm', 'rc', 'toast']);
 }
 const UNITS = ['kg', 'foot', 'length', 'sheet', 'piece', 'packet', 'litre', 'cylinder'];
 const METHODS = ['Cash', 'Bank transfer', 'EasyPaisa', 'JazzCash', 'Cheque'];
@@ -725,7 +727,7 @@ function menu(open) { $('drawer').classList.toggle('show', open); $('dimmer').cl
 $('menuBtn').onclick = () => menu(true); $('dimmer').onclick = () => menu(false);
 document.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { menu(false); const m = b.dataset.m; if (m === 'lang') openLang(); else if (m === 'logout') hubLogout(); else { if (m === 'attendance') DAY = dayKey(); if (m === 'reports' || m === 'expenses') MON = dayKey().slice(0, 7); go(m); } });
 function openLang() { document.querySelectorAll('.lopt').forEach(b => b.classList.toggle('on', b.dataset.l === LANG)); $('langPop').classList.add('show'); }
-$('langBtn').onclick = openLang; $('topLogout').onclick = hubLogout;
+$('langBtn').onclick = openLang;
 document.querySelectorAll('.lopt').forEach(b => b.onclick = () => { LANG = b.dataset.l; lsS(LS + 'lang', LANG); $('langPop').classList.remove('show'); render(); });
 
 /* Back: pehle popup/bill/menu band, phir pichli screen, phir Dashboard. App se bahar/logout nahi (Irum 10 Dec). */
@@ -796,7 +798,7 @@ function demoOpen(name) {
   if (f) { loadDb(); DSN = f.sn; if (!db.setting.name) db.setting.name = name || ''; } else { seedDemo(); DSN = DemoSaaf.snap(db, KINDS); }
 }
 function demoButton(name) {
-  DemoSaaf.mount({ code: CODE, id: KEY, key: KEY, lang: () => LANG === 'en' ? 'en' : 'ro', extra: { sn: DSN },
+  DemoSaaf.mount({ code: CODE, id: KEY, key: KEY, lang: LG, extra: { sn: DSN },
     clear: async () => { db = DemoSaaf.cleanDb(db, DSN, KINDS, blank(), name); if (!lsS(KEY, db)) throw new Error('storage'); } });
 }
 function hubMsg(title, text, retry) { $('pbT').textContent = title; $('pbM').textContent = text; $('pbRetry').style.display = retry ? '' : 'none'; $('payBlock').classList.add('show'); }

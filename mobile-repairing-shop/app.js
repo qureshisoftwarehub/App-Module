@@ -12,7 +12,7 @@ const num = v => { const n = Number(v); return isFinite(n) ? n : 0; };
 const r2 = n => Math.round(num(n) * 100) / 100;
 const fmtQ = n => (Math.round(num(n) * 1000) / 1000).toLocaleString('en-PK', { maximumFractionDigits: 3 });
 const fmt = n => r2(n).toLocaleString('en-PK');
-const money = n => { const v = Math.round(num(n)); return (v < 0 ? '-' : '') + 'Rs ' + Math.abs(v).toLocaleString('en-PK'); };
+const money = n => { const v = Math.round(num(n)); return QshRs(LG(), (v < 0 ? '-' : '') + 'Rs ' + Math.abs(v).toLocaleString('en-PK')); };
 const sum = (a, f) => a.reduce((t, x) => t + num(f(x)), 0);
 const pad = n => String(n).padStart(2, '0');
 const dayKey = (d = new Date()) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
@@ -22,7 +22,7 @@ const addMonth = (s, n) => { const [y, m] = s.split('-').map(Number); return day
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 const lsJ = (k, d) => { try { const s = localStorage.getItem(k); return s ? JSON.parse(s) : d; } catch (e) { return d; } };
 const lsS = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const MONTHS = new Proxy([], { get: (a, i) => QshMonths(LG())[i] }); // mahinon ke naam chuni hui zubaan mein
 const niceDay = s => { if (!s) return '-'; const [y, m, d] = s.split('-'); return +d + ' ' + MONTHS[+m - 1] + ' ' + y; };
 const niceMonth = s => { const [y, m] = s.split('-'); return MONTHS[+m - 1] + ' ' + y; };
 
@@ -65,12 +65,14 @@ const UR = {
   'In use': 'Istemal mein', 'Working now': 'Abhi kaam jari', 'Nothing here': 'Abhi kuch nahi', 'Count corrected': 'Ginti theek ki', 'Internet is needed for this page': 'Is safhe ke liye internet zaroori hai', 'Check your internet': 'Internet dekhein', 'App settings did not load. Turn on internet and open again.': 'App nahi khuli. Internet chala kar dobara kholein.', 'Internet is needed the first time.': 'Pehli dafa internet zaroori hai.', 'Account is off': 'Account band hai',
   'Your account is off. Please contact Qureshi Software Hub.': 'Aap ka account band hai. Qureshi Software Hub se rabta karein.', 'Module not available': 'Ye app maujood nahi', 'Contact Qureshi Software Hub to get this module.': 'Ye app lene ke liye Qureshi Software Hub se rabta karein.', 'Module is off': 'Ye app band hai', 'Please contact Qureshi Software Hub.': 'Qureshi Software Hub se rabta karein.'
 };
-let LANG = lsJ(LS + 'lang', 'en'); if (LANG !== 'ur') LANG = 'en';
+let LANG = lsJ(LS + 'lang', 'en'); if (LANG !== 'ur' && LANG !== 'pk') LANG = 'en'; // 'ur' = Roman Urdu (shuru se yehi likha jata hai), 'pk' = اردو
+const LG = () => LANG === 'pk' ? 'ur' : LANG === 'ur' ? 'ro' : 'en', LX = (en, ro) => QshSay(LG(), en, ro); // ../urdu.js
 const MISSING = new Set();
-const T = s => { if (!(s in UR)) MISSING.add(s); return LANG === 'ur' ? (UR[s] ?? s) : s; };
+const T = s => { if (!(s in UR)) MISSING.add(s); return LANG !== 'en' && s in UR ? LX(s, UR[s]) : s; };
 function applyStatic() {
   document.querySelectorAll('[data-t]').forEach(el => { if (el._o === undefined) el._o = el.textContent.trim(); el.textContent = T(el._o); });
-  $('langBtn').textContent = LANG === 'ur' ? 'Roman Urdu' : 'English';
+  $('langBtn').textContent = '🌐 ' + { en: 'English', ur: 'Roman Urdu', pk: 'اردو' }[LANG];
+  QshDir(LG(), ['main', 'drawer', 'sheet', 'langPop', 'billPage', 'printArea', 'pageForm', 'rc', 'toast']);
 }
 const METHODS = ['Cash', 'Bank transfer', 'EasyPaisa', 'JazzCash', 'Cheque'];
 const EXP = ['Shop rent', 'Electricity', 'Transport', 'Tools and machines', 'Food & tea', 'Other'];
@@ -560,6 +562,7 @@ const PAGES = {
   }
 };
 const RISK = { en: 'There is a risk that your mobile may go dead during repair. If, God forbid, this happens, the shop will not be responsible.', ur: 'Repairing ke dauran aap ke mobile ke dead hone ka khatra hai. Khuda na khwasta aisa ho jaye to dukan zimmedar nahi hogi.' };
+RISK.ur = QshRoman(RISK.ur); RISK.pk = QshUrdu(RISK.ur);
 const riskText = () => db.setting.riskNote || RISK[LANG];
 const tot2 = (l, v) => `<div class="tot"><span>${esc(l)}</span><b>${v}</b></div>`;
 
@@ -833,7 +836,7 @@ function noteForm(r) { openForm(T('Write a note'), [{ k: 'unote', l: 'Note for o
 
 /* ---------- Customer ko WhatsApp aur us ka link (status.html, bina login) ---------- */
 const token = () => [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(36).padStart(2, '0')).join('');
-function linkOf(r) { let t = B(r.id).tok; if (!t) t = setBill(r.id, { tok: token() }).tok; return new URL('status.html?t=' + t + (LANG === 'ur' ? '&u=1' : ''), location.href).href; }
+function linkOf(r) { let t = B(r.id).tok; if (!t) t = setBill(r.id, { tok: token() }).tok; return new URL('status.html?t=' + t + ({ ur: '&u=1', pk: '&u=2' }[LANG] || ''), location.href).href; }
 /* Demo: data online nahi hota, is liye link isi phone par khule (status.js wahi parhta hai) */
 function demoLink(r) {
   if (!DEMO) return; const b = B(r.id), k = 'qsh_mrs_demo_links', m = lsJ(k, {}); m[b.tok] = Object.assign({ at: Date.now() }, { shop: shop(), phone: db.setting.phone, no: r.no, thing: r.thing, brand: r.brand, fault: r.fault, date: r.date, due: r.due, dues: r.dues || [], status: r.status, waitFor: r.waitFor || '', cant: r.cant || r.reason || '', warr: r.warr, lines: r.warr === 'yes' ? [] : b.lines || [], disc: num(b.disc), paid: repPaid(r), risk: r.risk, riskText: r.riskText, riskOk: r.riskOk || '', readyDate: r.readyDate || '', doneDate: r.doneDate || '', wdays: r.wdays || '' });
@@ -1000,14 +1003,14 @@ document.addEventListener('click', e => {
 });
 $('main').addEventListener('submit', e => {
   e.preventDefault(); if (e.target.id !== 'setFrm') return;
-  const v = {}; Object.keys(defSetting()).forEach(k => { const el = $('f_' + k); if (el) v[k] = el.type === 'number' ? Math.max(0, num(el.value)) : el.value.trim(); }); if (v.riskNote === RISK[LANG]) v.riskNote = ''; Object.assign(db.setting, v); putSetting(); toast('Saved'); render();
+  const v = {}; Object.keys(defSetting()).forEach(k => { const el = $('f_' + k); if (el) v[k] = el.type === 'number' ? Math.max(0, num(el.value)) : el.value.trim(); }); if (Object.values(RISK).includes(v.riskNote)) v.riskNote = ''; Object.assign(db.setting, v); putSetting(); toast('Saved'); render();
 });
 document.querySelectorAll('.bnav button').forEach(b => b.onclick = () => go(b.dataset.p));
 function menu(open) { $('drawer').classList.toggle('show', open); $('dimmer').classList.toggle('show', open); }
 $('menuBtn').onclick = () => menu(true); $('dimmer').onclick = () => menu(false);
 document.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { menu(false); const m = b.dataset.m; if (m === 'lang') openLang(); else if (m === 'logout') hubLogout(); else if (m === 'newRepair') repairForm(null); else go(m); });
 function openLang() { document.querySelectorAll('.lopt').forEach(b => b.classList.toggle('on', b.dataset.l === LANG)); $('langPop').classList.add('show'); }
-$('langBtn').onclick = openLang; $('topLogout').onclick = hubLogout;
+$('langBtn').onclick = openLang;
 document.querySelectorAll('.lopt').forEach(b => b.onclick = () => { LANG = b.dataset.l; lsS(LS + 'lang', LANG); $('langPop').classList.remove('show'); render(); });
 
 /* Back: pehle popup/bill/menu band, phir pichli screen, phir Dashboard. App se bahar/logout nahi (Irum 10 Dec). */
@@ -1026,7 +1029,7 @@ addEventListener('popstate', () => {
 
 /* ---------- Demo: farzi dukan, sirf phone par ---------- */
 function seedDemo() {
-  SEEDING = true; db = blank(); const t = dayKey(), add = (k, o) => put(k, Object.assign({ by: 'demo' }, o)), rnd = (() => { let s = 23; return () => (s = s * 16807 % 2147483647) / 2147483647; })(), D = n => addDays(t, -n), ur = LANG === 'ur', L = (e, u) => ur ? u : e, pick = a => a[Math.floor(rnd() * a.length)], ago = (d, h) => Date.now() - d * 864e5 - h * 36e5;
+  SEEDING = true; db = blank(); const t = dayKey(), add = (k, o) => put(k, Object.assign({ by: 'demo' }, o)), rnd = (() => { let s = 23; return () => (s = s * 16807 % 2147483647) / 2147483647; })(), D = n => addDays(t, -n), ur = LANG !== 'en', L = LX, pick = a => a[Math.floor(rnd() * a.length)], ago = (d, h) => Date.now() - d * 864e5 - h * 36e5;
   db.setting = Object.assign(defSetting(), { name: 'Smart Mobile Repairing', phone: '0300 0000000', address: 'Main Bazaar, Gujranwala', billNote: L('Thank you! Bring this bill for warranty.', 'Shukriya! Warranty ke liye ye bill saath layein.'), slipNote: L('Please take your mobile within 30 days. Keep this receipt safe.', 'Apna mobile 30 din ke andar le jayein. Ye raseed sambhal kar rakhein.') });
   const it = (id, name, type, rate, openQty, openRate, low, wty) => { add('item', { id, name, type, unit: 'pcs', rate, wty: wty || '', openQty, low, active: 'yes' }); add('cost', { id, openRate }); };
   it('p1', 'Samsung A12 LCD', 'part', '', 8, 2600, 3); it('p2', 'Infinix Hot 30 LCD', 'part', '', 7, 2900, 2); it('p3', 'Redmi Note 10 LCD', 'part', '', 6, 3800, 2); it('p4', 'iPhone XR battery', 'part', '', 7, 2400, 2); it('p5', 'Samsung battery 5000 mAh', 'part', '', 14, 850, 5); it('p6', 'Type C charging jack', 'part', '', 40, 90, 12); it('p7', 'Micro USB jack', 'part', '', 30, 45, 10); it('p8', 'Speaker', 'part', '', 22, 120, 8); it('p9', 'Mic', 'part', '', 25, 60, 8);
@@ -1049,7 +1052,7 @@ function seedDemo() {
     if (status === 'given' && repTotal(r)) add('payment', { custId: r.custId, saleId: '', repairId: id, amount: (extra && extra.paid) || repTotal(r), method: rn % 4 ? 'Cash' : 'EasyPaisa', date: r.doneDate, note: '' }); if (extra && extra.adv) add('payment', { custId: r.custId, saleId: '', repairId: id, amount: extra.adv, method: 'Cash', date: r.date, note: '' }); return r;
   };
   for (let i = 44, k = 0; i > 4; i--, k++) { rep(i, k, k % 12, ['w1', 'w2', 'w1', 'w3'][k % 4], 'given'); if (i % 4 === 0) rep(i, k + 5, (k + 3) % 12, ['w2', 'w3'][k % 2], 'given', null, i === 8 ? { paid: 1000 } : null); }
-  const riskT = RISK[ur ? 'ur' : 'en'];
+  const riskT = RISK[LANG];
   rep(8, 9, 4, 'w1', 'back', { doneDate: D(5), reason: L('Board is burnt', 'Board jal gaya hai'), cant: L('Board is burnt', 'Board jal gaya hai'), risk: 'yes', riskText: riskT, riskOk: ago(8, 5) }); B('r' + rn).lines = [{ t: L('Checking fee', 'Check karne ki fees'), amt: 300 }]; add('payment', { custId: 'c4', saleId: '', repairId: 'r' + rn, amount: 300, method: 'Cash', date: D(5), note: '' });
   rep(18, 6, 10, 'w3', 'ready', { readyDate: D(16) }); rep(3, 0, 1, 'w1', 'ready', null, { adv: 1000 }); rep(2, 8, 7, 'w2', 'ready');
   rep(4, 3, 3, 'w1', 'wait', { waitFor: 'part', waitNote: 'iPhone 11 LCD', due: addDays(t, 1), dues: [{ id: 'd1', old: D(2), due: addDays(t, 1), why: L('Spare part is coming', 'Spare part aa raha hai'), at: ago(1, 4) }], lockT: 'pin', lock: '258036' }, { adv: 5000 });
@@ -1071,7 +1074,7 @@ async function demoOpen(name) {
   if (f) { await loadDb(); DSN = f.sn; if (!db.setting.name) db.setting.name = name || ''; } else { seedDemo(); DSN = DemoSaaf.snap(db, KINDS); }
 }
 function demoButton(name) {
-  DemoSaaf.mount({ code: CODE, id: KEY, read: () => JSON.stringify(db), write: v => { db = JSON.parse(v); return Store.write(); }, lang: () => LANG === 'en' ? 'en' : 'ro', extra: { sn: DSN },
+  DemoSaaf.mount({ code: CODE, id: KEY, read: () => JSON.stringify(db), write: v => { db = JSON.parse(v); return Store.write(); }, lang: LG, extra: { sn: DSN },
     clear: async () => { db = DemoSaaf.cleanDb(db, DSN, KINDS, blank(), name); await Store.write(); } });
 }
 function hubMsg(title, text, retry) { $('pbT').textContent = T(title); $('pbM').textContent = T(text); $('pbRetry').style.display = retry ? '' : 'none'; $('payBlock').classList.add('show'); }

@@ -78,7 +78,7 @@ button[disabled]{opacity:.4}
 .burger{font-size:20px;padding:6px 12px}
 #dOver{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:30;display:none}
 #drawer{position:fixed;top:0;bottom:0;left:0;width:78%;max-width:300px;background:#fff;z-index:31;transform:translateX(-105%);transition:transform .25s;overflow:auto;display:flex;flex-direction:column}
-[dir=rtl] #drawer{left:auto;right:0;transform:translateX(105%)}
+
 #drawer.on{transform:none}#dOver.on{display:block}
 #drawer .dh{background:linear-gradient(135deg,var(--g),var(--gd));color:#fff;padding:22px 16px}
 #drawer .dh b{font-size:18px;display:block}#drawer .dh small{opacity:.85}
@@ -92,7 +92,7 @@ button[disabled]{opacity:.4}
 .pc .sig{padding:22px 12px 12px;text-align:end}
 @media print{body{padding:0;background:#fff}body>*:not(#printArea){display:none!important}#printArea{display:block!important}}
 </style>
-<link rel="manifest" href="../manifest.json"><script src="../client-app.js"></script><script src="../demo-clear.js"></script>
+<link rel="manifest" href="../manifest.json"><script src="../client-app.js"></script><script src="../demo-clear.js"></script><script src="../urdu.js"></script>
 <link rel="icon" href="../icon-192.png">
 <link rel="apple-touch-icon" href="../icon-192.png">
 <style id="qsh-menu">
@@ -105,7 +105,7 @@ button[disabled]{opacity:.4}
 .qdr-o{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:60;display:none}
 .qdr-o.on{display:block}
 .qdr{position:fixed;top:0;bottom:0;left:0;width:78%;max-width:300px;background:#fff;z-index:61;transform:translateX(-105%);transition:transform .25s;overflow:auto;display:flex;flex-direction:column;box-shadow:2px 0 18px rgba(0,0,0,.2)}
-[dir=rtl] .qdr{left:auto;right:0;transform:translateX(105%)}
+
 .qdr.on{transform:none}
 .qdr .dh{padding:22px 16px;color:#fff}
 .qdr .dh b{display:block;font-size:17px}.qdr .dh small{opacity:.85}
@@ -126,7 +126,7 @@ button[disabled]{opacity:.4}
   <header>
     <div class="top">
       <div style="display:flex;align-items:center;gap:10px;flex:1"><button class="qb" onclick="drawer(1)" aria-label="Menu"><i></i></button><div><h1 id="cName">Death Committee</h1><small id="todayTxt"></small><small id="cloudst"></small></div></div>
-      <div class="qrt"><button onclick="langPop()">🌐 <span id="langBtn"></span></button><button onclick="logout()" id="topLogout">Logout</button></div>
+      <div class="qrt"><button onclick="langPop()">🌐 <span id="langBtn"></span></button></div>
     </div>
   </header>
   <main id="view"></main>
@@ -455,18 +455,17 @@ const MN={ro:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov',
 // Default English (Irum, 6 Dec): purani chuni hui zubaan ek dafa English par
 try{if(localStorage.getItem('dc_en_default')!=='1'){localStorage.setItem('dc_lang','en');localStorage.setItem('dc_en_default','1')}}catch(e){}
 let LANG=localStorage.getItem('dc_lang')||'en';
-const COL=t=>String(t).replace(/\bChande\b/g,'Collections').replace(/\bchande\b/g,'collections').replace(/\bChanda\b/g,'Collection').replace(/\bchanda\b/g,'collection');
-function L(s){if(LANG==='ro')return COL(s);const d=D[s];return d?(LANG==='ur'?d[0]:d[1]):s}
+function L(s){if(LANG==='ro')return QshRoman(s);const d=D[s];return d?(LANG==='ur'?d[0]:d[1]):LANG==='ur'?QshUrdu(s):s}
 const LN={ro:'Roman Urdu',ur:'اردو',en:'English'};
 function applyLang(){
   document.documentElement.dir=LANG==='ur'?'rtl':'ltr';
   document.documentElement.lang=LANG==='en'?'en':'ur';
   document.body.classList.toggle('ur',LANG==='ur');
-  const lb=document.getElementById('langBtn');if(lb)lb.textContent=LN[LANG];
+  const lb=document.getElementById('langBtn');if(lb)lb.textContent=LN[LANG];QshDir(LANG,[]);
 }
 function langPop(){
-  openM(`<h3>🌐 Zubaan chunein / زبان / Language</h3>
-  ${['ro','ur','en'].map(k=>`<button class="lang ${k===LANG&&localStorage.getItem('dc_lang')?'on':''}" onclick="setLang('${k}')"><span class="${k==='ur'?'ur':''}">${LN[k]}</span><span>${k==='ro'?'Aap ka collection':k==='ur'?'<span class=ur>آپ کا چندہ</span>':'Your payment'}</span></button>`).join('')}`);
+  openM(`<div class="notr"><h3>🌐 Language / زبان</h3>
+  ${['ro','ur','en'].map(k=>`<button class="lang ${k===LANG&&localStorage.getItem('dc_lang')?'on':''}" onclick="setLang('${k}')"><span class="${k==='ur'?'ur':''}">${LN[k]}</span><span>${k==='ro'?'Aap ka chanda':k==='ur'?'<span class=ur>آپ کا چندہ</span>':'Your payment'}</span></button>`).join('')}</div>`);
 }
 function setLang(k){LANG=k;localStorage.setItem('dc_lang',k);applyLang();closeM();
   if(document.getElementById('app').style.display==='block'){drawNav();$('#todayTxt').textContent=fd(today());$('#demoBar').textContent=L('Demo: data sirf is phone par hai, online kuch save nahi hota.');go(CUR)}
@@ -599,14 +598,14 @@ function demoRows(){const R=[],add=(kind,data)=>{const id=uid()+R.length;R.push(
     add('payment',{member:id,type:'entry',month:ym(joined),amount:1000,date:joined,method:'cash',rno:++rno,t:rno,coll:'Ahmed'});
     const upto=i<5?0:i<7?2:4; /* kuch members ke mahine baqi */
     let mm=ym(joined);while(mm<=M(upto)){add('payment',{member:id,month:mm,amount:300,date:day(mm,8),method:i%3===0?'online':'cash',rno:++rno,t:rno,coll:i%2?'Bilal':'Ahmed'});mm=addM(mm,1)}});
-  const did=add('death',{member:mids[2],name:'Bashiran',relation:'Walida',date:day(M(2),14),jtime:'Asr',jplace:'Jamia Masjid',acct:'cash',special:200,c:{cash:20000,kafan:4000,qabar:3000},amount:27000,note:'',accident:false,who:'3'});
+  const did=add('death',{member:mids[2],name:'Bashiran',relation:'Mother',date:day(M(2),14),jtime:'Asr',jplace:'Jamia Masjid',acct:'cash',special:200,c:{cash:20000,kafan:4000,qabar:3000},amount:27000,note:'',accident:false,who:'3'});
   mids.slice(0,5).forEach((m,i)=>add('spay',{death:did,member:m,amount:200,date:day(M(2),20),acct:'cash',coll:'Ahmed'}));
   const lid=add('loan',{member:mids[4],person:'',phone:'03055556667',amount:20000,inst:2000,date:day(M(4),2),acct:'bank',guar:'Zafar Iqbal',note:'Ilaaj ke liye'});
   [3,2,1].forEach(n=>add('loanpay',{loan:lid,amount:2000,date:day(M(n),5),acct:'cash'}));
-  add('expense',{title:'Register aur raseed book',amount:1500,date:day(M(3),3),acct:'cash',note:''});
-  add('expense',{title:'Chairs ki marammat',amount:3500,date:day(M(1),12),acct:'cash',note:''});
+  add('expense',{title:'Register and receipt book',amount:1500,date:day(M(3),3),acct:'cash',note:''});
+  add('expense',{title:'Chairs repair',amount:3500,date:day(M(1),12),acct:'cash',note:''});
   add('income',{title:'Haji Sahib ka atiya',itype:'Atiya',amount:10000,date:day(M(1),18),acct:'bank',note:''});
-  add('transfer',{dir:'c2b',amount:15000,date:day(M(1),25),note:'Bank mein jama'});
+  add('transfer',{dir:'c2b',amount:15000,date:day(M(1),25),note:'Deposited in bank'});
   add('officer',{post:'Sadar',member:mids[0],name:'Muhammad Aslam',phone:'03011112223',from:day(M(10),1),to:''});
   add('officer',{post:'Khazanchi',member:mids[1],name:'Ghulam Rasool',phone:'03022223334',from:day(M(10),1),to:''});
   return R}
@@ -691,7 +690,7 @@ Object.assign(D,{
 /* ================= HELPERS ================= */
 function $(s){return document.querySelector(s)}
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const rs=n=>'Rs '+Math.round(+n||0).toLocaleString('en-PK');
+const rs=n=>QshRs(LANG,'Rs '+Math.round(+n||0).toLocaleString('en-PK'));
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const ym=d=>(d||today()).slice(0,7);
 const mLabel=m=>{const [y,mm]=m.split('-');return MN[LANG][+mm-1]+' '+y};
@@ -747,7 +746,7 @@ const MSG={
  remind:(m,ar,s)=>{const ef=entryLeft(m),lst=(ef?L('Entry fee')+' ('+rs(ef)+'), ':'')+ar.map(x=>mLabel(x.month)+' ('+rs(x.left)+')').join(', '),tot=rs(ar.reduce((a,x)=>a+x.left,0)+ef);
    return LANG==='ur'?`السلام علیکم ${m.name} صاحب،\n${s.name} کی طرف سے یاد دہانی:\nآپ کا چندہ باقی ہے: ${lst}\nکل: ${tot}\nمہربانی فرما کر جلد جمع کروا دیں۔ جزاک اللہ`
    :LANG==='en'?`Assalam o Alaikum ${m.name},\nReminder from ${s.name}:\nYour contribution is pending: ${lst}\nTotal: ${tot}\nKindly pay at your earliest. JazakAllah`
-   :`Assalam o Alaikum ${m.name} sahab,\n${s.name} ki taraf se yaad-dihani:\nAap ka collection baqi hai: ${lst}\nKul: ${tot}\nMehrbani farma kar jald jama karwa dein. JazakAllah`},
+   :`Assalam o Alaikum ${m.name} sahab,\n${s.name} ki taraf se yaad-dihani:\nAap ka chanda baqi hai: ${lst}\nKul: ${tot}\nMehrbani farma kar jald jama karwa dein. JazakAllah`},
  receipt:(m,months,b,n,s)=>{const mo=months.map(mLabel).join(', ')+(b.entry?' + '+L('Entry fee')+' '+rs(b.entry):'')+(b.rno?'\n'+L('Raseed No.')+' #'+String(b.rno).padStart(4,'0'):''),am=rs((b.total!==undefined?b.total:b.amount*n)+(b.entry||0))+' ('+(b.method==='online'?L('Online'):L('Cash'))+')',tx=b.txn?'\nTxn ID: '+b.txn:'';
    return LANG==='ur'?`السلام علیکم ${m.name} صاحب،\n${s.name}\n✅ چندہ وصول ہوا\nمہینہ: ${mo}\nرقم: ${am}${tx}\nتاریخ: ${fd(b.date)}\nجزاک اللہ`
    :LANG==='en'?`Assalam o Alaikum ${m.name},\n${s.name}\n✅ Payment received\nMonth: ${mo}\nAmount: ${am}${tx}\nDate: ${fd(b.date)}\nJazakAllah`

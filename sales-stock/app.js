@@ -13,14 +13,14 @@ const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const num = v => { const n = Number(v); return isFinite(n) ? n : 0; };
 const r2 = n => Math.round(num(n) * 100) / 100;
 const r3 = n => Math.round(num(n) * 1000) / 1000;
-const money = n => 'Rs ' + Math.round(num(n)).toLocaleString('en-PK');
+const money = n => QshRs(LG(), 'Rs ' + Math.round(num(n)).toLocaleString('en-PK'));
 const pad = n => String(n).padStart(2, '0');
 const dayKey = (d = new Date()) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
 const monKey = (d = new Date()) => d.getFullYear() + '-' + pad(d.getMonth() + 1);
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 const lsJ = (k, d) => { try { const s = localStorage.getItem(k); return s ? JSON.parse(s) : d; } catch (e) { return d; } };
 const lsS = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const MONTHS = new Proxy([], { get: (a, i) => QshMonths(LG())[i] }); // mahinon ke naam chuni hui zubaan mein
 const niceDay = s => { if (!s) return ''; const [y, m, d] = s.split('-'); return +d + ' ' + MONTHS[+m - 1] + ' ' + y; };
 const niceTime = t => { if (!t) return ''; const d = new Date(t); let h = d.getHours(); const ap = h >= 12 ? 'pm' : 'am'; h = h % 12 || 12; return h + ':' + pad(d.getMinutes()) + ' ' + ap; };
 const addMonths = (dk, m) => { const d = new Date(dk + 'T00:00:00'); d.setMonth(d.getMonth() + num(m)); return dayKey(d); };
@@ -74,11 +74,13 @@ const UR = {
   'Sell by Rs': 'Rs se', 'Scan barcode': 'Barcode scan', 'Camera did not open': 'Camera nahi khula', 'Search bills (no, name, serial)': 'Bill talash (no, naam, serial)',
   'Warranty': 'Warranty', 'This month': 'Is mahine', 'Stock in all branches': 'Saari branches ka stock', 'Sold (30 days)': 'Bika (30 din)'
 };
-let LANG = lsJ(LS + 'lang', 'en'); if (LANG !== 'ur') LANG = 'en';
-const T = s => LANG === 'ur' ? (UR[s] ?? s) : s;
+let LANG = lsJ(LS + 'lang', 'en'); if (LANG !== 'ur' && LANG !== 'pk') LANG = 'en'; // 'ur' = Roman Urdu (shuru se yehi likha jata hai), 'pk' = اردو
+const LG = () => LANG === 'pk' ? 'ur' : LANG === 'ur' ? 'ro' : 'en', LX = (en, ro) => QshSay(LG(), en, ro); // ../urdu.js
+const T = s => LANG === 'en' ? String(s).replace(/\bUdhaar\b/g, 'Credit') : s in UR ? LX(s, UR[s]) : s;
 function applyStatic() {
   document.querySelectorAll('[data-t]').forEach(el => { if (el._o === undefined) el._o = el.textContent.trim(); el.textContent = T(el._o); });
-  $('langBtn').textContent = LANG === 'ur' ? 'Roman Urdu' : 'English';
+  $('langBtn').textContent = '🌐 ' + { en: 'English', ur: 'Roman Urdu', pk: 'اردو' }[LANG];
+  QshDir(LG(), ['main', 'drawer', 'sheet', 'langPop', 'billPage', 'printArea', 'pageForm', 'rc', 'toast']);
 }
 
 /* ---------- Data ---------- */
@@ -348,7 +350,7 @@ const PAGES = {
       ${F('wholesale') && num(it.wprice) ? `<div class="lrow"><span>${T('Wholesale price')}</span><b>${money(it.wprice)}</b></div>` : ''}
       ${isOwner() ? `<div class="lrow"><span>${T('Cost price')}</span><b>${money(it.cost)}</b></div>` : ''}
       ${F('expiry') && it.exp ? `<div class="lrow"><span>${T('Expiry date')}</span><b class="${expLeft(it) < 0 ? 'rd' : ''}">${niceDay(it.exp)}</b></div>` : ''}
-      ${F('serial') && it.serial ? `<div class="lrow"><span>${T('Warranty')}</span><b>${num(it.wty)} ${LANG === 'ur' ? 'mahine' : 'months'}</b></div>` : ''}
+      ${F('serial') && it.serial ? `<div class="lrow"><span>${T('Warranty')}</span><b>${num(it.wty)} ${LX('months', 'mahine')}</b></div>` : ''}
       <div class="lrow"><span>${T('Sold (30 days)')}</span><b>${esc(fmtQ(s30, it))}</b></div>
       ${vs.length ? `<div class="h2">${T('Sizes / colours')}</div>${vs.map(v => `<div class="lrow"><span>${esc(v.n)}${v.bar ? ' <small class="mu">' + esc(v.bar) + '</small>' : ''}</span><b>${esc(fmtQ(qtyOf(id, v.v), it))}</b></div>`).join('')}` : ''}
       ${brs ? `<div class="h2">${T('Stock in all branches')}</div>${brs.map(b => `<div class="lrow"><span>🏬 ${esc(b.name)}</span><b>${esc(fmtQ(qtyOf(id, undefined, b.id), it))}</b></div>`).join('')}` : ''}
@@ -806,7 +808,8 @@ function checkout() {
   };
 }
 const W = () => S().paper === '58' ? 'w58' : 'w80';
-function billHtml(s) {
+function billHtml(s) { return QshBill(LG(), billHtmlEn(s)); }
+function billHtmlEn(s) {
   const st = S();
   return `<div class="rc ${W()}"><div class="c"><h3>${esc(st.name || 'Sales & Stock')}</h3>${F('branch') && branches().length > 1 ? esc(brName(brOf(s))) + '<br>' : ''}${st.address ? esc(st.address) + '<br>' : ''}${st.phone ? '📞 ' + esc(st.phone) : ''}</div><hr>
   <table><tr><td>Bill #${esc(s.no)}${s.w ? ' (Wholesale)' : ''}</td><td class="n">${niceDay(s.date)} ${niceTime(s.created)}</td></tr>${s.name || s.phone ? `<tr><td colspan="2">${esc(s.name || '')} ${esc(s.phone || '')}</td></tr>` : ''}</table>${s.status === 'void' ? '<div class="void">DELETED</div>' : ''}<hr>
@@ -816,7 +819,8 @@ function billHtml(s) {
   ${s.pay ? `<tr><td>Paid by</td><td class="n">${esc(s.pay.method)}</td></tr>${s.pay.method === 'Udhaar' ? `<tr><td>Paid now</td><td class="n">${money(s.pay.paid)}</td></tr><tr><td>Balance</td><td class="n">${money(saleDue(s))}</td></tr>` : s.pay.recv > s.total ? `<tr><td>Cash</td><td class="n">${money(s.pay.recv)}</td></tr><tr><td>Change</td><td class="n">${money(s.pay.recv - s.total)}</td></tr>` : ''}` : ''}</table><hr>
   <div class="c">${esc(st.footer || '')}<br><small>Qureshi Software Hub · 0315-1088246</small></div></div>`;
 }
-function billText(s) {
+function billText(s) { return QshBill(LG(), billTextEn(s)); }
+function billTextEn(s) {
   const st = S();
   return `*${st.name || 'Sales & Stock'}*\nBill #${s.no} · ${niceDay(s.date)}\n\n` + (s.lines || []).map(l => `${lineName(l)}: ${r3(l.qty)} ${l.unit || ''} × ${r2(l.rate)} = ${money(num(l.qty) * num(l.rate))}${l.serial ? '\n  SN: ' + l.serial : ''}${l.wty ? '\n  Warranty till ' + niceDay(l.wtyTill) : ''}`).join('\n') +
     `\n\n${num(s.discAmt) ? 'Discount: -' + money(s.discAmt) + '\n' : ''}*Total: ${money(s.total)}*\nPaid by: ${s.pay ? s.pay.method : ''}${saleDue(s) ? '\nBalance: ' + money(saleDue(s)) : ''}\n\n${st.footer || ''}`;
@@ -852,7 +856,6 @@ document.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { menu(fals
 function openLang() { document.querySelectorAll('.lopt').forEach(b => b.classList.toggle('on', b.dataset.l === LANG)); $('langPop').classList.add('show'); }
 $('langBtn').onclick = openLang;
 document.querySelectorAll('.lopt').forEach(b => b.onclick = () => { LANG = b.dataset.l; lsS(LS + 'lang', LANG); $('langPop').classList.remove('show'); render(); });
-$('topLogout').onclick = hubLogout;
 
 /* Back: pehle popup/bill/menu band, phir app ka Home. App se bahar/logout nahi (Irum 10 Dec). */
 function armBack() { try { if (!(history.state && history.state.qshBack)) history.pushState({ qshBack: 1 }, ''); } catch (e) { } }
@@ -953,7 +956,7 @@ function demoOpen(name) {
   if (f) { loadDb(); DSN = f.sn; if (!db.setting.name) db.setting.name = name || ''; } else { seedDemo(); DSN = DemoSaaf.snap(db, KINDS); }
 }
 function demoButton(name) {
-  DemoSaaf.mount({ code: CODE, id: KEY, key: KEY, lang: () => LANG === 'en' ? 'en' : 'ro', extra: { sn: DSN },
+  DemoSaaf.mount({ code: CODE, id: KEY, key: KEY, lang: LG, extra: { sn: DSN },
     clear: async () => { db = DemoSaaf.cleanDb(db, DSN, KINDS, blank(), name); if (!lsS(KEY, db)) throw new Error('storage'); } });
 }
 function hubMsg(title, text, retry) { $('pbT').textContent = title; $('pbM').textContent = text; $('pbRetry').style.display = retry ? '' : 'none'; $('payBlock').classList.add('show'); }

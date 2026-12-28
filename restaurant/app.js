@@ -11,13 +11,13 @@ const KINDS = ['category', 'item', 'deal', 'rtable', 'customer', 'order', 'payme
 const $ = id => document.getElementById(id);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const num = v => { const n = Number(v); return isFinite(n) ? n : 0; };
-const money = n => 'Rs ' + Math.round(num(n)).toLocaleString('en-PK');
+const money = n => QshRs(LG(), 'Rs ' + Math.round(num(n)).toLocaleString('en-PK'));
 const pad = n => String(n).padStart(2, '0');
 const dayKey = (d = new Date()) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 const lsJ = (k, d) => { try { const s = localStorage.getItem(k); return s ? JSON.parse(s) : d; } catch (e) { return d; } };
 const lsS = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const MONTHS = new Proxy([], { get: (a, i) => QshMonths(LG())[i] }); // mahinon ke naam chuni hui zubaan mein
 const niceDay = s => { if (!s) return ''; const [y, m, d] = s.split('-'); return +d + ' ' + MONTHS[+m - 1] + ' ' + y; };
 const niceTime = t => { if (!t) return ''; const d = new Date(t); let h = d.getHours(); const ap = h >= 12 ? 'pm' : 'am'; h = h % 12 || 12; return h + ':' + pad(d.getMinutes()) + ' ' + ap; };
 const PAYS = ['Cash', 'JazzCash', 'EasyPaisa', 'Card', 'Udhaar'];
@@ -66,11 +66,13 @@ const UR = {
   'Password, on/off: platform Home > Staff.': 'Password aur on/off: platform Home > Staff.',
   'In kitchen': 'Kitchen mein', 'Low stock': 'Kam stock', 'Expenses': 'Kharche', 'Today': 'Aaj', 'Stock value': 'Stock ki maaliyat', 'Purchase': 'Khareed', 'Ingredient': 'Saman (ingredient)', 'Finished': 'Khatam', 'Low': 'Kam', 'Min': 'Kam az kam', 'Purchases': 'Khareed', 'This month': 'Is mahine', 'Credit': 'Udhaar (supplier)', 'No recipe': 'Recipe nahi bani', 'cost': 'lagat', 'Recipe: what goes in ONE plate. When it sells, stock goes down by itself.': 'Recipe: EK plate mein kya lagta hai. Bikne par stock khud kam ho jata hai.', 'Used in food (recipe)': 'Khane mein laga (recipe se)', 'Waste / Adjust': 'Zaya / Kami beshi', 'Month': 'Mahina', 'Expense': 'Kharcha', 'Day by day': 'Din ba din', 'From': 'Se', 'To': 'Tak', 'Loss': 'Nuqsan', 'Net profit': 'Saaf munafa', 'Sale': 'Sale', 'tax, not income': 'tax, aamdani nahi', 'stock bought': 'khareeda gaya saman', 'Staff salary & advance': 'Staff tankhwah aur advance', 'Food cost (from recipes)': 'Khane ki lagat (recipe se)', 'Profit by food cost': 'Lagat ke hisaab se munafa', 'Food cost = recipe × ingredient rate. Purchases = what you paid for stock.': 'Khane ki lagat = recipe × saman ka rate. Khareed = jo stock ke paise diye.', 'orders are still running. Finish them before closing.': 'orders abhi chal rahe hain. Band karne se pehle mukammal karein.', 'Cash in drawer': 'Galle mein cash', 'Opening cash': 'Shuru ka cash', 'Cash sale': 'Cash sale', 'Cash still with riders': 'Rider ke paas cash', 'Udhaar received (cash)': 'Udhaar wasooli (cash)', 'Cash should be': 'Cash hona chahiye', 'Day closed': 'Din band ho gaya', 'Cash counted': 'Gina hua cash', 'Difference': 'Farq', 'Cash taken out (owner / bank)': 'Nikala gaya cash (malik / bank)', 'Left in drawer for tomorrow': 'Kal ke liye galle mein', 'Reopen day': 'Din dobara kholein', 'Close day': 'Din band karein', 'Closed days': 'Band din', 'Salaries': 'Tankhwahen', 'Still to pay': 'Baqi dena', 'Add staff': 'Staff add karein', 'month': 'mahina', 'Advance': 'Advance', 'Joined': 'Shamil hua', 'Salary': 'Tankhwah', 'Pay salary': 'Tankhwah dein', 'Give advance': 'Advance dein', 'Rider account': 'Rider ka hisaab', 'Payments': 'Payments', 'No riders. Add staff with post "Rider" in Staff & Salary.': 'Koi rider nahi. Staff & Salary mein "Rider" post wala staff add karein.', 'Staff & Salary': 'Staff aur Tankhwah', 'delivery orders have no rider': 'delivery orders ka rider nahi', 'Deliveries': 'Deliveries', 'Cash collected': 'Cash liya', 'Cash submitted': 'Cash jama karaya', 'Cash with rider': 'Rider ke paas cash', 'Rider fee': 'Rider fee', 'On the way': 'Raaste mein', 'Delivered': 'Pohanch gaya', 'Cash received from rider': 'Rider se cash liya', 'Table QR Menu': 'Table QR Menu', 'Customer scans the QR on the table and sees your menu with photos and prices on his phone. Orders are given to the waiter.': 'Customer table par laga QR scan kar ke apne phone par tasveeron aur qeematon ke saath menu dekhta hai. Order waiter ko deta hai.', 'Print all QR': 'Saare QR print', 'Open menu': 'Menu kholein', 'Demo: the menu opens only on this phone.': 'Demo: menu sirf isi phone par khulega.', 'New QR codes (old ones stop)': 'Naye QR (purane band)', 'Scan for menu': 'Menu ke liye scan karein', 'Unit': 'Unit', 'Stock now': 'Abhi stock', 'Rate': 'Rate', 'Used today': 'Aaj laga', 'Waste / Use': 'Zaya / istemal', 'Stock count': 'Stock ginti', 'Edit': 'Badlein', 'History': 'Tareekhcha', 'Reason': 'Wajah', 'app': 'app', 'Add ingredient': 'Saman add karein', 'first': 'pehle', 'Supplier': 'Supplier', 'Qty': 'Miqdar', 'Line': 'Line', 'Recipe': 'Recipe', 'One plate': 'Ek plate', 'Post': 'Kaam', 'Left job (off)': 'Naukri chhor di (off)', 'Cash is exact': 'Cash poora hai', 'Extra': 'Zyada', 'Short': 'Kam', 'Rider': 'Rider', 'Bank': 'Bank', 'Rent': 'Kiraya', 'Electricity': 'Bijli', 'Gas': 'Gas', 'Water': 'Pani', 'Kitchen items': 'Kitchen saman', 'Packing': 'Packing', 'Transport': 'Kiraya-bhara', 'Repair': 'Marammat', 'Cleaning': 'Safai', 'Marketing': 'Ishtehar', 'Other': 'Doosra', 'Cook': 'Cook', 'Helper': 'Helper', 'Cleaner': 'Safai wala', 'Manager': 'Manager', 'Waste': 'Zaya', 'Spoiled': 'Kharab', 'Staff meal': 'Staff ka khana', 'Opening stock': 'Shuru ka stock', 'Adjust': 'Kami beshi', 'Stock': 'Stock', 'Recipes': 'Recipes', 'Usage': 'Istemal', 'Yesterday': 'Kal', '7 days': '7 din', 'Last month': 'Pichla mahina', 'Dates': 'Tareekhen', 'Rate per unit (Rs)': 'Rate fi unit (Rs)', 'Low stock alert at': 'Kam stock alert kab', 'Note': 'Note', 'Monthly salary': 'Mahana tankhwah', 'Rider fee per delivery': 'Rider fee fi delivery', 'Stock & Recipes': 'Stock aur Recipes', 'Profit & Loss': 'Munafa / Nuqsan', 'Day Close': 'Din band', 'Riders': 'Riders', "Today's profit": 'Aaj ka munafa'
 };
-let LANG = lsJ(LS + 'lang', 'en'); if (LANG !== 'ur') LANG = 'en';
-const T = s => LANG === 'ur' ? (UR[s] ?? s) : s;
+let LANG = lsJ(LS + 'lang', 'en'); if (LANG !== 'ur' && LANG !== 'pk') LANG = 'en'; // 'ur' = Roman Urdu (shuru se yehi likha jata hai), 'pk' = اردو
+const LG = () => LANG === 'pk' ? 'ur' : LANG === 'ur' ? 'ro' : 'en', LX = (en, ro) => QshSay(LG(), en, ro); // ../urdu.js
+const T = s => LANG === 'en' ? String(s).replace(/\bUdhaar\b/g, 'Credit') : s in UR ? LX(s, UR[s]) : s;
 function applyStatic() {
   document.querySelectorAll('[data-t]').forEach(el => { if (el._o === undefined) el._o = el.textContent.trim(); el.textContent = T(el._o); });
-  $('langBtn').textContent = LANG === 'ur' ? 'Roman Urdu' : 'English';
+  $('langBtn').textContent = '🌐 ' + { en: 'English', ur: 'Roman Urdu', pk: 'اردو' }[LANG];
+  QshDir(LG(), ['main', 'drawer', 'sheet', 'langPop', 'billPage', 'printArea', 'pageForm', 'rc', 'toast']);
 }
 
 /* ---------- Data ---------- */
@@ -1098,7 +1100,8 @@ function checkout(o) {
 /* ---------- Bill / KOT print ---------- */
 const W = () => (S().paper === '58' ? 'w58' : 'w80');
 function rcHead() { const s = S(); return `<div class="c">${s.logo ? `<img class="lg" src="${esc(s.logo)}" alt="">` : ''}<h3>${esc(s.name || 'Restaurant')}</h3>${s.address ? esc(s.address) + '<br>' : ''}${s.phone ? '📞 ' + esc(s.phone) : ''}</div><hr>`; }
-function billHtml(o) {
+function billHtml(o) { return QshBill(LG(), billHtmlEn(o)); }
+function billHtmlEn(o) {
   const c = o.t || calc(o), s = S(), d = new Date(o.paidAt || o.billedAt || o.created);
   return `<div class="rc ${W()}">${rcHead()}
   ${o.status === 'void' ? '<div class="void">DELETED / CANCELLED</div>' : ''}
@@ -1115,7 +1118,8 @@ function billHtml(o) {
   ${o.pay ? `<tr><td>Paid by</td><td class="n">${esc(o.pay.method)}</td></tr>${o.pay.recv ? `<tr><td>Cash</td><td class="n">${money(o.pay.recv)}</td></tr><tr><td>Change</td><td class="n">${money(o.pay.recv - c.total)}</td></tr>` : ''}` : '<tr><td colspan="2" class="c">— UNPAID —</td></tr>'}</table><hr>
   <div class="c">${esc(s.footer || '')}<br><small>Qureshi Software Hub · 0315-1088246</small></div></div>`;
 }
-function kotHtml(o, delta) {
+function kotHtml(o, delta) { return QshBill(LG(), kotHtmlEn(o, delta)); }
+function kotHtmlEn(o, delta) {
   return `<div class="rc ${W()} kot"><div class="c"><h3>KITCHEN ORDER (KOT)</h3></div><hr>
   <table><tr><td><b>${esc(o.type === 'dine' ? TB(o.tableId).name || '' : TYPES[o.type] + (o.tok ? ' #' + o.tok : ''))}</b></td><td class="n">#${esc(o.no)} · KOT ${num(o.kots)}</td></tr><tr><td colspan="2">🕒 ${niceTime(Date.now())}${o.by ? ' · ' + esc(o.by) : ''}</td></tr></table><hr>
   <table>${delta.map(l => `<tr><td class="big">${l.qty < 0 ? '✕ CANCEL ' + (-l.qty) : l.qty} × ${esc(l.name)}${l.addons && l.addons.length ? '<br>&nbsp;+ ' + esc(l.addons.join(', ')) : ''}${l.desc ? '<br>&nbsp;(' + esc(l.desc) + ')' : ''}${l.note ? '<br>&nbsp;📝 ' + esc(l.note) : ''}</td></tr>`).join('')}</table>
@@ -1145,7 +1149,7 @@ $('billWa').onclick = () => BILL && shareBill(BILL);
 function loadImg(src) { return new Promise(r => { if (!src) return r(null); const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; }); }
 async function billImage(o) {
   const s = S(), c = o.t || calc(o), Wd = 600, lines = [];
-  const L = (l, r = '', st = '') => lines.push({ l, r, st });
+  const L = (l, r = '', st = '') => lines.push({ l: QshBill(LG(), l), r: QshBill(LG(), r), st });
   L('Bill # ' + o.no, niceDay(o.date) + ' ' + niceTime(o.paidAt || o.created));
   L(TYPES[o.type] + (o.type === 'dine' ? ' · ' + (TB(o.tableId).name || '') : o.tok ? ' · Token #' + o.tok : ''));
   if (o.name || o.phone) L((o.name || '') + ' ' + (o.phone || ''));
@@ -1170,7 +1174,8 @@ async function billImage(o) {
   x.fillStyle = '#8a7470'; x.font = '13px sans-serif'; x.fillText('Qureshi Software Hub · 0315-1088246', Wd / 2, H - 24);
   return new Promise(r => cv.toBlob(r, 'image/png'));
 }
-function billText(o) {
+function billText(o) { return QshBill(LG(), billTextEn(o)); }
+function billTextEn(o) {
   const c = o.t || calc(o), s = S();
   return `*${s.name || 'Restaurant'}*\nBill # ${o.no} · ${niceDay(o.date)}\n` + o.lines.map(l => `${l.qty} x ${l.name} = ${Math.round(l.price * l.qty)}`).join('\n') +
     `\n------\n${c.disc ? 'Discount: -' + c.disc + '\n' : ''}${c.svc ? 'Service: ' + c.svc + '\n' : ''}${c.gst ? 'GST: ' + c.gst + '\n' : ''}${c.del ? 'Delivery: ' + c.del + '\n' : ''}*Total: ${money(c.total)}*\n${s.footer || ''}`;
@@ -1253,7 +1258,6 @@ document.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { menu(fals
 function openLang() { document.querySelectorAll('.lopt').forEach(b => b.classList.toggle('on', b.dataset.l === LANG)); $('langPop').classList.add('show'); }
 $('langBtn').onclick = openLang;
 document.querySelectorAll('.lopt').forEach(b => b.onclick = () => { LANG = b.dataset.l; lsS(LS + 'lang', LANG); $('langPop').classList.remove('show'); applyRole(); render(); });
-$('topLogout').onclick = hubLogout;
 
 /* Back: pehle popup/bill/menu band, phir app ka Home. App se bahar/logout nahi (Irum 10 Dec). */
 function armBack() { try { if (!(history.state && history.state.qshBack)) history.pushState({ qshBack: 1 }, ''); } catch (e) { } }
@@ -1422,7 +1426,7 @@ function demoOpen(name) {
   if (f) { loadDb(); DSN = f.sn; if (!db.setting.name) db.setting.name = name || ''; } else { seedDemo(); DSN = DemoSaaf.snap(db, KINDS); }
 }
 function demoButton(name) {
-  DemoSaaf.mount({ code: CODE, id: KEY, key: KEY, lang: () => LANG === 'en' ? 'en' : 'ro', extra: { sn: DSN },
+  DemoSaaf.mount({ code: CODE, id: KEY, key: KEY, lang: LG, extra: { sn: DSN },
     clear: async () => { db = DemoSaaf.cleanDb(db, DSN, KINDS, blank(), name); if (!lsS(KEY, db)) throw new Error('storage'); } });
 }
 function hubMsg(title, text, retry) { $('pbT').textContent = title; $('pbM').textContent = text; $('pbRetry').style.display = retry ? '' : 'none'; $('payBlock').classList.add('show'); }

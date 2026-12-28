@@ -11,7 +11,7 @@ const num = v => { const n = Number(v); return isFinite(n) ? n : 0; };
 const r2 = n => Math.round(num(n) * 100) / 100;
 const fmtQ = n => (Math.round(num(n) * 1000) / 1000).toLocaleString('en-PK', { maximumFractionDigits: 3 });
 const fmt = n => r2(n).toLocaleString('en-PK');
-const money = n => { const v = Math.round(num(n)); return (v < 0 ? '-' : '') + 'Rs ' + Math.abs(v).toLocaleString('en-PK'); };
+const money = n => { const v = Math.round(num(n)); return QshRs(LG(), (v < 0 ? '-' : '') + 'Rs ' + Math.abs(v).toLocaleString('en-PK')); };
 const sum = (a, f) => a.reduce((t, x) => t + num(f(x)), 0);
 const pad = n => String(n).padStart(2, '0');
 const dayKey = (d = new Date()) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
@@ -21,7 +21,7 @@ const addMonth = (s, n) => { const [y, m] = s.split('-').map(Number); return day
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 const lsJ = (k, d) => { try { const s = localStorage.getItem(k); return s ? JSON.parse(s) : d; } catch (e) { return d; } };
 const lsS = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const MONTHS = new Proxy([], { get: (a, i) => QshMonths(LG())[i] }); // mahinon ke naam chuni hui zubaan mein
 const niceDay = s => { if (!s) return '-'; const [y, m, d] = s.split('-'); return +d + ' ' + MONTHS[+m - 1] + ' ' + y; };
 const niceMonth = s => { const [y, m] = s.split('-'); return MONTHS[+m - 1] + ' ' + y; };
 
@@ -54,12 +54,14 @@ const UR = {
   'Iron': 'Istri', 'Juicer': 'Juicer', 'Blender': 'Blender', 'Charger': 'Charger', 'Fan': 'Pankha', 'Heater': 'Heater', 'Kettle': 'Kettle', 'Hair dryer': 'Hair dryer', 'Washing machine': 'Washing machine', 'Microwave oven': 'Microwave oven', 'LED light': 'LED light', 'Extension board': 'Extension board', 'Water pump': 'Pani ki motor', 'Rice cooker': 'Rice cooker', 'Sandwich maker': 'Sandwich maker', 'UPS': 'UPS',
   'Transformer': 'Transformer', 'PCB board': 'PCB board', 'Cable': 'Cable', 'Motor': 'Motor', 'Heating element': 'Element', 'Body': 'Body'
 };
-let LANG = lsJ(LS + 'lang', 'en'); if (LANG !== 'ur') LANG = 'en';
+let LANG = lsJ(LS + 'lang', 'en'); if (LANG !== 'ur' && LANG !== 'pk') LANG = 'en'; // 'ur' = Roman Urdu (shuru se yehi likha jata hai), 'pk' = اردو
+const LG = () => LANG === 'pk' ? 'ur' : LANG === 'ur' ? 'ro' : 'en', LX = (en, ro) => QshSay(LG(), en, ro); // ../urdu.js
 const MISSING = new Set();
-const T = s => { if (!(s in UR)) MISSING.add(s); return LANG === 'ur' ? (UR[s] ?? s) : s; };
+const T = s => { if (!(s in UR)) MISSING.add(s); return LANG !== 'en' && s in UR ? LX(s, UR[s]) : s; };
 function applyStatic() {
   document.querySelectorAll('[data-t]').forEach(el => { if (el._o === undefined) el._o = el.textContent.trim(); el.textContent = T(el._o); });
-  $('langBtn').textContent = LANG === 'ur' ? 'Roman Urdu' : 'English';
+  $('langBtn').textContent = '🌐 ' + { en: 'English', ur: 'Roman Urdu', pk: 'اردو' }[LANG];
+  QshDir(LG(), ['main', 'drawer', 'sheet', 'langPop', 'billPage', 'printArea', 'pageForm', 'rc', 'toast']);
 }
 const METHODS = ['Cash', 'Bank transfer', 'EasyPaisa', 'JazzCash', 'Cheque'];
 const EXP = ['Shop rent', 'Electricity', 'Transport', 'Tools and machines', 'Packing', 'Food & tea', 'Other'];
@@ -836,7 +838,7 @@ function menu(open) { $('drawer').classList.toggle('show', open); $('dimmer').cl
 $('menuBtn').onclick = () => menu(true); $('dimmer').onclick = () => menu(false);
 document.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { menu(false); const m = b.dataset.m; if (m === 'lang') openLang(); else if (m === 'logout') hubLogout(); else go(m); });
 function openLang() { document.querySelectorAll('.lopt').forEach(b => b.classList.toggle('on', b.dataset.l === LANG)); $('langPop').classList.add('show'); }
-$('langBtn').onclick = openLang; $('topLogout').onclick = hubLogout;
+$('langBtn').onclick = openLang;
 document.querySelectorAll('.lopt').forEach(b => b.onclick = () => { LANG = b.dataset.l; lsS(LS + 'lang', LANG); $('langPop').classList.remove('show'); render(); });
 
 /* Back: pehle popup/bill/menu band, phir pichli screen, phir Dashboard. App se bahar/logout nahi (Irum 10 Dec). */
@@ -852,7 +854,7 @@ addEventListener('popstate', () => {
 
 /* ---------- Demo: Bright Electric Works (farzi data, sirf phone par) ---------- */
 function seedDemo() {
-  SEEDING = true; db = blank(); const t = dayKey(), add = (k, o) => put(k, Object.assign({ by: 'demo' }, o)), rnd = (() => { let s = 11; return () => (s = s * 16807 % 2147483647) / 2147483647; })(), D = n => addDays(t, -n), N = 45, ur = LANG === 'ur', L = (e, u) => ur ? u : e, pick = a => a[Math.floor(rnd() * a.length)];
+  SEEDING = true; db = blank(); const t = dayKey(), add = (k, o) => put(k, Object.assign({ by: 'demo' }, o)), rnd = (() => { let s = 11; return () => (s = s * 16807 % 2147483647) / 2147483647; })(), D = n => addDays(t, -n), N = 45, ur = LANG !== 'en', L = LX, pick = a => a[Math.floor(rnd() * a.length)];
   db.setting = Object.assign(defSetting(), { name: 'Bright Electric Works', phone: '0300 0000000', address: 'Railway Road, Gujranwala', billNote: L('Thank you! Bring this bill for warranty.', 'Shukriya! Warranty ke liye ye bill saath layein.'), slipNote: L('Please take your item within 30 days.', 'Apni cheez 30 din ke andar le jayein.') });
   const it = (id, name, type, rate, wrate, openQty, openRate, low, wty, recipe, lab, unit) => { add('item', { id, name, type, unit: unit || 'pcs', rate, wrate, wty: wty || '', openQty, low, active: 'yes', recipe: (recipe || []).map(([itemId, qty]) => ({ itemId, qty })) }); add('cost', { id, openRate, lab: lab ? [{ from: '2000-01-01', rate: lab }] : [] }); };
   it('p1', 'PCB board 20W', 'part', 220, '', 60, 130, 40); it('p2', 'Charger body', 'part', 80, '', 80, 38, 50); it('p3', 'Transformer small', 'part', 150, '', 60, 85, 40); it('p4', 'Copper cable', 'part', 60, '', 200, 32, 60, 0, null, 0, 'meter'); it('p5', '2 pin plug', 'part', 50, '', 90, 22, 40); it('p6', 'Iron element 1000W', 'part', 450, '', 25, 260, 15); it('p7', 'Iron body with plate', 'part', 900, '', 18, 620, 10); it('p8', 'Thermostat', 'part', 250, '', 30, 120, 15); it('p9', 'Juicer motor', 'part', 1500, '', 14, 980, 8); it('p10', 'Juicer jug and blade set', 'part', 900, '', 14, 560, 8); it('p11', 'Juicer body', 'part', 800, '', 12, 520, 6); it('p12', 'On / off switch', 'part', 80, '', 70, 28, 25);
@@ -894,7 +896,7 @@ async function demoOpen(name) {
   if (f) { await loadDb(); DSN = f.sn; if (!db.setting.name) db.setting.name = name || ''; } else { seedDemo(); DSN = DemoSaaf.snap(db, KINDS); }
 }
 function demoButton(name) {
-  DemoSaaf.mount({ code: CODE, id: KEY, read: () => JSON.stringify(db), write: v => { db = JSON.parse(v); return Store.write(); }, lang: () => LANG === 'en' ? 'en' : 'ro', extra: { sn: DSN },
+  DemoSaaf.mount({ code: CODE, id: KEY, read: () => JSON.stringify(db), write: v => { db = JSON.parse(v); return Store.write(); }, lang: LG, extra: { sn: DSN },
     clear: async () => { db = DemoSaaf.cleanDb(db, DSN, KINDS, blank(), name); await Store.write(); } });
 }
 function hubMsg(title, text, retry) { $('pbT').textContent = title; $('pbM').textContent = text; $('pbRetry').style.display = retry ? '' : 'none'; $('payBlock').classList.add('show'); }

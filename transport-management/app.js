@@ -8,14 +8,14 @@ const KINDS = ['vehicle', 'driver', 'company', 'trip', 'payment', 'maint', 'sala
 const $ = id => document.getElementById(id);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const num = v => { const n = Number(v); return isFinite(n) ? n : 0; };
-const money = n => 'Rs ' + Math.round(num(n)).toLocaleString('en-PK');
+const money = n => QshRs(LG(), 'Rs ' + Math.round(num(n)).toLocaleString('en-PK'));
 const pad = n => String(n).padStart(2, '0');
 const dayKey = (d = new Date()) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
 const monthOf = s => String(s || '').slice(0, 7);
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 const lsJ = (k, d) => { try { const s = localStorage.getItem(k); return s ? JSON.parse(s) : d; } catch (e) { return d; } };
 const lsS = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const MONTHS = new Proxy([], { get: (a, i) => QshMonths(LG())[i] }); // mahinon ke naam chuni hui zubaan mein
 const niceDay = s => { if (!s) return ''; const [y, m, d] = s.split('-'); return +d + ' ' + MONTHS[+m - 1] + ' ' + y; };
 const niceMonth = s => { const [y, m] = s.split('-'); return MONTHS[+m - 1] + ' ' + y; };
 
@@ -49,10 +49,13 @@ const UR = {
   'Driver advances not settled': 'Drivers ke advance jin ka hisaab baqi', 'Reopen trip': 'Trip dobara kholein', 'Trips': 'Trips',
   'Status': 'Haalat', 'Bill No.': 'Bill No.', 'Select': 'Chunein', 'Active trips': 'Chalte trips', 'Open': 'Kholein', 'Salary': 'Tankhwah'
 };
-let LANG = lsJ(LS + 'lang', 'en'); if (LANG !== 'ur') LANG = 'en';
-const T = s => LANG === 'ur' ? (UR[s] ?? s) : s;
+let LANG = lsJ(LS + 'lang', 'en'); if (LANG !== 'ur' && LANG !== 'pk') LANG = 'en'; // 'ur' = Roman Urdu (shuru se yehi likha jata hai), 'pk' = اردو
+const LG = () => LANG === 'pk' ? 'ur' : LANG === 'ur' ? 'ro' : 'en', LX = (en, ro) => QshSay(LG(), en, ro); // ../urdu.js
+const T = s => LANG !== 'en' && s in UR ? LX(s, UR[s]) : s;
 function applyStatic() {
   document.querySelectorAll('[data-t]').forEach(el => { if (el._o === undefined) el._o = el.textContent.trim(); el.textContent = T(el._o); });
+  $('langBtn').textContent = '🌐 ' + { en: 'English', ur: 'Roman Urdu', pk: 'اردو' }[LANG];
+  QshDir(LG(), ['main', 'drawer', 'sheet', 'langPop', 'billPage', 'toast']);
 }
 
 /* ---------- Data ---------- */
@@ -406,20 +409,21 @@ function words(n) {
   if (cr) parts.push(three(cr) + ' Crore'); if (lk) parts.push(two(lk) + ' Lakh'); if (th) parts.push(two(th) + ' Thousand'); if (rest) parts.push(three(rest));
   return parts.join(' ');
 }
+const wordsLine = n => LANG === 'en' ? `Amount in words: <b>${words(n)} Rupees Only</b>` : `${LX('', 'Kul raqam')}: <b>${money(n)} ${LX('', 'sirf')}</b>`; // lafzon mein raqam sirf English bill par
 function showBill(trips, stmtMonth) {
   const t0 = trips[0], c = C(t0.companyId), s = db.setting, total = trips.reduce((a, t) => a + num(t.rent), 0);
   const billNo = stmtMonth ? 'ST-' + stmtMonth.replace('-', '') : t0.no, date = stmtMonth ? dayKey() : (t0.doneDate || t0.date);
   BILL = { trips, c, total, billNo, date, stmtMonth };
-  $('billPage').innerHTML = `<div class="bHead"><div><h2>${esc(s.name || 'Transport Company')}</h2>${s.address ? `<p>${esc(s.address)}</p>` : ''}${s.phone ? `<p>📞 ${esc(s.phone)}</p>` : ''}</div>
+  $('billPage').innerHTML = QshBill(LG(), `<div class="bHead"><div><h2>${esc(s.name || 'Transport Company')}</h2>${s.address ? `<p>${esc(s.address)}</p>` : ''}${s.phone ? `<p>📞 ${esc(s.phone)}</p>` : ''}</div>
     <div class="bTitle"><h3>${stmtMonth ? 'STATEMENT' : 'INVOICE'}</h3><p><b>Bill No:</b> ${esc(billNo)}</p><p><b>Date:</b> ${niceDay(date)}</p>${stmtMonth ? `<p><b>Month:</b> ${niceMonth(stmtMonth)}</p>` : ''}</div></div>
     <div class="bTo"><div><small>Bill To</small><b>${esc(c.name || '-')}</b>${c.contact ? `<br>${esc(c.contact)}` : ''}${c.address ? `<br>${esc(c.address)}` : ''}${c.phone ? `<br>📞 ${esc(c.phone)}` : ''}</div>
       ${!stmtMonth ? `<div><small>Trip</small><b>${esc(t0.from)} → ${esc(t0.to)}</b><br>Vehicle: ${esc(V(t0.vehicleId).no || '-')}${t0.driverId ? `<br>Driver: ${esc(D(t0.driverId).name || '')}` : ''}${t0.ref ? `<br>Builty: ${esc(t0.ref)}` : ''}</div>` : ''}</div>
     <table class="bt"><tr><th>#</th><th>Date</th><th>Trip No</th><th>Vehicle</th><th>From → To</th><th>Goods</th><th class="n">Amount (Rs)</th></tr>
       ${trips.map((t, i) => `<tr><td>${i + 1}</td><td>${niceDay(t.date)}</td><td>${esc(t.no)}</td><td>${esc(V(t.vehicleId).no || '-')}</td><td>${esc(t.from)} → ${esc(t.to)}</td><td>${esc(t.goods || '')}${t.weight ? ' (' + esc(t.weight) + ')' : ''}</td><td class="n">${Math.round(num(t.rent)).toLocaleString('en-PK')}</td></tr>`).join('')}</table>
     <div class="bTot"><table><tr class="gt"><td>Total</td><td class="n">${money(total)}</td></tr></table></div>
-    <div class="bWords">Amount in words: <b>${words(total)} Rupees Only</b></div>
+    <div class="bWords">${wordsLine(total)}</div>
     <div class="bFoot"><div>Received by</div><div>For ${esc(s.name || 'Transport Company')}</div></div>
-    ${s.billNote ? `<div class="bNote">${esc(s.billNote)}</div>` : ''}`;
+    ${s.billNote ? `<div class="bNote">${esc(s.billNote)}</div>` : ''}`);
   $('billWrap').classList.add('show'); $('billWrap').scrollTop = 0; fitBill(); armBack();
 }
 function fitBill() { const z = Math.min(1, (innerWidth - 12) / 794); $('billPage').style.zoom = z < 1 ? z : ''; }
@@ -431,9 +435,9 @@ function sendWa(trips, stmtMonth) {
   if (!n) return toast('Company WhatsApp number missing');
   let msg = `*${s.name || 'Transport Company'}*\n`;
   if (stmtMonth) { msg += `*Statement: ${niceMonth(stmtMonth)}*\nTo: ${c.name}\n\n`; trips.forEach((t, i) => msg += `${i + 1}. ${niceDay(t.date)} · ${t.no} · ${V(t.vehicleId).no || ''} · ${t.from} → ${t.to} · Rs ${Math.round(num(t.rent)).toLocaleString('en-PK')}\n`); msg += `\n*Total: ${money(total)}*\nTrips: ${trips.length}`; }
-  else msg += `*INVOICE ${t0.no}*\nDate: ${niceDay(t0.doneDate || t0.date)}\nTo: ${c.name}\n\nTrip: ${t0.from} → ${t0.to}\nVehicle: ${V(t0.vehicleId).no || '-'}${t0.goods ? '\nGoods: ' + t0.goods + (t0.weight ? ' (' + t0.weight + ')' : '') : ''}${t0.ref ? '\nBuilty: ' + t0.ref : ''}\n\n*Amount: ${money(total)}*\n(${words(total)} Rupees Only)`;
+  else msg += `*INVOICE ${t0.no}*\nDate: ${niceDay(t0.doneDate || t0.date)}\nTo: ${c.name}\n\nTrip: ${t0.from} → ${t0.to}\nVehicle: ${V(t0.vehicleId).no || '-'}${t0.goods ? '\nGoods: ' + t0.goods + (t0.weight ? ' (' + t0.weight + ')' : '') : ''}${t0.ref ? '\nBuilty: ' + t0.ref : ''}\n\n*Amount: ${money(total)}*\n${LANG === 'en' ? `(${words(total)} Rupees Only)` : ''}`;
   if (s.phone) msg += `\n\n📞 ${s.phone}`;
-  window.open('https://wa.me/' + n + '?text=' + encodeURIComponent(msg), '_blank');
+  window.open('https://wa.me/' + n + '?text=' + encodeURIComponent(QshBill(LG(), msg)), '_blank');
   if (!stmtMonth) { t0.waAt = Date.now(); put('trip', t0); }
 }
 $('billBack').onclick = () => $('billWrap').classList.remove('show');
@@ -489,7 +493,6 @@ $('mPrev').onclick = () => shiftMonth(-1); $('mNext').onclick = () => shiftMonth
 function openLang() { document.querySelectorAll('.lopt').forEach(b => b.classList.toggle('on', b.dataset.l === LANG)); $('langPop').classList.add('show'); }
 $('langBtn').onclick = openLang;
 document.querySelectorAll('.lopt').forEach(b => b.onclick = () => { LANG = b.dataset.l; lsS(LS + 'lang', LANG); $('langPop').classList.remove('show'); render(); });
-$('topLogout').onclick = hubLogout;
 
 /* Back: pehle popup/bill/menu band, phir app ka Home. App se bahar/logout nahi (Irum 10 Dec). */
 function armBack() { try { if (!(history.state && history.state.qshBack)) history.pushState({ qshBack: 1 }, ''); } catch (e) { } }
@@ -545,7 +548,7 @@ function demoOpen(name) {
   if (f) { loadDb(); DSN = f.sn; if (!db.setting.name) db.setting.name = name || ''; } else { seedDemo(); DSN = DemoSaaf.snap(db, KINDS); }
 }
 function demoButton(name) {
-  DemoSaaf.mount({ code: CODE, id: KEY, key: KEY, lang: () => LANG === 'en' ? 'en' : 'ro', extra: { sn: DSN },
+  DemoSaaf.mount({ code: CODE, id: KEY, key: KEY, lang: LG, extra: { sn: DSN },
     clear: async () => { db = DemoSaaf.cleanDb(db, DSN, KINDS, blank(), name); if (!lsS(KEY, db)) throw new Error('storage'); } });
 }
 function hubMsg(title, text, retry) { $('pbT').textContent = title; $('pbM').textContent = text; $('pbRetry').style.display = retry ? '' : 'none'; $('payBlock').classList.add('show'); }

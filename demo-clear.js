@@ -9,8 +9,8 @@ window.DemoSaaf = (() => {
   const get = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
   const put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
   const TX = {
-    btn: ['Delete all demo data', 'Saara demo data delete karein', 'سارا ڈیمو ڈیٹا حذف کریں'],
-    ask: ['Delete all demo data? New entries that you added will stay.', 'Saara demo data delete karein? Aap ki apni nayi entries rahengi.', 'سارا ڈیمو ڈیٹا حذف کریں؟ آپ کے اپنے نئے اندراجات رہیں گے۔'],
+    btn: ['Delete all demo data', 'Saara demo data hatayein', 'سارا ڈیمو ڈیٹا حذف کریں'],
+    ask: ['Delete all demo data? New entries that you added will stay.', 'Saara demo data hatayein? Aap ki apni nayi entries rahengi.', 'سارا ڈیمو ڈیٹا حذف کریں؟ آپ کے اپنے نئے اندراجات رہیں گے۔'],
     done: ['Demo data deleted.', 'Demo data delete ho gaya.', 'ڈیمو ڈیٹا حذف ہو گیا۔'],
     undo: ['Undo', 'Wapas layein', 'واپس لائیں'],
     fail: ['Could not delete. Please try again.', 'Delete nahi hua. Dobara koshish karein.', 'حذف نہیں ہوا۔ دوبارہ کوشش کریں۔'],
@@ -48,6 +48,7 @@ window.DemoSaaf = (() => {
   /* o: { code, id, key (localStorage ki key), lang: () => 'en' | 'ro' | 'ur', clear: async () => {} (naya data khud save kare),
           read / write (agar data localStorage ki ek key mein na ho), extra (nishan ke saath rakhne wali cheez) } */
   function mount(o) {
+    if (window.QshDemo) window.QshDemo(); // farzi naam bhi chuni hui zubaan mein (urdu.js)
     const fk = flagKey(o.code, o.id), uk = fk + '_undo', f = get(fk);
     const read = o.read || (async () => localStorage.getItem(o.key)), write = o.write || (async v => { if (v == null) localStorage.removeItem(o.key); else localStorage.setItem(o.key, v); });
     const t = k => TX[k][{ en: 0, ro: 1, ur: 2 }[o.lang()] || 0];

@@ -9,6 +9,7 @@
 <link rel="apple-touch-icon" href="../icon-192.png">
 <title>My Account (Khata)</title>
 <script src="../supabase.min.js"></script>
+<script src="../urdu.js"></script>
 <style>
 :root{
   --pri:#0b5cd5; --pri2:#0a47a8; --bg:#eef2f8; --card:#fff; --ink:#1b2333; --mut:#6b7486; --soft:#f2f4f8; --prisoft:#e8effc;
@@ -47,10 +48,8 @@ header{background:linear-gradient(135deg,var(--pri),var(--pri2));color:#fff;padd
 .qk{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
 .qk button{flex:none;background:var(--soft);color:var(--ink);padding:9px 12px;border-radius:12px;font-size:13px;font-weight:600}
 .toast button{background:#fff;color:#1b2333;border-radius:8px;padding:4px 10px;margin-left:10px;font-weight:700}
-html[dir=rtl] body{font-family:"Noto Naskh Arabic","Jameel Noori Nastaleeq",system-ui,sans-serif}
-html[dir=rtl] .langmenu{right:auto;left:max(12px,calc(50% - 268px))}
+html[dir=rtl] body{font-family:"Qsh Nastaliq",system-ui,sans-serif}
 html[dir=rtl] .langmenu button{text-align:right}
-html[dir=rtl] .drw{left:auto;right:0;transform:translateX(100%)}html[dir=rtl] .drw.show{transform:none}
 html[dir=rtl] .fab{right:auto;left:max(16px,calc(50% - 264px))}
 html[dir=rtl] .drw-list button.on{border-right:0;border-left:4px solid var(--pri)}
 main{padding:14px}
@@ -152,7 +151,6 @@ nav button.on{color:var(--pri);font-weight:700}
 .qdr-o{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:60;display:none}
 .qdr-o.on{display:block}
 .qdr{position:fixed;top:0;bottom:0;left:0;width:78%;max-width:300px;background:#fff;z-index:61;transform:translateX(-105%);transition:transform .25s;overflow:auto;display:flex;flex-direction:column;box-shadow:2px 0 18px rgba(0,0,0,.2)}
-[dir=rtl] .qdr{left:auto;right:0;transform:translateX(105%)}
 .qdr.on{transform:none}
 .qdr .dh{padding:22px 16px;color:#fff}
 .qdr .dh b{display:block;font-size:17px}.qdr .dh small{opacity:.85}
@@ -170,7 +168,7 @@ nav button.on{color:var(--pri);font-weight:700}
       <button class="qb" onclick="openDrawer()" title="Menu" aria-label="Menu"><i></i></button>
       <h1 id="htitle">My Account</h1>
       <span class="cloud" id="cloudSt" style="display:none"></span>
-      <div class="qrt"><button class="langbtn" id="langBtn" onclick="langMenu()">🌐 <span id="langLbl">Language</span> ▾</button><button onclick="logout()">Logout</button></div>
+      <div class="qrt"><button class="langbtn" id="langBtn" onclick="langMenu()">🌐 <span id="langLbl"></span></button></div>
     </div>
     <div class="modesw" id="modeSw"></div>
     <div class="month" id="monthBar">
@@ -1912,9 +1910,103 @@ Saara demo data delete karein? Aap ki apni entries rahengi.|سارا ڈیمو ڈ
 Is khate mein namoone ki entries hain. Ek tap mein sab hat jayengi, aap ki apni entries rahengi.|اس کھاتے میں نمونے کے اندراجات ہیں۔ ایک ٹیپ میں سب ہٹ جائیں گے، آپ کے اپنے اندراجات رہیں گے۔|This account has sample entries. One tap removes them all, your own entries will stay.
 Saara demo data delete karein|سارا ڈیمو ڈیٹا حذف کریں|Delete all demo data
 Demo data delete ho gaya|ڈیمو ڈیٹا حذف ہو گیا|Demo data deleted
-Demo data|ڈیمو ڈیٹا|Demo data`;
+Demo data|ڈیمو ڈیٹا|Demo data
+Munafa likhein, investors ka hissa (percent ya fixed) khud niklega aur har payment tareekh ke sath record hogi.|منافع لکھیں، سرمایہ کار کا حصہ (فیصد یا مقرر) خود نکلے گا اور ہر ادائیگی تاریخ کے ساتھ لکھی جائے گی۔|Write the profit. Each investor's share (percent or fixed) is worked out by itself and every payment is saved with its date.
+Pehla munafa likhein|پہلا منافع لکھیں|Add first profit
+Munafa ki entries|منافع کے اندراجات|Profit entries
+pehle business banayein|پہلے کاروبار بنائیں|make a business first
+Maslan: November ki sale|مثلاً: نومبر کی بکری|e.g. November sale
+Maslan: November ka hissa|مثلاً: نومبر کا حصہ|e.g. November share
+Saari apps|ساری ایپس|All apps
+Naya munafa|نیا منافع|New profit
+Taqseem|تقسیم|Shares
+Munafa|منافع|Profit
+munafa|منافع|profit`;
+// Sirf English ke liye (Business / Investor aur paigham): Roman|English. اردو yahan QshUrdu khud banata hai
+const DICT_EN=`Waqt par poora karne ke liye har mahine|To finish on time, every month
+jama karein.|save.
+Ye qist ada ho chuki. Tafseel badal sakte hain.|This instalment is paid. You can change the details.
+Kis ko di (naam)|Paid to (name)
+Bank ka naam|Bank name
+Mere kis account se gayi|Paid from which account
+Qist "ada nahi" karein|Mark instalment unpaid
+Data online mehfooz hai. Naya phone ho to isi email/password se login karein, sab wapis aa jayega. (Photos sirf isi phone mein rehti hain)|Data is safe online. On a new phone, log in with the same details and everything comes back. (Photos stay only on this phone)
+Abhi sync|Sync now
+Apne username aur password se login karein|Log in with your username and password
+Kabhi login nahi kiya|Never logged in
+Abhi istemal kar raha hai|Using now
+din pehle|days ago
+Har user ka apna username, password aur alag data hai. Client ka username aur password aap khud banayein. Tick se Ghar / Business ya dono ki ijazat dein. "Dekhein" se us ka khata dekh sakte hain.|Every user has their own username, password and data. You make the client's username and password. Use the ticks to allow Home / Business or both. "View" opens their account.
+Naya user banayein|Add new user
+Abhi ye sab isi phone par hai. Supabase lagne ke baad har user apne phone se login karega, aur yahan us ka "akhri login" asal waqt ke sath aayega.|For now all this is on this phone only.
+Username (login ke liye)|Username (for login)
+Admin ka password har phone par ek jaisa hai aur code mein rakha hai, taake client apne phone par admin na khol sake. Badalna ho to developer ko batayein.|The admin password is the same on every phone. To change it, tell the developer.
+ka kul munafa|total profit
+Investors ka hissa|Investors' share
+Is mahine diya|Paid this month
+Kul baqi (dena hai)|Total left (to pay)
+Koi investor nahi. + dabayein.|No investor. Press +.
+Koi investor nahi|No investor
+Is mahine ka munafa|This month's profit
+Koi munafa nahi likha|No profit written
+Ye demo data hai. Har line par|This is demo data. Every line has
+edit aur|edit and
+delete hai.|delete.
+kul munafa|total profit
+Taqseem ka hisaab|Share details
+Fixed wale investors ka hissa mahine mein ek dafa lagta hai.|Fixed investors get their share once a month.
+Fixed raqam|Fixed amount
+Kis business mein (zaroori nahi)|In which business (optional)
+Kis mahine se|From which month
+Inko abhi dene hain|To pay them now
+Payment karein|Pay
+Mahana hisaab|Monthly account
+Mahina|Month
+Diya|Paid
+Baqi|Left
+Abhi kuch nahi|Nothing yet
+Payments (tareekh ke sath)|Payments (with date)
+Koi payment nahi|No payment
+Is mahine koi payment nahi.|No payment this month.
+mein diya|paid in
+Kul baqi|Total left
+Sab ka baqi aaj ada likh dein|Mark everyone's balance paid today
+Kul munafa|Total profit
+Aap ki taraf baqi|You owe
+Maslan|e.g.
+Naya password (kam az kam 6)|New password (at least 6)
+Kam az kam 4 harf / number|At least 4 letters / numbers
+Is account ki entries hain. Phir bhi hatayein? (entries rahengi, account ka naam hat jayega)|This account has entries. Remove anyway? (entries stay, the account name goes)
+Baari members se zyada nahi ho sakti|Turn cannot be more than the members
+"Mil gayi" wapis lein? Aamdani entry bhi hat jayegi.|Undo "received"? The income entry will be removed too.
+Bill "ada nahi" karein? Entry bhi hat jayegi.|Mark bill unpaid? The entry will be removed too.
+Is phone/browser mein notification nahi chalti|Notifications do not work on this phone/browser
+Ijazat nahi mili|Permission not given
+Admin password code mein hai — developer se badlwayein|The admin password can be changed by the developer
+Password kam az kam 4 ka|Password must be at least 4
+Pehle Admin par wapis jayein|Go back to Admin first
+Password badal gaya|Password changed
+Abhi wala data hata kar backup wala data lagayein?|Replace the current data with the backup?
+Data wapis aa gaya|Data restored
+Ye sahi backup file nahi hai|This is not a valid backup file
+Kya aap waqai SAARA data delete karna chahte hain?|Do you really want to delete ALL data?
+Pakka karne ke liye DELETE likhein|Type DELETE to confirm
+Logout karein? (Is phone se data hata diya jayega, online mehfooz rahega)|Log out? (Data is removed from this phone, it stays safe online)
+Username 3-20 harf (a-z, 0-9), space nahi|Username 3-20 letters (a-z, 0-9), no spaces
+Ye username pehle se kisi ka hai|This username is already taken
+Kam az kam ek hissa tick karein|Tick at least one part
+Kam az kam ek hissa zaroori hai|At least one part is needed
+Business ka naam:|Business name:
+Hissa likhein|Write the share
+Kul percent 100 se zyada ho raha hai (|Total percent is more than 100 (
+aur iski payments delete karein?|and its payments, delete?
+Pehle investor banayein|Add an investor first
+Kisi ka baqi nahi|Nothing left to pay
+Excel nahi ban saki|Excel could not be made
+Demo data bhar diya|Demo data added`;
 let TMAP=null,TRE=null;
 if(LANG!=='ru'){TMAP={};DICT.split('\n').forEach(l=>{const p=l.split('|');if(p.length===3)TMAP[p[0]]=LANG==='ur'?p[1]:p[2]});
+  if(LANG==='en')DICT_EN.split('\n').forEach(l=>{const i=l.indexOf('|');if(TMAP[l.slice(0,i)]===undefined)TMAP[l.slice(0,i)]=l.slice(i+1)});
   const keys=Object.keys(TMAP).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
   TRE=new RegExp('(?<![A-Za-z])('+keys.join('|')+')(?![A-Za-z])','g');
   document.documentElement.lang=LANG;if(LANG==='ur')document.documentElement.dir='rtl';
@@ -1922,6 +2014,10 @@ if(LANG!=='ru'){TMAP={};DICT.split('\n').forEach(l=>{const p=l.split('|');if(p.l
   window.confirm=m=>_c(T(m));window.alert=m=>_a(T(m));window.prompt=(m,v)=>_p(T(m),v);
 }
 function T(s){return TRE&&s?String(s).replace(TRE,m=>TMAP[m]??m):s}
+if(LANG!=='en'){const f=LANG==='ur'?QshUrdu:QshRoman;['confirm','alert'].forEach(k=>{const o=window[k];window[k]=m=>o.call(window,f(T(m)))});const p=window.prompt;window.prompt=(m,v)=>p.call(window,f(T(m)),v)}
+$('langLbl').textContent={en:'English',ru:'Roman Urdu',ur:'اردو'}[LANG];
+QshPage(LANG==='ru'?'ro':LANG,{all:true,keep:nameList});if(LANG==='ur')QshDir('ur',[]);
+function nameList(){const o=[];try{U.users.forEach(u=>o.push(u.name));JSON.stringify(D,(k,v)=>{if((k==='name'||k==='person'||k==='shop')&&typeof v==='string')o.push(v);return v});JSON.stringify(B(),(k,v)=>{if(k==='name'&&typeof v==='string')o.push(v);return v})}catch(e){}return o}
 function trNode(root){if(!TRE||!root)return;
   if(root.nodeType===3){const v=root.nodeValue,n=T(v);if(n!==v)root.nodeValue=n;return}
   if(root.nodeType!==1||root.tagName==='SCRIPT'||root.tagName==='STYLE'||root.classList&&root.classList.contains('notr'))return;

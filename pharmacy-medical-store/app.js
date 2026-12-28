@@ -10,14 +10,14 @@ const $ = id => document.getElementById(id);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const num = v => { const n = Number(v); return isFinite(n) ? n : 0; };
 const r2 = n => Math.round(num(n) * 100) / 100;
-const money = n => 'Rs ' + Math.round(num(n)).toLocaleString('en-PK');
+const money = n => QshRs(LG(), 'Rs ' + Math.round(num(n)).toLocaleString('en-PK'));
 const pad = n => String(n).padStart(2, '0');
 const dayKey = (d = new Date()) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
 const monKey = (d = new Date()) => d.getFullYear() + '-' + pad(d.getMonth() + 1);
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 const lsJ = (k, d) => { try { const s = localStorage.getItem(k); return s ? JSON.parse(s) : d; } catch (e) { return d; } };
 const lsS = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const MONTHS = new Proxy([], { get: (a, i) => QshMonths(LG())[i] }); // mahinon ke naam chuni hui zubaan mein
 const niceDay = s => { if (!s) return ''; const [y, m, d] = s.split('-'); return +d + ' ' + MONTHS[+m - 1] + ' ' + y; };
 const niceTime = t => { if (!t) return ''; const d = new Date(t); let h = d.getHours(); const ap = h >= 12 ? 'pm' : 'am'; h = h % 12 || 12; return h + ':' + pad(d.getMinutes()) + ' ' + ap; };
 const niceExp = e => { if (!e) return '-'; const [y, m] = e.split('-'); return MONTHS[+m - 1] + ' ' + y; };
@@ -56,11 +56,13 @@ const UR = {
   'Clear': 'Saaf karein', 'Bill saved': 'Bill ban gaya', 'This month': 'Is mahine', 'Purchase saved, stock added': 'Khareed save, stock barh gaya',
   "Doctor's prescriptions": 'Doctor ki parchiyan', 'Token': 'Token', 'Bill made': 'Bill ban gaya', 'Not in your medicines': 'Aap ki dawaon mein nahi', 'Prescription added to bill': 'Parchi bill mein aa gayi', 'Cart will be cleared. Continue?': 'Bill saaf ho jayega. Theek hai?', 'Refresh': 'Taaza karein'
 };
-let LANG = lsJ(LS + 'lang', 'en'); if (LANG !== 'ur') LANG = 'en';
-const T = s => LANG === 'ur' ? (UR[s] ?? s) : s;
+let LANG = lsJ(LS + 'lang', 'en'); if (LANG !== 'ur' && LANG !== 'pk') LANG = 'en'; // 'ur' = Roman Urdu (shuru se yehi likha jata hai), 'pk' = اردو
+const LG = () => LANG === 'pk' ? 'ur' : LANG === 'ur' ? 'ro' : 'en', LX = (en, ro) => QshSay(LG(), en, ro); // ../urdu.js
+const T = s => LANG === 'en' ? String(s).replace(/\bUdhaar\b/g, 'Credit') : s in UR ? LX(s, UR[s]) : s;
 function applyStatic() {
   document.querySelectorAll('[data-t]').forEach(el => { if (el._o === undefined) el._o = el.textContent.trim(); el.textContent = T(el._o); });
-  $('langBtn').textContent = LANG === 'ur' ? 'Roman Urdu' : 'English';
+  $('langBtn').textContent = '🌐 ' + { en: 'English', ur: 'Roman Urdu', pk: 'اردو' }[LANG];
+  QshDir(LG(), ['main', 'drawer', 'sheet', 'langPop', 'billPage', 'printArea', 'pageForm', 'rc', 'toast']);
 }
 
 /* ---------- Data ---------- */
@@ -693,7 +695,8 @@ function checkout() {
   };
 }
 const W = () => S().paper === '58' ? 'w58' : 'w80';
-function billHtml(s) {
+function billHtml(s) { return QshBill(LG(), billHtmlEn(s)); }
+function billHtmlEn(s) {
   const st = S();
   return `<div class="rc ${W()}"><div class="c"><h3>${esc(st.name || 'Medical Store')}</h3>${st.address ? esc(st.address) + '<br>' : ''}${st.phone ? '📞 ' + esc(st.phone) + '<br>' : ''}${st.license ? 'DL# ' + esc(st.license) : ''}</div><hr>
   <table><tr><td>Bill #${esc(s.no)}</td><td class="n">${niceDay(s.date)} ${niceTime(s.created)}</td></tr>${s.name || s.phone ? `<tr><td colspan="2">${esc(s.name || '')} ${esc(s.phone || '')}</td></tr>` : ''}${s.doctor ? `<tr><td colspan="2">Dr. ${esc(s.doctor)}</td></tr>` : ''}</table>${s.status === 'void' ? '<div class="void">DELETED</div>' : ''}<hr>
@@ -703,7 +706,8 @@ function billHtml(s) {
   ${s.pay ? `<tr><td>Paid by</td><td class="n">${esc(s.pay.method)}</td></tr>${s.pay.recv > s.total ? `<tr><td>Cash</td><td class="n">${money(s.pay.recv)}</td></tr><tr><td>Change</td><td class="n">${money(s.pay.recv - s.total)}</td></tr>` : ''}` : ''}</table><hr>
   <div class="c">${esc(st.footer || '')}<br><small>Qureshi Software Hub · 0315-1088246</small></div></div>`;
 }
-function billText(s) {
+function billText(s) { return QshBill(LG(), billTextEn(s)); }
+function billTextEn(s) {
   const st = S();
   return `*${st.name || 'Medical Store'}*\nBill #${s.no} · ${niceDay(s.date)}\n\n` + (s.lines || []).map(l => `${l.name}: ${num(l.qty)} ${l.uname || ''} × ${r2(l.rate)} = ${money(num(l.qty) * num(l.rate))}`).join('\n') +
     `\n\n${num(s.discAmt) ? 'Discount: -' + money(s.discAmt) + '\n' : ''}*Total: ${money(s.total)}*\nPaid by: ${s.pay ? s.pay.method : ''}\n\n${st.footer || ''}`;
@@ -739,7 +743,6 @@ document.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { menu(fals
 function openLang() { document.querySelectorAll('.lopt').forEach(b => b.classList.toggle('on', b.dataset.l === LANG)); $('langPop').classList.add('show'); }
 $('langBtn').onclick = openLang;
 document.querySelectorAll('.lopt').forEach(b => b.onclick = () => { LANG = b.dataset.l; lsS(LS + 'lang', LANG); $('langPop').classList.remove('show'); render(); });
-$('topLogout').onclick = hubLogout;
 
 /* Back: pehle popup/bill/menu band, phir app ka Home. App se bahar/logout nahi (Irum 10 Dec). */
 function armBack() { try { if (!(history.state && history.state.qshBack)) history.pushState({ qshBack: 1 }, ''); } catch (e) { } }
@@ -837,7 +840,7 @@ function demoOpen(name) {
   if (f) { loadDb(); DSN = f.sn; if (!db.setting.name) db.setting.name = name || ''; } else { seedDemo(); DSN = DemoSaaf.snap(db, KINDS); }
 }
 function demoButton(name) {
-  DemoSaaf.mount({ code: CODE, id: KEY, key: KEY, lang: () => LANG === 'en' ? 'en' : 'ro', extra: { sn: DSN },
+  DemoSaaf.mount({ code: CODE, id: KEY, key: KEY, lang: LG, extra: { sn: DSN },
     clear: async () => { db = DemoSaaf.cleanDb(db, DSN, KINDS, blank(), name); if (!lsS(KEY, db)) throw new Error('storage'); } });
 }
 function hubMsg(title, text, retry) { $('pbT').textContent = title; $('pbM').textContent = text; $('pbRetry').style.display = retry ? '' : 'none'; $('payBlock').classList.add('show'); }

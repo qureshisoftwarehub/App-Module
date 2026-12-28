@@ -22,7 +22,7 @@ const $ = id => document.getElementById(id);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const num = v => { const n = Number(v); return isFinite(n) ? n : 0; };
 const fmt = n => Math.round(num(n)).toLocaleString('en-PK');
-const money = n => { const v = Math.round(num(n)); return (v < 0 ? '-' : '') + 'Rs ' + Math.abs(v).toLocaleString('en-PK'); };
+const money = n => { const v = Math.round(num(n)); return QshRs(LG(), (v < 0 ? '-' : '') + 'Rs ' + Math.abs(v).toLocaleString('en-PK')); };
 const sum = (a, f) => a.reduce((t, x) => t + num(f(x)), 0);
 const pad = n => String(n).padStart(2, '0');
 const dayKey = (d = new Date()) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
@@ -32,7 +32,7 @@ const addMonth = (s, n) => { const [y, m] = s.split('-').map(Number); return day
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 const lsJ = (k, d) => { try { const s = localStorage.getItem(k); return s ? JSON.parse(s) : d; } catch (e) { return d; } };
 const lsS = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const MONTHS = new Proxy([], { get: (a, i) => QshMonths(LG())[i] }); // mahinon ke naam chuni hui zubaan mein
 const niceDay = s => { if (!s) return '-'; const [y, m, d] = s.split('-'); return +d + ' ' + MONTHS[+m - 1] + ' ' + y; };
 const niceMonth = s => { const [y, m] = s.split('-'); return MONTHS[+m - 1] + ' ' + y; };
 /* ---------- Zaban: English default, Roman Urdu. Chuni hui zaban mein har cheez (Irum 23 Dec) ---------- */
@@ -123,12 +123,14 @@ const UR = {
   'members have not won. Now give Bike to each of them.': 'members ka naam nahi nikla. Ab in sab ko bike deni hai.', 'members have not won. Now give Umrah to each of them.': 'members ka naam nahi nikla. Ab in sab ko Umrah karwana hai.', 'members have not won. Their money is to be given back.': 'members ka naam nahi nikla. In ki raqam wapas karni hai.', 'members will be added. Continue?': 'members add honge. Aage barhein?', 'months': 'mahine', '2 months or more': '2 mahine ya zyada', 'names in the draw': "naam qur'a andazi mein", 'start': 'shuru',
   '☁️ All entries are safe online': '☁️ Sab entries online mehfooz hain', '☁️ Waiting to send online': '☁️ Online bhejni baqi'
 };
-let LANG = lsJ(LS + 'lang', 'en'); if (LANG !== 'ur') LANG = 'en';
+let LANG = lsJ(LS + 'lang', 'en'); if (LANG !== 'ur' && LANG !== 'pk') LANG = 'en'; // 'ur' = Roman Urdu (shuru se yehi likha jata hai), 'pk' = اردو
+const LG = () => LANG === 'pk' ? 'ur' : LANG === 'ur' ? 'ro' : 'en', LX = (en, ro) => QshSay(LG(), en, ro); // ../urdu.js
 const MISSING = new Set();
-const T = s => { if (!(s in UR)) MISSING.add(s); return LANG === 'ur' ? (UR[s] ?? s) : s; };
+const T = s => { if (!(s in UR)) MISSING.add(s); return LANG !== 'en' && s in UR ? LX(s, UR[s]) : s; };
 function applyStatic() {
   document.querySelectorAll('[data-t]').forEach(el => { if (el._o === undefined) el._o = el.textContent.trim(); el.textContent = T(el._o); });
-  $('langBtn').textContent = LANG === 'ur' ? 'Roman Urdu' : 'English';
+  $('langBtn').textContent = '🌐 ' + { en: 'English', ur: 'Roman Urdu', pk: 'اردو' }[LANG];
+  QshDir(LG(), ['main', 'drawer', 'sheet', 'langPop', 'billPage', 'printArea', 'pageForm', 'rc', 'toast']);
 }
 const METHODS = ['Cash', 'Bank transfer', 'EasyPaisa', 'JazzCash', 'Cheque'];
 const EXP = ['Office rent', 'Staff salary', 'Printing', 'Mobile & internet', 'Travel', 'Food & tea', 'Other'];
@@ -822,7 +824,7 @@ function menu(open) { $('drawer').classList.toggle('show', open); $('dimmer').cl
 $('menuBtn').onclick = () => menu(true); $('dimmer').onclick = () => menu(false);
 document.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { menu(false); const m = b.dataset.m; if (m === 'lang') openLang(); else if (m === 'logout') hubLogout(); else go(m); });
 function openLang() { document.querySelectorAll('.lopt').forEach(b => b.classList.toggle('on', b.dataset.l === LANG)); $('langPop').classList.add('show'); }
-$('langBtn').onclick = openLang; $('topLogout').onclick = hubLogout;
+$('langBtn').onclick = openLang;
 document.querySelectorAll('.lopt').forEach(b => b.onclick = () => { LANG = b.dataset.l; lsS(LS + 'lang', LANG); $('langPop').classList.remove('show'); render(); });
 
 /* Back: pehle popup/bill/menu band, phir pichli screen, phir Dashboard. App se bahar/logout nahi (Irum 10 Dec). */
@@ -839,7 +841,7 @@ addEventListener('popstate', () => {
 /* ---------- Demo: 200 members ki chalti committee (farzi data, sirf phone par) ---------- */
 function seedDemo() {
   SEEDING = true; db = blank(); const t = thisMonth(), today = dayKey(), add = (k, o) => put(k, Object.assign({ by: 'demo' }, o)), rnd = (() => { let s = 11; return () => (s = s * 16807 % 2147483647) / 2147483647; })(), N = 11, um = APP === APPS.umrah, amt = um ? 6500 : 5300, start = addMonth(t, 1 - N);
-  db.setting = Object.assign(defSetting(), { name: um ? 'Al-Noor Umrah Committee' : 'Al-Noor Bike Committee', phone: '0300 0000000', address: 'Main Bazaar, Faisalabad', billNote: LANG === 'ur' ? 'Qist har mahine 10 tareekh tak jama karwayein. Shukriya!' : 'Please pay your installment by the 10th of every month. Thank you!' });
+  db.setting = Object.assign(defSetting(), { name: um ? 'Al-Noor Umrah Committee' : 'Al-Noor Bike Committee', phone: '0300 0000000', address: 'Main Bazaar, Faisalabad', billNote: LX('Please pay your installment by the 10th of every month. Thank you!', 'Qist har mahine 10 tareekh tak jama karwayein. Shukriya!') });
   const c = add('committee', { id: 'c1', name: um ? 'Umrah Committee 1' : 'Bike Committee 1', start, months: 30, target: 200, rates: [{ from: start, amount: amt }], dueDay: 10, drawDay: 15, winners: 1, afterWin: 'keep', drawBy: 'app', drawOnly: 'clear', endPlan: 'cash', minBack: 3, oldDone: 1 });
   const A = ['Ahmed', 'Bilal', 'Usman', 'Hamza', 'Imran', 'Kashif', 'Naveed', 'Sajid', 'Tariq', 'Waseem', 'Farhan', 'Shahid', 'Zubair', 'Adnan', 'Rashid', 'Khalid', 'Nasir', 'Asif', 'Junaid', 'Faisal'], B = ['Raza', 'Hussain', 'Ali', 'Mehmood', 'Iqbal', 'Akhtar', 'Sheikh', 'Butt', 'Khan', 'Abbas'], G = ['Gulshan Colony', 'Madina Town', 'Peoples Colony', 'Samanabad', 'Jinnah Colony'];
   let no = 1000; const pays = [], DD = +today.slice(8);
@@ -871,7 +873,7 @@ async function demoOpen(name) {
   if (f) { await loadDb(); DSN = f.sn; if (!db.setting.name) db.setting.name = name || ''; } else { seedDemo(); DSN = DemoSaaf.snap(db, KINDS); }
 }
 function demoButton(name) {
-  DemoSaaf.mount({ code: CODE, id: KEY, read: () => JSON.stringify(db), write: v => { db = JSON.parse(v); return Store.write(); }, lang: () => LANG === 'en' ? 'en' : 'ro', extra: { sn: DSN },
+  DemoSaaf.mount({ code: CODE, id: KEY, read: () => JSON.stringify(db), write: v => { db = JSON.parse(v); return Store.write(); }, lang: LG, extra: { sn: DSN },
     clear: async () => { db = DemoSaaf.cleanDb(db, DSN, KINDS, blank(), name); await Store.write(); } });
 }
 function hubMsg(title, text, retry) { $('pbT').textContent = title; $('pbM').textContent = text; $('pbRetry').style.display = retry ? '' : 'none'; $('payBlock').classList.add('show'); }

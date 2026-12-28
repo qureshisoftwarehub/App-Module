@@ -294,7 +294,7 @@ function udhRender(){
       let left=+amt.value||0;if(left<=0)return;const rows=[];
       for(const b of c.list.slice().sort((a,z)=>new Date(a.created_at)-new Date(z.created_at))){if(left<=0)break;const take=Math.min(due(b),left);if(take>0){rows.push({bill_id:b.id,amount:take});left-=take}}
       try{await db("payments",{method:"POST",headers:MIN,body:JSON.stringify(rows)});await loadBills();say(TX("Payment recorded ✔"))}catch(e){say(TX("Not recorded: ")+e.message)}});
-    const w=sm("📲",()=>wa(c.phone,LANG==="ru"?("Assalam o Alaikum "+(c.name||"")+", "+SHOP+" mein aap ka Rs "+c.due+" baqaya hai. Meherbani karke ada kar dein. Shukriya."):("Assalam o Alaikum "+(c.name||"")+", your balance of Rs "+c.due+" is due at "+SHOP+". Kindly pay it. Thank you.")));
+    const w=sm("📲",()=>wa(c.phone,LANG!=="en"?QshSay(LANG==="ru"?"ro":"ur","",("Assalam o Alaikum "+(c.name||"")+", "+SHOP+" mein aap ka Rs "+c.due+" baqaya hai. Meherbani karke ada kar dein. Shukriya.")):("Assalam o Alaikum "+(c.name||"")+", your balance of Rs "+c.due+" is due at "+SHOP+". Kindly pay it. Thank you.")));
     u.append(row2(c.name+" "+(c.phone||"")+" — Rs "+c.due,[amt,ok,w]));
   });
 }

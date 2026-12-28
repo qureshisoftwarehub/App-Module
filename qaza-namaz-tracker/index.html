@@ -12,6 +12,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
   <script src="../supabase.min.js"></script>
+<script src="../urdu.js"></script>
 <style id="qsh-menu">
 /* Saare modules: upar left achha ☰ button, upar right Language + Logout (ek ke neeche ek) */
 .qb{width:42px;height:38px;border:0;border-radius:11px;background:#fff;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(0,0,0,.18);cursor:pointer;flex:none;padding:0;margin:0}
@@ -35,10 +36,10 @@
 </head>
 <body>
   <main class="shell">
-    <div class="topbar" id="topbar" hidden>
+    <div class="topbar" id="topbar" dir="ltr" hidden>
       <div style="display:flex;align-items:center;gap:8px"><button type="button" class="qb" id="btn-menu" aria-label="Menu"><i></i></button><button type="button" class="home" id="btn-home">&#8962; Home</button></div>
       <span class="sync" id="sync"></span>
-      <div class="qrt"><button type="button" id="btn-lang">Roman Urdu</button><button type="button" id="btn-logout2">Logout</button></div>
+      <div class="qrt"><button type="button" id="btn-lang" class="langNo">🌐 English</button></div>
     </div>
     <div id="makruh" class="makruh" hidden></div>
     <div id="last-open" class="last-open" hidden></div>
@@ -192,7 +193,7 @@
         <button type="button" class="btn secondary" id="btn-location">Use My Location</button>
       </div>
       <div class="card">
-        <button type="button" class="btn secondary" id="btn-lang2">Language: English</button>
+        <button type="button" class="btn secondary langNo" id="btn-lang2">Language: English</button>
         <button type="button" class="btn secondary" id="btn-hub">Qureshi Software Hub Home</button>
         <button type="button" class="btn secondary" id="btn-logout">Logout</button>
       </div>

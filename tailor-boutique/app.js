@@ -9,7 +9,7 @@ const KINDS = ['customer', 'order', 'payment', 'worker', 'wpay'];
 const $ = id => document.getElementById(id);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const num = v => { const n = Number(v); return isFinite(n) ? n : 0; };
-const money = n => 'Rs ' + Math.round(num(n)).toLocaleString('en-PK');
+const money = n => QshRs(LG(), 'Rs ' + Math.round(num(n)).toLocaleString('en-PK'));
 const pad = n => String(n).padStart(2, '0');
 const dayKey = (d = new Date()) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
 const monKey = (d = new Date()) => d.getFullYear() + '-' + pad(d.getMonth() + 1);
@@ -18,7 +18,7 @@ const diffDays = (a, b) => { const p = s => { const [y, m, d] = s.split('-').map
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 const lsJ = (k, d) => { try { const s = localStorage.getItem(k); return s ? JSON.parse(s) : d; } catch (e) { return d; } };
 const lsS = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const MONTHS = new Proxy([], { get: (a, i) => QshMonths(LG())[i] }); // mahinon ke naam chuni hui zubaan mein
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const niceDay = s => { if (!s) return ''; const [y, m, d] = s.split('-'); return +d + ' ' + MONTHS[+m - 1] + ' ' + y; };
 const weekDay = s => { if (!s) return ''; const [y, m, d] = s.split('-').map(Number); return DAYS[new Date(y, m - 1, d).getDay()]; };
@@ -44,6 +44,7 @@ const ST_NAME = { booked: 'Booked', cutting: 'Cutting', stitching: 'Stitching', 
 
 /* ---------- Zaban: English default, Roman Urdu ---------- */
 const UR = {
+  'Daman': 'Daman', 'Paincha': 'Paincha', 'Kameez': 'Kameez', 'Shalwar': 'Shalwar', 'Shalwar Kameez': 'Shalwar Kameez', 'Pant / Trouser': 'Pant / Trouser', 'Waistcoat': 'Waistcoat', 'Coat': 'Coat',
   'Your part': 'Aap ka hissa', 'Your part is ready. Owner can see it.': 'Aap ka hissa tayyar. Malik ko nazar aa raha hai.',
   '0 = no limit': '0 = koi hadd nahi', 'Ban collar, 2 pockets...': 'Ban collar, 2 jeben...', 'Weekly': 'Haftawar',
   'Collar': 'Collar',
@@ -105,13 +106,15 @@ const UR = {
   'Print failed': 'Print nahi hua', 'Printer not selected': 'Printer nahi chuna', 'This is not a printer': 'Ye printer nahi hai', 'Picture saved. Attach it in WhatsApp': 'Tasveer save ho gayi. WhatsApp mein laga dein',
   'No Bluetooth print here. Use the Print button': 'Yahan Bluetooth print nahi chalta. Print button dabayein'
 };
-let LANG = lsJ(LS + 'lang', 'en'); if (LANG !== 'ur') LANG = 'en';
+let LANG = lsJ(LS + 'lang', 'en'); if (LANG !== 'ur' && LANG !== 'pk') LANG = 'en'; // 'ur' = Roman Urdu (shuru se yehi likha jata hai), 'pk' = اردو
+const LG = () => LANG === 'pk' ? 'ur' : LANG === 'ur' ? 'ro' : 'en', LX = (en, ro) => QshSay(LG(), en, ro); // ../urdu.js
 /* Irum (23 Dec): jo zaban chuni ho, har cheez usi mein. English mein Roman lafz nahi, Roman mein English jumle nahi. */
 const EN = { 'Daman': 'Hem', 'Paincha': 'Bottom', 'Hip (Asan)': 'Seat', 'Workers (Karigar)': 'Workers', 'Karigar': 'Worker' };
-const T = s => LANG === 'ur' ? (UR[s] ?? s) : (EN[s] ?? s);
+const T = s => LANG === 'en' ? (EN[s] ?? s) : s in UR ? LX(s, UR[s]) : s;
 function applyStatic() {
   document.querySelectorAll('[data-t]').forEach(el => { if (el._o === undefined) el._o = el.textContent.trim(); el.textContent = T(el._o); });
-  $('langBtn').textContent = LANG === 'ur' ? 'Roman Urdu' : 'English';
+  $('langBtn').textContent = '🌐 ' + { en: 'English', ur: 'Roman Urdu', pk: 'اردو' }[LANG];
+  QshDir(LG(), ['main', 'drawer', 'sheet', 'langPop', 'billPage', 'printArea', 'pageForm', 'rc', 'toast']);
 }
 
 /* ---------- Data ---------- */
@@ -203,7 +206,7 @@ const open = o => live(o) && o.status !== 'delivered';
 const paidOf = id => list('payment').filter(p => p.orderId === id).reduce((a, p) => a + num(p.amount), 0);
 const balOf = o => live(o) ? num(o.total) - paidOf(o.id) : 0;
 const pcs = o => (o.items || []).reduce((a, i) => a + num(i.qty), 0);
-const itemTxt = o => (o.items || []).map(i => num(i.qty) + ' ' + (ITEMS[i.type] ? ITEMS[i.type][0] : i.type)).join(', ');
+const itemTxt = o => (o.items || []).map(i => num(i.qty) + ' ' + (ITEMS[i.type] ? T(ITEMS[i.type][0]) : i.type)).join(', ');
 const custOrders = id => orders().filter(o => o.custId === id).sort((a, b) => num(b.no) - num(a.no));
 const custBal = id => custOrders(id).reduce((a, o) => a + balOf(o), 0);
 function nextNo() { let m = 100; orders().forEach(o => { if (num(o.no) > m) m = num(o.no); }); return m + 1; }
@@ -802,27 +805,29 @@ function deliverSheet(o) {
 
 /* ---------- Order parchi (print + WhatsApp) ---------- */
 const W = () => S().paper === '58' ? 'w58' : S().paper === '104' ? 'w104' : 'w80';
-function slipHtml(o) {
+function slipHtml(o) { return QshBill(LG(), slipHtmlEn(o)); }
+function slipHtmlEn(o) {
   const st = S(), paid = paidOf(o.id), bal = balOf(o);
-  const meas = Object.keys(o.meas || {}).filter(g => MEAS[g]).map(g => { const v = o.meas[g]; return `<b>${esc(MEAS[g][0])}</b><br>` + MEAS[g][1].filter(k => v[k]).map(k => `${esc(k)}: ${esc(v[k])}`).join(' · ') + (v._note ? `<br>${esc(v._note)}` : ''); }).join('<br>');
+  const meas = Object.keys(o.meas || {}).filter(g => MEAS[g]).map(g => { const v = o.meas[g]; return `<b>${esc(T(MEAS[g][0]))}</b><br>` + MEAS[g][1].filter(k => v[k]).map(k => `${esc(T(k))}: ${esc(v[k])}`).join(' · ') + (v._note ? `<br>${esc(v._note)}` : ''); }).join('<br>');
   return `<div class="rc ${W()}"><div class="c"><h3>${esc(st.name || 'Tailor & Boutique')}</h3>${st.address ? esc(st.address) + '<br>' : ''}${st.phone ? '📞 ' + esc(st.phone) : ''}</div><hr>
   <div class="c big">ORDER # ${esc(o.no)}</div>${o.status === 'cancelled' ? '<div class="void">CANCELLED</div>' : ''}
   <table><tr><td>${esc(o.name || '')}${custNo(o) ? ' (#' + custNo(o) + ')' : ''}</td><td class="n">${esc(o.phone || '')}</td></tr><tr><td>Order: ${niceDay(o.date)}</td><td class="n"></td></tr></table>
   <div class="c big">Delivery: ${weekDay(o.due)} ${niceDay(o.due)}</div><hr>
-  <table>${(o.items || []).map(i => `<tr><td>${num(i.qty)} × ${esc(ITEMS[i.type] ? ITEMS[i.type][0] : i.type)}${i.cloth === 'shop' ? '<br>&nbsp;+ Cloth ' + money(i.clothPrice) : ''}${i.notes ? '<br>&nbsp;<small>' + esc(i.notes) + '</small>' : ''}</td><td class="n">${money(num(i.qty) * num(i.rate) + (i.cloth === 'shop' ? num(i.clothPrice) : 0))}</td></tr>`).join('')}</table><hr>
+  <table>${(o.items || []).map(i => `<tr><td>${num(i.qty)} × ${esc(ITEMS[i.type] ? T(ITEMS[i.type][0]) : i.type)}${i.cloth === 'shop' ? '<br>&nbsp;+ ' + T('Cloth') + ' ' + money(i.clothPrice) : ''}${i.notes ? '<br>&nbsp;<small>' + esc(i.notes) + '</small>' : ''}</td><td class="n">${money(num(i.qty) * num(i.rate) + (i.cloth === 'shop' ? num(i.clothPrice) : 0))}</td></tr>`).join('')}</table><hr>
   <table>${num(o.disc) ? `<tr><td>Discount</td><td class="n">-${money(o.disc)}</td></tr>` : ''}<tr class="big"><td>TOTAL</td><td class="n">${money(o.total)}</td></tr>
   <tr><td>Paid</td><td class="n">${money(paid)}</td></tr><tr class="big"><td>BALANCE</td><td class="n">${money(bal)}</td></tr></table>
   ${meas ? `<hr><div>${meas}</div>` : ''}<hr>
   <div class="c">${esc(st.footer || '')}<br><small>Qureshi Software Hub · 0315-1088246</small></div></div>`;
 }
-function slipText(o) {
+function slipText(o) { return QshBill(LG(), slipTextEn(o)); }
+function slipTextEn(o) {
   const st = S();
-  return `*${st.name || 'Tailor & Boutique'}*\nOrder #${o.no} · ${niceDay(o.date)}\n${o.name || ''}\n\n` + (o.items || []).map(i => `${num(i.qty)} × ${ITEMS[i.type] ? ITEMS[i.type][0] : i.type}`).join('\n') +
+  return `*${st.name || 'Tailor & Boutique'}*\nOrder #${o.no} · ${niceDay(o.date)}\n${o.name || ''}\n\n` + (o.items || []).map(i => `${num(i.qty)} × ${ITEMS[i.type] ? T(ITEMS[i.type][0]) : i.type}`).join('\n') +
     `\n\n*Delivery: ${weekDay(o.due)} ${niceDay(o.due)}*\nTotal: ${money(o.total)}\nPaid: ${money(paidOf(o.id))}\n*Balance: ${money(balOf(o))}*\n\nTrack your order: ${trackUrl(o)}\n\n${st.footer || ''}`;
 }
 const custNo = o => (o.custId && db.customer[o.custId] && db.customer[o.custId].cno) || '';
-const remindText = o => `Assalam o Alaikum ${o.name || ''},\nYaad-dihani: aap ka order #${o.no} (${itemTxt(o)}) kal ${weekDay(o.due)} ${niceDay(o.due)} ko milega.${balOf(o) > 0 ? '\nBaqaya: ' + money(balOf(o)) : ''}\nHaalat dekhein: ${trackUrl(o)}\n\n${S().name || ''}${S().phone ? ' · ' + S().phone : ''}`;
-const readyText = o => `Assalam o Alaikum ${o.name || ''},\nAap ka order #${o.no} (${itemTxt(o)}) tayyar hai. Meherbani kar ke le jayein.\n${balOf(o) > 0 ? 'Baqaya: ' + money(balOf(o)) + '\n' : ''}\n${S().name || ''}${S().phone ? ' · ' + S().phone : ''}\n\nTrack: ${trackUrl(o)}`;
+const remindText = o => QshSay(LG(), '', `Assalam o Alaikum ${o.name || ''},\nYaad-dihani: aap ka order #${o.no} (${itemTxt(o)}) kal ${weekDay(o.due)} ${niceDay(o.due)} ko milega.${balOf(o) > 0 ? '\nBaqaya: ' + money(balOf(o)) : ''}\nHaalat dekhein: ${trackUrl(o)}\n\n${S().name || ''}${S().phone ? ' · ' + S().phone : ''}`);
+const readyText = o => QshSay(LG(), '', `Assalam o Alaikum ${o.name || ''},\nAap ka order #${o.no} (${itemTxt(o)}) tayyar hai. Meherbani kar ke le jayein.\n${balOf(o) > 0 ? 'Baqaya: ' + money(balOf(o)) + '\n' : ''}\n${S().name || ''}${S().phone ? ' · ' + S().phone : ''}\n\nOrder dekhein: ${trackUrl(o)}`);
 /* Customer ka Order track link (23 Dec, Irum): har order ka khufia code (tk). Demo mein data link ke andar (Supabase nahi). */
 function newTk() { const a = new Uint8Array(9); crypto.getRandomValues(a); return btoa(String.fromCharCode(...a)).replace(/\+/g, '-').replace(/\//g, '_'); }
 function trackUrl(o) {
@@ -836,7 +841,7 @@ function trackUrl(o) {
   u.searchParams.set('b', HUB.bid); u.searchParams.set('o', o.id); u.searchParams.set('k', o.tk);
   return u.href;
 }
-const trackText = o => `Assalam o Alaikum ${o.name || ''},\nAap ke order #${o.no} ki haalat (Cutting, Silai, Tayyar) is link par dekhein:\n${trackUrl(o)}\n\n${S().name || ''}`;
+const trackText = o => QshSay(LG(), '', `Assalam o Alaikum ${o.name || ''},\nAap ke order #${o.no} ki haalat (Cutting, Silai, Tayyar) is link par dekhein:\n${trackUrl(o)}\n\n${S().name || ''}`);
 function printNow(html) {
   const mm = S().paper === '58' ? '58mm' : S().paper === '104' ? '104mm' : '80mm';
   // Android print "auto" lambai nahi maanta aur poora lamba page deta hai (neeche khali kaghaz, Irum 23 Dec): parchi ki asli lambai naap kar page utna hi
@@ -862,12 +867,12 @@ $('billWa').onclick = () => SLIP && window.open('https://wa.me/' + (SLIP.phone ?
 /* ---------- Parchi ki tasveer (WhatsApp) aur Bluetooth thermal print (23 Dec, Irum) ----------
    Dono ek hi canvas se: Bluetooth par poori parchi tasveer ban kar jati hai, is liye Urdu naam bhi sahi chhapte hain. */
 function slipRows(o) {
-  const st = S(), R = [], L = (l, r = '', k = '') => R.push({ l: String(l), r: String(r), k });
+  const st = S(), R = [], L = (l, r = '', k = '') => R.push({ l: QshBill(LG(), String(l)), r: QshBill(LG(), String(r)), k });
   L('ORDER # ' + o.no, '', 'ch'); if (o.status === 'cancelled') L('CANCELLED', '', 'ch');
   L((o.name || T('Walk-in')) + (custNo(o) ? ' (#' + custNo(o) + ')' : ''), o.phone || '', 'b'); L('Order: ' + niceDay(o.date));
   L('Delivery: ' + weekDay(o.due) + ' ' + niceDay(o.due), '', 'ch'); L('-');
   (o.items || []).forEach(i => {
-    L(num(i.qty) + ' × ' + (ITEMS[i.type] ? ITEMS[i.type][0] : i.type), money(num(i.qty) * num(i.rate)), 'b');
+    L(num(i.qty) + ' × ' + (ITEMS[i.type] ? T(ITEMS[i.type][0]) : i.type), money(num(i.qty) * num(i.rate)), 'b');
     if (i.cloth === 'shop') L('+ Cloth', money(i.clothPrice));
     if (i.notes) L(i.notes, '', 's');
   });
@@ -966,7 +971,6 @@ document.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { menu(fals
 function openLang() { document.querySelectorAll('.lopt').forEach(b => b.classList.toggle('on', b.dataset.l === LANG)); $('langPop').classList.add('show'); }
 $('langBtn').onclick = openLang;
 document.querySelectorAll('.lopt').forEach(b => b.onclick = () => { LANG = b.dataset.l; lsS(LS + 'lang', LANG); $('langPop').classList.remove('show'); render(); });
-$('topLogout').onclick = hubLogout;
 
 /* Back: pehle popup/parchi/menu band, phir app ka Home. App se bahar/logout nahi (Irum 10 Dec). */
 function armBack() { try { if (!(history.state && history.state.qshBack)) history.pushState({ qshBack: 1 }, ''); } catch (e) { } }
@@ -1032,7 +1036,7 @@ function demoOpen(name) {
   if (f) { loadDb(); DSN = f.sn; if (!db.setting.name) db.setting.name = name || ''; } else { seedDemo(); DSN = DemoSaaf.snap(db, KINDS); }
 }
 function demoButton(name) {
-  DemoSaaf.mount({ code: CODE, id: KEY, key: KEY, lang: () => LANG === 'en' ? 'en' : 'ro', extra: { sn: DSN },
+  DemoSaaf.mount({ code: CODE, id: KEY, key: KEY, lang: LG, extra: { sn: DSN },
     clear: async () => { db = DemoSaaf.cleanDb(db, DSN, KINDS, blank(), name); if (!lsS(KEY, db)) throw new Error('storage'); } });
 }
 function hubMsg(title, text, retry) { $('pbT').textContent = title; $('pbM').textContent = text; $('pbRetry').style.display = retry ? '' : 'none'; $('payBlock').classList.add('show'); }

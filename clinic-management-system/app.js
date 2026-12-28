@@ -10,14 +10,14 @@ const $ = id => document.getElementById(id);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const num = v => { const n = Number(v); return isFinite(n) ? n : 0; };
 const r2 = n => Math.round(num(n) * 100) / 100;
-const money = n => 'Rs ' + Math.round(num(n)).toLocaleString('en-PK');
+const money = n => QshRs(LG(), 'Rs ' + Math.round(num(n)).toLocaleString('en-PK'));
 const pad = n => String(n).padStart(2, '0');
 const dayKey = (d = new Date()) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
 const monKey = (d = new Date()) => d.getFullYear() + '-' + pad(d.getMonth() + 1);
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 const lsJ = (k, d) => { try { const s = localStorage.getItem(k); return s ? JSON.parse(s) : d; } catch (e) { return d; } };
 const lsS = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const MONTHS = new Proxy([], { get: (a, i) => QshMonths(LG())[i] }); // mahinon ke naam chuni hui zubaan mein
 const niceDay = s => { if (!s) return ''; const [y, m, d] = s.split('-'); return +d + ' ' + MONTHS[+m - 1] + ' ' + y; };
 const niceTime = t => { if (!t) return ''; const d = new Date(t); let h = d.getHours(); const ap = h >= 12 ? 'pm' : 'am'; h = h % 12 || 12; return h + ':' + pad(d.getMinutes()) + ' ' + ap; };
 
@@ -64,11 +64,13 @@ const UR = {
   "Cleaning": "Safai", "Repair": "Marammat", "Only owner": "Sirf malik", "Nothing here": "Yahan kuch nahi", "DEMO: sample data, saved only on this phone": "DEMO: ye sirf namoona hai, data sirf is phone mein",
   "☁️ All entries are safe online": "☁️ Sab entries online mehfooz hain", "☁️ Waiting to send online": "☁️ Online bhejni baqi", "Due": "Baqi", "BP": "BP", "SpO2": "Oxygen",
 };
-let LANG = lsJ(LS + 'lang', 'en'); if (LANG !== 'ur') LANG = 'en';
-const T = s => LANG === 'ur' ? (UR[s] ?? s) : s;
+let LANG = lsJ(LS + 'lang', 'en'); if (LANG !== 'ur' && LANG !== 'pk') LANG = 'en'; // 'ur' = Roman Urdu (shuru se yehi likha jata hai), 'pk' = اردو
+const LG = () => LANG === 'pk' ? 'ur' : LANG === 'ur' ? 'ro' : 'en', LX = (en, ro) => QshSay(LG(), en, ro); // ../urdu.js
+const T = s => LANG !== 'en' && s in UR ? LX(s, UR[s]) : s;
 function applyStatic() {
   document.querySelectorAll('[data-t]').forEach(el => { if (el._o === undefined) el._o = el.textContent.trim(); el.textContent = T(el._o); });
-  $('langBtn').textContent = LANG === 'ur' ? 'Roman Urdu' : 'English';
+  $('langBtn').textContent = '🌐 ' + { en: 'English', ur: 'Roman Urdu', pk: 'اردو' }[LANG];
+  QshDir(LG(), ['main', 'drawer', 'sheet', 'langPop', 'billPage', 'printArea', 'pageForm', 'rc', 'toast']);
 }
 
 /* ---------- Data ---------- */
@@ -370,7 +372,7 @@ const PAGES = {
     const d = dayKey(), up = list('visit').filter(v => live(v) && (v.date > d || (v.date === d && (v.status === 'booked' || v.time)))).sort((a, b) => (a.date + (a.time || '99')).localeCompare(b.date + (b.time || '99')));
     const f = { today: v => v.date === d, tomorrow: v => v.date === dayAdd(d, 1), later: v => v.date > dayAdd(d, 1) }, vs = up.filter(f[ATAB]);
     return `<div class="tabs" data-tab="atab">${[['today', 'Today'], ['tomorrow', 'Tomorrow'], ['later', 'Later']].map(([k, l]) => `<button data-v="${k}" class="${ATAB === k ? 'on' : ''}">${T(l)}<i>${up.filter(f[k]).length}</i></button>`).join('')}</div>
-    <div class="card">${vs.map(v => { const p = db.patient[v.patId] || {}; return visRow(v, ATAB === 'later') + (p.phone && v.status === 'booked' ? `<div style="text-align:right;padding:0 0 8px"><a class="btn wa sm" href="${waLink(p.phone, `${p.name}, your appointment with ${drName(db.doctor[v.docId])} is on ${niceDay(v.date)}${v.time ? ' at ' + niceClock(v.time) : ''}. Token no: ${v.token}.\n${S().name || ''}${S().phone ? ' ' + S().phone : ''}`)}" target="_blank" rel="noopener">📲 ${T('Remind')}</a></div>` : ''); }).join('') || none('No appointments')}</div><button class="fab" data-act="book">＋ ${T('Book appointment')}</button>`;
+    <div class="card">${vs.map(v => { const p = db.patient[v.patId] || {}; return visRow(v, ATAB === 'later') + (p.phone && v.status === 'booked' ? `<div style="text-align:end;padding:0 0 8px"><a class="btn wa sm" href="${waLink(p.phone, `${p.name}, your appointment with ${drName(db.doctor[v.docId])} is on ${niceDay(v.date)}${v.time ? ' at ' + niceClock(v.time) : ''}. Token no: ${v.token}.\n${S().name || ''}${S().phone ? ' ' + S().phone : ''}`)}" target="_blank" rel="noopener">📲 ${T('Remind')}</a></div>` : ''); }).join('') || none('No appointments')}</div><button class="fab" data-act="book">＋ ${T('Book appointment')}</button>`;
   },
   followups() {
     const d = dayKey(), all = followups(), f = { due: x => x.r.fu <= d && dayDiff(x.r.fu, d) <= 30, soon: x => x.r.fu > d }, xs = all.filter(f[FTAB]); if (FTAB === 'due') xs.reverse();
@@ -575,7 +577,8 @@ function svcForm(s) {
 
 /* ---------- Print: parchi (A5/A4) aur token/raseed (thermal) ---------- */
 let DOC = null;
-function rxHtml(id) {
+function rxHtml(id) { return QshBill(LG(), rxHtmlEn(id)); }
+function rxHtmlEn(id) {
   const r = db.rx[id] || {}, v = db.visit[id], p = db.patient[v.patId] || {}, d = db.doctor[v.docId] || {}, s = S(), x = v.vit || {}, L = s.rxLang || 'ur';
   const vit = [['BP', x.bp], ['Pulse', x.pulse], ['Temp', x.temp && x.temp + ' °F'], ['Weight', x.wt && x.wt + ' kg'], ['Sugar', x.sugar], ['SpO2', x.spo2 && x.spo2 + '%']].filter(a => a[1]).map(a => a[0] + ': ' + a[1]).join('\n');
   const box = (h, t) => t ? `<h4>${h}</h4><p>${esc(t)}</p>` : '';
@@ -584,13 +587,15 @@ function rxHtml(id) {
     <div class="bd"><div class="sd">${box('Complaint', r.cc)}${box('Vitals', vit)}${box('Diagnosis', r.dx)}${box('Allergy', p.allergy)}${box('Tests', r.tests)}</div><div class="mn"><div class="rxs">℞</div><ol>${(r.meds || []).map(m => `<li><b>${esc(m.name)}</b>${L !== 'ur' ? `<br>${esc(lineEn(m))}` : `${m.note ? '<br>' + esc(m.note) : ''}`}${L !== 'en' ? `<span class="ur">${lineUr(m)}</span>` : ''}</li>`).join('')}</ol>${box('Advice', r.advice)}${r.fu ? `<p><b>Next visit: ${niceDay(r.fu)}</b>${L !== 'en' ? ` <span class="ur">دوبارہ معائنہ: ${niceDay(r.fu)}</span>` : ''}</p>` : ''}</div></div>
     <div class="ft"><div>${esc(s.footer)}${s.timing ? '<br>' + esc(s.timing) : ''}<br>Qureshi Software Hub · 0315-1088246</div><div class="sg">${esc(drName(d))}</div></div></div>`;
 }
-function slipHtml(id) {
+function slipHtml(id) { return QshBill(LG(), slipHtmlEn(id)); }
+function slipHtmlEn(id) {
   const v = db.visit[id], p = db.patient[v.patId] || {}, s = S(), b = visBal(v);
   return `<div class="rc ${s.paper === '58' ? 'w58' : 'w80'}"><div class="c"><h3>${esc(s.name || 'Clinic')}</h3>${esc(s.address)}${s.phone ? '<br>📞 ' + esc(s.phone) : ''}<hr>Token no<div class="bigtok">${esc(v.token)}</div><b>${esc(drName(db.doctor[v.docId]))}</b><br>${niceDay(v.date)} ${v.time ? niceClock(v.time) : ''}</div>${live(v) ? '' : '<div class="void">CANCELLED</div>'}<hr>
   <table><tr><td>${esc(p.name)}</td><td class="n">MR ${esc(p.mr)}</td></tr><tr><td colspan="2">${esc([ageTxt(p, v.date), sexTxt(p), p.phone].filter(Boolean).join(' · '))}</td></tr></table><hr>
   <table><tr><td>Doctor fee (${esc(v.type)})</td><td class="n">${money(v.fee)}</td></tr>${(v.services || []).map(x => `<tr><td>${esc(x.name)}</td><td class="n">${money(num(x.price) * num(x.qty || 1))}</td></tr>`).join('')}${num(v.disc) ? `<tr><td>Discount</td><td class="n">-${money(v.disc)}</td></tr>` : ''}<tr class="big"><td>TOTAL</td><td class="n">${money(visTotal(v))}</td></tr><tr><td>Paid</td><td class="n">${money(visPaid(v))}</td></tr>${b > 0 ? `<tr><td><b>Balance</b></td><td class="n"><b>${money(b)}</b></td></tr>` : ''}</table><hr><div class="c">${esc(s.timing)}<br><small>Qureshi Software Hub · 0315-1088246</small></div></div>`;
 }
-function docText({ kind, id }) {
+function docText(d) { return QshBill(LG(), docTextEn(d)); }
+function docTextEn({ kind, id }) {
   const v = db.visit[id], p = db.patient[v.patId] || {}, s = S(), r = db.rx[id] || {}, h = `*${s.name || 'Clinic'}*\n${drName(db.doctor[v.docId])}\n\n${p.name} · MR ${p.mr} · ${niceDay(v.date)}\n`;
   if (kind === 'slip') return h + `*Token no: ${v.token}*${v.time ? ' · ' + niceClock(v.time) : ''}\nTotal: ${money(visTotal(v))}\nPaid: ${money(visPaid(v))}${visBal(v) > 0 ? '\nBalance: ' + money(visBal(v)) : ''}`;
   return h + '\n' + (r.meds || []).map((m, i) => `${i + 1}. *${m.name}*\n${s.rxLang !== 'ur' ? lineEn(m) + '\n' : ''}${s.rxLang !== 'en' ? lineUr(m).replace(/&[a-z#0-9]+;/g, '') + '\n' : ''}`).join('') + (r.tests ? `\nTests: ${r.tests}` : '') + (r.advice ? `\nAdvice: ${r.advice}` : '') + (r.fu ? `\n*Next visit: ${niceDay(r.fu)}*` : '') + (s.phone ? `\n\n${s.phone}` : '');
@@ -610,7 +615,6 @@ document.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { menu(fals
 function openLang() { document.querySelectorAll('.lopt').forEach(b => b.classList.toggle('on', b.dataset.l === LANG)); $('langPop').classList.add('show'); }
 $('langBtn').onclick = openLang;
 document.querySelectorAll('.lopt').forEach(b => b.onclick = () => { LANG = b.dataset.l; lsS(LS + 'lang', LANG); $('langPop').classList.remove('show'); render(); });
-$('topLogout').onclick = hubLogout;
 
 /* Back: pehle popup/parchi/menu band, phir peeche, phir Home. App se bahar/logout nahi (Irum 10 Dec). */
 function armBack() { try { if (!(history.state && history.state.qshBack)) history.pushState({ qshBack: 1 }, ''); } catch (e) { } }
@@ -671,7 +675,7 @@ function demoOpen(name) {
   if (f) { loadDb(); DSN = f.sn; if (!db.setting.name) db.setting.name = name || ''; } else { seedDemo(); DSN = DemoSaaf.snap(db, KINDS); }
 }
 function demoButton(name) {
-  DemoSaaf.mount({ code: CODE, id: KEY, key: KEY, lang: () => LANG === 'en' ? 'en' : 'ro', extra: { sn: DSN },
+  DemoSaaf.mount({ code: CODE, id: KEY, key: KEY, lang: LG, extra: { sn: DSN },
     clear: async () => { db = DemoSaaf.cleanDb(db, DSN, KINDS, blank(), name); if (!lsS(KEY, db)) throw new Error('storage'); } });
 }
 function hubMsg(title, text, retry) { $('pbT').textContent = title; $('pbM').textContent = text; $('pbRetry').style.display = retry ? '' : 'none'; $('payBlock').classList.add('show'); }

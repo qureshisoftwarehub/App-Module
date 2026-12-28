@@ -48,6 +48,7 @@ window.DemoSaaf = (() => {
   /* o: { code, id, key (localStorage ki key), lang: () => 'en' | 'ro' | 'ur', clear: async () => {} (naya data khud save kare),
           read / write (agar data localStorage ki ek key mein na ho), extra (nishan ke saath rakhne wali cheez) } */
   function mount(o) {
+    if (window.QshDemo) window.QshDemo(); // farzi naam bhi chuni hui zubaan mein (urdu.js)
     const fk = flagKey(o.code, o.id), uk = fk + '_undo', f = get(fk);
     const read = o.read || (async () => localStorage.getItem(o.key)), write = o.write || (async v => { if (v == null) localStorage.removeItem(o.key); else localStorage.setItem(o.key, v); });
     const t = k => TX[k][{ en: 0, ro: 1, ur: 2 }[o.lang()] || 0];

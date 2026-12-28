@@ -11,7 +11,7 @@ const num = v => { const n = Number(v); return isFinite(n) ? n : 0; };
 const r2 = n => Math.round(num(n) * 100) / 100;
 const fmtQ = n => (Math.round(num(n) * 1000) / 1000).toLocaleString('en-PK', { maximumFractionDigits: 3 });
 const fmt = n => r2(n).toLocaleString('en-PK');
-const money = n => { const v = Math.round(num(n)); return (v < 0 ? '-' : '') + 'Rs ' + Math.abs(v).toLocaleString('en-PK'); };
+const money = n => { const v = Math.round(num(n)); return QshRs(LG(), (v < 0 ? '-' : '') + 'Rs ' + Math.abs(v).toLocaleString('en-PK')); };
 const sum = (a, f) => a.reduce((t, x) => t + num(f(x)), 0);
 const pad = n => String(n).padStart(2, '0');
 const dayKey = (d = new Date()) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
@@ -21,7 +21,7 @@ const addMonth = (s, n) => { const [y, m] = s.split('-').map(Number); return day
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 const lsJ = (k, d) => { try { const s = localStorage.getItem(k); return s ? JSON.parse(s) : d; } catch (e) { return d; } };
 const lsS = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const MONTHS = new Proxy([], { get: (a, i) => QshMonths(LG())[i] }); // mahinon ke naam chuni hui zubaan mein
 const niceDay = s => { if (!s) return '-'; const [y, m, d] = s.split('-'); return +d + ' ' + MONTHS[+m - 1] + ' ' + y; };
 const niceMonth = s => { const [y, m] = s.split('-'); return MONTHS[+m - 1] + ' ' + y; };
 /* ---------- Zaban: English default, Roman Urdu. Chuni hui zaban mein har cheez (Irum 23 Dec) ---------- */
@@ -109,12 +109,14 @@ const UR = {
   'customers': 'customers', 'customers are still left': 'customers abhi baaqi hain', 'every day': 'rozana', 'kg': 'kg', 'litre': 'litre', 'pcs': 'adad', 'rate of 1': 'rate fi',
   '☁️ All entries are safe online': '☁️ Sab entries online mehfooz hain', '☁️ Waiting to send online': '☁️ Online bhejni baqi', '🥛 Daily milk': '🥛 Rozana wale'
 };
-let LANG = lsJ(LS + 'lang', 'en'); if (LANG !== 'ur') LANG = 'en';
+let LANG = lsJ(LS + 'lang', 'en'); if (LANG !== 'ur' && LANG !== 'pk') LANG = 'en'; // 'ur' = Roman Urdu (shuru se yehi likha jata hai), 'pk' = اردو
+const LG = () => LANG === 'pk' ? 'ur' : LANG === 'ur' ? 'ro' : 'en', LX = (en, ro) => QshSay(LG(), en, ro); // ../urdu.js
 const MISSING = new Set();
-const T = s => { if (!(s in UR)) MISSING.add(s); return LANG === 'ur' ? (UR[s] ?? s) : s; };
+const T = s => { if (!(s in UR)) MISSING.add(s); return LANG !== 'en' && s in UR ? LX(s, UR[s]) : s; };
 function applyStatic() {
   document.querySelectorAll('[data-t]').forEach(el => { if (el._o === undefined) el._o = el.textContent.trim(); el.textContent = T(el._o); });
-  $('langBtn').textContent = LANG === 'ur' ? 'Roman Urdu' : 'English';
+  $('langBtn').textContent = '🌐 ' + { en: 'English', ur: 'Roman Urdu', pk: 'اردو' }[LANG];
+  QshDir(LG(), ['main', 'drawer', 'sheet', 'langPop', 'billPage', 'printArea', 'pageForm', 'rc', 'toast']);
 }
 const METHODS = ['Cash', 'Bank transfer', 'EasyPaisa', 'JazzCash', 'Cheque'];
 const EXP = ['Shop rent', 'Electricity', 'Staff salary', 'Delivery petrol', 'Ice', 'Shopping bags & packing', 'Sugar & other material', 'Freezer / machine repair', 'Food & tea', 'Other'];
@@ -544,7 +546,7 @@ PAGES.sell = () => {
   return `<div class="card"><div class="pg">${prods().map(x => `<button data-pick="${x.id}" class="${SL.prod === x.id ? 'on' : ''}"><b>${esc(pName(x))}</b><small>${money(rateFor(x.id, SL.custId, SL.date))} / ${unitOf(x)}</small></button>`).join('')}</div>
     ${SL.prod ? `${p.unit === 'pcs' ? '' : `<div class="seg big2"><button data-by="rs" class="P ${by === 'rs' ? 'on' : ''}">${T('By rupees')}</button><button data-by="qty" class="P ${by === 'qty' ? 'on' : ''}">${T(p.unit === 'kg' ? 'By kg' : 'By litre')}</button></div>`}
     <input id="fVal" class="fVal" type="number" inputmode="decimal" min="0" step="any" value="${esc(SL.val)}" placeholder="0" aria-label="${T('Quantity')}">
-    <div class="chips cc">${(by === 'rs' ? [50, 100, 200, 300, 500, 1000] : q).map(n => `<button data-amt="${n}">${by === 'rs' ? 'Rs ' + n.toLocaleString('en-PK') : n + ' ' + u}</button>`).join('')}</div><div class="fRes" id="fRes"></div>
+    <div class="chips cc">${(by === 'rs' ? [50, 100, 200, 300, 500, 1000] : q).map(n => `<button data-amt="${n}">${by === 'rs' ? money(n) : n + ' ' + u}</button>`).join('')}</div><div class="fRes" id="fRes"></div>
     <button class="btn ghost full" id="slAdd">＋ ${T('Add one more thing')}</button>` : `<p class="hint">${T('Press what the customer is buying')}</p>`}</div>
   ${SL.items.length ? `<div class="card"><h2>${T('Items')}</h2>${SL.items.map((i, n) => `<div class="row"><div class="l"><b>${esc(pName(P(i.prodId)))}</b><small>${qtyTxt(i)} × ${fmt(i.rate)}</small></div><div class="r"><b>${money(amtOf(i))}</b></div><button class="x" data-irem="${n}" aria-label="${T('Delete')}">✕</button></div>`).join('')}</div>` : ''}
   <div class="card">${tot('Total', '<span id="slTot"></span>', '', 1)}
@@ -896,7 +898,7 @@ function menu(open) { $('drawer').classList.toggle('show', open); $('dimmer').cl
 $('menuBtn').onclick = () => menu(true); $('dimmer').onclick = () => menu(false);
 document.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { menu(false); const m = b.dataset.m; if (m === 'lang') openLang(); else if (m === 'logout') hubLogout(); else go(m); });
 function openLang() { document.querySelectorAll('.lopt').forEach(b => b.classList.toggle('on', b.dataset.l === LANG)); $('langPop').classList.add('show'); }
-$('langBtn').onclick = openLang; $('topLogout').onclick = hubLogout;
+$('langBtn').onclick = openLang;
 document.querySelectorAll('.lopt').forEach(b => b.onclick = () => { LANG = b.dataset.l; lsS(LS + 'lang', LANG); $('langPop').classList.remove('show'); render(); });
 
 /* Back: pehle popup/bill/menu band, phir pichli screen, phir Dashboard. App se bahar/logout nahi (Irum 10 Dec). */
@@ -913,7 +915,7 @@ addEventListener('popstate', () => {
 /* ---------- Demo: Punjab Milk Shop (farzi data, sirf phone par) ---------- */
 function seedDemo() {
   SEEDING = true; db = blank(); const t = dayKey(), add = (k, o) => put(k, Object.assign({ by: 'demo' }, o)), rnd = (() => { let s = 7; return () => (s = s * 16807 % 2147483647) / 2147483647; })(), D = n => addDays(t, -n), N = 40;
-  db.setting = Object.assign(defSetting(), { name: 'Punjab Milk Shop', phone: '0300 0000000', address: 'Main Bazaar, Faisalabad', billNote: LANG === 'ur' ? 'Khalis doodh, har roz taaza. Shukriya!' : 'Pure milk, fresh every day. Thank you!' });
+  db.setting = Object.assign(defSetting(), { name: 'Punjab Milk Shop', phone: '0300 0000000', address: 'Main Bazaar, Faisalabad', billNote: LX('Pure milk, fresh every day. Thank you!', 'Khalis doodh, har roz taaza. Shukriya!') });
   STARTER.slice(0, 7).forEach(([name, type, unit, rate], i) => add('product', { id: 'std' + i, std: 1, name, type, unit, rate, openQty: [0, 0, 8, 0, 6, 3, 4][i], low: [0, 0, 5, 0, 3, 1, 5][i], active: 'yes', sort: i, hist: [] }));
   [['std8', 'Bread', 180, 24, 10, 160], ['std9', 'Eggs (dozen)', 330, 15, 6, 300]].forEach(([id, name, rate, q, low, c], i) => { add('product', { id, std: 1, name, type: 'item', unit: 'pcs', rate, openQty: q, low, active: 'yes', sort: 20 + i, hist: [] }); add('cost', { id, openRate: c }); });
   add('cost', { id: 'std4', openRate: 2300 }); add('cost', { id: 'std5', openRate: 1450 }); add('cost', { id: 'std6', openRate: 950 }); add('cost', { id: 'std2', openRate: 195 });
@@ -938,8 +940,8 @@ function seedDemo() {
     sell(i, [['std0', q('std0')], ['std1', q('std1')]], '', true); sell(i, [['std2', q('std2')], ['std3', q('std3')]], '', true);
     if (i % 8 === 1) sell(i, [['std4', 0.5], ['std8', 3]], '', true); if (i % 7 === 3) sell(i, [['std0', 5], ['std6', 0.25]], 'c20', i > 10);
   }
-  sell(0, [['std2', 1], ['std9', 2]], '', true); sell(0, [['std2', 10], ['std0', 20]], 'c21', 2000, { status: 'order', due: addDays(t, 2), note: LANG === 'ur' ? 'Shaadi ka order' : 'Wedding order' });
-  add('waste', { prodId: 'std0', qty: 6, date: D(5), note: LANG === 'ur' ? 'Garmi se phat gaya' : 'Spoiled in heat' });
+  sell(0, [['std2', 1], ['std9', 2]], '', true); sell(0, [['std2', 10], ['std0', 20]], 'c21', 2000, { status: 'order', due: addDays(t, 2), note: LX('Wedding order', 'Shaadi ka order') });
+  add('waste', { prodId: 'std0', qty: 6, date: D(5), note: LX('Spoiled in heat', 'Garmi se phat gaya') });
   [['Shop rent', 35000, 20], ['Electricity', 18500, 14], ['Staff salary', 30000, 22], ['Delivery petrol', 1500, 3], ['Ice', 400, 1], ['Shopping bags & packing', 2200, 6]].forEach(([type, amount, i]) => add('expense', { type, amount, date: D(i), note: '' }));
   db.sync.dirty = {}; SEEDING = false; VER++; Store.write();
 }
@@ -953,7 +955,7 @@ async function demoOpen(name) {
   if (f) { await loadDb(); DSN = f.sn; if (!db.setting.name) db.setting.name = name || ''; } else { seedDemo(); DSN = DemoSaaf.snap(db, KINDS); }
 }
 function demoButton(name) {
-  DemoSaaf.mount({ code: CODE, id: KEY, read: () => JSON.stringify(db), write: v => { db = JSON.parse(v); return Store.write(); }, lang: () => LANG === 'en' ? 'en' : 'ro', extra: { sn: DSN },
+  DemoSaaf.mount({ code: CODE, id: KEY, read: () => JSON.stringify(db), write: v => { db = JSON.parse(v); return Store.write(); }, lang: LG, extra: { sn: DSN },
     clear: async () => { db = DemoSaaf.cleanDb(db, DSN, KINDS, blank(), name); await Store.write(); } });
 }
 function hubMsg(title, text, retry) { $('pbT').textContent = title; $('pbM').textContent = text; $('pbRetry').style.display = retry ? '' : 'none'; $('payBlock').classList.add('show'); }

@@ -12,7 +12,7 @@ const num = v => { const n = Number(v); return isFinite(n) ? n : 0; };
 const r2 = n => Math.round(num(n) * 100) / 100;
 const fmtQ = n => (Math.round(num(n) * 1000) / 1000).toLocaleString('en-PK', { maximumFractionDigits: 3 });
 const fmt = n => r2(n).toLocaleString('en-PK');
-const money = n => { const v = Math.round(num(n)); return (v < 0 ? '-' : '') + 'Rs ' + Math.abs(v).toLocaleString('en-PK'); };
+const money = n => { const v = Math.round(num(n)); return QshRs(LG(), (v < 0 ? '-' : '') + 'Rs ' + Math.abs(v).toLocaleString('en-PK')); };
 const sum = (a, f) => a.reduce((t, x) => t + num(f(x)), 0);
 const pad = n => String(n).padStart(2, '0');
 const dayKey = (d = new Date()) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
@@ -22,7 +22,7 @@ const addMonth = (s, n) => { const [y, m] = s.split('-').map(Number); return day
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 const lsJ = (k, d) => { try { const s = localStorage.getItem(k); return s ? JSON.parse(s) : d; } catch (e) { return d; } };
 const lsS = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const MONTHS = new Proxy([], { get: (a, i) => QshMonths(LG())[i] }); // mahinon ke naam chuni hui zubaan mein
 const niceDay = s => { if (!s) return '-'; const [y, m, d] = s.split('-'); return +d + ' ' + MONTHS[+m - 1] + ' ' + y; };
 const niceMonth = s => { const [y, m] = s.split('-'); return MONTHS[+m - 1] + ' ' + y; };
 /* ---------- Zaban: English default, Roman Urdu. Chuni hui zaban mein har cheez (Irum 23 Dec) ---------- */
@@ -116,12 +116,14 @@ const UR = {
   'days since last time': 'din pehle li thi', 'kg': 'kg', 'pcs': 'adad', '⭐ Permanent': '⭐ Pakke', '📦 Deliver later (order)': '📦 Baad mein pohanchana hai (order)',
   '☁️ All entries are safe online': '☁️ Sab entries online mehfooz hain', '☁️ Waiting to send online': '☁️ Online bhejni baqi'
 };
-let LANG = lsJ(LS + 'lang', 'en'); if (LANG !== 'ur') LANG = 'en';
+let LANG = lsJ(LS + 'lang', 'en'); if (LANG !== 'ur' && LANG !== 'pk') LANG = 'en'; // 'ur' = Roman Urdu (shuru se yehi likha jata hai), 'pk' = اردو
+const LG = () => LANG === 'pk' ? 'ur' : LANG === 'ur' ? 'ro' : 'en', LX = (en, ro) => QshSay(LG(), en, ro); // ../urdu.js
 const MISSING = new Set();
-const T = s => { if (!(s in UR)) MISSING.add(s); return LANG === 'ur' ? (UR[s] ?? s) : s; };
+const T = s => { if (!(s in UR)) MISSING.add(s); return LANG !== 'en' && s in UR ? LX(s, UR[s]) : s; };
 function applyStatic() {
   document.querySelectorAll('[data-t]').forEach(el => { if (el._o === undefined) el._o = el.textContent.trim(); el.textContent = T(el._o); });
-  $('langBtn').textContent = LANG === 'ur' ? 'Roman Urdu' : 'English';
+  $('langBtn').textContent = '🌐 ' + { en: 'English', ur: 'Roman Urdu', pk: 'اردو' }[LANG];
+  QshDir(LG(), ['main', 'drawer', 'sheet', 'langPop', 'billPage', 'printArea', 'pageForm', 'rc', 'toast']);
 }
 const CY = '<img class="cyl" src="cylinder.svg" alt="">'; // drum wale emoji ki jagah asli LPG cylinder ki tasveer
 const METHODS = ['Cash', 'Bank transfer', 'EasyPaisa', 'JazzCash', 'Cheque'];
@@ -465,7 +467,7 @@ const PAGES = {
     return `<div class="card"><div class="gasTop"><div><small>${T('Gas for filling')}</small><b class="${left <= num(gasP().low) ? 'rd' : 'g'}">${fmtQ(left)} ${T('kg')}</b></div><div><small>${T('Rate of 1 kg')}</small><b>${money(rateFor(GAS, FL.custId))}</b></div></div><button class="btn ghost full" id="gOpen">${CY} ${T('Open a big cylinder')}</button></div>
     <div class="card"><div class="seg big2"><button data-by="rs" class="P ${FL.by === 'rs' ? 'on' : ''}">${T('By rupees')}</button><button data-by="kg" class="P ${FL.by === 'kg' ? 'on' : ''}">${T('By kg')}</button></div>
       <input id="fVal" class="fVal" type="number" inputmode="decimal" min="0" step="any" value="${esc(FL.val)}" placeholder="0" aria-label="${T(FL.by === 'rs' ? 'By rupees' : 'By kg')}">
-      <div class="chips cc">${(FL.by === 'rs' ? [200, 300, 500, 1000, 1500, 2000] : [1, 2, 3, 5, 6, 10]).map(n => `<button data-amt="${n}">${FL.by === 'rs' ? 'Rs ' + n.toLocaleString('en-PK') : n + ' ' + T('kg')}</button>`).join('')}</div>
+      <div class="chips cc">${(FL.by === 'rs' ? [200, 300, 500, 1000, 1500, 2000] : [1, 2, 3, 5, 6, 10]).map(n => `<button data-amt="${n}">${FL.by === 'rs' ? money(n) : n + ' ' + T('kg')}</button>`).join('')}</div>
       <div class="fRes" id="fRes"></div>
       <div class="fld"><label for="fName">${T('Customer (not needed for cash)')}</label><input id="fName" autocomplete="off" value="${esc(FL.name)}"></div><div class="sug" id="sug"></div>
       <label class="chk"><input type="checkbox" id="fCredit" ${FL.credit ? 'checked' : ''}> ${T('Not paid yet (credit)')}</label>
@@ -904,7 +906,7 @@ function promiseForm(id) {
 /* Pakke customer ka order link (order.html, SQL 036). Demo mein order isi phone par rehta hai: order.js localStorage mein rakhta hai, demoOrders utha leta hai */
 const DEMO_SHOP = LS + 'demo_shop', DEMO_ORD = LS + 'demo_orders';
 const newTok = () => [...crypto.getRandomValues(new Uint8Array(24))].map(b => 'abcdefghijkmnpqrstuvwxyz23456789'[b % 32]).join('');
-const orderUrl = id => new URL('order.html?o=' + (DEMO ? 'demo-' + id : C(id).tok) + (LANG === 'ur' ? '&l=ur' : ''), location.href).href;
+const orderUrl = id => new URL('order.html?o=' + (DEMO ? 'demo-' + id : C(id).tok) + (LX('', '&l=ur')), location.href).href;
 function linkSheet(id) {
   const c = C(id); if (!DEMO && !navigator.onLine) return toast('Check your internet');
   if (DEMO) lsS(DEMO_SHOP, { shop: shop(), phone: db.setting.phone, names: Object.fromEntries(list('customer').map(x => [x.id, x.name])), products: cyls().map(p => ({ id: p.id, name: p.name })) });
@@ -1223,7 +1225,7 @@ async function demoOpen(name) {
   if (f) { await loadDb(); DSN = f.sn; if (!db.setting.name) db.setting.name = name || ''; } else { seedDemo(); DSN = DemoSaaf.snap(db, KINDS); }
 }
 function demoButton(name) {
-  DemoSaaf.mount({ code: CODE, id: KEY, read: () => JSON.stringify(db), write: v => { db = JSON.parse(v); return Store.write(); }, lang: () => LANG === 'en' ? 'en' : 'ro', extra: { sn: DSN },
+  DemoSaaf.mount({ code: CODE, id: KEY, read: () => JSON.stringify(db), write: v => { db = JSON.parse(v); return Store.write(); }, lang: LG, extra: { sn: DSN },
     clear: async () => { db = DemoSaaf.cleanDb(db, DSN, KINDS, blank(), name); await Store.write(); } });
 }
 function hubMsg(title, text, retry) { $('pbT').textContent = title; $('pbM').textContent = text; $('pbRetry').style.display = retry ? '' : 'none'; $('payBlock').classList.add('show'); }

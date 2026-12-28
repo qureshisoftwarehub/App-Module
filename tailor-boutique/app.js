@@ -44,6 +44,7 @@ const ST_NAME = { booked: 'Booked', cutting: 'Cutting', stitching: 'Stitching', 
 
 /* ---------- Zaban: English default, Roman Urdu ---------- */
 const UR = {
+  'Daman': 'Daman', 'Paincha': 'Paincha', 'Kameez': 'Kameez', 'Shalwar': 'Shalwar', 'Shalwar Kameez': 'Shalwar Kameez', 'Pant / Trouser': 'Pant / Trouser', 'Waistcoat': 'Waistcoat', 'Coat': 'Coat',
   'Your part': 'Aap ka hissa', 'Your part is ready. Owner can see it.': 'Aap ka hissa tayyar. Malik ko nazar aa raha hai.',
   '0 = no limit': '0 = koi hadd nahi', 'Ban collar, 2 pockets...': 'Ban collar, 2 jeben...', 'Weekly': 'Haftawar',
   'Collar': 'Collar',
@@ -205,7 +206,7 @@ const open = o => live(o) && o.status !== 'delivered';
 const paidOf = id => list('payment').filter(p => p.orderId === id).reduce((a, p) => a + num(p.amount), 0);
 const balOf = o => live(o) ? num(o.total) - paidOf(o.id) : 0;
 const pcs = o => (o.items || []).reduce((a, i) => a + num(i.qty), 0);
-const itemTxt = o => (o.items || []).map(i => num(i.qty) + ' ' + (ITEMS[i.type] ? ITEMS[i.type][0] : i.type)).join(', ');
+const itemTxt = o => (o.items || []).map(i => num(i.qty) + ' ' + (ITEMS[i.type] ? T(ITEMS[i.type][0]) : i.type)).join(', ');
 const custOrders = id => orders().filter(o => o.custId === id).sort((a, b) => num(b.no) - num(a.no));
 const custBal = id => custOrders(id).reduce((a, o) => a + balOf(o), 0);
 function nextNo() { let m = 100; orders().forEach(o => { if (num(o.no) > m) m = num(o.no); }); return m + 1; }
@@ -804,27 +805,29 @@ function deliverSheet(o) {
 
 /* ---------- Order parchi (print + WhatsApp) ---------- */
 const W = () => S().paper === '58' ? 'w58' : S().paper === '104' ? 'w104' : 'w80';
-function slipHtml(o) {
+function slipHtml(o) { return QshBill(LG(), slipHtmlEn(o)); }
+function slipHtmlEn(o) {
   const st = S(), paid = paidOf(o.id), bal = balOf(o);
-  const meas = Object.keys(o.meas || {}).filter(g => MEAS[g]).map(g => { const v = o.meas[g]; return `<b>${esc(MEAS[g][0])}</b><br>` + MEAS[g][1].filter(k => v[k]).map(k => `${esc(k)}: ${esc(v[k])}`).join(' · ') + (v._note ? `<br>${esc(v._note)}` : ''); }).join('<br>');
+  const meas = Object.keys(o.meas || {}).filter(g => MEAS[g]).map(g => { const v = o.meas[g]; return `<b>${esc(T(MEAS[g][0]))}</b><br>` + MEAS[g][1].filter(k => v[k]).map(k => `${esc(T(k))}: ${esc(v[k])}`).join(' · ') + (v._note ? `<br>${esc(v._note)}` : ''); }).join('<br>');
   return `<div class="rc ${W()}"><div class="c"><h3>${esc(st.name || 'Tailor & Boutique')}</h3>${st.address ? esc(st.address) + '<br>' : ''}${st.phone ? '📞 ' + esc(st.phone) : ''}</div><hr>
   <div class="c big">ORDER # ${esc(o.no)}</div>${o.status === 'cancelled' ? '<div class="void">CANCELLED</div>' : ''}
   <table><tr><td>${esc(o.name || '')}${custNo(o) ? ' (#' + custNo(o) + ')' : ''}</td><td class="n">${esc(o.phone || '')}</td></tr><tr><td>Order: ${niceDay(o.date)}</td><td class="n"></td></tr></table>
   <div class="c big">Delivery: ${weekDay(o.due)} ${niceDay(o.due)}</div><hr>
-  <table>${(o.items || []).map(i => `<tr><td>${num(i.qty)} × ${esc(ITEMS[i.type] ? ITEMS[i.type][0] : i.type)}${i.cloth === 'shop' ? '<br>&nbsp;+ Cloth ' + money(i.clothPrice) : ''}${i.notes ? '<br>&nbsp;<small>' + esc(i.notes) + '</small>' : ''}</td><td class="n">${money(num(i.qty) * num(i.rate) + (i.cloth === 'shop' ? num(i.clothPrice) : 0))}</td></tr>`).join('')}</table><hr>
+  <table>${(o.items || []).map(i => `<tr><td>${num(i.qty)} × ${esc(ITEMS[i.type] ? T(ITEMS[i.type][0]) : i.type)}${i.cloth === 'shop' ? '<br>&nbsp;+ ' + T('Cloth') + ' ' + money(i.clothPrice) : ''}${i.notes ? '<br>&nbsp;<small>' + esc(i.notes) + '</small>' : ''}</td><td class="n">${money(num(i.qty) * num(i.rate) + (i.cloth === 'shop' ? num(i.clothPrice) : 0))}</td></tr>`).join('')}</table><hr>
   <table>${num(o.disc) ? `<tr><td>Discount</td><td class="n">-${money(o.disc)}</td></tr>` : ''}<tr class="big"><td>TOTAL</td><td class="n">${money(o.total)}</td></tr>
   <tr><td>Paid</td><td class="n">${money(paid)}</td></tr><tr class="big"><td>BALANCE</td><td class="n">${money(bal)}</td></tr></table>
   ${meas ? `<hr><div>${meas}</div>` : ''}<hr>
   <div class="c">${esc(st.footer || '')}<br><small>Qureshi Software Hub · 0315-1088246</small></div></div>`;
 }
-function slipText(o) {
+function slipText(o) { return QshBill(LG(), slipTextEn(o)); }
+function slipTextEn(o) {
   const st = S();
-  return `*${st.name || 'Tailor & Boutique'}*\nOrder #${o.no} · ${niceDay(o.date)}\n${o.name || ''}\n\n` + (o.items || []).map(i => `${num(i.qty)} × ${ITEMS[i.type] ? ITEMS[i.type][0] : i.type}`).join('\n') +
+  return `*${st.name || 'Tailor & Boutique'}*\nOrder #${o.no} · ${niceDay(o.date)}\n${o.name || ''}\n\n` + (o.items || []).map(i => `${num(i.qty)} × ${ITEMS[i.type] ? T(ITEMS[i.type][0]) : i.type}`).join('\n') +
     `\n\n*Delivery: ${weekDay(o.due)} ${niceDay(o.due)}*\nTotal: ${money(o.total)}\nPaid: ${money(paidOf(o.id))}\n*Balance: ${money(balOf(o))}*\n\nTrack your order: ${trackUrl(o)}\n\n${st.footer || ''}`;
 }
 const custNo = o => (o.custId && db.customer[o.custId] && db.customer[o.custId].cno) || '';
-const remindText = o => `Assalam o Alaikum ${o.name || ''},\nYaad-dihani: aap ka order #${o.no} (${itemTxt(o)}) kal ${weekDay(o.due)} ${niceDay(o.due)} ko milega.${balOf(o) > 0 ? '\nBaqaya: ' + money(balOf(o)) : ''}\nHaalat dekhein: ${trackUrl(o)}\n\n${S().name || ''}${S().phone ? ' · ' + S().phone : ''}`;
-const readyText = o => `Assalam o Alaikum ${o.name || ''},\nAap ka order #${o.no} (${itemTxt(o)}) tayyar hai. Meherbani kar ke le jayein.\n${balOf(o) > 0 ? 'Baqaya: ' + money(balOf(o)) + '\n' : ''}\n${S().name || ''}${S().phone ? ' · ' + S().phone : ''}\n\nTrack: ${trackUrl(o)}`;
+const remindText = o => QshSay(LG(), '', `Assalam o Alaikum ${o.name || ''},\nYaad-dihani: aap ka order #${o.no} (${itemTxt(o)}) kal ${weekDay(o.due)} ${niceDay(o.due)} ko milega.${balOf(o) > 0 ? '\nBaqaya: ' + money(balOf(o)) : ''}\nHaalat dekhein: ${trackUrl(o)}\n\n${S().name || ''}${S().phone ? ' · ' + S().phone : ''}`);
+const readyText = o => QshSay(LG(), '', `Assalam o Alaikum ${o.name || ''},\nAap ka order #${o.no} (${itemTxt(o)}) tayyar hai. Meherbani kar ke le jayein.\n${balOf(o) > 0 ? 'Baqaya: ' + money(balOf(o)) + '\n' : ''}\n${S().name || ''}${S().phone ? ' · ' + S().phone : ''}\n\nOrder dekhein: ${trackUrl(o)}`);
 /* Customer ka Order track link (23 Dec, Irum): har order ka khufia code (tk). Demo mein data link ke andar (Supabase nahi). */
 function newTk() { const a = new Uint8Array(9); crypto.getRandomValues(a); return btoa(String.fromCharCode(...a)).replace(/\+/g, '-').replace(/\//g, '_'); }
 function trackUrl(o) {
@@ -838,7 +841,7 @@ function trackUrl(o) {
   u.searchParams.set('b', HUB.bid); u.searchParams.set('o', o.id); u.searchParams.set('k', o.tk);
   return u.href;
 }
-const trackText = o => `Assalam o Alaikum ${o.name || ''},\nAap ke order #${o.no} ki haalat (Cutting, Silai, Tayyar) is link par dekhein:\n${trackUrl(o)}\n\n${S().name || ''}`;
+const trackText = o => QshSay(LG(), '', `Assalam o Alaikum ${o.name || ''},\nAap ke order #${o.no} ki haalat (Cutting, Silai, Tayyar) is link par dekhein:\n${trackUrl(o)}\n\n${S().name || ''}`);
 function printNow(html) {
   const mm = S().paper === '58' ? '58mm' : S().paper === '104' ? '104mm' : '80mm';
   // Android print "auto" lambai nahi maanta aur poora lamba page deta hai (neeche khali kaghaz, Irum 23 Dec): parchi ki asli lambai naap kar page utna hi
@@ -864,12 +867,12 @@ $('billWa').onclick = () => SLIP && window.open('https://wa.me/' + (SLIP.phone ?
 /* ---------- Parchi ki tasveer (WhatsApp) aur Bluetooth thermal print (23 Dec, Irum) ----------
    Dono ek hi canvas se: Bluetooth par poori parchi tasveer ban kar jati hai, is liye Urdu naam bhi sahi chhapte hain. */
 function slipRows(o) {
-  const st = S(), R = [], L = (l, r = '', k = '') => R.push({ l: String(l), r: String(r), k });
+  const st = S(), R = [], L = (l, r = '', k = '') => R.push({ l: QshBill(LG(), String(l)), r: QshBill(LG(), String(r)), k });
   L('ORDER # ' + o.no, '', 'ch'); if (o.status === 'cancelled') L('CANCELLED', '', 'ch');
   L((o.name || T('Walk-in')) + (custNo(o) ? ' (#' + custNo(o) + ')' : ''), o.phone || '', 'b'); L('Order: ' + niceDay(o.date));
   L('Delivery: ' + weekDay(o.due) + ' ' + niceDay(o.due), '', 'ch'); L('-');
   (o.items || []).forEach(i => {
-    L(num(i.qty) + ' × ' + (ITEMS[i.type] ? ITEMS[i.type][0] : i.type), money(num(i.qty) * num(i.rate)), 'b');
+    L(num(i.qty) + ' × ' + (ITEMS[i.type] ? T(ITEMS[i.type][0]) : i.type), money(num(i.qty) * num(i.rate)), 'b');
     if (i.cloth === 'shop') L('+ Cloth', money(i.clothPrice));
     if (i.notes) L(i.notes, '', 's');
   });

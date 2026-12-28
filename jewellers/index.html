@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Jewellers · Qureshi Software Hub</title>
-<link rel="manifest" href="../manifest.json"><script src="../client-app.js"></script><script src="../demo-clear.js"></script>
+<link rel="manifest" href="../manifest.json"><script src="../client-app.js"></script><script src="../demo-clear.js"></script><script src="../urdu.js"></script>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&family=Noto+Nastaliq+Urdu:wght@400;600&display=swap">
@@ -53,7 +53,7 @@ label{display:flex;flex-direction:column;gap:4px;font-size:.78rem;color:var(--mu
 .nav.on{background:var(--gold-soft);color:var(--ink)}
 main{flex:1;min-width:0;padding-block:20px 90px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 .wrap{max-width:980px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
-.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.top{direction:ltr;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .top p{margin:2px 0 0;color:var(--muted);font-size:.85rem}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
 .grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
@@ -189,7 +189,6 @@ html[lang="ur"] .lang{font-family:var(--font-body)}
 .qdr-o{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:60;display:none}
 .qdr-o.on{display:block}
 .qdr{position:fixed;top:0;bottom:0;left:0;width:78%;max-width:300px;background:#fff;z-index:61;transform:translateX(-105%);transition:transform .25s;overflow:auto;display:flex;flex-direction:column;box-shadow:2px 0 18px rgba(0,0,0,.2)}
-[dir=rtl] .qdr{left:auto;right:0;transform:translateX(105%)}
 .qdr.on{transform:none}
 .qdr .dh{padding:22px 16px;color:#fff}
 .qdr .dh b{display:block;font-size:17px}.qdr .dh small{opacity:.85}
@@ -266,15 +265,276 @@ const TX={
  resetDemo:["Restore demo data","ڈیمو ڈیٹا دوبارہ لوڈ کریں"], sure:["Tap again to confirm","تصدیق کے لیے دوبارہ دبائیں"], settingsSaved:["Settings saved","سیٹنگز محفوظ ہو گئیں"],
  demoRestored:["Demo data restored","ڈیمو ڈیٹا واپس آ گیا"], billBal:["Balance of bill #{0}","بل نمبر {0} کا بقایا"]
 };
+/* Roman Urdu (Irum 28 Dec): har TX key ka jumla */
+const TXRO={
+ "dashboard": "Khulasa",
+ "newBill": "Naya bill",
+ "stock": "Stock",
+ "karigar": "Karigar",
+ "khata": "Khata",
+ "reports": "Reportein",
+ "settings": "Tarteebat",
+ "brandSub": "Jewellers · Qureshi Software Hub",
+ "enterPin": "PIN likhein",
+ "login": "Andar aayein",
+ "demoPin": "Demo PIN: 1234",
+ "wrongPin": "Ghalat PIN",
+ "greeting": "Assalam o Alaikum",
+ "todayRate": "Aaj ka sone ka rate",
+ "perTola": "fi tola",
+ "pillLabel": "Fi tola · aaj ka rate",
+ "perGram": "fi gram",
+ "updateRate": "Rate badlein",
+ "todaySales": "Aaj ki bikri",
+ "todayCash": "Aaj wasool raqam",
+ "inStock": "Stock mein",
+ "viewStock": "Poora stock dekhein →",
+ "receivables": "Kul lena",
+ "recentBills": "Haal ke bill",
+ "bill": "Bill",
+ "bills": "bill",
+ "date": "Tareekh",
+ "customer": "Gahak",
+ "total": "Kul",
+ "balance": "Baqaya",
+ "paid": "Ada shuda",
+ "walkin": "Aam gahak",
+ "walkinCust": "Aam gahak",
+ "items": "cheezein",
+ "addItem": "Zewar shamil karein",
+ "pickStock": "Stock se chunein (tag)",
+ "manual": "— Khud likhein —",
+ "itemName": "Naam",
+ "karat": "Karat",
+ "gross": "Kul wazan (gram)",
+ "stoneWt": "Nag ka wazan (gram)",
+ "tagNo": "Tag number",
+ "wastagePct": "Chheejat %",
+ "making": "Mazdoori",
+ "perGramOpt": "Fi gram mazdoori",
+ "fixed": "Kul mazdoori",
+ "makingRate": "Mazdoori ka rate (Rs)",
+ "stonePrice": "Nag ki qeemat (Rs)",
+ "addToBill": "+ Bill mein shamil karein",
+ "item": "Cheez",
+ "weight": "Wazan",
+ "noItems": "Abhi koi cheez nahi. Form se shamil karein.",
+ "oldGold": "Purana sona (tabadla)",
+ "weightG": "Wazan (gram)",
+ "testKarat": "Jaancha hua karat",
+ "deduction": "Katauti %",
+ "discountRs": "Riayat (Rs)",
+ "receivedRs": "Wasool raqam (Rs)",
+ "saveBill": "Bill mehfooz karein",
+ "netWt": "Khalis wazan",
+ "wastage": "Chheejat",
+ "goldWt": "Sone ka wazan",
+ "gold": "Sona",
+ "makingL": "Mazdoori",
+ "stone": "Nag",
+ "itemTotal": "Cheez ka kul",
+ "addNewItem": "+ Naya zewar shamil karein",
+ "cancel": "Mansookh",
+ "confirmBill": "Ye bill mehfooz karein?",
+ "editBill": "Bill number {0} badlein",
+ "editBillNote": "Yahan zewar nahi badle ja sakte. Gahak ka khata khud theek ho jata hai.",
+ "billUpdated": "Bill badal gaya",
+ "soldItems": "Bika hua zewar",
+ "inShopList": "Dukan mein maujood zewar",
+ "noSold": "Abhi koi zewar nahi bika",
+ "edit": "Badlein",
+ "editItem": "Zewar badlein — {0}",
+ "updateItem": "Tabdeeli mehfooz karein",
+ "itemUpdated": "Zewar badal gaya",
+ "confirmAdd": "Ye zewar stock mein shamil karein?",
+ "confirmUpdate": "Ye tabdeeliyan mehfooz karein?",
+ "confirmYes": "Haan, mehfooz karein",
+ "confirmBack": "Wapas ja kar badlein",
+ "photo": "Tasveer",
+ "addPhoto": "Tasveer lagayein",
+ "camera": "Camera",
+ "gallery": "Gallery",
+ "storageFull": "App ki jagah bhar gayi hai. Kuch tasveerein hatayein ya backup lein.",
+ "newCustBtn": "Naya gahak",
+ "saveCust": "Gahak mehfooz karein",
+ "custAdded": "Gahak shamil ho gaya",
+ "custExists": "Ye gahak pehle se maujood hai, chun liya",
+ "enterReceived": "Wasool raqam likhein",
+ "needReceived": "Pehle wasool raqam likhein",
+ "fullPay": "Poori raqam",
+ "changeBack": "Wapas karni hai",
+ "clearConfirmNote": "Sirf namoone (demo) ki entries hatengi. Aap ka apna stock, bill, gahak aur khata mehfooz rahega. Pehle backup file utregi.",
+ "demoNone": "Koi demo data baaqi nahi",
+ "entryType": "Qism",
+ "tBillBal": "Bill ka baqaya",
+ "tPayment": "Wasooli / Advance",
+ "tCredit": "Udhaar diya",
+ "clearDemo": "Demo data hatayein",
+ "clearNote": "Saara namoona stock, bill, gahak, karigar aur khata hata deta hai. Dukan ka naam, rate aur tarteebat rahengi.",
+ "demoCleared": "Demo data hat gaya",
+ "print": "Print",
+ "printTip": "Print dabane par printer ya PDF ka option khulega.",
+ "allBills": "Saare bill",
+ "billsSub": "Koi bhi purana bill kholein, dekhein ya dobara print karein",
+ "billSearch": "Talash: bill number, naam ya mobile",
+ "viewPrint": "Dekhein / Print",
+ "noBills": "Koi bill nahi mila",
+ "mobile": "Mobile",
+ "custName": "Gahak ka naam",
+ "custMobile": "Mobile number",
+ "totalWastage": "Kul chheejat",
+ "backupTitle": "Backup",
+ "backupNote": "Apna saara data (stock, bill, karigar, khata, tarteebat) file mein mehfooz karein. Wahi file kisi bhi phone par wapas khol sakte hain.",
+ "backupDl": "Backup utarein",
+ "backupRestore": "Backup se wapas layein",
+ "lastBackup": "Aakhri backup: {0}",
+ "noBackup": "Abhi tak koi backup nahi liya",
+ "backupDone": "Backup utar gaya",
+ "badFile": "Ye sahi backup file nahi",
+ "restoreAsk": "{0} wapas layein? Maujooda data badal jayega.",
+ "restoreYes": "Haan, wapas layein",
+ "restored": "Backup wapas aa gaya",
+ "stockLevel": "Qism ke hisaab se stock",
+ "legIn": "Stock mein",
+ "legSold": "Bika hua",
+ "lvOut": "Khatam",
+ "lvLow": "Kam, khareedari karein",
+ "lvOk": "Kaafi stock",
+ "lvNote": "Kam = {0} ya us se kam cheezein baaqi (tarteebat mein badlein). Patti ki lambai = wazan (gram).",
+ "lowLimitL": "Kam stock ki khabar (cheezein)",
+ "searchPh": "Talash: anguthi, chain, R001…",
+ "allCats": "Saari qismein",
+ "noMatch": "Koi cheez nahi mili",
+ "autoTag": "(khud)",
+ "newCatPh": "Nayi qism ka naam",
+ "addCat": "Qism shamil karein",
+ "catAdded": "Qism shamil ho gayi",
+ "catExists": "Ye qism pehle se maujood hai",
+ "makingCol": "Mazdoori",
+ "calcTitle": "Wazan aur qeemat ka hisaab",
+ "grossL": "Kul wazan",
+ "lessStone": "Nag ka wazan nikal kar",
+ "wastageOf": "Chheejat {0}%",
+ "totalWt": "Kul wazan (khalis + chheejat)",
+ "goldValue": "Sone ki qeemat",
+ "makingPerGram": "Mazdoori ({0} × {1} fi gram)",
+ "makingFixed": "Mazdoori (kul)",
+ "wastShort": "chheejat",
+ "netShort": "khalis",
+ "itemsL": "Cheezein",
+ "lessOld": "Purana sona nikal kar",
+ "discount": "Riayat",
+ "grandTotal": "Kul raqam",
+ "received": "Wasool",
+ "balLedger": "Baqaya (khate mein)",
+ "enterWeight": "Wazan likhein",
+ "itemAdded": "Cheez shamil ho gayi",
+ "addFirst": "Pehle koi cheez shamil karein",
+ "pickCust": "Udhaar ke liye gahak ka naam likhein ya chunein",
+ "close": "Band karein",
+ "printNote": "Print baad mein jaancha jayega.",
+ "inShop": "dukan mein",
+ "fullReport": "Stock ki poori report",
+ "newStock": "Naya zewar shamil karein",
+ "tag": "Tag",
+ "category": "Qism",
+ "addToStock": "+ Stock mein shamil karein",
+ "all": "Sab",
+ "inShopF": "Dukan mein",
+ "soldF": "Bika hua",
+ "valueToday": "Aaj ki qeemat",
+ "status": "Haalat",
+ "valueNote": "Aaj ki qeemat = kul wazan (khalis + chheejat) × aaj ka rate. Mazdoori alag dikhai gayi hai.",
+ "tagWt": "Tag aur wazan likhein",
+ "tagExists": "Ye tag pehle se maujood hai",
+ "addedStock": "Stock mein shamil ho gaya",
+ "stockReport": "Stock ki report",
+ "totalItems": "Kul cheezein",
+ "grossWt": "Kul wazan",
+ "netGold": "Khalis sona (nag ke baghair)",
+ "byKarat": "Karat ke hisaab se",
+ "byCat": "Qism ke hisaab se",
+ "allItems": "Saari cheezein",
+ "tola": "Tola",
+ "value": "Qeemat",
+ "reportNote": "Sirf sone ki qeemat, aaj ke rate par (24K: {0} fi tola). Mazdoori aur nag shamil nahi.",
+ "karigarSub": "Sona dena, zewar wasool karna aur mazdoori ka hisaab",
+ "goldBal": "Baaqi sona",
+ "makingDue": "Baaqi mazdoori",
+ "newKarigar": "Naya karigar",
+ "name": "Naam",
+ "phone": "Phone",
+ "add": "+ Shamil karein",
+ "newEntry": "{0} — nayi entry",
+ "issue": "Sona diya",
+ "receive": "Zewar wasool",
+ "pay": "Adaigi",
+ "jewWt": "Zewar ka wazan (gram)",
+ "wastG": "Chheejat (gram)",
+ "makingRs": "Mazdoori (Rs)",
+ "amountRs": "Raqam (Rs)",
+ "note": "Note",
+ "notePh": "Order ka hawala",
+ "save": "Mehfooz karein",
+ "history": "Tafseel",
+ "entry": "Entry",
+ "payment": "Adaigi",
+ "enterName": "Naam likhein",
+ "enterAmount": "Raqam likhein",
+ "saved": "Mehfooz ho gaya",
+ "khataTitle": "Gahak ka khata",
+ "khataSub": "Udhaar, advance aur wasooli",
+ "customers": "Gahak",
+ "due": "Lena {0}",
+ "advance": "Advance {0}",
+ "clear": "Barabar",
+ "newCustomer": "Naya gahak",
+ "gotPayment": "Raqam wasool / Advance",
+ "gaveCredit": "Udhaar diya",
+ "selectCust": "Gahak chunein",
+ "selectHint": "Fehrist mein kisi gahak ko dabayein, us ka poora khata yahan nazar aayega.",
+ "collection": "Wasooli",
+ "credit": "Udhaar",
+ "last7": "Pichhle 7 din",
+ "totalSales": "Kul bikri",
+ "cashIn": "Wasool raqam",
+ "goldSold": "Bika hua sona",
+ "billsL": "Bill",
+ "dailySales": "Rozana bikri",
+ "goldWithK": "Karigaron ke paas sona",
+ "settingsSub": "Apni dukan ke tareeqe ke mutabiq badlein",
+ "shop": "Dukan",
+ "shopName": "Dukan ka naam",
+ "ownerName": "Malik ka naam",
+ "ownerMobile": "Malik ka mobile number",
+ "address": "Pata",
+ "pin": "PIN",
+ "rateTitle": "Aaj ka rate (fi tola)",
+ "r24": "24K (yahan likhein)",
+ "auto": "(khud)",
+ "rateNote": "Sirf 24K ka rate likhein. Baaqi karat ka rate khud nikal aata hai.",
+ "rules": "Hisaab ke usool",
+ "defWastage": "Aam chheejat %",
+ "makingMethod": "Mazdoori ka tareeqa",
+ "fixedItem": "Kul mazdoori",
+ "oldKaat": "Purane sone par katauti %",
+ "saveSettings": "Tarteebat mehfooz karein",
+ "resetDemo": "Demo data dobara layein",
+ "sure": "Pakka karne ke liye dobara dabayein",
+ "settingsSaved": "Tarteebat mehfooz ho gayin",
+ "demoRestored": "Demo data wapas aa gaya",
+ "billBal": "Bill number {0} ka baqaya"};
+const CATSRO={Ring:"Anguthi",Chain:"Chain",Bangle:"Choori",Earring:"Jhumke / Baliyan",Set:"Set",Pendant:"Locket",Other:"Deegar"};
 const CATS={Ring:["Ring","انگوٹھی"],Chain:["Chain","چین"],Bangle:["Bangle","چوڑی"],Earring:["Earrings","جھمکے / بالیاں"],Set:["Set","سیٹ"],Pendant:["Pendant","لاکٹ"],Other:["Other","دیگر"]};
 try{if(localStorage.getItem('sarafa_en_default')!=='1'){localStorage.setItem('sarafa_lang','en');localStorage.setItem('sarafa_en_default','1')}}catch(e){}
 let LANG="en"; try{LANG=localStorage.getItem(LANG_KEY)||"en"}catch(e){}
 const LI=()=>LANG=="ur"?1:0;
-function t(k,...a){let s=(TX[k]||[k,k])[LI()];a.forEach((v,i)=>s=s.replace("{"+i+"}",v));return s}
-const catName=c=>(CATS[c]||[c,c])[LI()];
+function t(k,...a){let s=LANG=="ro"&&TXRO[k]||(TX[k]||[k,k])[LI()];a.forEach((v,i)=>s=s.replace("{"+i+"}",v));return s}
+const catName=c=>LANG=="ro"&&CATSRO[c]||(CATS[c]||[c,c])[LI()];
+const say=(en,ro,ur)=>LANG=="ur"?ur:LANG=="ro"?ro:en;
 const allCats=()=>[...Object.keys(CATS),...((S&&S.settings.cats)||[])];
 function setLang(l){LANG=l;try{localStorage.setItem(LANG_KEY,l)}catch(e){}render()}
-const langBtn=()=>LANG=="ur"?`<button class="lang" onclick="setLang('en')">English</button>`:`<button class="lang lang-ur" onclick="setLang('ur')">اردو</button>`;
+const langBtn=()=>`<button class="lang langNo" onclick="QshPick(LANG,setLang)">${QshLangName(LANG)}</button>`;
 const LOC=()=>LANG=="ur"?"ur-PK":"en-GB";
 
 /* ===== DEMO DATA (sample) ===== */
@@ -336,7 +596,7 @@ let loggedIn=false, screen="home", cart=[], oldGold=null;
 /* ===== HELPERS ===== */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const rs=n=>"Rs "+Math.round(n).toLocaleString("en-PK");
+const rs=n=>QshRs(LANG,"Rs "+Math.round(n).toLocaleString("en-PK"));
 const g=n=>(+n).toFixed(2)+" gm";
 function tmr(grams){let tt=Math.floor(grams/TOLA_G),r=grams-tt*TOLA_G,m=Math.floor(r/MASHA_G);r-=m*MASHA_G;const ra=(r/RATTI_G).toFixed(1);return `${tt}T ${m}M ${ra}R`}
 /* Only the 24K rate is entered; other karats = 24K rate x karat / 24 */
@@ -364,7 +624,7 @@ const NAV=[["home","dashboard"],["bill","newBill"],["stock","stock"],["karigar",
 
 /* ===== SHELL ===== */
 function render(){
-  document.documentElement.lang=LANG; document.documentElement.dir=LANG=="ur"?"rtl":"ltr";
+  document.documentElement.lang=LANG; document.documentElement.dir=LANG=="ur"?"rtl":"ltr"; QshDir(LANG,[]);
   if(!loggedIn){
     $("#root").innerHTML=HUB.msg||`<div class="login"><div class="panel"><h1>Jewellers</h1><span class="muted small">Qureshi Software Hub</span><p class="muted">Loading...</p></div></div>`;return;
     $("#root").innerHTML=`<div class="login"><form class="panel" onsubmit="event.preventDefault();doLogin()">
@@ -380,10 +640,10 @@ function render(){
   ({home:Home,bill:Bill,bills:Bills,stock:Stock,karigar:Karigar,khata:Khata,report:Report,settings:Settings})[screen]();
 }
 function go(k){screen=k;render();window.scrollTo(0,0)}
-function qDrawer(o){const d=$("#qdr");if(!d)return;if(o)d.innerHTML=`<div class="dh" style="background:linear-gradient(135deg,#6b2347,#3d1229)"><b>${esc(S.settings.shop)}</b><small>${t("brandSub")}</small></div>`+NAV.map(([k,l])=>`<a class="${screen==k||(k=="bill"&&screen=="bills")?"on":""}" onclick="qDrawer(0);go('${k}')">${icon(k)}<span>${t(l)}</span></a>`).join("")+`<div class="sep"></div><a onclick="location.href='../'"><span>🏠</span>${LANG=="ur"?"قریشی سافٹ ویئر ہب ہوم":"Qureshi Software Hub home"}</a><a class="out" onclick="qDrawer(0);hubLogout()"><span>🚪</span>${LANG=="ur"?"لاگ آؤٹ":"Logout"}</a>`;d.classList.toggle("on",!!o);$("#qdrO").classList.toggle("on",!!o)}
+function qDrawer(o){const d=$("#qdr");if(!d)return;if(o)d.innerHTML=`<div class="dh" style="background:linear-gradient(135deg,#6b2347,#3d1229)"><b>${esc(S.settings.shop)}</b><small>${t("brandSub")}</small></div>`+NAV.map(([k,l])=>`<a class="${screen==k||(k=="bill"&&screen=="bills")?"on":""}" onclick="qDrawer(0);go('${k}')">${icon(k)}<span>${t(l)}</span></a>`).join("")+`<div class="sep"></div><a onclick="location.href='../'"><span>🏠</span>${say("Qureshi Software Hub home","Qureshi Software Hub home","قریشی سافٹ ویئر ہب ہوم")}</a><a class="out" onclick="qDrawer(0);hubLogout()"><span>🚪</span>${say("Logout","Logout","لاگ آؤٹ")}</a>`;d.classList.toggle("on",!!o);$("#qdrO").classList.toggle("on",!!o)}
 function doLogin(){if($("#pin").value===S.settings.pin){loggedIn=true;render()}else toast(t("wrongPin"))}
 const ratePill=()=>`<button class="ratepill" onclick="go('settings')" title="${t("updateRate")}"><span>24K</span><span class="rp-txt"><b class="num">Rs ${rateOf("24K").toLocaleString("en-PK")}</b><small>${t("pillLabel")}</small></span></button>`;
-function head(title,sub,extra=""){return `<div class="top" style="flex-wrap:nowrap;align-items:flex-start"><div style="display:flex;align-items:center;gap:12px;min-width:0"><button class="qb" onclick="qDrawer(1)" aria-label="Menu"><i></i></button><div><h1>${title}</h1>${sub?`<p>${sub}</p>`:""}</div></div><div class="row" style="flex-wrap:nowrap"><span id="cloudst" class="muted small" onclick="cloudSync(true)" style="cursor:pointer">${badgeText()}</span><div class="qrt">${langBtn()}<button onclick="hubLogout()">${LANG=="ur"?"لاگ آؤٹ":"Logout"}</button></div></div></div><div class="headbar">${ratePill()}${extra?`<div class="row" style="flex-wrap:nowrap">${extra}</div>`:""}</div>`}
+function head(title,sub,extra=""){return `<div class="top" style="flex-wrap:nowrap;align-items:flex-start"><div style="display:flex;align-items:center;gap:12px;min-width:0"><button class="qb" onclick="qDrawer(1)" aria-label="Menu"><i></i></button><div><h1>${title}</h1>${sub?`<p>${sub}</p>`:""}</div></div><div class="row" style="flex-wrap:nowrap"><span id="cloudst" class="muted small" onclick="cloudSync(true)" style="cursor:pointer">${badgeText()}</span><div class="qrt">${langBtn()}</div></div></div><div class="headbar">${ratePill()}${extra?`<div class="row" style="flex-wrap:nowrap">${extra}</div>`:""}</div>`}
 
 /* ===== DASHBOARD ===== */
 function Home(){
@@ -568,33 +828,35 @@ function billRows(){const q=($("#bsq").value||"").trim().toLowerCase();
   const list=S.bills.slice().reverse().filter(b=>{const c=billCust(b);return !q||[String(b.no),c.name,c.phone].join(" ").toLowerCase().includes(q)});
   $("#billRows").innerHTML=list.length?list.map(b=>{const c=billCust(b),bal=b.total-b.paid;return `<tr><td><b>#${b.no}</b></td><td>${fmtD(b.date)}</td><td>${esc(c.name)}</td><td class="num">${esc(c.phone||"—")}</td><td class="r num">${rs(b.total)}</td><td class="r num">${bal>0?`<span class="pill due">${rs(bal)}</span>`:`<span class="pill ok">${t("paid")}</span>`}</td><td><button class="btn ghost sm" onclick="openBill(${b.no})">${t("viewPrint")}</button></td></tr>`}).join(""):`<tr><td colspan="7" class="muted">${t("noBills")}</td></tr>`}
 
-/* ===== RECEIPT (Urdu + English on every bill) ===== */
+/* ===== RECEIPT: chuni hui zubaan mein (28 Dec se; pehle har bill par Urdu + English dono) ===== */
 function openBill(no){const b=S.bills.find(x=>x.no==no);if(b)showReceipt(b,true)}
 function showReceipt(b,dup){
   const st=S.settings,c=cust(b.cid);
-  const CB=(ic,ur,en,v)=>`<div class="cb"><span class="cb-ic">${ic}</span><div class="cb-t"><small>${en} · <span class="ur">${ur}</span></small><b>${v}</b></div></div>`;
-  const L=(ur,en,v,cls="")=>`<div class="line ${cls}"><span><span class="ur">${ur}</span> <small style="color:#7a6f5a">${en}</small></span><span class="num">${v}</span></div>`;
+  const RO={"Customer Details":"Gahak ki tafseel",Customer:"Gahak",Mobile:"Mobile","Bill No":"Bill number",Date:"Tareekh","Net Weight":"Khalis wazan","Total Weight":"Kul wazan",Gold:"Sona",Making:"Mazdoori",Stone:"Nag","Old Gold":"Purana sona",Discount:"Riayat",Total:"Kul raqam",Received:"Wasool",Balance:"Baaqi"};
+  const X=(ur,en)=>LANG=="ur"?`<span class="ur">${ur}</span>`:LANG=="ro"?RO[en]||en.replace("Wastage","Chheejat"):en;
+  const CB=(ic,ur,en,v)=>`<div class="cb"><span class="cb-ic">${ic}</span><div class="cb-t"><small>${X(ur,en)}</small><b>${v}</b></div></div>`;
+  const L=(ur,en,v,cls="")=>`<div class="line ${cls}"><span>${X(ur,en)}</span><span class="num">${v}</span></div>`;
   const ov=document.createElement("div");ov.className="overlay";ov.onclick=e=>{if(e.target==ov)ov.remove()};
   ov.innerHTML=`<div class="modal"><div class="row"><h2>${t("bill")} #${b.no}</h2><span class="spacer"></span><button class="btn sm" onclick="window.print()">🖨 ${t("print")}</button><button class="btn ghost sm" onclick="this.closest('.overlay').remove();editBill(${b.no})">✏️ ${t("edit")}</button><button class="btn ghost sm" onclick="this.closest('.overlay').remove()">${t("close")}</button></div>
-  <div class="receipt">${dup?`<div class="dupmark">DUPLICATE COPY · <span class="ur">ڈپلیکیٹ کاپی</span></div>`:""}<h3 style="font-size:1.25rem;margin:0">${esc(st.shop)}</h3>
+  <div class="receipt">${dup?`<div class="dupmark">${say("DUPLICATE COPY","DUPLICATE COPY","ڈپلیکیٹ کاپی")}</div>`:""}<h3 style="font-size:1.25rem;margin:0">${esc(st.shop)}</h3>
    ${st.owner||st.phone?`<div style="text-align:center;font-weight:600;font-size:.85rem;margin-top:4px">${st.owner?esc(st.owner):""}${st.owner&&st.phone?" · ":""}${st.phone?`<span class="num">📞 ${esc(st.phone)}</span>`:""}</div>`:""}
    ${st.address?`<div style="text-align:center;font-size:.75rem;color:#7a6f5a">${esc(st.address)}</div>`:""}
-   <div class="ur" style="text-align:center;font-size:1.1rem;margin:6px 0">رسید</div>
+   <div class="${LANG=="ur"?"ur":""}" style="text-align:center;font-size:1.1rem;margin:6px 0">${say("Receipt","Raseed","رسید")}</div>
    <div class="custbox">
-    <div class="cb-head"><span>Customer Details</span><span class="ur">گاہک کی تفصیل</span></div>
+    <div class="cb-head"><span>${X("گاہک کی تفصیل","Customer Details")}</span></div>
     <div class="cb-grid">
-     ${CB("👤","گاہک","Customer",esc(b.custName||c?.name||"Walk-in"))}
+     ${CB("👤","گاہک","Customer",esc(b.custName||c?.name||t("walkin")))}
      ${CB("📞","موبائل","Mobile",`<span class="num">${esc(b.custPhone||c?.phone||"—")}</span>`)}
      ${CB("🧾","بل نمبر","Bill No",`<span class="num">#${b.no}</span>`)}
      ${CB("📅","تاریخ","Date",fmtD(b.date))}
     </div>
-    <div class="cb-rate"><span class="cb-rl">Today Gold 24K (Per Tola)</span><b class="num">${rs((b.rates||{})["24K"]||rateOf("24K"))}</b></div>
+    <div class="cb-rate"><span class="cb-rl">${say("Today Gold 24K (Per Tola)","Aaj ka sona 24K (fi tola)","آج کا سونا 24K (فی تولہ)")}</span><b class="num">${rs((b.rates||{})["24K"]||rateOf("24K"))}</b></div>
    </div>
    ${(b.items||[]).map(it=>{const st0=S.stock.find(x=>x.tag==it.tag),ph=st0&&photoOf(st0);return `<div class="ritemhead">${ph?`<img src="${ph}" alt="">`:""}<div><b>${esc(it.name)} · ${it.karat}</b>${it.tag?`<span>${esc(it.tag)}</span>`:""}</div></div>
-     ${L("خالص وزن","Net Weight",g(it.calc.net))}${L("چھیجت","Wastage "+(it.wastage||0)+"%",g(it.calc.wast))}${L("ٹوٹل وزن","Total Weight",g(it.calc.goldWt))}${L("سونا","Gold",rs(it.calc.goldVal))}${L("مزدوری","Making",rs(it.calc.maz))}${it.nagPrice?L("نگ","Stone",rs(it.nagPrice)):""}`}).join("")}
+     ${L("خالص وزن","Net Weight",g(it.calc.net))}${L("چھیجت "+(it.wastage||0)+"%","Wastage "+(it.wastage||0)+"%",g(it.calc.wast))}${L("ٹوٹل وزن","Total Weight",g(it.calc.goldWt))}${L("سونا","Gold",rs(it.calc.goldVal))}${L("مزدوری","Making",rs(it.calc.maz))}${it.nagPrice?L("نگ","Stone",rs(it.nagPrice)):""}`}).join("")}
    ${b.old?L("پرانا سونا","Old Gold",`− ${rs(b.old.val)}`):""}${b.disc?L("رعایت","Discount",`− ${rs(b.disc)}`):""}
    ${L("کل رقم","Total",rs(b.total),"big")}${L("وصول","Received",rs(b.paid))}${L("باقی","Balance",rs(Math.max(0,b.total-b.paid)),"big")}
-   <div class="ur" style="text-align:center;margin-top:8px">خریداری کا شکریہ</div><div style="text-align:center;font-size:.75rem;color:#7a6f5a">Thank you for your purchase</div></div>
+   <div class="${LANG=="ur"?"ur":""}" style="text-align:center;margin-top:8px">${say("Thank you for your purchase","Khareedari ka shukriya","خریداری کا شکریہ")}</div></div>
   <p class="muted small" style="margin:0">${t("printTip")}</p></div>`;
   document.body.appendChild(ov);
 }
@@ -1027,12 +1289,12 @@ const _Settings=Settings;
 Settings=function(){
   _Settings();
   const m=$("#main");
-  const acc=`<section class="panel"><h2>${LANG=="ur"?"اکاؤنٹ":"Account"}</h2>
-   <div class="muted small">${esc(HUB.ctx?.full_name||HUB.ctx?.username||"")} · ${isOwner()?(LANG=="ur"?"مالک":"Owner"):(LANG=="ur"?"اسٹاف":"Staff")}${HUB.demo?" · Demo":""}</div>
-   <div class="row"><a class="btn ghost sm" href="../" style="text-decoration:none">🏠 ${LANG=="ur"?"ہوم پیج (اسٹاف، پاس ورڈ)":"Home page (staff, password)"}</a><button class="btn danger sm" onclick="hubLogout()">${LANG=="ur"?"لاگ آؤٹ":"Logout"}</button></div></section>`;
+  const acc=`<section class="panel"><h2>${say("Account","Account","اکاؤنٹ")}</h2>
+   <div class="muted small">${esc(HUB.ctx?.full_name||HUB.ctx?.username||"")} · ${isOwner()?say("Owner","Malik","مالک"):say("Staff","Staff","اسٹاف")}${HUB.demo?" · Demo":""}</div>
+   <div class="row"><a class="btn ghost sm" href="../" style="text-decoration:none">🏠 ${say("Home page (staff, password)","Home (staff, password)","ہوم پیج (اسٹاف، پاس ورڈ)")}</a><button class="btn danger sm" onclick="hubLogout()">${say("Logout","Logout","لاگ آؤٹ")}</button></div></section>`;
   if(!isOwner()&&!HUB.demo){
     m.innerHTML=head(t("settings"),"")+acc+`<section class="panel"><h2>${t("rateTitle")}</h2><div class="rates">${KARATS.map(k=>`<div class="rate"><small>${k}</small><b class="num">${rateOf(k).toLocaleString("en-PK")}</b></div>`).join("")}</div>
-     <p class="muted small" style="margin:0">${LANG=="ur"?"ریٹ اور دکان کی سیٹنگز صرف مالک بدل سکتا ہے۔":"Only the owner can change the rate and shop settings."}</p></section>`;return}
+     <p class="muted small" style="margin:0">${say("Only the owner can change the rate and shop settings.","Rate aur dukan ki tarteebat sirf malik badal sakta hai.","ریٹ اور دکان کی سیٹنگز صرف مالک بدل سکتا ہے۔")}</p></section>`;return}
   m.querySelector(".headbar")?.insertAdjacentHTML("afterend",acc);
   if(!HUB.demo){ /* asli account: demo wale buttons nahi */
     m.querySelectorAll("button").forEach(b=>{const oc=b.getAttribute("onclick")||"";if(oc.startsWith("resetAsk")||oc.startsWith("clearAsk"))(b.closest("section")||b).remove()});
@@ -1082,7 +1344,7 @@ async function hubBoot(){
   document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")cloudSync()});
   clearInterval(CL.timer);CL.timer=setInterval(()=>cloudSync(),45000);
   if(!hadLocal){render();const ok=await cloudPull(true);if(!ok)return hubMsg("Data load nahi hua","Internet check kar ke dobara kholein. ("+CL.err+")",'<button class="btn" onclick="location.reload()">Dobara koshish</button>');render();
-    if(isOwner()&&!S.settings.rates["24K"]){toast(LANG=="ur"?"پہلے سیٹنگز میں آج کا 24K ریٹ لکھیں":"First enter today's 24K rate in Settings")}}
+    if(isOwner()&&!S.settings.rates["24K"]){toast(say("First enter today's 24K rate in Settings","Pehle tarteebat mein aaj ka 24K rate likhein","پہلے سیٹنگز میں آج کا 24K ریٹ لکھیں"))}}
   else{render();cloudSync()}
 }
 render();

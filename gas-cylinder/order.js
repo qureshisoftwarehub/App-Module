@@ -10,8 +10,8 @@
     'This link is not working. Please contact the shop.': 'Ye link nahi chal raha. Dukan se rabta karein.', 'You have already sent 3 orders. Please wait for the shop.': 'Aap 3 order bhej chuke hain. Dukan ke jawab ka intezar karein.',
     'Order not sent. Check your internet and try again.': 'Order nahi gaya. Internet dekh kar dobara koshish karein.', 'Check your internet': 'Internet dekhein', 'Try again': 'Dobara koshish karein', 'Loading...': 'Khul raha hai...', 'Demo: this order is saved only on this phone.': 'Demo: ye order sirf isi phone par hai.'
   };
-  let ur = q.get('l') === 'ur', d = null, sb = null, qty = {}, due = '', note = '', view = 'load';
-  const T = s => ur ? UR[s] || s : s, get = (k, x) => { try { return JSON.parse(localStorage.getItem(k)) || x; } catch (e) { return x; } };
+  let lang = { ur: 'ro', pk: 'ur' }[q.get('l')] || 'en', d = null, sb = null, qty = {}, due = '', note = '', view = 'load';
+  const T = s => UR[s] ? QshSay(lang, s, UR[s]) : s, get = (k, x) => { try { return JSON.parse(localStorage.getItem(k)) || x; } catch (e) { return x; } };
   const day = n => { const t = new Date(Date.now() + 5 * 36e5 + (n || 0) * 864e5); return t.toISOString().slice(0, 10); }; // Pakistan ki tareekh
   const nice = s => { const [y, m, x] = String(s).split('-'); return x ? +x + '-' + m + '-' + y : ''; };
   const toast = t => { const e = $('toast'); e.textContent = T(t); e.style.display = 'block'; clearTimeout(e._t); e._t = setTimeout(() => e.style.display = 'none', 3200); };
@@ -29,7 +29,7 @@
     draw();
   }
   function draw() {
-    document.documentElement.lang = ur ? 'ur-Latn' : 'en'; $('lng').textContent = ur ? 'English' : 'Roman Urdu';
+    $('lng').textContent = QshLangName(lang); QshDir(lang, ['main', 'toast']);
     if (d) { $('shop').textContent = document.title = d.shop || 'Gas Cylinder'; $('cust').textContent = d.name || ''; }
     const m = $('main'), call = d && d.phone ? `<a class="btn ghost full call" href="tel:${esc(d.phone.replace(/[^\d+]/g, ''))}">📞 ${T('Call the shop')}</a>` : '';
     if (view === 'load') return m.innerHTML = `<div class="card empty">${T('Loading...')}</div>`;
@@ -56,6 +56,6 @@
     b.disabled = false; b.textContent = T('Send order');
     toast(!r ? 'Order not sent. Check your internet and try again.' : r.err === 'many' ? 'You have already sent 3 orders. Please wait for the shop.' : r.err === 'qty' ? 'Choose how many cylinders' : 'This link is not working. Please contact the shop.');
   }
-  $('lng').onclick = () => { ur = !ur; draw(); };
+  $('lng').onclick = () => QshPick(lang, l => { lang = l; draw(); });
   load();
 })();

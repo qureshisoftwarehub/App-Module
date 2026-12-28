@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Water Supply Application</title>
-<link rel="manifest" href="../manifest.json"><script src="../client-app.js"></script><script src="../demo-clear.js"></script>
+<link rel="manifest" href="../manifest.json"><script src="../client-app.js"></script><script src="../demo-clear.js"></script><script src="../urdu.js"></script>
 <meta name="theme-color" content="#2f6db5">
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../icon-192.png">
@@ -111,10 +111,10 @@ input[type=checkbox]{width:30px;height:30px;accent-color:var(--accent);flex:none
 .foldh{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;padding:2px 0;font:inherit;color:inherit;text-align:start;cursor:pointer}
 .foldh b{flex:1;font-size:18px}.foldh span{font-weight:800;color:var(--accent)}.foldh i{font-style:normal;color:var(--mute);font-size:14px}
 .foldb{margin-top:10px;border-top:1px solid var(--line);padding-top:4px}
-[dir=rtl] body{font-family:"Noto Naskh Arabic","Noto Nastaliq Urdu",Tahoma,sans-serif}
+[dir=rtl] body{font-family:"Qsh Nastaliq",Tahoma,sans-serif}
 [dir=rtl] .ham{margin:-4px -8px -4px 0}
 [dir=rtl] .pw input{padding-right:12px;padding-left:58px}[dir=rtl] .pw .eye{right:auto;left:6px}
-[dir=rtl] .drw .pn{animation-name:drInR}@keyframes drInR{from{transform:translateX(100%)}to{transform:none}}
+@keyframes drInR{from{transform:translateX(100%)}to{transform:none}}
 .qbar{position:sticky;top:var(--hh,64px);z-index:4;background:var(--bg);padding:8px 0;margin:0 0 6px}
 .qbar input{margin:0}
 .ham{background:transparent;border:0;color:inherit;width:44px;height:44px;margin:-4px 0 -4px -8px;padding:8px;border-radius:10px;cursor:pointer;flex:none}
@@ -123,6 +123,7 @@ input[type=checkbox]{width:30px;height:30px;accent-color:var(--accent);flex:none
 .drw .pn{background:var(--card);width:82%;max-width:320px;height:100%;overflow:auto;display:flex;flex-direction:column;animation:drIn .2s ease-out}
 @keyframes drIn{from{transform:translateX(-100%)}to{transform:none}}
 @media (prefers-reduced-motion:reduce){.drw .pn{animation:none}}
+[dir=rtl] .drw{direction:ltr}[dir=rtl] .drw .pn{direction:rtl}
 .drw .hd{background:var(--accent);color:var(--accent-ink);padding:20px 18px 16px}
 .drw .hd b{display:block;font-size:20px;font-weight:800}
 .drw .hd small{display:block;opacity:.85;font-size:14px;overflow-wrap:anywhere}
@@ -190,16 +191,16 @@ const pad = n => String(n).padStart(2,"0");
 const dstr = d => d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
 const today = () => dstr(new Date());
 const num = v => { const n = parseFloat(v); return isFinite(n) ? n : 0; };
-const rs = n => "Rs " + Math.round(n || 0).toLocaleString("en-PK");
+const rs = n => QshRs(LANG, "Rs " + Math.round(n || 0).toLocaleString("en-PK"));
 const nice = d => { const [y,m,dd] = d.split("-"); return dd+"-"+m+"-"+y; };
 let LANG = "ru";
 LANG = "en"; /* Irum (6 Dec): default English */
 try { LANG = localStorage.getItem("qsh_ws_lang") || "en"; } catch(_){}
 const UR = {"Yahan file nahi utar sakti":"یہاں فائل نہیں اتر سکتی","Email ya password ghalat hai":"ای میل یا پاس ورڈ غلط ہے","Yeh email pehle se bani hui hai":"یہ ای میل پہلے سے بنی ہوئی ہے","Yeh badalne ki ijazat nahi":"یہ بدلنے کی اجازت نہیں","Yeh delete karne ki ijazat nahi":"یہ ڈیلیٹ کرنے کی اجازت نہیں","Wapas nahi aa saka":"واپس نہیں آ سکا","DEMO: yeh sirf namoona hai, data save nahi hota":"ڈیمو: یہ صرف نمونہ ہے، ڈیٹا محفوظ نہیں ہوتا","Khul raha hai...":"کھل رہا ہے...","Admin Panel":"ایڈمن پینل","Bahar":"باہر","Account band hai":"اکاؤنٹ بند ہے","Yeh account abhi chalu nahi. Admin se rabta karein.":"یہ اکاؤنٹ ابھی چالو نہیں۔ ایڈمن سے رابطہ کریں۔","Aaj":"آج","Grahak":"گاہک","Kharcha":"خرچہ","Hisaab":"حساب","Route":"روٹ","Aur":"اور","Malik":"مالک","Delivery wala":"ڈیلیوری والا","Malik PIN":"مالک پن","Kya karna hai":"کیا کرنا ہے","Botal, Suzuki aur RO plant ka poora hisaab":"بوتل، سوزوکی اور آر او پلانٹ کا پورا حساب","Demo dekhein":"ڈیمو دیکھیں","Malik ban kar dekhein (teeno kaam)":"مالک بن کر دیکھیں (تینوں کام)","Sirf botal wala malik":"صرف بوتل والا مالک","Delivery wala ladka":"ڈیلیوری والا لڑکا","Grahak ka order page":"گاہک کا آرڈر صفحہ","Dikhayein":"دکھائیں","Login":"لاگ اِن","Botal supply":"بوتل سپلائی","Suzuki supply":"سوزوکی سپلائی","RO plant":"آر او پلانٹ","Order link":"آرڈر لنک","Kabhi nahi":"کبھی نہیں","Band":"بند","Fees nahi":"فیس نہیں","Paid":"ادا","Baqi":"باقی","ladkay":"لڑکے","Chalu":"چالو"," mahana":" ماہانہ","Fees tay nahi":"فیس طے نہیں","Aakhri dafa chala":"آخری دفعہ چلا","Aakhri dafa khola":"آخری دفعہ کھولا","Aaj ki entries":"آج کی انٹریاں","Aakhri entry":"آخری انٹری","Aaj kaam kiya":"آج کام کیا","Aaj koi entry nahi":"آج کوئی انٹری نہیں","entries":"انٹریاں","Khola":"کھولا","Is mahine mil gayi":"اس مہینے مل گئی","Is mahine baqi":"اس مہینے باقی","Fees":"فیس","Delete hui entries":"ڈیلیٹ ہوئی انٹریاں","Malik PIN hata dein":"مالک پن ہٹا دیں","Account band karein":"اکاؤنٹ بند کریں","Account chalu karein":"اکاؤنٹ چالو کریں","Kul clients":"کل کلائنٹ","Is mahine fees mili":"اس مہینے فیس ملی","Fees baqi":"فیس باقی","Sab":"سب","Naya client banayein":"نیا کلائنٹ بنائیں","Sab clients ka backup utaarein":"سب کلائنٹس کا بیک اپ اتاریں","Client ka naam dhoondein":"کلائنٹ کا نام ڈھونڈیں","Is list mein koi client nahi.":"اس فہرست میں کوئی کلائنٹ نہیں۔","Abhi koi client nahi. Upar wale button se pehla client banayein.":"ابھی کوئی کلائنٹ نہیں۔ اوپر والے بٹن سے پہلا کلائنٹ بنائیں۔","botal":"بوتل","wasool":"وصول","Counter Sale":"کاؤنٹر سیل","badla":"بدلا","Pani bana":"پانی بنا","order":"آرڈر","delete hui":"ڈیلیٹ ہوئی","Wapas layein":"واپس لائیں","Is client ki koi entry delete nahi hui.":"اس کلائنٹ کی کوئی انٹری ڈیلیٹ نہیں ہوئی۔","Abhi abhi":"ابھی ابھی"," minute pehle":" منٹ پہلے"," ghante pehle":" گھنٹے پہلے"," din pehle":" دن پہلے","Mahana fees (Rs)":"ماہانہ فیس (روپے)","Kis mahine ki":"کس مہینے کی","Kitni mili (khaali chhorein agar abhi nahi mili)":"کتنی ملی (ابھی نہیں ملی تو خالی چھوڑیں)","Mehfooz karein":"محفوظ کریں","Pichli fees":"پچھلی فیس","Naya client":"نیا کلائنٹ","Dukaan / karobar ka naam":"دکان / کاروبار کا نام","Malik ka naam":"مالک کا نام","Phone":"فون","Login email (Gmail)":"لاگ اِن ای میل (جی میل)","Password (kam az kam 6 harf)":"پاس ورڈ (کم از کم 6 حرف)","Is client ka kaam":"اس کلائنٹ کا کام","Client banayein":"کلائنٹ بنائیں","Dekhein":"دیکھیں","Aaj naqd mila":"آج نقد ملا","Maine wasool kiya":"میں نے وصول کیا","Aaj ka udhaar":"آج کا ادھار","Meri deliveries ka udhaar":"میری ڈیلیوریوں کا ادھار","Bottles Di":"بوتل دی","Khali wapas":"خالی واپس","Suzuki Supply":"سوزوکی سپلائی","Suzuki chakkar":"سوزوکی چکر","Suzuki mein bhara":"سوزوکی میں بھرا","Suzuki mein bacha":"سوزوکی میں بچا","Aaj ka route":"آج کا روٹ","ho gaye":"ہو گئے","Aaj ke sab ghar ho gaye.":"آج کے سب گھر ہو گئے۔","Kul udhaar":"کل ادھار","Is Mahine Ki Sale":"اس مہینے کی سیل","Is mahine sale":"اس مہینے سیل","Botal grahakon ke paas":"بوتل گاہکوں کے پاس","Kul grahak":"کل گاہک","Aaj pani bana":"آج پانی بنا","sirf mera kaam":"صرف میرا کام","Backup ka waqt ho gaya":"بیک اپ کا وقت ہو گیا","Aakhri backup":"آخری بیک اپ","din pehle liya tha.":"دن پہلے لیا تھا۔","Abhi tak koi backup nahi liya.":"ابھی تک کوئی بیک اپ نہیں لیا۔","Abhi backup lein":"ابھی بیک اپ لیں","Baad mein":"بعد میں","New Delivery":"نئی ڈیلیوری","Aaj ki deliveries":"آج کی ڈیلیوریاں","Meri aaj ki deliveries":"میری آج کی ڈیلیوریاں","Kul":"کل","Band karein ▲":"بند کریں ▲","Dekhein ▼":"دیکھیں ▼","Aaj abhi koi delivery nahi likhi.":"آج ابھی کوئی ڈیلیوری نہیں لکھی۔","abhi":"ابھی","minute pehle":"منٹ پہلے","ghante pehle":"گھنٹے پہلے","din pehle":"دن پہلے","litre":"لیٹر","Delivery":"ڈیلیوری","Ho gaya":"ہو گیا","Aaj ke liye koi ghar tay nahi. Grahak ke form mein \"Delivery ke din\" chunein, phir woh yahan aayenge.":"آج کے لیے کوئی گھر طے نہیں۔ گاہک کے فارم میں \"ڈیلیوری کے دن\" چنیں، پھر وہ یہاں آئیں گے۔","khali wapas":"خالی واپس","naqd":"نقد","badli gayi":"بدلی گئی","Udhaar ":"ادھار ","Naqd":"نقد","Paisa wasool":"پیسہ وصول","All Customer":"تمام گاہک","Udhaar khata":"ادھار کھاتہ","Udhaar walay":"ادھار والے","abhi tak paisa nahi diya":"ابھی تک پیسہ نہیں دیا","aaj paisa diya":"آج پیسہ دیا","din pehle paisa diya":"دن پہلے پیسہ دیا","Kisi par udhaar nahi.":"کسی پر ادھار نہیں۔","botal us ke paas":"بوتل اس کے پاس","Suzuki":"سوزوکی","Saaf":"صاف","Naam, phone ya gali se dhoondein":"نام، فون یا گلی سے ڈھونڈیں","New Customer":"نیا گاہک","Koi grahak nahi mila.":"کوئی گاہک نہیں ملا۔","Peer":"پیر","Mangal":"منگل","Budh":"بدھ","Jumerat":"جمعرات","Juma":"جمعہ","Hafta":"ہفتہ","Itwar":"اتوار","Kaam":"کام","Botal (19L)":"بوتل (19 لیٹر)","Suzuki (litre)":"سوزوکی (لیٹر)","Grahak badlein":"گاہک بدلیں","Naam":"نام","Phone (WhatsApp)":"فون (واٹس ایپ)","Pata / gali":"پتہ / گلی","Rate (fi botal ya fi litre)":"ریٹ (فی بوتل یا فی لیٹر)","Security (botal)":"سکیورٹی (بوتل)","Delivery ke din (route ke liye, zaroori nahi)":"ڈیلیوری کے دن (روٹ کے لیے، ضروری نہیں)","Rate":"ریٹ","fi litre":"فی لیٹر","fi botal":"فی بوتل","Baqaya (udhaar)":"بقایا (ادھار)","Botal us ke paas":"بوتل اس کے پاس","Security":"سکیورٹی","Baqaya WhatsApp":"بقایا واٹس ایپ","Mahine ka bill":"مہینے کا بل","Parchi":"پرچی","Badlein":"بدلیں","Naam, number, pata badlein":"نام، نمبر، پتہ بدلیں","Purana hisaab":"پرانا حساب","Neeche sirf aap ki apni entries hain":"نیچے صرف آپ کی اپنی انٹریاں ہیں","Abhi koi entry nahi.":"ابھی کوئی انٹری نہیں۔","Mahana bill":"ماہانہ بل","Deliveries":"ڈیلیوریاں","Is mahine ka bill":"اس مہینے کا بل","Is mahine mein ada kiya":"اس مہینے میں ادا کیا","Kul baqaya":"کل بقایا","Aap ke paas hamari botalen":"آپ کے پاس ہماری بوتلیں","Shukriya":"شکریہ","Assalam o alaikum":"السلام علیکم","Aap ka baqaya":"آپ کا بقایا","Tareekh":"تاریخ","Printer ka write port nahi mila":"پرنٹر کا رائٹ پورٹ نہیں ملا","Printer chuna nahi gaya. Dobara dabayein aur list mein printer chunein.":"پرنٹر چنا نہیں گیا۔ دوبارہ دبائیں اور فہرست میں پرنٹر چنیں۔","Phone ne printer ki list kholne se roka. Print ka button dobara dabayein.":"فون نے پرنٹر کی فہرست کھولنے سے روکا۔ پرنٹ کا بٹن دوبارہ دبائیں۔","Yeh printer Bluetooth Low Energy (BLE) nahi chalata. Is printer ke liye RawBT wala tareeqa chahiye.":"یہ پرنٹر بلوٹوتھ لو انرجی (BLE) نہیں چلاتا۔ اس پرنٹر کے لیے RawBT والا طریقہ چاہیے۔","Printer se jur nahi saka. Printer on karein, phone ke qareeb rakhein, phir dobara.":"پرنٹر سے جڑ نہیں سکا۔ پرنٹر آن کریں، فون کے قریب رکھیں، پھر دوبارہ۔","Print nahi hua: ":"پرنٹ نہیں ہوا: ","Is mobile par print nahi chalta. Android Chrome istemal karein.":"اس موبائل پر پرنٹ نہیں چلتا۔ اینڈرائیڈ کروم استعمال کریں۔","Printer se jur raha hai...":"پرنٹر سے جڑ رہا ہے...","Print ho gaya ✔":"پرنٹ ہو گیا ✔","Khali wapas li":"خالی واپس لی","Purana baqaya":"پرانا بقایا","Mile":"ملے","Baqaya":"بقایا","Botal aap ke paas":"بوتل آپ کے پاس","Shukriya!":"شکریہ!","Save aur print ho gaya":"محفوظ اور پرنٹ ہو گیا","Raseed":"رسید","Save ho gaya, ab WhatsApp par bhejein":"محفوظ ہو گیا، اب واٹس ایپ پر بھیجیں","Dobara print":"دوبارہ پرنٹ","Print":"پرنٹ","Band karein":"بند کریں","Kis se paisa wasool hua?":"کس سے پیسہ وصول ہوا؟","Grahak chunein":"گاہک چنیں","Botal Delivery":"بوتل ڈیلیوری","Suzuki Delivery":"سوزوکی ڈیلیوری","Naam ya gali likhein":"نام یا گلی لکھیں","Botal":"بوتل","Koi grahak nahi. Pehle Grahak mein naya grahak banayein.":"کوئی گاہک نہیں۔ پہلے گاہک میں نیا گاہک بنائیں۔","Suzuki bhari":"سوزوکی بھری","Aaj ka pani":"آج کا پانی","Kya karna hai?":"کیا کرنا ہے؟","Delivery badlein":"ڈیلیوری بدلیں","Kitne litre":"کتنے لیٹر","Rate fi litre":"ریٹ فی لیٹر","Rate fi botal":"ریٹ فی بوتل","Is delivery ka bill":"اس ڈیلیوری کا بل","Purana udhaar":"پرانا ادھار","Pehle se jama (advance)":"پہلے سے جمع (ایڈوانس)","Kul dena hai":"کل دینا ہے","Abhi naqd mila (baqi udhaar mein jayega)":"ابھی نقد ملا (باقی ادھار میں جائے گا)","Poora naqd mila":"پورا نقد ملا","Sirf is bill ke paise":"صرف اس بل کے پیسے","Tabdeeli mehfooz karein":"تبدیلی محفوظ کریں","Save":"محفوظ کریں","number nahi":"نمبر نہیں","Print aur WhatsApp dabane se delivery khud save ho jati hai.":"پرنٹ اور واٹس ایپ دبانے سے ڈیلیوری خود محفوظ ہو جاتی ہے۔","Is ke baad baqi udhaar":"اس کے بعد باقی ادھار","Is ke baad advance":"اس کے بعد ایڈوانس","Hisaab saaf ho jayega ✔":"حساب صاف ہو جائے گا ✔","Print + Save":"پرنٹ + محفوظ","Delivery save karein":"ڈیلیوری محفوظ کریں","Wasooli badlein":"وصولی بدلیں","Kitni raqam mili":"کتنی رقم ملی","Wasooli likhein":"وصولی لکھیں","Suzuki bhari (badlein)":"سوزوکی بھری (بدلیں)","Plant se Suzuki mein kitna pani dala?":"پلانٹ سے سوزوکی میں کتنا پانی ڈالا؟","Suzuki mein kitna pani bhara?":"سوزوکی میں کتنا پانی بھرا؟","Abhi tak koi tabdeeli nahi likhi":"ابھی تک کوئی تبدیلی نہیں لکھی","Aakhri tabdeeli":"آخری تبدیلی","har":"ہر","din":"دن","botal bhari":"بوتل بھری","botal counter par bhari":"بوتل کاؤنٹر پر بھری","counter par diya":"کاؤنٹر پر دیا","Rate fi litre":"ریٹ فی لیٹر","Litre (khud ban jayenge)":"لیٹر (خود بن جائیں گے)","Sirf raqam likh dein. Litre raqam aur rate se khud nikal aayenge, botal chhoti ho ya bari, plant ka pani ka hisaab sahi rahega.":"صرف رقم لکھ دیں۔ لیٹر رقم اور ریٹ سے خود نکل آئیں گے، بوتل چھوٹی ہو یا بڑی، پلانٹ کے پانی کا حساب صحیح رہے گا۔","Aaj plant ka pani kahan gaya":"آج پلانٹ کا پانی کہاں گیا","Botalon mein":"بوتلوں میں","19 litre fi botal":"19 لیٹر فی بوتل","Counter par bika":"کاؤنٹر پر بکا","Suzuki mein gaya":"سوزوکی میں گیا","Baqi / hisaab se bahar":"باقی / حساب سے باہر","Remaining (Baqi Pani)":"باقی پانی","Remaining":"باقی","Pani bana − Botalon mein − Counter Sale − Suzuki":"پانی بنا − بوتلوں میں − کاؤنٹر سیل − سوزوکی","Abhi kuch nahi likha.":"ابھی کچھ نہیں لکھا۔","Suzuki mein kitna gaya":"سوزوکی میں کتنا گیا","Filter aur membrane ki yaad-dehani":"فلٹر اور ممبرین کی یاد دہانی","Filter (sediment / carbon)":"فلٹر (سیڈیمنٹ / کاربن)","Filter aaj badla":"فلٹر آج بدلا","Membrane aaj badli":"ممبرین آج بدلی","Pani kitna bana":"پانی کتنا بنا","Litre pani bana":"لیٹر پانی بنا","Botal bhari":"بوتل بھری","Kitni botal bhari":"کتنی بوتل بھری","Kul raqam":"کل رقم","Daraz mein kitne paise hain (aaj ki counter sale)":"دراز میں کتنے پیسے ہیں (آج کی کاؤنٹر سیل)","Botal (khud ban jayegi)":"بوتل (خود بن جائے گی)","Sirf raqam likh dein. Botalen raqam aur rate se khud gin li jayengi, taake plant ka pani ka hisaab bhi poora rahe.":"صرف رقم لکھ دیں۔ بوتلیں رقم اور ریٹ سے خود گن لی جائیں گی، تاکہ پلانٹ کے پانی کا حساب بھی پورا رہے۔","Sab ka mushtarka":"سب کا مشترکہ","Is mahine ka kharcha":"اس مہینے کا خرچہ","Aaj ki entries":"آج کی انٹریاں","Naya kharcha":"نیا خرچہ","Kharche":"خرچے","Abhi koi kharcha nahi likha.":"ابھی کوئی خرچہ نہیں لکھا۔","Kharcha badlein":"خرچہ بدلیں","Kis cheez ka":"کس چیز کا","Raqam":"رقم","Kis kaam ka kharcha":"کس کام کا خرچہ","Note (zaroori nahi)":"نوٹ (ضروری نہیں)","Is mahine":"اس مہینے","Pichla mahina":"پچھلا مہینہ","Tareekh chunein":"تاریخ چنیں","Sale":"سیل","chakkar":"چکر","bhara":"بھرا","diya":"دیا","Mushtarka kharcha":"مشترکہ خرچہ","deliveries":"ڈیلیوریاں","maal":"مال","Us ke paas cash baqi":"اس کے پاس کیش باقی","Cash jama":"کیش جمع","Botal ka stock":"بوتل کا اسٹاک","Kul botalen (aap ki)":"کل بوتلیں (آپ کی)","Grahakon ke paas":"گاہکوں کے پاس","Godaam / gaari mein":"گودام / گاڑی میں","Cash jama karaya":"کیش جمع کرایا","ki entries":"کی انٹریاں","Is din koi entry nahi.":"اس دن کوئی انٹری نہیں۔","Kis din ka record dekhna hai":"کس دن کا ریکارڈ دیکھنا ہے","Kul Sale":"کل سیل","Kul kharcha":"کل خرچہ","Nuqsan":"نقصان","Munafa":"منافع","Naqd haath mein aaya":"نقد ہاتھ میں آیا","Har kaam ka alag munafa":"ہر کام کا الگ منافع","Kis ne kitna kaam kiya":"کس نے کتنا کام کیا","Is muddat mein koi delivery nahi.":"اس مدت میں کوئی ڈیلیوری نہیں۔","Udhaar khata dekhein":"ادھار کھاتہ دیکھیں","Kitna cash malik ko diya":"کتنا کیش مالک کو دیا","Kul botalen":"کل بوتلیں","Aap ke paas kul kitni botalen hain (grahakon wali mila kar)":"آپ کے پاس کل کتنی بوتلیں ہیں (گاہکوں والی ملا کر)","Malik PIN lagayein":"مالک پن لگائیں","Malik PIN likhein":"مالک پن لکھیں","PIN ke baghair hisaab, munafa, kharcha aur udhaar ka kul nazar nahi ayega. PIN yaad rakhein.":"پن کے بغیر حساب، منافع، خرچہ اور ادھار کا کل نظر نہیں آئے گا۔ پن یاد رکھیں۔","hindse":"ہندسے","PIN lagayein":"پن لگائیں","Kholein":"کھولیں","Agar mobile ladkay ko dena parta hai to PIN laga lein. Phir hisaab aur munafa sirf PIN se khulega.":"اگر موبائل لڑکے کو دینا پڑتا ہے تو پن لگا لیں۔ پھر حساب اور منافع صرف پن سے کھلے گا۔","Abhi lock hai. Hisaab, kharcha aur udhaar dekhne ke liye PIN likhein.":"ابھی لاک ہے۔ حساب، خرچہ اور ادھار دیکھنے کے لیے پن لکھیں۔","PIN se kholein":"پن سے کھولیں","Abhi lock karein":"ابھی لاک کریں","PIN badlein":"پن بدلیں","PIN hata dein":"پن ہٹا دیں","Chalu karein":"چالو کریں","Abhi koi ladka nahi banaya.":"ابھی کوئی لڑکا نہیں بنایا۔","Naye ladkay ka login banayein":"نئے لڑکے کا لاگ اِن بنائیں","Rozana":"روزانہ","Har hafte":"ہر ہفتے","Har mahine":"ہر مہینے","Backup ki yaad-dehani":"بیک اپ کی یاد دہانی","aaj":"آج","File utaar kar WhatsApp ya Google Drive mein rakh lein.":"فائل اتار کر واٹس ایپ یا گوگل ڈرائیو میں رکھ لیں۔","Poora backup utaarein":"پورا بیک اپ اتاریں","Poora hisaab Excel mein utaarein":"پورا حساب ایکسل میں اتاریں","Udhaar ki list (Excel) utaarein":"ادھار کی فہرست (ایکسل) اتاریں","Dukaan / Raseed":"دکان / رسید","Logout":"لاگ آؤٹ","Naya ladka":"نیا لڑکا","Login email":"لاگ اِن ای میل","Login banayein":"لاگ اِن بنائیں","Sab ka backup":"سب کا بیک اپ","Customer":"گاہک","Lock karein":"لاک کریں","Malik PIN se kholein":"مالک پن سے کھولیں","Ab aap is link se ghar baithe paani mangwa sakte hain, aur apna hisaab bhi dekh sakte hain:":"اب آپ اس لنک سے گھر بیٹھے پانی منگوا سکتے ہیں، اور اپنا حساب بھی دیکھ سکتے ہیں:","Is link ko sambhal kar rakhein, yeh sirf aap ke liye hai.":"اس لنک کو سنبھال کر رکھیں، یہ صرف آپ کے لیے ہے۔","Yeh link grahak ko bhejein. Woh is se botal ya Suzuki ka pani mangwa sakega, aur order aap ki app mein \"Aaj\" par aa jayega.":"یہ لنک گاہک کو بھیجیں۔ وہ اس سے بوتل یا سوزوکی کا پانی منگوا سکے گا، اور آرڈر آپ کی ایپ میں \"آج\" پر آ جائے گا۔","WhatsApp par bhejein":"واٹس ایپ پر بھیجیں","Link copy karein":"لنک کاپی کریں","Link copy ho gaya":"لنک کاپی ہو گیا","Link chun liya, ab copy karein":"لنک چن لیا، اب کاپی کریں","Pakka?":"پکا؟","Order hata diya":"آرڈر ہٹا دیا","Chhupayein":"چھپائیں","Delivery walay ladkay":"ڈیلیوری والے لڑکے","Backup (data ki hifazat)":"بیک اپ (ڈیٹا کی حفاظت)","Raseed par dukaan ki maloomat":"رسید پر دکان کی معلومات","Yeh raseed ke bilkul upar chhapta hai.":"یہ رسید کے بالکل اوپر چھپتا ہے۔","Mobile number":"موبائل نمبر","Pata (pehli line)":"پتہ (پہلی لائن)","Pata (doosri line, zaroori nahi)":"پتہ (دوسری لائن، ضروری نہیں)","Lock ho gaya":"لاک ہو گیا","Pakka hata dein? Dobara dabayein":"پکا ہٹا دیں؟ دوبارہ دبائیں","PIN hat gaya":"پن ہٹ گیا","Pakka? Dobara dabayein":"پکا؟ دوبارہ دبائیں","Malik ka PIN hat gaya":"مالک کا پن ہٹ گیا","Badal diya":"بدل دیا","Pakka band karein? Dobara dabayein":"پکا بند کریں؟ دوبارہ دبائیں","Save ho gaya":"محفوظ ہو گیا","Ruk jayein...":"رک جائیں...","Entry wapas aa gayi":"انٹری واپس آ گئی","Likh diya":"لکھ دیا","Delete ho gaya":"ڈیلیٹ ہو گیا","Kam az kam ek kaam chunein":"کم از کم ایک کام چنیں","Client ban gaya":"کلائنٹ بن گیا","Miqdaar likhein":"مقدار لکھیں","Tabdeeli mehfooz ho gayi":"تبدیلی محفوظ ہو گئی","Delivery likh di":"ڈیلیوری لکھ دی","Delivery save ho gayi, lekin print nahi hua: ":"ڈیلیوری محفوظ ہو گئی، لیکن پرنٹ نہیں ہوا: ","Raqam likhein":"رقم لکھیں","Wasooli likh di":"وصولی لکھ دی","Kharcha likh diya":"خرچہ لکھ دیا","Cash jama likh diya":"کیش جمع لکھ دیا","PIN sirf hindson mein likhein (kam az kam 4)":"پن صرف ہندسوں میں لکھیں (کم از کم 4)","PIN lag gaya":"پن لگ گیا","Khul gaya":"کھل گیا","PIN ghalat hai":"پن غلط ہے","Litre likhein":"لیٹر لکھیں","Suzuki ka record likh diya":"سوزوکی کا ریکارڈ لکھ دیا","Login ban gaya":"لاگ اِن بن گیا","Ruk jayein, ho raha hai...":"رک جائیں، ہو رہا ہے...","Internet ka masla":"انٹرنیٹ کا مسئلہ","Yeh link nahi chal raha":"یہ لنک نہیں چل رہا","Internet check kar ke page dobara kholein.":"انٹرنیٹ چیک کر کے صفحہ دوبارہ کھولیں۔","Apni paani supply wale se naya link mangwa lein.":"اپنے پانی سپلائی والے سے نیا لنک منگوا لیں۔","Bheja":"بھیجا","Raaste mein":"راستے میں","Paani mangwayein":"پانی منگوائیں","Hamari botalen aap ke paas":"ہماری بوتلیں آپ کے پاس","Order chala gaya":"آرڈر چلا گیا","Shukriya! Hamara banda jald pohanch jayega.":"شکریہ! ہمارا بندہ جلد پہنچ جائے گا۔","Kitne litre chahiye?":"کتنے لیٹر چاہئیں؟","Kitni botal chahiye?":"کتنی بوتل چاہیے؟","Kuch kehna ho (zaroori nahi)":"کچھ کہنا ہو (ضروری نہیں)","Maslan: shaam 5 baje ke baad":"مثلاً: شام 5 بجے کے بعد","Order bhejein":"آرڈر بھیجیں","Aap ke order":"آپ کے آرڈر","Rabta":"رابطہ","Call":"کال","Tadaad likhein":"تعداد لکھیں","Aap ke 3 order pehle se raaste mein hain. Thora intezar karein.":"آپ کے 3 آرڈر پہلے سے راستے میں ہیں۔ تھوڑا انتظار کریں۔","Tadaad theek likhein":"تعداد ٹھیک لکھیں","Yeh link nahi chal raha. Naya link mangwa lein.":"یہ لنک نہیں چل رہا۔ نیا لنک منگوا لیں۔","Naya order":"نیا آرڈر","Band karne ke liye dobara Back dabayein":"بند کرنے کے لیے دوبارہ بیک دبائیں","Yeh app ab sirf APK se chalti hai":"یہ ایپ اب صرف APK سے چلتی ہے","Apne mobile par Water Supply Application kholein.":"اپنے موبائل پر واٹر سپلائی ایپلیکیشن کھولیں۔","File utar gayi: ":"فائل اتر گئی: "};
 const TC = t => typeof t === "string" ? t.replace(/(^|[\s(\/"-])(\p{Ll})/gu, (m, p, c) => p + c.toUpperCase()) : t;
-const L = (ru, en) => LANG === "ur" ? (UR[ru] ?? ru) : TC(LANG === "en" ? en : ru);
+const L = (ru, en) => LANG === "ur" ? (UR[ru] ?? QshUrdu(ru)) : TC(LANG === "en" ? en : QshRoman(ru));
 const LNAME = { ru:"Roman Urdu", ur:"اردو", en:"English" };
-function setDir(){ const h = document.documentElement; h.dir = LANG === "ur" ? "rtl" : "ltr"; h.lang = LANG === "ur" ? "ur" : LANG === "en" ? "en" : "ur-Latn"; }
+function setDir(){ const h = document.documentElement; h.dir = LANG === "ur" ? "rtl" : "ltr"; h.lang = LANG === "ur" ? "ur" : LANG === "en" ? "en" : "ur-Latn"; QshDir(LANG === "ru" ? "ro" : LANG, []); }
 setDir();
 function toast(msg){ const t=$("#toast"); t.firstElementChild.textContent=msg; t.style.display="flex"; clearTimeout(toast._t); toast._t=setTimeout(()=>t.style.display="none",Math.max(3200,msg.length*70)); }
 function download(name, text, type){
@@ -532,30 +533,30 @@ function render0(){
   const banner = DEMO ? `<div class="demo">${demoMsg()}</div>` : "";
   if (S.loading){ app.innerHTML = banner + `<main><p class="mute">${L("Khul raha hai...","Loading...")}</p></main>`; return; }
   if (!S.me){ app.innerHTML = banner + vLogin(); return; }
-  const langBtn = `<button class="hbtn" data-act="lang">Language</button>`;
+  const langBtn = `<button class="hbtn langNo" data-act="lang">🌐 ${LNAME[LANG]}</button>`;
   if (S.me.role === "admin"){
-    app.innerHTML = banner + `<header><button class="ham" data-act="drawer" aria-label="Menu">${IC.menu}</button><h1>${L("Admin Panel","Admin Panel")}<small>${e(S.me.email)}</small></h1>${langBtn}<button class="hbtn" data-act="logout">${L("Bahar","Logout")}</button></header><main>${vAdmin()}</main>`;
+    app.innerHTML = banner + `<header><button class="ham" data-act="drawer" aria-label="Menu">${IC.menu}</button><h1>${L("Admin Panel","Admin Panel")}<small>${e(S.me.email)}</small></h1>${langBtn}</header><main>${vAdmin()}</main>`;
     return;
   }
   const blocked = !S.shop || !S.shop.active || !S.me.active || S.me.role === "none";
   if (blocked){
-    app.innerHTML = banner + `<header><h1>${e(S.shop ? S.shop.name : "Water Supply Application")}</h1><div class="qrt"><button data-act="lang">Language</button></div></header>
+    app.innerHTML = banner + `<header><h1>${e(S.shop ? S.shop.name : "Water Supply Application")}</h1><div class="qrt"><button class="langNo" data-act="lang">🌐 ${LNAME[LANG]}</button></div></header>
     <main><div class="card"><h2>${L("Account band hai","Account is off")}</h2><p class="mute">${L("Yeh account abhi chalu nahi. Admin se rabta karein.","This account is not active. Please contact the admin.")}</p></div></main>`;
     return;
   }
-  const tabs = [["aaj","Home",IC.home]];
+  const tabs = [["aaj",L("Home","Home"),IC.home]];
   if (supply()) tabs.push(["cust",L("Grahak","Customers"),IC.users]);
-  if (full() && mods().plant) tabs.push(["plant","Plant",IC.plant]);
+  if (full() && mods().plant) tabs.push(["plant",L("Plant","Plant"),IC.plant]);
   if (full()) tabs.push(["exp",L("Kharcha","Expense"),IC.cash],["his",L("Hisaab","Accounts"),IC.chart]);
   if (supply()) tabs.push(["route",L("Route","Route"),IC.route]);
   if (isOwner()) tabs.push(["set",L("Settings","Settings"),IC.more]);
-  tabs.push(["more","More",IC.more]);
+  tabs.push(["more",L("Mazeed","More"),IC.more]);
   if (!tabs.some(t => t[0] === S.tab)) S.tab = "aaj";
   // neeche sirf 4 button (+ ke dono taraf 2-2); baqi page 3 lakeeron wale menu se
   const pick = full() ? (supply() ? ["aaj","cust","his","more"] : ["aaj","plant","his","more"]) : ["aaj","cust","route","more"];
   const navTabs = pick.map(k => tabs.find(t => t[0] === k)).filter(Boolean);
   const view = {aaj:vToday, cust:vCust, plant:vPlant, exp:vExp, his:vHisaab, route:vRoute, more:vMore, set:vSet}[S.tab]();
-  app.innerHTML = banner + `<header><button class="qb" data-act="drawer" aria-label="Menu"><i></i></button><h1>${e(S.shop.name)}<small>${e(S.me.name || S.me.username || "")} · ${isOwner() ? L("Malik","Owner") : L("Delivery wala","Delivery staff")}</small></h1>${isOwner() && pin() ? `<button class="hbtn" data-act="${S.unlocked ? "pinLock" : "pinUnlock"}">${S.unlocked ? "Lock" : L("Malik PIN","Owner PIN")}</button>` : ""}<div class="qrt"><button data-act="lang">Language</button></div></header>
+  app.innerHTML = banner + `<header><button class="qb" data-act="drawer" aria-label="Menu"><i></i></button><h1>${e(S.shop.name)}<small>${e(S.me.name || S.me.username || "")} · ${isOwner() ? L("Malik","Owner") : L("Delivery wala","Delivery staff")}</small></h1>${isOwner() && pin() ? `<button class="hbtn" data-act="${S.unlocked ? "pinLock" : "pinUnlock"}">${S.unlocked ? L("Lock karein","Lock") : L("Malik PIN","Owner PIN")}</button>` : ""}<div class="qrt"><button class="langNo" data-act="lang">🌐 ${LNAME[LANG]}</button></div></header>
   <main>${view}</main>
   <nav><div class="in">${navHtml(navTabs)}</div></nav>`;
 }
@@ -579,7 +580,7 @@ function vLogin(){
       <div><label for="lg_e">Email</label><input id="lg_e" name="email" type="email" autocomplete="username" autocapitalize="off" spellcheck="false" required></div>
       <div><label for="lg_p">Password</label><div class="pw"><input id="lg_p" name="pw" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" required><button type="button" class="eye" data-act="eye" data-v="lg_p" aria-label="${L("Dikhayein","Show")}">${IC.eyeOff}</button></div></div>
       <button class="btn wide">${L("Login","Login")}</button></form>`}
-    <button class="btn ghost sm" data-act="lang" style="align-self:flex-start">Language: ${LNAME[LANG]}</button>
+    <button class="btn ghost sm" data-act="lang" style="align-self:flex-start">${L("Zaban","Language")}: ${LNAME[LANG]}</button>
   </div>`;
 }
 
@@ -685,7 +686,7 @@ function fDay(v){
     rows = k.map(r => row(r, "🚚 " + L("Suzuki Supply","Suzuki supply") + " · " + rs(r.data.amount), num(r.data.qty).toLocaleString() + LT()));
     total = k.reduce((x, r) => x + num(r.data.qty), 0).toLocaleString() + " L · " + k.length + " " + L("chakkar","trips");
   }
-  sheet(title, `<div class="row" style="border-bottom:2px solid var(--line)"><div class="g"><b>Total</b><small>${nice(t)}</small></div><b style="font-size:22px">${total}</b></div>${rows.join("") || `<p class="mute">${L("Aaj abhi koi delivery nahi likhi.","No deliveries recorded today yet.")}</p>`}`);
+  sheet(title, `<div class="row" style="border-bottom:2px solid var(--line)"><div class="g"><b>${L("Kul","Total")}</b><small>${nice(t)}</small></div><b style="font-size:22px">${total}</b></div>${rows.join("") || `<p class="mute">${L("Aaj abhi koi delivery nahi likhi.","No deliveries recorded today yet.")}</p>`}`);
 }
 function fFees(id){
   const s = S.admin.shops.find(x => x.id === id), b = s.billing || {}, P = b.paid || {}, M = today().slice(0,7);
@@ -734,7 +735,7 @@ function vToday(){
   const route = of("customer").filter(c => (c.data.days || []).includes(dow));
   const left = route.filter(c => !done.has(c.id)).sort((a, b) => a.data.name.localeCompare(b.data.name));
   if (supply()) top += st("", "🛣️ " + L("Aaj ka route","Today's route"), `${route.length - left.length}/${route.length}`, "go", "route");
-  if ((top.match(/class="statbtn/g) || []).length % 2 === 1 && supply()){ const no = of("order").filter(r => r.data.status === "new").length; top += st("", "📲 New Order", no, "go", "orders"); }
+  if ((top.match(/class="statbtn/g) || []).length % 2 === 1 && supply()){ const no = of("order").filter(r => r.data.status === "new").length; top += st("", "📲 " + L("Naya order","New order"), no, "go", "orders"); }
   const routeCard = route.length ? `<div class="card" id="routeCard"><h2>${L("Aaj ka route","Today's route")} · ${route.length - left.length}/${route.length} ${L("ho gaye","done")}</h2>${left.map(c => `<div class="row tap" data-act="deliver" data-id="${c.id}"><div class="g"><b>${e(c.data.name)}</b><small>${e(c.data.addr || "")}</small></div><span class="pill warn">${L("Baqi","Pending")}</span></div>`).join("") || `<p class="mute">${L("Aaj ke sab ghar ho gaye.","All of today's stops are done.")}</p>`}</div>` : "";
   const rows = dl.slice().reverse().map(r => rowDelivery(r, true)).join("");
   /* halke boxes */
@@ -758,7 +759,7 @@ function vToday(){
   }
   return `<div class="mute" style="font-weight:700">${nice(t)}${!fl ? " · " + L("sirf mera kaam","my work only") : ""}</div>
   ${supply() ? ordersCard() : ""}
-  ${fl && !S.bkLater && bkInfo().due ? `<div style="border:2px solid var(--warn);border-radius:18px;margin-bottom:14px">${fold("bk", "💾 Backup Reminder", "", `<p class="mute" style="margin:8px 0">${bkInfo().last ? L("Aakhri backup","Last backup") + " " + bkInfo().days + " " + L("din pehle liya tha.","days ago.") : L("Abhi tak koi backup nahi liya.","No backup taken yet.")}</p>
+  ${fl && !S.bkLater && bkInfo().due ? `<div style="border:2px solid var(--warn);border-radius:18px;margin-bottom:14px">${fold("bk", "💾 " + L("Backup ki yaad-dehani","Backup reminder"), "", `<p class="mute" style="margin:8px 0">${bkInfo().last ? L("Aakhri backup","Last backup") + " " + bkInfo().days + " " + L("din pehle liya tha.","days ago.") : L("Abhi tak koi backup nahi liya.","No backup taken yet.")}</p>
     <div class="acts"><button class="btn" data-act="xlsx">💾 ${L("Abhi backup lein","Back up now")}</button><button class="btn ghost" data-act="bkLater">${L("Baad mein","Later")}</button></div>`).replace('class="card fold"', 'class="card fold" style="margin:0"')}</div>` : ""}
   ${top ? `<div class="card"><div class="stats">${top}</div></div>` : ""}
   ${low ? `<div class="card"><div class="stats">${low}</div></div>` : ""}
@@ -780,7 +781,7 @@ function fold(k, title, sum, inner){
 function ordersCard(){
   const os = of("order").filter(r => r.data.status === "new");
   if (!os.length) return "";
-  return `<div id="ordersCard" style="border:2px solid var(--accent);border-radius:18px;margin-bottom:14px">${fold("orders", `📲 New Order (${os.length})`, "", os.map(r => { const c = cust(r.data.cust), tank = c && c.data.type === "tank";
+  return `<div id="ordersCard" style="border:2px solid var(--accent);border-radius:18px;margin-bottom:14px">${fold("orders", `📲 ${L("Naya order","New order")} (${os.length})`, "", os.map(r => { const c = cust(r.data.cust), tank = c && c.data.type === "tank";
     return `<div class="row"><div class="g"><b>${e(c ? c.data.name : "?")}</b><small>${num(r.data.qty).toLocaleString()} ${tank ? L("litre","litres") : L("botal","bottles")} · ${ago(r.data.at || r.created_at)}${c && c.data.addr ? " · " + e(c.data.addr) : ""}${r.data.note ? `<br>"${e(r.data.note)}"` : ""}</small></div>
     <button class="btn sm ghost" data-act="oprint" data-id="${r.id}" aria-label="Print">🖨️</button><button class="btn sm" data-act="deliver" data-id="${r.data.cust}" data-q="${num(r.data.qty)}">${L("Delivery","Deliver")}</button><button class="btn sm danger" data-act="ocancel" data-id="${r.id}" aria-label="Cancel">✕</button></div>`; }).join("")).replace('class="card fold"', 'class="card fold" style="margin:0"')}</div>`;
 }
@@ -825,7 +826,7 @@ function vCust(){
     const due = allC.map(c => [c, st[c.id] || { bal:0, held:0 }]).filter(x => x[1].bal > 0).sort((a, b) => b[1].bal - a[1].bal);
     return head + `<div class="card"><h2>${L("Udhaar walay","Customers who owe")} · ${due.length}</h2>${due.map(x => { const c = x[0], n = last[c.id] ? ago(last[c.id]) : -1;
       return `<div class="row tap" data-act="cust" data-id="${c.id}"><div class="g"><b>${e(c.data.name)}</b><small>${e(c.data.addr || "")} · ${n < 0 ? L("abhi tak paisa nahi diya","never paid yet") : n === 0 ? L("aaj paisa diya","paid today") : n + " " + L("din pehle paisa diya","days since last payment")}</small></div>
-      <div class="r bad">${rs(x[1].bal)}</div>${c.data.phone ? `<a class="btn sm wa" data-act="noop" target="_blank" rel="noopener" href="${waLink(c, x[1])}">WA</a>` : ""}</div>`; }).join("") || `<p class="mute">${L("Kisi par udhaar nahi.","Nobody owes anything.")}</p>`}</div>`;
+      <div class="r bad">${rs(x[1].bal)}</div>${c.data.phone ? `<a class="btn sm wa" data-act="noop" target="_blank" rel="noopener" href="${waLink(c, x[1])}">💬</a>` : ""}</div>`; }).join("") || `<p class="mute">${L("Kisi par udhaar nahi.","Nobody owes anything.")}</p>`}</div>`;
   }
   let list = allC.filter(c => !q || (c.data.name + " " + c.data.phone + " " + c.data.addr).toLowerCase().includes(q));
   list.sort((a, b) => a.data.name.localeCompare(b.data.name));
@@ -1291,18 +1292,18 @@ function vSet(){
   ${mods().staff ? `<div class="card" id="setStaff"><h2>👷 ${L("Staff, driver aur rider ki ID","Staff, driver and rider IDs")}</h2><p class="mute" style="margin:0 0 8px">${L("Har bande ki apni ID (username aur password). Woh sirf apna kaam dekhta hai.","Each person gets their own ID (username and password). They see only their own work.")}</p>${staffHtml()}</div>` : ""}
   <div class="card"><h2>🔒 ${L("Malik PIN","Owner PIN")}</h2><div class="f">${pinHtml()}</div></div>
   <div class="card"><h2>💾 ${L("Backup","Backup")}</h2><div class="f">${backupHtml()}</div></div>
-  <div class="card"><h2>Language</h2><button class="btn wide ghost" data-act="lang">Language: ${LNAME[LANG]}</button></div>`;
+  <div class="card"><h2>${L("Zaban","Language")}</h2><button class="btn wide ghost" data-act="lang">${L("Zaban","Language")}: ${LNAME[LANG]}</button></div>`;
 }
 function vMore(){
   const N = MODN(), fl = full(), act = ["bottle","tank","plant"].filter(k => mods()[k]).map(k => `<span class="pill">${N[k]}</span>`).join(" ");
   const b = (a, ico, t) => `<button class="mbox" data-act="${a}"><span>${ico}</span>${t}</button>`;
   let x = "";
   if (isOwner()) x += b("tab\" data-v=\"set", "⚙️", L("Settings","Settings"));
-  if (fl){ if (mods().staff) x += b("moreStaff", "👷", "Staff"); x += b("moreBackup", "💾", "Backup"); }
+  if (fl){ if (mods().staff) x += b("moreStaff", "👷", L("Staff","Staff")); x += b("moreBackup", "💾", L("Backup","Backup")); }
   if (isOwner()) x += b("morePin", "🔒", L("Malik PIN","Owner PIN"));
   if (fl && supply()) x += b("goDue", "📒", L("Udhaar khata","Credit ledger"));
   if (fl) x += b("tab\" data-v=\"his", "📊", L("Hisaab","Accounts"));
-  x += b("lang", "Aa", "Language");
+  x += b("lang", "Aa", L("Zaban","Language"));
   x += b("logout", "🚪", L("Logout","Log out"));
   return `<div class="card"><h2>${e(S.shop.name)}</h2><p class="mute" style="margin:0 0 8px">${e(S.me.name || "")}${S.me.username ? " (" + e(S.me.username) + ")" : ""}</p>${fl ? act : ""}</div>
   <div class="card"><div class="boxes">${x}</div></div>`;
@@ -1321,18 +1322,18 @@ function drawer(){
   if (S.me.role === "admin"){ ttl = "Admin Panel"; x += it("adminBackup", "💾", L("Sab ka backup","Backup all")); }
   else if (S.shop && S.shop.active && S.me.active && S.me.role !== "none"){
     ttl = S.shop.name; const fl = full();
-    x += it("tab", "🏠", "Home", "aaj");
+    x += it("tab", "🏠", L("Home","Home"), "aaj");
     if (supply()) x += it("tab", "👥", L("Customer","Customers"), "cust");
     if (fl && supply()) x += it("goDue", "📒", L("Udhaar khata","Credit ledger"));
     if (supply()) x += it("route", "🛣️", L("Aaj ka route","Today's route"));
-    if (fl && mods().plant) x += it("tab", "🏭", "Plant", "plant");
+    if (fl && mods().plant) x += it("tab", "🏭", L("Plant","Plant"), "plant");
     if (fl) x += it("tab", "💸", L("Kharcha","Expense"), "exp") + it("tab", "📊", L("Hisaab","Accounts"), "his");
     if (isOwner()) x += it("tab", "⚙️", L("Settings","Settings"), "set");
-    if (fl) x += (mods().staff ? it("moreStaff", "👷", "Staff") : "") + it("moreBackup", "💾", "Backup");
+    if (fl) x += (mods().staff ? it("moreStaff", "👷", L("Staff","Staff")) : "") + it("moreBackup", "💾", L("Backup","Backup"));
     if (isOwner()) x += pin() ? (S.unlocked ? it("pinLock", "🔒", L("Lock karein","Lock")) : it("pinUnlock", "🔓", L("Malik PIN se kholein","Unlock with PIN"))) : it("morePin", "🔒", L("Malik PIN","Owner PIN"));
   }
   x += it("home", "🏠", L("Qureshi Software Hub","Qureshi Software Hub"));
-  x += it("lang", "Aa", "Language");
+  x += it("lang", "Aa", L("Zaban","Language"));
   $("#sheet").innerHTML = `<div class="drw" data-act="bg"><div class="pn" role="dialog" aria-label="Menu"><div class="hd"><b>${e(ttl)}</b><small>${e(S.me.name && who ? S.me.name + " · " + who : (S.me.name || who))}</small></div>${x}${it("logout", "🚪", L("Logout","Log out"), "", "out")}</div></div>`;
 }
 
@@ -1348,7 +1349,7 @@ function closeSheet(){ if ($("#sheet").innerHTML) lockUntil = Date.now() + 800; 
 async function reloadRecs(){ S.recs = await api.records(S.shop.id); }
 const acts = {
   tab: el => { S.tab = el.dataset.v; render(); window.scrollTo(0, 0); },
-  lang: () => sheet("Language", `<div class="f">${["en","ur","ru"].map(k => `<button class="btn wide ${LANG === k ? "" : "ghost"}" data-act="setLang" data-v="${k}" style="font-size:20px">${LNAME[k]}${LANG === k ? " ✔" : ""}</button>`).join("")}</div>`),
+  lang: () => sheet(L("Zaban","Language"), `<div class="f">${["en","ur","ru"].map(k => `<button class="btn wide ${LANG === k ? "" : "ghost"}" data-act="setLang" data-v="${k}" style="font-size:20px">${LNAME[k]}${LANG === k ? " ✔" : ""}</button>`).join("")}</div>`),
   setLang: el => { LANG = el.dataset.v; try { localStorage.setItem("qsh_ws_lang", LANG); } catch(_){} setDir(); $("#sheet").innerHTML = ""; if (ORDER_TOK) renderPortal(); else { if (STALE) staleBar(true); render(); } },
   olink: async el => {
     const c = cust(el.dataset.id); if (!c) return;
@@ -1393,7 +1394,7 @@ const acts = {
     sheet(t, h || `<p class="mute">${L("Is muddat mein kuch nahi.","Nothing in this period.")}</p>`);
   },
   todayList: () => { const t = today(), fl = full(); let dl = of("delivery").filter(r => r.day === t); if (!fl) dl = dl.filter(mine);
-    sheet((fl ? L("Aaj ki deliveries","Today's deliveries") : L("Meri aaj ki deliveries","My deliveries today")) + " · " + dl.length, `<div class="row" style="border-bottom:2px solid var(--line)"><div class="g"><b>Total</b><small>${nice(t)}</small></div><b>${rs(dl.reduce((x, r) => x + num(r.data.amount), 0))}</b></div>${dl.slice().reverse().map(r => rowDelivery(r, true)).join("") || `<p class="mute">${L("Aaj abhi koi delivery nahi likhi.","No deliveries recorded today.")}</p>`}`); },
+    sheet((fl ? L("Aaj ki deliveries","Today's deliveries") : L("Meri aaj ki deliveries","My deliveries today")) + " · " + dl.length, `<div class="row" style="border-bottom:2px solid var(--line)"><div class="g"><b>${L("Kul","Total")}</b><small>${nice(t)}</small></div><b>${rs(dl.reduce((x, r) => x + num(r.data.amount), 0))}</b></div>${dl.slice().reverse().map(r => rowDelivery(r, true)).join("") || `<p class="mute">${L("Aaj abhi koi delivery nahi likhi.","No deliveries recorded today.")}</p>`}`); },
   toggleList: () => { S.showList = !S.showList; render(); if (S.showList){ const n = document.getElementById("todayList"); if (n) n.scrollIntoView({ behavior:"smooth", block:"start" }); } },
   cv: el => { S.cv = el.dataset.v; render(); },
   goDue: () => { S.cv = "due"; S.tab = "cust"; render(); window.scrollTo(0, 0); },
@@ -1640,7 +1641,7 @@ async function loadPortal(){
 }
 function renderPortal(){
   const app = $("#app"), banner = DEMO ? `<div class="demo">${demoMsg()}</div>` : "";
-  const langBtn = `<button class="hbtn" data-act="lang">Language</button>`;
+  const langBtn = `<button class="hbtn langNo" data-act="lang">🌐 ${LNAME[LANG]}</button>`;
   const d = P.data;
   if (P.loading && !d){ app.innerHTML = banner + `<main><p class="mute">${L("Khul raha hai...","Loading...")}</p></main>`; return; }
   if (!d){

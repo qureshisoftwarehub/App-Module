@@ -808,7 +808,8 @@ function checkout() {
   };
 }
 const W = () => S().paper === '58' ? 'w58' : 'w80';
-function billHtml(s) {
+function billHtml(s) { return QshBill(LG(), billHtmlEn(s)); }
+function billHtmlEn(s) {
   const st = S();
   return `<div class="rc ${W()}"><div class="c"><h3>${esc(st.name || 'Sales & Stock')}</h3>${F('branch') && branches().length > 1 ? esc(brName(brOf(s))) + '<br>' : ''}${st.address ? esc(st.address) + '<br>' : ''}${st.phone ? '📞 ' + esc(st.phone) : ''}</div><hr>
   <table><tr><td>Bill #${esc(s.no)}${s.w ? ' (Wholesale)' : ''}</td><td class="n">${niceDay(s.date)} ${niceTime(s.created)}</td></tr>${s.name || s.phone ? `<tr><td colspan="2">${esc(s.name || '')} ${esc(s.phone || '')}</td></tr>` : ''}</table>${s.status === 'void' ? '<div class="void">DELETED</div>' : ''}<hr>
@@ -818,7 +819,8 @@ function billHtml(s) {
   ${s.pay ? `<tr><td>Paid by</td><td class="n">${esc(s.pay.method)}</td></tr>${s.pay.method === 'Udhaar' ? `<tr><td>Paid now</td><td class="n">${money(s.pay.paid)}</td></tr><tr><td>Balance</td><td class="n">${money(saleDue(s))}</td></tr>` : s.pay.recv > s.total ? `<tr><td>Cash</td><td class="n">${money(s.pay.recv)}</td></tr><tr><td>Change</td><td class="n">${money(s.pay.recv - s.total)}</td></tr>` : ''}` : ''}</table><hr>
   <div class="c">${esc(st.footer || '')}<br><small>Qureshi Software Hub · 0315-1088246</small></div></div>`;
 }
-function billText(s) {
+function billText(s) { return QshBill(LG(), billTextEn(s)); }
+function billTextEn(s) {
   const st = S();
   return `*${st.name || 'Sales & Stock'}*\nBill #${s.no} · ${niceDay(s.date)}\n\n` + (s.lines || []).map(l => `${lineName(l)}: ${r3(l.qty)} ${l.unit || ''} × ${r2(l.rate)} = ${money(num(l.qty) * num(l.rate))}${l.serial ? '\n  SN: ' + l.serial : ''}${l.wty ? '\n  Warranty till ' + niceDay(l.wtyTill) : ''}`).join('\n') +
     `\n\n${num(s.discAmt) ? 'Discount: -' + money(s.discAmt) + '\n' : ''}*Total: ${money(s.total)}*\nPaid by: ${s.pay ? s.pay.method : ''}${saleDue(s) ? '\nBalance: ' + money(saleDue(s)) : ''}\n\n${st.footer || ''}`;

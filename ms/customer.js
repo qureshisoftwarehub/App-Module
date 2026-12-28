@@ -17,13 +17,13 @@ const T = {
     hello: 'Assalam o Alaikum', total: 'Total price', adv: 'Advance', paid: 'Paid so far', left: 'Balance',
     next: 'Next installment', due: 'Due date', done: 'Completed ✓', late: 'Late', lateAmt: 'Late amount',
     sched: 'Installment schedule', hist: 'Payment history', noPay: 'No payment yet', noPlan: 'No installment account yet.',
-    my: 'My installments', pwT: 'Change password', call: 'Call shop', logout: 'Logout', lang: 'اردو',
+    my: 'My installments', pwT: 'Change password', call: 'Call shop', logout: 'Logout',
     all: 'All accounts', allLeft: 'Total balance', fine: 'fine', item: 'Mobile', imei: 'IMEI', month: 'Month',
     date: 'Date', amount: 'Amount', status: 'Status', paidS: 'Paid', partS: 'Part paid', pending: 'Pending', changed: 'Password changed',
     offline: 'No internet. Showing last saved data.', menu: 'Menu', empty: 'No account found. Please contact the shop.',
   },
-  ur: {
-    login: 'Customer login', mobile: 'Mobile number', pw: 'Password', go: 'Log in', wait: 'Intezar karein…',
+  ro: {
+    login: 'Gahak ka login', mobile: 'Mobile number', pw: 'Password', go: 'Log in', wait: 'Intezar karein…',
     create: 'Pehli dafa? Apna login banayein', forgot: 'Password bhool gaye?', back: '← Wapas',
     cTitle: 'Apna login banayein', fTitle: 'Naya password rakhein',
     cHelp: 'Wo mobile number aur CNIC likhein jo aap ne dukan ko diya tha. Phir password chunein.',
@@ -34,17 +34,17 @@ const T = {
     hello: 'Assalam o Alaikum', total: 'Kul qeemat', adv: 'Advance', paid: 'Ab tak ada', left: 'Baqaya',
     next: 'Agli qist', due: 'Tareekh', done: 'Mukammal ✓', late: 'Late', lateAmt: 'Late raqam',
     sched: 'Qiston ka schedule', hist: 'Adaigi ki history', noPay: 'Abhi koi adaigi nahi', noPlan: 'Abhi koi qist wala account nahi.',
-    my: 'Meri qisten', pwT: 'Password badlein', call: 'Dukan ko call', logout: 'Logout', lang: 'English',
+    my: 'Meri qisten', pwT: 'Password badlein', call: 'Dukan ko call', logout: 'Logout',
     all: 'Saare accounts', allLeft: 'Kul baqaya', fine: 'jurmana', item: 'Mobile', imei: 'IMEI', month: 'Mahina',
     date: 'Tareekh', amount: 'Raqam', status: 'Haalat', paidS: 'Ada', partS: 'Kuch ada', pending: 'Baaqi', changed: 'Password badal gaya',
     offline: 'Internet nahi. Aakhri save data dikh raha hai.', menu: 'Menu', empty: 'Koi account nahi mila. Dukan se rabta karein.',
   },
 };
-const t = (k) => (T[L] || T.en)[k] || T.en[k];
+const t = (k) => L === 'en' ? T.en[k] : QshSay(L === 'ur' ? 'ur' : 'ro', T.en[k], T.ro[k] || T.en[k]); // L: en | ro | ur (../urdu.js)
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const rs = (n) => 'Rs ' + Math.round(+n || 0).toLocaleString('en-PK');
-const fd = (d) => { if (!d) return ''; const x = new Date(d + 'T00:00:00'); return isNaN(x) ? esc(d) : x.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) };
+const rs = (n) => QshRs(L, 'Rs ' + Math.round(+n || 0).toLocaleString('en-PK'));
+const fd = (d) => { if (!d) return ''; const x = new Date(d + 'T00:00:00'); return isNaN(x) ? esc(d) : x.getDate() + ' ' + QshMonths(L)[x.getMonth()] + ' ' + x.getFullYear() };
 const today = () => { const d = new Date(Date.now() + 5 * 3600e3); return d.toISOString().slice(0, 10) };
 const normPhone = (u) => u.replace(/[^0-9]/g, '').replace(/^92/, '0');
 const CACHE = 'qsh_ms_customer_panel';
@@ -170,7 +170,7 @@ function render(note) {
   const totalLeft = plans.reduce((a, p) => a + calc(p).left, 0);
   app.innerHTML = `<div class="pc"><div class="pc-h"><button class="qb" aria-label="${t('menu')}" onclick="__msCust.menu(true)"><i></i><i></i><i></i></button>
 <div class="pc-t"><small>${t('hello')},</small><b>${esc(name)} 👋</b><span>${esc(shopName)}</span></div>
-<div class="pc-r"><button onclick="__msCust.lang()">${t('lang')}</button><button onclick="__msCust.logout()">${t('logout')}</button></div></div>
+<div class="pc-r"><button class="langNo" onclick="__msCust.lang()">${QshLangName(L)}</button></div></div>
 <div class="pc-m">${note ? `<div class="pc-c pc-mu">${esc(note)}</div>` : ''}
 ${!shops.length ? `<div class="pc-c"><p>${t('empty')}</p></div>` : !plans.length ? `<div class="pc-c"><p>${t('noPlan')}</p></div>` : `
 ${plans.length > 1 ? `<div class="pc-c"><h2>${t('all')}</h2><div class="pc-s"><div><span>${t('my')}</span><b>${plans.length}</b></div><div><span>${t('allLeft')}</span><b style="color:#b91c1c">${rs(totalLeft)}</b></div></div></div>` : ''}
@@ -181,7 +181,7 @@ ${plans.map(planCard).join('')}`}
 <button onclick="__msCust.menu(false);scrollTo(0,0)">📱 ${t('my')}</button>
 <button onclick="__msCust.showPw()">🔑 ${t('pwT')}</button>
 ${phone ? `<a href="tel:${esc(String(phone).replace(/[^0-9+]/g, ''))}">📞 ${t('call')}</a>` : ''}
-<button onclick="__msCust.lang()">🌐 ${t('lang')}</button>
+<button onclick="__msCust.lang()">${QshLangName(L)}</button>
 <button onclick="__msCust.logout()">🚪 ${t('logout')}</button></nav></div></div>`;
 }
 
@@ -202,7 +202,7 @@ export async function show(sb) {
   window.__msCust = {
     toggle(i) { OPEN = OPEN === i ? null : i; render(); const el = $('pc-p' + i); if (el) el.scrollIntoView({ block: 'start' }) },
     menu(on) { const d = $('pc-dw'); if (d) d.classList.toggle('show', !!on) },
-    lang() { L = L === 'en' ? 'ur' : 'en'; try { localStorage.setItem(LKEY, L) } catch (e) {} render() },
+    lang() { QshPick(L, (l) => { L = l; try { localStorage.setItem(LKEY, L) } catch (e) {} QshDir(L, ['app']); render() }) },
     showPw() { this.menu(false); const c = $('pc-pw'); c.hidden = false; c.scrollIntoView({ block: 'start' }) },
     async pw() {
       const a = $('pc-n1').value, b = $('pc-n2').value, er = $('pc-pe'); er.hidden = true;

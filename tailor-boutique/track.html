@@ -44,8 +44,9 @@ button.btn{width:100%;cursor:pointer}
 </style>
 </head>
 <body>
-<div class="hd"><button class="lang" id="lang">English</button><h1 id="shop">Order Track</h1><p id="sub"></p></div>
+<div class="hd"><button class="lang langNo" id="lang">English</button><h1 id="shop">Order Track</h1><p id="sub"></p></div>
 <main id="main"><div class="card msg">Loading...</div></main>
+<script src="../urdu.js"></script>
 <script>
 'use strict';
 /* Tailor & Boutique: customer ka Order track page (bina login). 23 Dec 2026.
@@ -55,8 +56,8 @@ button.btn{width:100%;cursor:pointer}
 const $ = id => document.getElementById(id);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const num = v => { const n = Number(v); return isFinite(n) ? n : 0; };
-const money = n => 'Rs ' + Math.round(num(n)).toLocaleString('en-PK');
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const money = n => QshRs(LANG, 'Rs ' + Math.round(num(n)).toLocaleString('en-PK'));
+const MONTHS = new Proxy([], { get: (_, i) => QshMonths(LANG)[i] }), DAYNAMES = { en: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], ro: ['Itwar', 'Peer', 'Mangal', 'Budh', 'Jumerat', 'Juma', 'Hafta'], ur: ['اتوار', 'پیر', 'منگل', 'بدھ', 'جمعرات', 'جمعہ', 'ہفتہ'] }, DAYS = new Proxy([], { get: (_, i) => DAYNAMES[LANG][i] });
 const niceDay = s => { if (!s) return '-'; const [y, m, d] = String(s).split('-').map(Number); return DAYS[new Date(y, m - 1, d).getDay()] + ', ' + d + ' ' + MONTHS[m - 1] + ' ' + y; };
 const ITEMS = { suit: 'Shalwar Kameez', kameez: 'Kameez', shalwar: 'Shalwar', pant: 'Pant / Trouser', waistcoat: 'Waistcoat', coat: 'Coat / Sherwani', ladies: 'Ladies Suit', other: 'Other' };
 const STEPS = [['booked', '📝', 'Order received'], ['cutting', '✂️', 'Cutting'], ['stitching', '🧵', 'Stitching'], ['ready', '✅', 'Ready'], ['delivered', '🎁', 'Delivered']];
@@ -64,18 +65,18 @@ const UR = { 'Order received': 'Order mil gaya', 'Cutting': 'Cutting', 'Stitchin
   'Delivery date': 'Delivery ki tareekh', 'Order date': 'Order ki tareekh', 'Your order': 'Aap ka order', 'Total': 'Total', 'Paid': 'Diye', 'Balance': 'Baqaya',
   'Call shop': 'Dukaan ko call', 'Now': 'Abhi', 'Your suit is ready! Please collect it.': 'Aap ka suit tayyar hai! Meherbani kar ke le jayein.',
   'Track your order': 'Apna order dekhein', 'Order no': 'Order no', 'Phone number': 'Phone number', 'Show': 'Dikhayein', 'Order not found. Check order no and phone.': 'Order nahi mila. Order no aur phone check karein.',
-  'This link is not working. Please contact the shop.': 'Ye link kaam nahi kar raha. Dukaan se raabta karein.', 'Check your internet': 'Internet check karein', 'Delivered on': 'Diya gaya', 'Order Track': 'Order Track' };
-let LANG = localStorage.getItem('qsh_tailor_track_lang') === 'ur' ? 'ur' : 'en', DATA = null;
-const T = s => LANG === 'ur' ? (UR[s] ?? s) : s;
+  'This link is not working. Please contact the shop.': 'Ye link kaam nahi kar raha. Dukaan se raabta karein.', 'Check your internet': 'Internet check karein', 'Delivered on': 'Diya gaya', 'Order Track': 'Order ki khabar', 'Ladies Suit': 'Zanana suit', 'Other': 'Deegar', 'Shalwar Kameez': 'Shalwar Kameez', 'Kameez': 'Kameez', 'Shalwar': 'Shalwar', 'Pant / Trouser': 'Pant / Trouser', 'Waistcoat': 'Waistcoat', 'Coat / Sherwani': 'Coat / Sherwani' };
+let LANG = { ur: 'ro', pk: 'ur' }[localStorage.getItem('qsh_tailor_track_lang')] || 'en', DATA = null;
+const T = s => UR[s] ? QshSay(LANG, s, UR[s]) : s;
 const P = new URLSearchParams(location.search);
-$('lang').onclick = () => { LANG = LANG === 'ur' ? 'en' : 'ur'; localStorage.setItem('qsh_tailor_track_lang', LANG); paint(); };
+$('lang').onclick = () => QshPick(LANG, l => { LANG = l; localStorage.setItem('qsh_tailor_track_lang', { ro: 'ur', ur: 'pk' }[l] || 'en'); paint(); });
 const waNum = p => { let n = String(p || '').replace(/\D/g, ''); if (n.startsWith('0')) n = '92' + n.slice(1); return n; };
 function header(d) {
   $('shop').textContent = (d && d.shop) || T('Order Track'); $('sub').textContent = d ? [d.shopAddress, d.shopPhone].filter(Boolean).join(' · ') : '';
   document.title = ((d && d.shop) ? d.shop + ' · ' : '') + T('Order Track');
 }
 function paint() {
-  $('lang').textContent = LANG === 'ur' ? 'Roman Urdu' : 'English';
+  $('lang').textContent = QshLangName(LANG); QshDir(LANG, ['main']);
   if (!DATA) return;
   const d = DATA;
   if (d.form) return form(d.err);
@@ -86,8 +87,8 @@ function paint() {
   $('main').innerHTML = `<div class="card"><div class="top"><div><small>${T('Your order')}</small><b>#${esc(d.no)}</b><small>${esc(d.name || '')}</small></div><span class="st ${esc(d.status)}">${esc(stName)}</span></div>
     ${d.status === 'cancelled' ? '' : `<div class="steps">${STEPS.map((s, i) => `<div class="step ${i < idx ? 'done' : i === idx ? (d.status === 'delivered' ? 'done' : 'now') : ''}"><i>${i < idx || d.status === 'delivered' && i === idx ? '✓' : s[1]}</i><span>${T(s[2])}</span>${i === idx && d.status !== 'delivered' ? `<em>${T('Now')}</em>` : ''}</div>`).join('')}</div>`}
     ${d.status === 'ready' ? `<div class="ready-box">🎉 ${T('Your suit is ready! Please collect it.')}</div>` : ''}
-    <div class="due"><div><small>${T(d.status === 'delivered' ? 'Delivered on' : 'Delivery date')}</small><b>${niceDay(d.status === 'delivered' && d.deliveredAt ? d.deliveredAt : d.due)}</b></div><div style="text-align:right"><small>${T('Order date')}</small><b style="font-size:14px">${niceDay(d.date)}</b></div></div></div>
-  <div class="card"><h3>🧵 ${T('Your order')}</h3>${(d.items || []).map(i => `<div class="row"><span>${esc(ITEMS[i.type] || i.type)}</span><b>× ${num(i.qty)}</b></div>`).join('')}</div>
+    <div class="due"><div><small>${T(d.status === 'delivered' ? 'Delivered on' : 'Delivery date')}</small><b>${niceDay(d.status === 'delivered' && d.deliveredAt ? d.deliveredAt : d.due)}</b></div><div style="text-align:end"><small>${T('Order date')}</small><b style="font-size:14px">${niceDay(d.date)}</b></div></div></div>
+  <div class="card"><h3>🧵 ${T('Your order')}</h3>${(d.items || []).map(i => `<div class="row"><span>${esc(T(ITEMS[i.type] || i.type))}</span><b>× ${num(i.qty)}</b></div>`).join('')}</div>
   <div class="card"><div class="row"><span>${T('Total')}</span><b>${money(d.total)}</b></div><div class="row"><span>${T('Paid')}</span><b class="g">${money(d.paid)}</b></div><div class="row big"><span>${T('Balance')}</span><span class="${bal > 0 ? 'rd' : 'g'}">${money(bal)}</span></div></div>
   ${d.shopPhone ? `<div class="btns"><a class="btn" href="tel:${esc(String(d.shopPhone).replace(/[^\d+]/g, ''))}">📞 ${T('Call shop')}</a><a class="btn wa" href="https://wa.me/${waNum(d.shopPhone)}?text=${encodeURIComponent('Order #' + d.no)}">WhatsApp</a></div>` : ''}
   <div class="ft">Qureshi Software Hub · 0315-1088246</div>`;

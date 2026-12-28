@@ -11,7 +11,8 @@
 <style>
 *{box-sizing:border-box}html,body{margin:0}
 body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#FBF6EE;color:#2b1a1c;padding-bottom:70px}
-.hd{background:linear-gradient(135deg,#7A1F2B,#5A1520);color:#fff;padding:18px 16px 16px;padding-top:calc(18px + env(safe-area-inset-top));text-align:center}
+.hd{background:linear-gradient(135deg,#7A1F2B,#5A1520);color:#fff;padding:18px 16px 16px;padding-top:calc(18px + env(safe-area-inset-top));text-align:center;position:relative}
+.lng{position:absolute;top:calc(12px + env(safe-area-inset-top));right:12px;background:#fff;color:#1f2937;border:0;border-radius:9px;padding:6px 10px;font:inherit;font-size:12.5px;font-weight:600}
 .lg{width:72px;height:72px;border-radius:50%;background:#D4A24C;margin:0 auto 8px;display:flex;align-items:center;justify-content:center;overflow:hidden;border:3px solid #D4A24C;font-size:32px;font-weight:800;color:#5A1520}
 .lg img{width:100%;height:100%;object-fit:cover;background:#fff}
 .hd h1{margin:0;font-size:22px;color:#D4A24C}.hd p{margin:4px 0 0;font-size:13px;opacity:.85}
@@ -39,10 +40,15 @@ h2{font-size:17px;color:#7A1F2B;margin:16px 2px 10px}
 <body>
 <div id="app"><div class="msg">Loading menu...</div></div>
 <script src="../supabase.min.js"></script>
+<script src="../urdu.js"></script>
 <script>
 'use strict';
 const q = new URLSearchParams(location.search), TBL = q.get('t') || '', esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const num = v => { const n = Number(v); return isFinite(n) ? n : 0; }, money = n => 'Rs ' + Math.round(num(n)).toLocaleString('en-PK');
+const num = v => { const n = Number(v); return isFinite(n) ? n : 0; }, money = n => QshRs(LANG, 'Rs ' + Math.round(num(n)).toLocaleString('en-PK'));
+let LANG = localStorage.getItem('qsh_restaurant_menu_lang') || 'en';
+const T = (en, ro) => QshSay(LANG, en, ro);
+function langBtn() { return `<button class="lng langNo" onclick="QshPick(LANG,setLang)">${QshLangName(LANG)}</button>`; }
+function setLang(l) { LANG = l; try { localStorage.setItem('qsh_restaurant_menu_lang', l); } catch (e) { } QshDir(l, ['app']); if (M) draw(); }
 let M = null, GRP = 'rs', CAT = '_all';
 async function load() {
   if (q.get('demo')) {
@@ -60,22 +66,23 @@ function draw() {
   const s = M.setting || {}, both = s.ffOn !== false && s.rsOn !== false;
   const cats = M.categories.filter(inG).sort((a, b) => num(a.sort) - num(b.sort)), cid = new Set(cats.map(c => c.id)), deals = M.deals.filter(inG);
   const pic = x => x.photo ? `<img src="${esc(x.photo)}" alt="" loading="lazy">` : esc(x.emoji || '🍽️');
-  const card = (x, d) => { const sz = x.sizes && x.sizes.length; return `<div class="it"><div class="ph">${pic(x)}${d ? '<span class="dl">DEAL</span>' : ''}</div><div class="in"><b>${esc(x.name)}</b><div class="p">${sz ? x.sizes.map(z => esc(z.n) + ' ' + money(z.p)).join(' · ') : money(x.price)}</div>${d && x.desc ? `<small>${esc(x.desc)}</small>` : ''}${x.addons && x.addons.length ? `<small>+ ${x.addons.map(a => esc(a.n) + ' ' + money(a.p)).join(', ')}</small>` : ''}</div></div>`; };
+  const card = (x, d) => { const sz = x.sizes && x.sizes.length; return `<div class="it"><div class="ph">${pic(x)}${d ? '<span class="dl">${T('DEAL', 'DEAL')}</span>' : ''}</div><div class="in"><b>${esc(x.name)}</b><div class="p">${sz ? x.sizes.map(z => esc(z.n) + ' ' + money(z.p)).join(' · ') : money(x.price)}</div>${d && x.desc ? `<small>${esc(x.desc)}</small>` : ''}${x.addons && x.addons.length ? `<small>+ ${x.addons.map(a => esc(a.n) + ' ' + money(a.p)).join(', ')}</small>` : ''}</div></div>`; };
   let body = '';
-  if (CAT === '_all' || CAT === '_deal') { if (deals.length) body += `<h2>🎁 Deals</h2><div class="grid">${deals.map(d => card(d, 1)).join('')}</div>`; }
+  if (CAT === '_all' || CAT === '_deal') { if (deals.length) body += `<h2>🎁 ${T('Deals', 'Deals')}</h2><div class="grid">${deals.map(d => card(d, 1)).join('')}</div>`; }
   if (CAT !== '_deal') cats.filter(c => CAT === '_all' || c.id === CAT).forEach(c => { const its = M.items.filter(i => i.catId === c.id).sort((a, b) => String(a.name).localeCompare(b.name)); if (its.length) body += `<h2>${esc(c.emoji || '')} ${esc(c.name)}</h2><div class="grid">${its.map(i => card(i)).join('')}</div>`; });
-  document.title = (s.name || 'Restaurant') + ' · Menu';
-  document.getElementById('app').innerHTML = `<div class="hd"><div class="lg">${s.logo ? `<img src="${esc(s.logo)}" alt="">` : esc((s.name || 'R').trim().charAt(0).toUpperCase())}</div><h1>${esc(s.name || 'Restaurant')}</h1>${s.address ? `<p>${esc(s.address)}</p>` : ''}${TBL ? `<div class="tb">🍽️ Table ${esc(TBL)}</div>` : ''}</div>
-  <div class="wrap">${both ? `<div class="grp"><button data-g="rs" class="${GRP === 'rs' ? 'on' : ''}">🍲 Restaurant</button><button data-g="ff" class="${GRP === 'ff' ? 'on' : ''}">🍔 Fast Food</button></div>` : ''}
-  <div class="chips"><button data-c="_all" class="${CAT === '_all' ? 'on' : ''}">All</button>${deals.length ? `<button data-c="_deal" class="${CAT === '_deal' ? 'on' : ''}">🎁 Deals</button>` : ''}${cats.filter(c => M.items.some(i => i.catId === c.id)).map(c => `<button data-c="${esc(c.id)}" class="${CAT === c.id ? 'on' : ''}">${esc(c.emoji || '')} ${esc(c.name)}</button>`).join('')}</div>
+  document.title = (s.name || 'Restaurant') + ' · ' + T('Menu', 'Menu');
+  document.getElementById('app').innerHTML = `<div class="hd">${langBtn()}<div class="lg">${s.logo ? `<img src="${esc(s.logo)}" alt="">` : esc((s.name || 'R').trim().charAt(0).toUpperCase())}</div><h1>${esc(s.name || 'Restaurant')}</h1>${s.address ? `<p>${esc(s.address)}</p>` : ''}${TBL ? `<div class="tb">🍽️ ${T('Table', 'Table')} ${esc(TBL)}</div>` : ''}</div>
+  <div class="wrap">${both ? `<div class="grp"><button data-g="rs" class="${GRP === 'rs' ? 'on' : ''}">🍲 ${T('Restaurant', 'Restaurant')}</button><button data-g="ff" class="${GRP === 'ff' ? 'on' : ''}">🍔 ${T('Fast Food', 'Fast food')}</button></div>` : ''}
+  <div class="chips"><button data-c="_all" class="${CAT === '_all' ? 'on' : ''}">${T('All', 'Sab')}</button>${deals.length ? `<button data-c="_deal" class="${CAT === '_deal' ? 'on' : ''}">🎁 ${T('Deals', 'Deals')}</button>` : ''}${cats.filter(c => M.items.some(i => i.catId === c.id)).map(c => `<button data-c="${esc(c.id)}" class="${CAT === c.id ? 'on' : ''}">${esc(c.emoji || '')} ${esc(c.name)}</button>`).join('')}</div>
   ${body || '<div class="msg">—</div>'}
-  ${s.gstOn || s.svcOn ? `<div class="tax">${s.gstOn ? 'GST ' + num(s.gstRate) + '% ' : ''}${s.gstOn && s.svcOn ? '+ ' : ''}${s.svcOn ? 'Service charge ' + num(s.svcRate) + '% (Dine-In)' : ''} will be added to the bill.</div>` : ''}</div>
-  <div class="ft">🙋 Please give your order to the waiter · Order waiter ko dein${s.phone ? ' · 📞 ' + esc(s.phone) : ''}<small>Qureshi Software Hub</small></div>`;
+  ${s.gstOn || s.svcOn ? `<div class="tax">${s.gstOn ? 'GST ' + num(s.gstRate) + '% ' : ''}${s.gstOn && s.svcOn ? '+ ' : ''}${s.svcOn ? T('Service charge', 'Service charge') + ' ' + num(s.svcRate) + '% (' + T('Dine-In', 'yahan khane par') + ')' : ''} ${T('will be added to the bill.', 'bill mein shamil hoga.')}</div>` : ''}</div>
+  <div class="ft">🙋 ${T('Please give your order to the waiter', 'Apna order waiter ko dein')}${s.phone ? ' · 📞 ' + esc(s.phone) : ''}<small>Qureshi Software Hub</small></div>`;
   document.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { GRP = b.dataset.g; CAT = '_all'; draw(); });
   document.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { CAT = b.dataset.c; draw(); scrollTo(0, document.querySelector('.wrap').offsetTop); });
 }
-load().then(d => { if (!d) { document.getElementById('app').innerHTML = '<div class="msg">🍽️<br>Menu not found. Please ask the waiter.</div>'; return; } M = d; M.categories = M.categories || []; M.items = M.items || []; M.deals = M.deals || []; draw(); })
-  .catch(() => { document.getElementById('app').innerHTML = '<div class="msg">🍽️<br>Please check your internet and scan again.</div>'; });
+QshDir(LANG, ['app']);
+load().then(d => { if (!d) { document.getElementById('app').innerHTML = `<div class="msg">🍽️<br>${T('Menu not found. Please ask the waiter.', 'Menu nahi mila. Waiter se poochein.')}</div>`; return; } M = d; M.categories = M.categories || []; M.items = M.items || []; M.deals = M.deals || []; draw(); })
+  .catch(() => { document.getElementById('app').innerHTML = `<div class="msg">🍽️<br>${T('Please check your internet and scan again.', 'Internet dekhein aur dobara scan karein.')}</div>`; });
 </script>
 </body>
 </html>

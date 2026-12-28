@@ -4,11 +4,11 @@
 'use strict';
 const $ = id => document.getElementById(id), Q = new URLSearchParams(location.search), TOK = Q.get('t') || '';
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const num = v => { const n = Number(v); return isFinite(n) ? n : 0; }, money = n => 'Rs ' + Math.round(num(n)).toLocaleString('en-PK');
-const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], day = s => { const [y, m, d] = String(s).split('-'); return +d + ' ' + MON[+m - 1] + ' ' + y; };
+const num = v => { const n = Number(v); return isFinite(n) ? n : 0; }, money = n => QshRs(LG, 'Rs ' + Math.round(num(n)).toLocaleString('en-PK'));
+const MON = new Proxy([], { get: (_, i) => QshMonths(LG)[i] }), day = s => { const [y, m, d] = String(s).split('-'); return +d + ' ' + MON[+m - 1] + ' ' + y; };
 const pad = n => String(n).padStart(2, '0'), when = at => { const d = new Date(num(at)); return d.getDate() + ' ' + MON[d.getMonth()] + ', ' + (d.getHours() % 12 || 12) + ':' + pad(d.getMinutes()) + (d.getHours() < 12 ? ' AM' : ' PM'); };
-let UR = Q.get('u') === '1', D = null, sb = null, err = '', busy = false;
-const t = (e, u) => UR ? u : e;
+let LG = { 1: 'ro', 2: 'ur' }[Q.get('u')] || 'en', D = null, sb = null, err = '', busy = false;
+const t = (e, u) => QshSay(LG, e, u);
 const demoAll = () => { try { return JSON.parse(localStorage.getItem('qsh_mrs_demo_links')) || {}; } catch (e) { return {}; } };
 async function client() {
   if (!sb) { const c = await (await fetch('../config.json')).json(), m = (c.modules && c.modules.mr && c.modules.mr.url && c.modules.mr) || c.core; sb = window.supabase.createClient(m.url, m.key, { auth: { persistSession: false, autoRefreshToken: false } }); }
@@ -20,10 +20,10 @@ async function load() {
   draw();
 }
 function draw() {
-  $('lng').textContent = UR ? 'English' : 'Roman Urdu';
+  $('lng').textContent = QshLangName(LG); QshDir(LG, ['main']);
   if (!D) { $('main').innerHTML = `<div class="card"><p class="empty">${!err ? t('Loading...', 'Khul raha hai...') : err === 'net' ? t('Please check your internet and open again.', 'Internet dekhein aur dobara kholein.') : t('This link is not ready or has ended. Open again after a few minutes, or ask the shop.', 'Ye link abhi tayyar nahi ya khatam ho chuka. Kuch minute baad dobara kholein, ya dukan se poochein.')}</p></div>`; return; }
   const s = D.status, sum = (D.lines || []).reduce((a, l) => a + num(l.amt), 0) - num(D.disc), left = sum - num(D.paid), name = [D.brand, D.thing !== 'Mobile' ? D.thing : ''].filter(Boolean).join(' · ') || D.thing, end = s === 'given' || s === 'back';
-  $('shop').textContent = D.shop || 'Mobile Repairing'; $('tok').textContent = 'Token #' + D.no; document.title = (D.brand || 'Mobile') + ' #' + D.no;
+  $('shop').textContent = D.shop || 'Mobile Repairing'; $('tok').textContent = t('Token', 'Token') + ' #' + D.no; document.title = (D.brand || 'Mobile') + ' #' + D.no;
   const N = { got: ['📥', '', t('Mobile received', 'Mobile mil gaya'), t('Work will start soon.', 'Kaam jald shuru hoga.')], work: ['🛠️', '', t('In process', 'Kaam ho raha hai'), t('Your mobile is being repaired.', 'Aap ke mobile par kaam ho raha hai.')],
     wait: ['⏳', 'wait', D.waitFor === 'part' ? t('Spare part is coming', 'Spare part aa raha hai') : D.waitFor === 'test' ? t('Mobile is being tested', 'Mobile check ho raha hai') : t('Waiting', 'Intezar'), D.waitFor === 'part' ? t('Work will start again when the part comes.', 'Part aate hi kaam dobara shuru hoga.') : ''],
     ready: ['✅', 'ready', t('Your mobile is ready', 'Aap ka mobile tayyar hai'), t('Please come to the shop and take it.', 'Dukan par aa kar le jayein.')], no: ['⚠️', 'no', t('Could not be repaired', 'Theek nahi ho saka'), t('Please come to the shop and take it.', 'Dukan par aa kar le jayein.')],
@@ -43,7 +43,7 @@ async function agree() {
   else try { const { data, error } = await (await client()).rpc('mobile_repairing_shop_agree', { tok: TOK }); if (error || !data) throw error || new Error('link'); } catch (e) { alert(t('Not saved. Please check your internet and press again.', 'Save nahi hua. Internet dekh kar dobara dabayein.')); }
   busy = false; await load();
 }
-$('lng').onclick = () => { UR = !UR; draw(); };
+$('lng').onclick = () => QshPick(LG, l => { LG = l; draw(); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
 setInterval(() => { if (!document.hidden) load(); }, 60000);
 draw(); load();

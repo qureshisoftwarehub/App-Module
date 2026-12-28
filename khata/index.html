@@ -9,6 +9,7 @@
 <link rel="apple-touch-icon" href="../icon-192.png">
 <title>My Account (Khata)</title>
 <script src="../supabase.min.js"></script>
+<script src="../urdu.js"></script>
 <style>
 :root{
   --pri:#0b5cd5; --pri2:#0a47a8; --bg:#eef2f8; --card:#fff; --ink:#1b2333; --mut:#6b7486; --soft:#f2f4f8; --prisoft:#e8effc;
@@ -47,10 +48,8 @@ header{background:linear-gradient(135deg,var(--pri),var(--pri2));color:#fff;padd
 .qk{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
 .qk button{flex:none;background:var(--soft);color:var(--ink);padding:9px 12px;border-radius:12px;font-size:13px;font-weight:600}
 .toast button{background:#fff;color:#1b2333;border-radius:8px;padding:4px 10px;margin-left:10px;font-weight:700}
-html[dir=rtl] body{font-family:"Noto Naskh Arabic","Jameel Noori Nastaleeq",system-ui,sans-serif}
-html[dir=rtl] .langmenu{right:auto;left:max(12px,calc(50% - 268px))}
+html[dir=rtl] body{font-family:"Qsh Nastaliq",system-ui,sans-serif}
 html[dir=rtl] .langmenu button{text-align:right}
-html[dir=rtl] .drw{left:auto;right:0;transform:translateX(100%)}html[dir=rtl] .drw.show{transform:none}
 html[dir=rtl] .fab{right:auto;left:max(16px,calc(50% - 264px))}
 html[dir=rtl] .drw-list button.on{border-right:0;border-left:4px solid var(--pri)}
 main{padding:14px}
@@ -152,7 +151,6 @@ nav button.on{color:var(--pri);font-weight:700}
 .qdr-o{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:60;display:none}
 .qdr-o.on{display:block}
 .qdr{position:fixed;top:0;bottom:0;left:0;width:78%;max-width:300px;background:#fff;z-index:61;transform:translateX(-105%);transition:transform .25s;overflow:auto;display:flex;flex-direction:column;box-shadow:2px 0 18px rgba(0,0,0,.2)}
-[dir=rtl] .qdr{left:auto;right:0;transform:translateX(105%)}
 .qdr.on{transform:none}
 .qdr .dh{padding:22px 16px;color:#fff}
 .qdr .dh b{display:block;font-size:17px}.qdr .dh small{opacity:.85}
@@ -170,7 +168,7 @@ nav button.on{color:var(--pri);font-weight:700}
       <button class="qb" onclick="openDrawer()" title="Menu" aria-label="Menu"><i></i></button>
       <h1 id="htitle">My Account</h1>
       <span class="cloud" id="cloudSt" style="display:none"></span>
-      <div class="qrt"><button class="langbtn" id="langBtn" onclick="langMenu()">🌐 <span id="langLbl">Language</span> ▾</button><button onclick="logout()">Logout</button></div>
+      <div class="qrt"><button class="langbtn" id="langBtn" onclick="langMenu()">🌐 <span id="langLbl"></span></button></div>
     </div>
     <div class="modesw" id="modeSw"></div>
     <div class="month" id="monthBar">
@@ -1922,6 +1920,10 @@ if(LANG!=='ru'){TMAP={};DICT.split('\n').forEach(l=>{const p=l.split('|');if(p.l
   window.confirm=m=>_c(T(m));window.alert=m=>_a(T(m));window.prompt=(m,v)=>_p(T(m),v);
 }
 function T(s){return TRE&&s?String(s).replace(TRE,m=>TMAP[m]??m):s}
+if(LANG!=='en'){const f=LANG==='ur'?QshUrdu:QshRoman;['confirm','alert'].forEach(k=>{const o=window[k];window[k]=m=>o.call(window,f(T(m)))});const p=window.prompt;window.prompt=(m,v)=>p.call(window,f(T(m)),v)}
+$('langLbl').textContent={en:'English',ru:'Roman Urdu',ur:'اردو'}[LANG];
+QshPage(LANG==='ru'?'ro':LANG,{all:true,keep:nameList});if(LANG==='ur')QshDir('ur',[]);
+function nameList(){const o=[];try{U.users.forEach(u=>o.push(u.name));JSON.stringify(D,(k,v)=>{if((k==='name'||k==='person'||k==='shop')&&typeof v==='string')o.push(v);return v});JSON.stringify(B(),(k,v)=>{if(k==='name'&&typeof v==='string')o.push(v);return v})}catch(e){}return o}
 function trNode(root){if(!TRE||!root)return;
   if(root.nodeType===3){const v=root.nodeValue,n=T(v);if(n!==v)root.nodeValue=n;return}
   if(root.nodeType!==1||root.tagName==='SCRIPT'||root.tagName==='STYLE'||root.classList&&root.classList.contains('notr'))return;

@@ -906,7 +906,7 @@ function promiseForm(id) {
 /* Pakke customer ka order link (order.html, SQL 036). Demo mein order isi phone par rehta hai: order.js localStorage mein rakhta hai, demoOrders utha leta hai */
 const DEMO_SHOP = LS + 'demo_shop', DEMO_ORD = LS + 'demo_orders';
 const newTok = () => [...crypto.getRandomValues(new Uint8Array(24))].map(b => 'abcdefghijkmnpqrstuvwxyz23456789'[b % 32]).join('');
-const orderUrl = id => new URL('order.html?o=' + (DEMO ? 'demo-' + id : C(id).tok) + (LX('', '&l=ur')), location.href).href;
+const orderUrl = id => new URL('order.html?o=' + (DEMO ? 'demo-' + id : C(id).tok) + (LANG === 'en' ? '' : '&l=' + LANG), location.href).href;
 function linkSheet(id) {
   const c = C(id); if (!DEMO && !navigator.onLine) return toast('Check your internet');
   if (DEMO) lsS(DEMO_SHOP, { shop: shop(), phone: db.setting.phone, names: Object.fromEntries(list('customer').map(x => [x.id, x.name])), products: cyls().map(p => ({ id: p.id, name: p.name })) });

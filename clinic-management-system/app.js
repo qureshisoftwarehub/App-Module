@@ -577,7 +577,8 @@ function svcForm(s) {
 
 /* ---------- Print: parchi (A5/A4) aur token/raseed (thermal) ---------- */
 let DOC = null;
-function rxHtml(id) {
+function rxHtml(id) { return QshBill(LG(), rxHtmlEn(id)); }
+function rxHtmlEn(id) {
   const r = db.rx[id] || {}, v = db.visit[id], p = db.patient[v.patId] || {}, d = db.doctor[v.docId] || {}, s = S(), x = v.vit || {}, L = s.rxLang || 'ur';
   const vit = [['BP', x.bp], ['Pulse', x.pulse], ['Temp', x.temp && x.temp + ' °F'], ['Weight', x.wt && x.wt + ' kg'], ['Sugar', x.sugar], ['SpO2', x.spo2 && x.spo2 + '%']].filter(a => a[1]).map(a => a[0] + ': ' + a[1]).join('\n');
   const box = (h, t) => t ? `<h4>${h}</h4><p>${esc(t)}</p>` : '';
@@ -586,13 +587,15 @@ function rxHtml(id) {
     <div class="bd"><div class="sd">${box('Complaint', r.cc)}${box('Vitals', vit)}${box('Diagnosis', r.dx)}${box('Allergy', p.allergy)}${box('Tests', r.tests)}</div><div class="mn"><div class="rxs">℞</div><ol>${(r.meds || []).map(m => `<li><b>${esc(m.name)}</b>${L !== 'ur' ? `<br>${esc(lineEn(m))}` : `${m.note ? '<br>' + esc(m.note) : ''}`}${L !== 'en' ? `<span class="ur">${lineUr(m)}</span>` : ''}</li>`).join('')}</ol>${box('Advice', r.advice)}${r.fu ? `<p><b>Next visit: ${niceDay(r.fu)}</b>${L !== 'en' ? ` <span class="ur">دوبارہ معائنہ: ${niceDay(r.fu)}</span>` : ''}</p>` : ''}</div></div>
     <div class="ft"><div>${esc(s.footer)}${s.timing ? '<br>' + esc(s.timing) : ''}<br>Qureshi Software Hub · 0315-1088246</div><div class="sg">${esc(drName(d))}</div></div></div>`;
 }
-function slipHtml(id) {
+function slipHtml(id) { return QshBill(LG(), slipHtmlEn(id)); }
+function slipHtmlEn(id) {
   const v = db.visit[id], p = db.patient[v.patId] || {}, s = S(), b = visBal(v);
   return `<div class="rc ${s.paper === '58' ? 'w58' : 'w80'}"><div class="c"><h3>${esc(s.name || 'Clinic')}</h3>${esc(s.address)}${s.phone ? '<br>📞 ' + esc(s.phone) : ''}<hr>Token no<div class="bigtok">${esc(v.token)}</div><b>${esc(drName(db.doctor[v.docId]))}</b><br>${niceDay(v.date)} ${v.time ? niceClock(v.time) : ''}</div>${live(v) ? '' : '<div class="void">CANCELLED</div>'}<hr>
   <table><tr><td>${esc(p.name)}</td><td class="n">MR ${esc(p.mr)}</td></tr><tr><td colspan="2">${esc([ageTxt(p, v.date), sexTxt(p), p.phone].filter(Boolean).join(' · '))}</td></tr></table><hr>
   <table><tr><td>Doctor fee (${esc(v.type)})</td><td class="n">${money(v.fee)}</td></tr>${(v.services || []).map(x => `<tr><td>${esc(x.name)}</td><td class="n">${money(num(x.price) * num(x.qty || 1))}</td></tr>`).join('')}${num(v.disc) ? `<tr><td>Discount</td><td class="n">-${money(v.disc)}</td></tr>` : ''}<tr class="big"><td>TOTAL</td><td class="n">${money(visTotal(v))}</td></tr><tr><td>Paid</td><td class="n">${money(visPaid(v))}</td></tr>${b > 0 ? `<tr><td><b>Balance</b></td><td class="n"><b>${money(b)}</b></td></tr>` : ''}</table><hr><div class="c">${esc(s.timing)}<br><small>Qureshi Software Hub · 0315-1088246</small></div></div>`;
 }
-function docText({ kind, id }) {
+function docText(d) { return QshBill(LG(), docTextEn(d)); }
+function docTextEn({ kind, id }) {
   const v = db.visit[id], p = db.patient[v.patId] || {}, s = S(), r = db.rx[id] || {}, h = `*${s.name || 'Clinic'}*\n${drName(db.doctor[v.docId])}\n\n${p.name} · MR ${p.mr} · ${niceDay(v.date)}\n`;
   if (kind === 'slip') return h + `*Token no: ${v.token}*${v.time ? ' · ' + niceClock(v.time) : ''}\nTotal: ${money(visTotal(v))}\nPaid: ${money(visPaid(v))}${visBal(v) > 0 ? '\nBalance: ' + money(visBal(v)) : ''}`;
   return h + '\n' + (r.meds || []).map((m, i) => `${i + 1}. *${m.name}*\n${s.rxLang !== 'ur' ? lineEn(m) + '\n' : ''}${s.rxLang !== 'en' ? lineUr(m).replace(/&[a-z#0-9]+;/g, '') + '\n' : ''}`).join('') + (r.tests ? `\nTests: ${r.tests}` : '') + (r.advice ? `\nAdvice: ${r.advice}` : '') + (r.fu ? `\n*Next visit: ${niceDay(r.fu)}*` : '') + (s.phone ? `\n\n${s.phone}` : '');

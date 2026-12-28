@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#1e293b">
 <title>Silver Jewellers</title>
 <link rel="icon" href="../icon.svg">
-<link rel="manifest" href="../manifest.json"><script src="../client-app.js"></script><script src="../demo-clear.js"></script>
+<link rel="manifest" href="../manifest.json"><script src="../client-app.js"></script><script src="../demo-clear.js"></script><script src="../urdu.js"></script>
 <script src="../supabase.min.js"></script>
 <style>
 *{box-sizing:border-box}
@@ -46,7 +46,7 @@ label.f{display:block;font-size:13px;font-weight:600;color:#475569;margin:10px 0
 
 /* ===== Panel (malik / staff) ===== */
 .hero{background:linear-gradient(135deg,#475569,#1e293b);color:#fff;padding:12px 14px 16px;padding-top:max(12px,env(safe-area-inset-top))}
-.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.topbar{direction:ltr;display:flex;align-items:center;justify-content:space-between;gap:10px}
 .brand{display:flex;align-items:center;gap:10px;min-width:0}
 .brand h1{margin:0;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .brand small{opacity:.85;font-size:12px}
@@ -74,7 +74,6 @@ button.card{border:0;text-align:start;cursor:pointer;width:100%}
 .fab{position:fixed;right:18px;bottom:22px;z-index:40;border-radius:999px;padding:14px 18px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
 [dir=rtl] .fab{right:auto;left:18px}
 .drawer{position:fixed;top:0;bottom:0;left:0;width:280px;max-width:84vw;background:#fff;z-index:90;transform:translateX(-105%);transition:transform .22s;padding:18px 12px;overflow:auto;box-shadow:2px 0 18px rgba(0,0,0,.2)}
-[dir=rtl] .drawer{left:auto;right:0;transform:translateX(105%)}
 .drawer.show{transform:none!important}
 .dim{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:80;display:none}.dim.show{display:block}
 .drawer h3{margin:4px 8px 12px;font-size:17px}
@@ -161,7 +160,7 @@ body.store{background:#fff}
 <div class="hero">
   <div class="topbar">
     <div class="brand"><button class="qb" id="menuBtn" aria-label="Menu"><i></i></button><div style="min-width:0"><h1 id="pName">Silver Jewellers</h1><small id="pRate"></small></div></div>
-    <div class="qrt"><button id="langBtn">🌐 Language</button><button id="topLogout" data-t="Logout">Logout</button></div>
+    <div class="qrt"><button id="langBtn">🌐 Language</button></div>
   </div>
 </div>
 <div class="wrap">
@@ -304,7 +303,7 @@ body.store{background:#fff}
 'use strict';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-const rs=n=>'Rs '+Math.round(+n||0).toLocaleString('en-PK');
+const rs=n=>QshRs(LANG,'Rs '+Math.round(+n||0).toLocaleString('en-PK'));
 const TOLA=11.664, BUCKET='silver-jewellery-photos';
 const STEPS=['Pending','Confirmed','Dispatched','Delivered','Cancelled'];
 const lsJ=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
@@ -362,12 +361,15 @@ const D={
 'Making charge':['Banwai','بنوائی'],'Code applied':['Code lag gaya','کوڈ لگ گیا'],'Code not valid':['Code theek nahi','کوڈ ٹھیک نہیں'],'Apply':['Lagayein','لگائیں'],'Weight':['Wazan','وزن'],
 'Only':['Sirf','صرف'],'Price on request':['Qeemat poochein','قیمت پوچھیں'],'Silver rate today':['Aaj chandi ka rate','آج چاندی کا ریٹ']
 };
-const T=k=>{if(LANG==='en')return k;const v=D[k];return v?(LANG==='ru'?v[0]:v[1]):k};
+const T=k=>{if(LANG==='en')return k;const v=D[k];return LANG==='ru'?QshRoman(v?v[0]:k):v?v[1]:QshUrdu(k)};
 function applyLang(root){
   document.documentElement.lang=LANG==='ur'?'ur':'en';document.documentElement.dir=LANG==='ur'?'rtl':'ltr';
+  QshLang();
   (root||document).querySelectorAll('[data-t]').forEach(e=>{e.textContent=T(e.dataset.t)});
   (root||document).querySelectorAll('[data-tp]').forEach(e=>{e.placeholder=T(e.dataset.tp)});
 }
+const langName=()=>'🌐 '+{en:'English',ru:'Roman Urdu',ur:'اردو'}[LANG];
+function QshLang(){if($('demoTop'))$('demoTop').textContent=QshSay(LANG==='ru'?'ro':LANG,'DEMO: sample data. Your changes stay only on this phone.','DEMO: ye sirf namoona hai, data sirf isi phone mein');$('langBtn').textContent=langName();QshDir(LANG==='ru'?'ro':LANG,[])}
 function setLang(l){LANG=l;localStorage.setItem('qsh_silver_jewellers_lang',l);$('langPop').classList.remove('show');applyLang();if(MODE==='panel')renderAll();else renderStore()}
 function openLang(){document.querySelectorAll('.lopt').forEach(b=>b.classList.toggle('on',b.dataset.l===LANG));$('langPop').classList.add('show')}
 document.querySelectorAll('.lopt').forEach(b=>b.onclick=()=>setLang(b.dataset.l));
@@ -454,7 +456,7 @@ function sjDemo(){
   };
   const st={from:()=>({upload:(path,blob)=>new Promise(ok=>{const f=new FileReader();f.onload=()=>{DEMO_IMG[path]=f.result;ok({data:{path},error:null})};f.onerror=()=>ok({data:null,error:{message:'photo'}});f.readAsDataURL(blob)}),remove:()=>Promise.resolve({error:null})})};
   try{Object.defineProperty(sb,'storage',{value:st,configurable:true})}catch(e){}
-  document.body.insertAdjacentHTML('afterbegin','<div style="background:#e8a33d;color:#fff;text-align:center;font-weight:800;font-size:13px;padding:5px 10px;position:relative;z-index:5">DEMO: sample data. Your changes stay only on this phone.</div>');
+  document.body.insertAdjacentHTML('afterbegin','<div style="background:#e8a33d;color:#fff;text-align:center;font-weight:800;font-size:13px;padding:5px 10px;position:relative;z-index:5" class="notr" id="demoTop"></div>');QshLang();
 }
 async function load(){
   let {data,error,status}=await sb.from('silver_jewellers_records').select('id,kind,data,created_at,updated_at').eq('business_id',HUB.bid).is('deleted_at',null).order('created_at',{ascending:false}).limit(5000);
@@ -599,7 +601,7 @@ document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=
 function menu(o){$('drawer').classList.toggle('show',o);$('dimmer').classList.toggle('show',o)}
 $('menuBtn').onclick=()=>menu(true);$('dimmer').onclick=()=>menu(false);
 document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{menu(false);const m=b.dataset.m;if(m==='lang')openLang();else if(m==='logout')hubLogout();else if(m==='open'){const u=storeUrl();if(u)open(u,'_blank')}else go(m)});
-$('langBtn').onclick=openLang;$('topLogout').onclick=hubLogout;
+$('langBtn').onclick=openLang;
 async function hubLogout(){menu(false);try{await sb.auth.signOut({scope:'local'})}catch(e){}location.replace('../')}
 function armBack(){try{if(!(history.state&&history.state.qshBack))history.pushState({qshBack:1},'')}catch(e){}}
 addEventListener('popstate',()=>{
@@ -633,7 +635,7 @@ function renderStore(){
   if(!SH||SH.closed)return;applyLang($('store'));
   $('stName').textContent=SH.name||'';$('sLogo').textContent=(SH.name||'S').trim()[0]||'S';$('fName').textContent=SH.name||'';$('fAbout').textContent=SH.about||'';
   $('stRate').textContent=+SH.rate?`${T('Silver rate today')}: ${rs(SH.rate)} ${T('per tola')} · ${rs(SH.rate/TOLA)} ${T('per gram')}`:'';$('stRate').classList.toggle('hide',!+SH.rate);
-  $('stLang').textContent='🌐 '+(LANG==='en'?'EN':LANG==='ru'?'RU':'اردو');
+  $('stLang').textContent=langName();
   $('fContact').innerHTML=[SH.addr&&'📍 '+esc(SH.addr),SH.hours&&'🕘 '+esc(SH.hours),waNum()&&`💬 <a href="https://wa.me/${waNum()}" target="_blank" rel="noopener">+${waNum()}</a>`].filter(Boolean).join('<br>');
   $('fPay').textContent=SH.pay||'';$('stPol').textContent=SH.policy||'';$('stPolSec').classList.toggle('hide',!SH.policy);
   $('stWaFab').href='https://wa.me/'+waNum();$('stWaFab').classList.toggle('hide',!waNum());

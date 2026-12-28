@@ -62,26 +62,33 @@ visa=ویزا voucher=واؤچر vegera=وغیرہ
 waalid=والد walid=والد waalida=والدہ walida=والدہ waada=وعدہ wada=وعدہ wade=وعدے wafat=وفات waghera=وغیرہ wahan=وہاں wahi=وہی waisa=ویسا waiter=ویٹر wajah=وجہ wakt=وقت wala=والا wale=والے wali=والی walon=والوں waliyan=والیاں walidain=والدین waqt=وقت wapas=واپس wapsi=واپسی warna=ورنہ warranty=وارنٹی washing=واشنگ wasool=وصول wasooli=وصولی wasooliyan=وصولیاں wusooli=وصولی wusool=وصول watch=واچ wazan=وزن website=ویب سائٹ whatsapp=واٹس ایپ wife=اہلیہ wo=وہ woh=وہ wohi=وہی wise=وار
 ya=یا yaad=یاد yaad-dehani=یاد دہانی yaad-dihani=یاد دہانی yahan=یہاں yahin=یہیں yakeen=یقین ye=یہ yeh=یہ yehi=یہی yun=یوں
 zaban=زبان zubaan=زبان zubaanein=زبانیں zaid=زائد zamanti=ضمانتی zanana=زنانہ zariya=ذریعہ zariye=ذریعے zaroor=ضرور zaroorat=ضرورت zaroori=ضروری zaya=ضائع zewar=زیور jora=جوڑا darjan=درجن botal=بوتل thaila=تھیلا makan=مکان chhota=چھوٹا darmiyana=درمیانہ dohra=دہرا goli=گولی capsule=کیپسول patta=پتہ sharbat=شربت sheeshi=شیشی tube=ٹیوب cream=کریم qatre=قطرے sachet=ساشے inhaler=انہیلر puncture=پنکچر police=پولیس toll=ٹول pm=شام am=صبح salesman=سیلز مین aapas=آپس dauran=دوران khuda=خدا na-khwasta=نخواستہ khwasta=خواستہ zimmedar=ذمہ دار zimmedari=ذمہ داری adaigi=ادائیگی adaigiyan=ادائیگیاں adaigiyon=ادائیگیوں alerts=الرٹ length=لینتھ ai=اے آئی dob=تاریخ پیدائش baare=بارے on=آن off=آف zohar=ظہر zuhr=ظہر zyada=زیادہ ziada=زیادہ
-jan=جنوری feb=فروری mar=مارچ apr=اپریل may=مئی jun=جون jul=جولائی aug=اگست sep=ستمبر oct=اکتوبر nov=نومبر dec=دسمبر janwari=جنوری farwari=فروری march=مارچ april=اپریل mai=مئی joon=جون julai=جولائی agast=اگست sitambar=ستمبر october=اکتوبر navambar=نومبر disambar=دسمبر`;
+jan=جنوری feb=فروری mar=مارچ apr=اپریل may=مئی jun=جون jul=جولائی aug=اگست sep=ستمبر oct=اکتوبر nov=نومبر dec=دسمبر janwari=جنوری farwari=فروری march=مارچ april=اپریل mai=مئی joon=جون julai=جولائی agast=اگست sitambar=ستمبر october=اکتوبر navambar=نومبر disambar=دسمبر
+thok=تھوک ba-naam=بنام serial=سیریل service=سروس charge=چارج charges=چارجز gst=جی ایس ٹی fee=فیس visit=معائنہ hidayat=ہدایت takleef=تکلیف jaanch=جانچ tashkhees=تشخیص allergy=الرجی nabz=نبض bukhar=بخار sugar=شوگر bilti=بلٹی taraf=طرف wasool=وصول mr=ایم آر daman=دامن paincha=پائنچہ kameez=قمیض shalwar=شلوار pant=پینٹ trouser=ٹراؤزر waistcoat=واسکٹ coat=کوٹ sherwani=شیروانی
+wapis=واپس akhir=آخر daydiff=دن sone=سونے chandi=چاندی niklega=نکلے گا niklegi=نکلے گی maslan=مثلاً baari=باری badlwayein=بدلوائیں waqai=واقعی bol=بول allied=الائیڈ islami=اسلامی national=نیشنل bank=بینک sab=سب my=میرا language=زبان budget=بجٹ goal=مقصد goals=مقاصد zakat=زکوٰۃ dark=گہرا mode=موڈ bachenge=بچیں گے bachega=بچے گا raftar=رفتار wallet=بٹوہ mujhe=مجھے inse=ان سے barabar=برابر calendar=کیلنڈر mahino=مہینوں hafta-war=ہفتہ وار itw=اتوار pir=پیر mng=منگل bdh=بدھ jmr=جمعرات jum=جمعہ hft=ہفتہ warning=خبردار ration=راشن awaz=آواز nikalna=نکالنا limit=حد peeli=پیلی paar=پار daba=دبا shaadi=شادی muqarrar=مقرر maine=میں نے mohalla=محلہ hun=ہوں pe=پر k-electric=کے الیکٹرک sunar=سنار akhbar=اخبار alim=عالم milne=ملنے umeed=امید nisab=نصاب aksar=اکثر ulama=علما raye=رائے farz=فرض digit=ہندسہ digits=ہندسے extra=اضافی haftay=ہفتے dawai=دوائی sadqa=صدقہ miscellaneous=متفرق misc=متفرق gift=تحفہ kai=کئی baantein=بانٹیں split=تقسیم sabzi=سبزی atta=آٹا chawal=چاول gosht=گوشت phal=پھل plan=منصوبہ daulat=دولت worth=مالیت plot=پلاٹ shares=حصص ammi=امی gulshan=گلشن tole=تولے columns=خانے lines=سطریں import=درآمد sauda=سودا car=کار credit=ادھار percent=فیصد
+tuition=ٹیوشن parents=والدین parent=والدین families=گھرانے laminate=لیمینیٹ check-out=واپسی hokar=ہو کر reset=ری سیٹ play=پلے nursery=نرسری prep=پریپ monthly=ماہانہ ph=فون roll=رول lac=لاکھ lakh=لاکھ galla=گلہ plant=پلانٹ supply=سپلائی grahakon=گاہکوں grahak=گاہک bande=بندے chhapta=چھپتا suzuki=سوزوکی mangwa=منگوا sakega=سکے گا count=گنتی pohanchne=پہنچنے naqd=نقد ro=آر او connection=رابطہ tulu-e-aftab=طلوع آفتاب zawal=زوال ghuroob-e-aftab=غروب آفتاب birth=پیدائش age=عمر asar=اثر tulu=طلوع rukte=رکتے masha'allah=ماشاءاللہ nikali=نکالی inventory=انوینٹری app=ایپ parts=پرزے part=پرزہ
+takreeban=تقریباً taqreeban=تقریباً guarantor=ضامن zamin=ضامن iqrarnama=اقرار نامہ sharait=شرائط laayein=لائیں layein=لائیں dikhane=دکھانے farzi=فرضی khareedar=خریدار raazi=راضی angootha=انگوٹھا konsa=کون سا chuna=چنا instalment=قسط ram=ریم storage=اسٹوریج brand=برانڈ permission=اجازت scanner=اسکینر minimum=کم از کم active=چالو print=پرنٹ classic=کلاسک bakhair=بخیر hissa=حصہ hisse=حصے khane=خانے bharein=بھریں rahengi=رہیں گی jayengi=جائیں گی mitengi=مٹیں گی tabdeeliyan=تبدیلیاں tabdeeli=تبدیلی muft=مفت kahan=کہاں jagah=جگہ huroof=حروف partner=پارٹنر salesman=سیلز مین admin=ایڈمن spam=سپیم username=یوزر نیم hue=ہوئے bike=بائیک bikes=بائیکس bika=بکا buk=بک khareed=خرید khareedari=خریداری sarmaya=سرمایہ jurmana=جرمانہ online=آن لائن demo=ڈیمو urdu=اردو english=انگریزی maths=ریاضی math=ریاضی labour=مزدوری tuning=ٹیوننگ warna=ورنہ qistein=قسطیں qist=قسط qiston=قسطوں gali=گلی bazar=بازار chowk=چوک road=روڈ colony=کالونی main=مین hall=ہال town=ٹاؤن
+sahab=صاحب baji=باجی chacha=چچا haji=حاجی ustad=استاد model=ماڈل used=استعمال شدہ box=ڈبہ paani=پانی peshi=پیشی birthday=سالگرہ time=وقت karta=کرتا gram=گرام gm=گرام kilo=کلو tola=تولہ tag=ٹیگ locket=لاکٹ kharidari=خریداری aayenge=آئیں گے loan=قرض daalein=ڈالیں`;
   var W = {}, SP = String.fromCharCode(160), seen = {}; // SP: do lafzon wala jawab
   // "aapka=آپ کا" jaise jawab mein bhi khali jagah hoti hai: agla "lafz=" aane tak sab usi ka
   WORDS.split(/\s+(?=[a-z][a-z'-]*=)/).forEach(function (p) { var i = p.indexOf('='); W[p.slice(0, i)] = p.slice(i + 1).trim(); });
   W.asan = 'آسن'; W.bacha = 'بچا';
   var cap = function (o, n) { return /^[A-Z]/.test(o) ? n.charAt(0).toUpperCase() + n.slice(1) : n; };
   var RC = {}, UC = {};
+  // link aur email ke andar ke lafz kabhi nahi badalte
+  var LINK = /https?:\/\/\S+|[\w.+-]+@[\w.-]+/, parts = function (s, f) { return s.split(/(https?:\/\/\S+|[\w.+-]+@[\w.-]+)/).map(function (x, i) { return i % 2 ? x : f(x); }).join(''); };
   function roman(s) {
     if (typeof s !== 'string' || !s) return s;
-    if (RC[s] !== undefined) return RC[s];
+    if (RC[s] !== undefined) return RC[s]; if (LINK.test(s)) return RC[s] = parts(s, roman);
     var r = s;
-    ROMAN.forEach(function (x) { r = r.replace(x[0], function (m) { return cap(m, x[1]); }); });
+    ROMAN.forEach(function (x) { r = r.replace(x[0], function (m) { return m === 'DELETE' ? m : cap(m, x[1]); }); });
     return RC[s] = r;
   }
   function urdu(s) {
     if (typeof s !== 'string' || !s) return s;
-    if (UC[s] !== undefined) return UC[s];
+    if (UC[s] !== undefined) return UC[s]; if (LINK.test(s)) return UC[s] = parts(s, urdu);
     var k = s.trim(); if (PHRASES[k] !== undefined) return UC[s] = s.replace(k, PHRASES[k]);
     var r = roman(s).replace(/Assalam o Alaikum/gi, 'السلام علیکم').replace(/\b(no|number)\.(?=[ :,)]|$)/gi, '$1').replace(/Qureshi Software Hub/g, 'قریشی سافٹ ویئر ہب').replace(/[A-Za-z][A-Za-z']*(?:-[A-Za-z]+)*/g, function (w) {
-      var l = w.toLowerCase();
+      var l = w.toLowerCase(); if (w === 'DELETE') return w; // pakka karne ke liye yehi lafz likhwaya jata hai
       if (W[l] !== undefined) return W[l];
       if (l.indexOf('-') > 0) { var ps = l.split('-'); if (ps.every(function (p) { return W[p] !== undefined; })) return ps.map(function (p) { return W[p]; }).join(' '); }
       seen[l] = s; return w;
@@ -97,7 +104,7 @@ jan=جنوری feb=فروری mar=مارچ apr=اپریل may=مئی jun=جون 
      Kuch lafz (Cash, pcs, Rent, Owner...) data ke saath seedhe safhe par aate hain. Unhein yahan nazar aate waqt badla jata hai;
      data mein kuch nahi badalta. all = true: poora safha Roman Urdu mein bana hai (Mobile Shop, Khata, School...), har jumla badlo.
      keep: () => [dukan ka naam, gahakon ke naam...] jinhein nahi chherna. Demo mein urdu-demo.js ke naam aur namoone bhi. */
-  var TERMS = {}, now = 'en', opt = {}, DEMO = null, seenN = new WeakMap(), seenP = new WeakMap(), SKIP = 'script,style,textarea,#langBtn,.lopt,[data-l],.notr,.langNo';
+  var TERMS = {}, now = 'en', opt = {}, DEMO = null, seenN = new WeakMap(), seenP = new WeakMap(), SKIP = 'script,style,textarea,#receipt,#langBtn,.lopt,[data-l],.notr,.langNo';
   ('Cash=Naqad|Bank=Bank|Card=Card|Owner=Malik|Demo=Demo|today=aaj|yrs=saal|months=mahine|min=minute|pcs=adad|pair=jora|dozen=darjan|packet=packet|litre=litre|bottle=botal|box=dabba|bag=thaila|roll=roll|meter=meter|kg=kg|gram=gram|add-ons=izafi|' +
     'Rent=Kiraya|Shop rent=Dukan ka kiraya|Electricity=Bijli|Electricity bill=Bijli ka bill|Salary=Tankhwah|Staff salary=Staff ki tankhwah|Tea=Chai|Food=Khana|Tea / Food=Chai / Khana|Transport=Kiraya bhara|Repair=Marammat|Cleaning=Safai|Other=Deegar|Marketing=Ishtehar|Internet=Internet|Packing=Packing|Gas=Gas|Water=Pani|Taxes=Tax|Tax=Tax|Stock=Stock|Medicine & supplies=Dawa aur saman|Kitchen items=Kitchen ka saman|' +
     'Exp=Miyaad|Batch=Batch|Inv=Bill|House=Makan|Walk-in=Aam gahak|Small=Chhota|Medium=Darmiyana|Large=Bara|Regular=Aam|Single=Ek|Double=Dohra|Half=Aadha|Full=Poora|Tab=Goli|Cap=Capsule|Strip=Patta|Tablet=Goli|Capsule=Capsule|Syrup=Sharbat|Injection=Injection|Vial=Sheeshi|Bottle=Botal|Tube=Tube|Piece=Adad|Cream=Cream|Drops=Qatre|Drops=Qatre|Sachet=Sachet|Inhaler=Inhaler|' +
@@ -110,10 +117,16 @@ jan=جنوری feb=فروری mar=مارچ apr=اپریل may=مئی jun=جون 
       return x.replace(k, now === 'ur' ? urdu(t) : cap(k, /^[A-Z]/.test(k) ? t : t.toLowerCase()));
     }).join('');
   }
+  var NM = [], NT = 0;
+  function names() { // naam jinhein nahi chherna (har safhe par ek dafa ginte hain); 'Ali Traders' ka 'Ali' se pehle aana zaroori
+    if (!opt.keep || Date.now() - NT < 500) return NM;
+    try { var s = {}; opt.keep().forEach(function (k) { k = k && String(k).trim(); if (k && k.length > 2) s[k] = 1; }); NM = Object.keys(s).sort(function (a, b) { return b.length - a.length; }); } catch (e) { NM = []; }
+    NT = Date.now(); return NM;
+  }
   function shown(s) {
     if (now === 'en' || !/[A-Za-z]/.test(s)) return s;
     var hold = [], r = s;
-    if (opt.keep) opt.keep().forEach(function (k) { if (k && k.length > 2 && r.indexOf(k) >= 0) { hold.push(k); r = r.split(k).join('\ue000' + (hold.length - 1) + '\ue001'); } });
+    names().forEach(function (k) { if (r.indexOf(k) >= 0) { hold.push(k); r = r.split(k).join('\ue000' + (hold.length - 1) + '\ue001'); } });
     r = QshRs(now, terms(r));
     if (DEMO) r = DEMO(r, now);
     if (opt.all) r = now === 'ur' ? urdu(r) : roman(r);
@@ -144,6 +157,31 @@ jan=جنوری feb=فروری mar=مارچ apr=اپریل may=مئی jun=جون 
     if (!obs) { obs = new MutationObserver(function (ms) { if (now === 'en') return; ms.forEach(function (m) { if (m.type === 'characterData') text(m.target); else m.addedNodes.forEach(walk); }); }); obs.observe(document.body, { childList: true, subtree: true, characterData: true }); }
     walk(document.body);
   };
+  /* Zubaan chunne ka chhota safha: jin apps ka apna nahi tha. cur, cb('en' | 'ro' | 'ur') */
+  window.QshPick = function (cur, cb) {
+    var o = document.createElement('div'); o.className = 'notr'; o.id = 'qshPick';
+    o.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:18px;direction:ltr';
+    var b = document.createElement('div'); b.style.cssText = 'background:#fff;color:#1f2937;border-radius:16px;padding:16px;width:100%;max-width:340px;text-align:center;font:700 17px system-ui,sans-serif';
+    b.textContent = '🌐 Language / زبان';
+    [['en', 'English'], ['ro', 'Roman Urdu'], ['ur', 'اردو']].forEach(function (x) {
+      var k = document.createElement('button'); k.type = 'button'; k.className = 'lopt'; k.dataset.l = x[0]; k.textContent = x[1] + (x[0] === cur ? '  ✓' : '');
+      k.style.cssText = 'display:block;width:100%;margin-top:10px;padding:13px;border-radius:12px;border:2px solid ' + (x[0] === cur ? '#1a82ff' : '#d1d5db') + ';background:' + (x[0] === cur ? '#e8f2ff' : '#fff') + ';color:#1f2937;font-size:18px;font-weight:700;cursor:pointer';
+      k.onclick = function () { o.remove(); if (x[0] !== cur) cb(x[0]); }; b.appendChild(k);
+    });
+    o.appendChild(b); o.onclick = function (e) { if (e.target === o) o.remove(); }; document.body.appendChild(o);
+  };
+  window.QshLangName = function (l) { return '🌐 ' + ({ en: 'English', ur: 'اردو' }[l] || 'Roman Urdu'); };
+  /* Bill, parchi, WhatsApp hisaab: apps inhein English mein banati hain, yahan un ke aam lafz chuni hui zubaan mein. HTML ke tag nahi chherta. */
+  var BILL = {}, BRE = null;
+  ('KITCHEN ORDER (KOT)=Kitchen parchi|KOT=Parchi|DELETED / CANCELLED=Khatam / mansookh|DELETED=Khatam|CANCELLED=Mansookh|CANCEL=Mansookh|UNPAID=Abhi ada nahi|ORDER=Order|Order=Order|Delivery=Delivery|Discount=Riayat|TOTAL=Kul|Total=Kul|Subtotal=Kul|Paid by=Adaigi|Paid now=Abhi diye|Paid=Diye|BALANCE=Baqaya|Balance=Baqaya|Cash=Naqad|Card=Card|Udhaar=Udhaar|Change=Wapas|Bill No=Bill number|Bill To=Bill ba-naam|Bill=Bill|Wholesale=Thok|Warranty till=Warranty|Warranty=Warranty|months=mahine|till=tak|SN=Serial|Service charge=Service charge|Service=Service charge|GST=GST|Dine-In=Yahan khana|Takeaway=Le jana|Take Away=Le jana|Token no=Token number|Token=Token|Doctor fee=Doctor ki fee|Next visit=Agli dafa|MR=MR|Tests=Test|Advice=Hidayat|Complaint=Takleef|Vitals=Jaanch|Diagnosis=Tashkhees|Allergy=Allergy|Pulse=Nabz|Temp=Bukhar|Weight=Wazan|Sugar=Sugar|Cloth=Kapra|Track your order=Apna order dekhein|Track=Order dekhein|Exp=Miyaad|Note=Note|Dr=Doctor|' +
+    'STATEMENT=Hisaab|Statement=Hisaab|INVOICE=Bill|Date=Tareekh|Month=Mahina|Trip No=Chakkar number|Trips=Chakkar|Trip=Chakkar|Vehicle=Gaari|Driver=Driver|Builty=Bilti|From=Se|To=Tak|Goods=Maal|Amount (Rs)=Raqam (Rs)|Amount=Raqam|Received by=Wasool karne wala|For=Taraf se:|Yaad-dihani=Yaad-dihani|New=Naya|Follow-up=Dobara|Male=Mard|Female=Aurat').split('|').forEach(function (p) { var i = p.indexOf('='); BILL[p.slice(0, i)] = p.slice(i + 1); });
+  BRE = new RegExp('(?<![A-Za-z])(' + Object.keys(BILL).sort(function (a, b) { return b.length - a.length; }).map(function (k) { return k.replace(/[()\/-]/g, '\\$&'); }).join('|') + ')(?![A-Za-z])', 'g');
+  window.QshBill = function (lang, s) {
+    if (lang === 'en' || !s) return s;
+    return String(s).split(/(<[^>]*>|&[a-z#0-9]+;|https?:\/\/\S+)/).map(function (x, i) {
+      if (i % 2) return x; return QshRs(lang, x.replace(BRE, function (m) { return lang === 'ur' ? urdu(BILL[m]) : BILL[m]; }));
+    }).join('');
+  };
   /* Demo: farzi naam aur namoone ki cheezein bhi chuni hui zubaan mein (urdu-demo.js sirf demo mein khulti hai) */
   window.QshDemo = function () {
     if (document.getElementById('qshDemoWords')) return;
@@ -158,7 +196,7 @@ jan=جنوری feb=فروری mar=مارچ apr=اپریل may=مئی jun=جون 
   };
   var css = document.createElement('style');
   css.textContent = '@font-face{font-family:"Qsh Nastaliq";src:url(' + new URL('fonts/noto-nastaliq-urdu.woff2', base).href + ') format("woff2");font-weight:400 700;font-display:swap;unicode-range:U+0600-06FF,U+200C-200F,U+FB50-FDFF,U+FE70-FEFF}' +
-    'body.urdu,body.urdu *{font-family:"Qsh Nastaliq",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}body.urdu{line-height:1.85}body.urdu button,body.urdu .bnav span{line-height:1.7}body.urdu [dir=rtl] table{direction:rtl}.lopt[data-l=ur],.lopt[data-l=pk]{font-family:"Qsh Nastaliq",system-ui,sans-serif}';
+    '[dir=rtl] header{direction:ltr}body.urdu,body.urdu *{font-family:"Qsh Nastaliq",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}body.urdu{line-height:1.85}body.urdu button,body.urdu .bnav span{line-height:1.7}body.urdu [dir=rtl] table{direction:rtl}.lopt[data-l=ur],.lopt[data-l=pk]{font-family:"Qsh Nastaliq",system-ui,sans-serif}';
   document.head.appendChild(css);
   window.QshRoman = roman; window.QshUrdu = urdu; window.QshUrdu.missing = seen;
   window.QshMonths = function (lang) {

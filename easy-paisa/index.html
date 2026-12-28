@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#2db14a">
 <title>Profit Tracker</title>
-<link rel="manifest" href="../manifest.json"><script src="../client-app.js"></script><script src="../demo-clear.js"></script>
+<link rel="manifest" href="../manifest.json"><script src="../client-app.js"></script><script src="../demo-clear.js"></script><script src="../urdu.js"></script>
 <link rel="icon" href="../icon-192.png">
 <link rel="apple-touch-icon" href="../icon-192.png">
 <script src="../supabase.min.js"></script>
@@ -22,7 +22,7 @@ button{font-family:inherit;cursor:pointer}
 .hero:before,.hero:after{content:'';position:absolute;border-radius:50%;background:rgba(255,255,255,.08)}
 .hero:before{width:220px;height:220px;right:-60px;top:-80px}
 .hero:after{width:140px;height:140px;left:-40px;bottom:-60px}
-.topbar{display:flex;justify-content:space-between;align-items:center;position:relative;z-index:1}
+.topbar{direction:ltr;display:flex;justify-content:space-between;align-items:center;position:relative;z-index:1}
 .brand{display:flex;align-items:center;gap:10px}
 .logo{width:40px;height:40px;border-radius:12px;background:#fff;color:var(--g);font-weight:700;display:grid;place-items:center;font-size:15px}
 .brand h1{font-size:16px;font-weight:600;line-height:1.2}
@@ -129,7 +129,7 @@ input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appear
 .back{border:0;background:#fff;border-radius:12px;padding:8px 14px;font-size:13px;font-weight:600;color:var(--g2);margin-bottom:10px;box-shadow:0 2px 8px rgba(0,0,0,.05)}
 .lang{border:0;background:rgba(255,255,255,.22);color:#fff;font-weight:700;font-size:13px;padding:8px 14px;border-radius:20px;letter-spacing:.5px}
 .field select{width:100%;border:0;background:none;font-size:16px;font-family:inherit;padding:2px 0;outline:none;color:var(--ink)}
-html[dir=rtl] body{font-family:'Noto Nastaliq Urdu',Poppins,serif;line-height:1.9}
+html[dir=rtl] body{font-family:'Qsh Nastaliq',Poppins,serif;line-height:1.9}
 html[dir=rtl] .field input,html[dir=rtl] .field select{font-family:Poppins,system-ui,sans-serif}
 html[dir=rtl] .dt,html[dir=rtl] .tile{text-align:right}
 html[dir=rtl] .tx .rt{text-align:left}
@@ -169,8 +169,7 @@ html[dir=rtl] .quick div{border-right:0;border-left:1px solid #eef1ef}html[dir=r
 .dimmer{position:fixed;inset:0;background:rgba(10,30,18,.45);z-index:40;opacity:0;pointer-events:none;transition:.25s}
 .dimmer.show{opacity:1;pointer-events:auto}
 .drawer{position:fixed;top:0;bottom:0;left:0;width:78%;max-width:300px;background:#fff;z-index:41;transform:translateX(-105%);transition:transform .25s;display:flex;flex-direction:column;box-shadow:4px 0 24px rgba(0,0,0,.15)}
-html[dir=rtl] .drawer{left:auto;right:0;transform:translateX(105%)}
-.drawer.show,html[dir=rtl] .drawer.show{transform:none}
+.drawer.show{transform:none}
 .dhead{background:linear-gradient(150deg,#3cc35a,var(--g) 45%,var(--g2));color:#fff;padding:26px 18px 18px}
 .dhead .logo{margin-bottom:10px}
 .dhead b{display:block;font-size:16px}.dhead small{font-size:12px;opacity:.85}
@@ -241,7 +240,7 @@ html[dir=rtl] .rdot{right:auto;left:12px}
 <div class="hero">
   <div class="topbar">
     <div class="brand"><button class="qb" id="menuBtn" aria-label="Menu"><i></i></button><div><h1 id="shopName">Profit Tracker</h1><small id="todayLbl"></small></div></div>
-    <div class="qrt"><button id="langBtn">🌐 Language</button><button id="topLogout">Logout</button></div>
+    <div class="qrt"><button id="langBtn">🌐 Language</button></div>
   </div>
   <div class="profit"><span>Aaj ka Profit</span><b id="heroProfit">Rs 0</b><small class="hsub" id="heroSub"></small></div>
 </div>
@@ -474,11 +473,11 @@ html[dir=rtl] .rdot{right:auto;left:12px}
 <script>
 const KEY='qsh_easy_paisa_data_'+(localStorage.getItem('qsh_easy_paisa_bid')||'none');
 const $=id=>document.getElementById(id);
-const rs=n=>'Rs '+Math.round(n||0).toLocaleString('en-PK');
+const rs=n=>QshRs(LANG,'Rs '+Math.round(n||0).toLocaleString('en-PK'));
 const short=n=>{n=Math.round(n||0);return n>=100000?(n/100000).toFixed(n%100000?1:0)+' lac':n>=1000?(n/1000).toFixed(n%1000?1:0)+'k':String(n)};
 const num=v=>{const n=parseFloat(v);return isNaN(n)?0:n};
 const dayKey=d=>{d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const MONTHS=new Proxy([],{get:(_,i)=>QshMonths(LANG)[i]});
 const niceDay=k=>{const [y,m,d]=k.split('-');return +d+' '+MONTHS[m-1]+' '+y};
 const time=ts=>new Date(ts).toLocaleTimeString('en-PK',{hour:'numeric',minute:'2-digit'});
 const esc=s=>(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -510,13 +509,14 @@ const EN={
 };
 const UR={"Aaj ka Profit": "آج کا منافع", "Payments": "ادائیگیاں", "Total Bheja": "کل بھیجا", "Bank Baqi": "بینک باقی", "Nayi Payment": "نئی ادائیگی", "Entry karein": "اندراج کریں", "Aaj Ka Hisaab": "آج کا حساب", "Bank Balance": "بینک بیلنس", "Meezan Bank": "میزان بینک", "Purana Record": "پرانا ریکارڈ", "Din / Mahina": "دن / مہینہ", "Settings": "سیٹنگز", "Fees, naam": "فیس، نام", "Backup": "بیک اپ", "Data mehfooz": "ڈیٹا محفوظ", "← Wapas": "واپس →", "Customer ka naam (zaroori nahi)": "گاہک کا نام (ضروری نہیں)", "Receiver ka EasyPaisa number": "وصول کنندہ کا ایزی پیسہ نمبر", "Kitne paise bheje (Rs)": "کتنے پیسے بھیجے (روپے)", "Fees li (Rs)": "فیس لی (روپے)", "Bank charges (Rs)": "بینک چارجز (روپے)", "Save Karein": "محفوظ کریں", "Edit chhorein": "ترمیم چھوڑیں", "Aaj ki Payments": "آج کی ادائیگیاں", "Meezan Bank Balance": "میزان بینک بیلنس", "Aaj subah ka balance (Rs)": "آج صبح کا بیلنس (روپے)", "Save": "محفوظ", "Din mein bank mein paise daale (Rs)": "دن میں بینک میں پیسے ڈالے (روپے)", "Jama": "جمع", "Dukaan ka naam": "دکان کا نام", "Har 1000 rupay par fees (Rs)": "ہر 1000 روپے پر فیس (روپے)", "Kam se kam fees (Rs)": "کم از کم فیس (روپے)", "Meezan Bank charges har transfer par (Rs)": "ہر ٹرانسفر پر میزان بینک چارجز (روپے)", "Zaban": "زبان", "Settings Save Karein": "سیٹنگز محفوظ کریں", "Entries phone mein save hoti hain aur internet par online bhi. Extra hifazat ke liye kabhi kabhi backup file bana lein.": "اندراجات اس فون میں محفوظ ہوتی ہیں اور انٹرنیٹ پر آن لائن بھی۔ مزید حفاظت کے لیے کبھی کبھی بیک اپ فائل بنا لیں۔", "⬇️ Backup banayein": "⬇️ بیک اپ بنائیں", "⬆️ Wapas layein": "⬆️ واپس لائیں", "Home": "ہوم", "Nayi Entry": "نیا اندراج", "Hisaab": "حساب", "Record": "ریکارڈ", "Jaise: Ali": "جیسے: علی", "Jaise: 5000": "جیسے: 5000", "Jaise: 200000": "جیسے: 200000", "Jaise: 50000": "جیسے: 50000", "Jaise: Ali EasyPaisa Point": "جیسے: علی ایزی پیسہ پوائنٹ", "Customer se lein": "گاہک سے لیں", "Bank se jayega": "بینک سے جائے گا", "Aapka Profit": "آپ کا منافع", "Amount likhein, fees aur profit khud ban jayenge.": "رقم لکھیں، فیس اور منافع خود بن جائیں گے۔", "Customer": "گاہک", "Aaj abhi koi payment nahi.": "آج ابھی کوئی ادائیگی نہیں۔", "Profit": "منافع", "Fees Li": "فیس لی", "Bank Charges": "بینک چارجز", "Cash Mila": "نقد ملا", "Subah ka balance likh kar Save dabayein, phir baqi balance khud nikalta rahega.": "صبح کا بیلنس لکھ کر محفوظ دبائیں، پھر باقی بیلنس خود نکلتا رہے گا۔", "Subah ka balance": "صبح کا بیلنس", "Jama kiye": "جمع کیے", "Bheje + charges": "بھیجے + چارجز", "Ab bank mein": "اب بینک میں", "Abhi koi record nahi.": "ابھی کوئی ریکارڈ نہیں۔", "payments": "ادائیگیاں", "Bheja": "بھیجا", "Baqi": "باقی", "Badlav Save Karein": "تبدیلی محفوظ کریں", "Save nahi hua!": "محفوظ نہیں ہوا!", "Amount likhein": "رقم لکھیں", "Sahi EasyPaisa number likhein": "درست ایزی پیسہ نمبر لکھیں", "Entry badal di ✅": "اندراج تبدیل ہو گیا ✅", "Save ho gaya ✅": "محفوظ ہو گیا ✅", "Yeh entry delete karni hai?": "یہ اندراج حذف کرنا ہے؟", "Delete ho gayi": "حذف ہو گیا", "Balance save ✅": "بیلنس محفوظ ✅", "Raqam likhein": "رقم لکھیں", "Jama ho gaya ✅": "جمع ہو گیا ✅", "Settings save ✅": "سیٹنگز محفوظ ✅", "Purana data is backup se badal jayega. Theek hai?": "پرانا ڈیٹا اس بیک اپ سے بدل جائے گا۔ ٹھیک ہے؟", "Backup wapas aa gaya ✅": "بیک اپ واپس آ گیا ✅", "Ghalat file": "غلط فائل", "Is phone mein voice nahi chalti": "اس فون میں آواز کا فیچر نہیں چلتا", "Awaaz samajh nahi aayi": "آواز سمجھ نہیں آئی", "Payment Slip": "ادائیگی کی رسید", "Tareekh": "تاریخ","Is Mahine":"اس مہینے","Shuru se":"شروع سے","Din ba din":"دن بہ دن","Is Mahine ka Hisaab":"اس مہینے کا حساب","Shuru se Poora Hisaab":"شروع سے پورا حساب","Kaam ke din":"کام کے دن","Roz ka average profit":"روز کا اوسط منافع","Poora Hisaab":"پورا حساب","Aakhri Entries":"آخری اندراجات","📅 Sab dekhein":"📅 سب دیکھیں","Is Mahine ka Profit":"اس مہینے کا منافع","Kul Profit":"کل منافع","Kul Payments":"کل ادائیگیاں","Kul Bheja":"کل بھیجا","Abhi koi entry nahi.":"ابھی کوئی اندراج نہیں۔","Kul kitna dena hai (Rs) (zaroori nahi)":"کل کتنا دینا ہے (روپے) (ضروری نہیں)","Kul kitna dena hai (Rs)":"کل کتنا دینا ہے (روپے)","Kul kitna dena hai":"کل کتنا دینا ہے","Jaise: 100000":"جیسے: 100000","Diya":"دیا","Kul":"کل","Sab ka baqi":"سب کا باقی","Galla / Cash":"گلہ / کیش","Galle ka hisaab":"گلے کا حساب","Investors":"انویسٹرز","Kitne diye":"کتنے دیے","Galle mein abhi":"گلے میں ابھی","Aaj subah galle mein cash (Rs)":"آج صبح گلے میں کیش (روپے)","➕ Paise daale":"➕ پیسے ڈالے","➖ Paise nikale":"➖ پیسے نکالے","Kahan se aaye?":"کہاں سے آئے؟","👛 Apni jeb se":"👛 اپنی جیب سے","🤝 Loan":"🤝 قرض","🏠 Ghar walon se":"🏠 گھر والوں سے","✏️ Koi aur":"✏️ کوئی اور","Kis se liya":"کس سے لیا","Naam":"نام","Raqam (Rs)":"رقم (روپے)","Jaise: 10000":"جیسے: 10000","Note (zaroori nahi)":"نوٹ (ضروری نہیں)","Kis liye nikale?":"کس لیے نکالے؟","🏦 Bank mein jama":"🏦 بینک میں جمع","🧾 Kharcha / Ghar":"🧾 خرچہ / گھر","🤝 Loan wapas diya":"🤝 قرض واپس دیا","Kis ko diya":"کس کو دیا","Aaj ka len den":"آج کا لین دین","Loan ka hisaab":"قرض کا حساب","Investor ko paise diye":"انویسٹر کو پیسے دیے","Investor ka naam":"انویسٹر کا نام","Jaise: Haji Sahab":"جیسے: حاجی صاحب","Kitne diye (Rs)":"کتنے دیے (روپے)","Yeh raqam galle se minus ho jayegi.":"یہ رقم گلے سے مائنس ہو جائے گی۔","Investors ka hisaab":"انویسٹرز کا حساب","Apni jeb se":"اپنی جیب سے","Loan":"قرض","Ghar walon se":"گھر والوں سے","Koi aur":"کوئی اور","Bank mein jama":"بینک میں جمع","Kharcha / Ghar":"خرچہ / گھر","Loan wapas diya":"قرض واپس دیا","Investor ko diye":"انویسٹر کو دیے","Paise daale":"پیسے ڈالے","Paise nikale":"پیسے نکالے","Ghar mein kis se":"گھر میں کس سے","Kahan se":"کہاں سے","Kis ko wapas diya":"کس کو واپس دیا","Kis ko / kis liye":"کس کو / کس لیے","Naam likhein":"نام لکھیں","Subah galle ka cash likh kar Save dabayein, phir baqi khud nikalta rahega.":"صبح گلے کا کیش لکھ کر محفوظ دبائیں، پھر باقی خود نکلتا رہے گا۔","Galle mein":"گلے میں","Subah ka cash":"صبح کا کیش","Customers se mila":"گاہکوں سے ملا","Aaj koi len den nahi.":"آج کوئی لین دین نہیں۔","Liya":"لیا","Wapas diya":"واپس دیا","Pura ✅":"پورا ✅","Koi loan nahi.":"کوئی قرض نہیں۔","Investor Raseed":"انویسٹر رسید","Aaj diye":"آج دیے","Ab tak kul diye":"اب تک کل دیے","Is mahine":"اس مہینے","Is mahine kul diye":"اس مہینے کل دیے","dafa":"دفعہ","Aakhri":"آخری","Abhi koi investor entry nahi.":"ابھی کوئی انویسٹر اندراج نہیں۔", "Login karein": "لاگ ان کریں", "Pehli dafa login ke liye internet chahiye": "پہلی دفعہ لاگ ان کے لیے انٹرنیٹ چاہیے", "Username": "یوزر نیم", "Password": "پاس ورڈ", "Login": "لاگ ان", "Ghalat username ya password": "غلط یوزر نیم یا پاس ورڈ", "Internet nahi hai": "انٹرنیٹ نہیں ہے", "Payment baqi hai": "ادائیگی باقی ہے", "Aapka account band hai. Admin se rabta karein.": "آپ کا اکاؤنٹ بند ہے۔ ایڈمن سے رابطہ کریں۔", "Account abhi set nahi hua": "اکاؤنٹ ابھی سیٹ نہیں ہوا", "Admin se rabta karein.": "ایڈمن سے رابطہ کریں۔", "🔄 Dobara check karein": "🔄 دوبارہ چیک کریں", "☁️ Sab entries online mehfooz hain": "☁️ سب اندراج آن لائن محفوظ ہیں", "☁️ Online bhejni baqi": "☁️ آن لائن بھیجنا باقی", "☁️ Online band (sirf phone mein)": "☁️ آن لائن بند (صرف فون میں)", "Login ho gaya ✅": "لاگ ان ہو گیا ✅", "Receiver": "وصول کنندہ", "Amount": "رقم", "Fees": "فیس", "Total": "کل", "Shukriya!": "شکریہ!", "Transaction ID (zaroori nahi)": "ٹرانزیکشن آئی ڈی (ضروری نہیں)", "Jaise: 123456789012": "جیسے: 123456789012", "Dhoondein": "تلاش کریں", "TID, number ya naam": "ٹی آئی ڈی، نمبر یا نام", "Kuch nahi mila.": "کچھ نہیں ملا۔", "Easy Paisa Hisaab": "ایزی پیسہ حساب","PIN likhein":"پن کوڈ لکھیں","⚠️ 7 din se backup nahi bana":"⚠️ 7 دن سے بیک اپ نہیں بنا","Aaj ka backup":"آج کا بیک اپ","Is hafte ka backup":"اس ہفتے کا بیک اپ","Is mahine ka backup":"اس مہینے کا بیک اپ","Poora backup":"پورا بیک اپ","Aakhri backup":"آخری بیک اپ","nayi entries jod di gayin ✅":"نئے اندراج شامل ہو گئے ✅","Backup ban gaya ✅":"بیک اپ بن گیا ✅","🚪 Logout":"🚪 لاگ آؤٹ","Logout ho gaya":"لاگ آؤٹ ہو گیا","🔒 Lock karein":"🔒 لاک کریں","Lock ho gaya 🔒":"لاک ہو گیا 🔒","Ghalat PIN":"غلط پن کوڈ","Naya PIN (4 number, khali chhorein to wahi rahega)":"نیا پن کوڈ (4 نمبر، خالی چھوڑیں تو وہی رہے گا)","PIN 4 number ka hona chahiye":"پن کوڈ 4 نمبر کا ہونا چاہیے"};
 let LANG=(()=>{try{return localStorage.getItem('qsh_easy_paisa_lang')||'en'}catch(e){return 'en'}})();
-const T=x=>LANG==='en'?(EN[x]??x):LANG==='ur'?(UR[x]??x):x;
+const T=x=>LANG==='en'?(EN[x]??x):LANG==='ur'?(UR[x]??QshUrdu(x)):QshRoman(x);
 function applyLang(root){
   root=root||document.body;
   const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentNode.closest('script,style')?2:1});
   let n;while(n=w.nextNode()){if(n._o===undefined)n._o=n.nodeValue;const k=n._o.trim();if(k&&(EN[k]!==undefined||UR[k]!==undefined))n.nodeValue=n._o.replace(k,T(k))}
   root.querySelectorAll('[placeholder]').forEach(el=>{if(el._op===undefined)el._op=el.placeholder;el.placeholder=T(el._op)});
   const h=document.documentElement;h.lang=LANG==='en'?'en':'ur';h.dir=LANG==='ur'?'rtl':'ltr';
+  $('langBtn').textContent='🌐 '+{en:'English',ru:'Roman Urdu',ur:'اردو'}[LANG];QshDir(LANG==='ru'?'ro':LANG,[]);
 }
 function setLang(l){LANG=l;$('saveBtn').textContent=T(editId?'Badlav Save Karein':'Save Karein');$('langPop').classList.remove('show');try{localStorage.setItem('qsh_easy_paisa_lang',l)}catch(e){}renderAll();updateCalc();applyLang()}
 
@@ -745,7 +745,7 @@ async function doBackup(k){
   Object.keys(db.bal).forEach(d=>{if(d>=a&&d<=b)bal[d]=db.bal[d]});
   const mv=db.mv.filter(m=>m.day>=a&&m.day<=b),cash={};Object.keys(db.cash).forEach(d=>{if(d>=a&&d<=b)cash[d]=db.cash[d]});
   const data={app:'ep-hisaab',kind:k,from:a,to:b,made:Date.now(),settings:db.settings,tx,bal,mv,cash};
-  const [y,m,d]=dayKey().split('-'),name=`EP-${BKN[k]}-${+d}-${MONTHS[m-1]}-${y}.json`;
+  const [y,m,d]=dayKey().split('-'),name=`EP-${BKN[k]}-${+d}-${QshMonths('en')[m-1]}-${y}.json`;
   const file=new File([JSON.stringify(data)],name,{type:'application/json'});
   db.lastBackup=Date.now();save();renderBackup();
   try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name});return}}catch(e){if(e.name==='AbortError')return}
@@ -870,7 +870,7 @@ async function initSb(){
   sb=window.supabase.createClient(mc.url,mc.key,{auth:{persistSession:true,autoRefreshToken:true}});
   return true}
 async function hubBoot(){
-  const en=LANG==='en';const L=(r,e)=>en||LANG==='ur'?e:r;
+  const en=LANG==='en';const L=(r,e)=>QshSay(LANG==='ru'?'ro':LANG,e,r);
   if(!(await initSb()))return hubMsg(L('Internet check karein','Check your internet'),L('App ki setting load nahi hui. Internet on kar ke dobara kholein.','App settings did not load. Turn on internet and open again.'),true);
   const {data:ss}=await sb.auth.getSession();
   if(!ss||!ss.session)return location.replace('../?m=pt');
@@ -942,7 +942,7 @@ document.querySelectorAll('.mic').forEach(btn=>btn.onclick=()=>{
 function menu(open){$('drawer').classList.toggle('show',open);$('dimmer').classList.toggle('show',open)}
 $('menuBtn').onclick=()=>menu(true);$('dimmer').onclick=()=>menu(false);
 document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{menu(false);const m=b.dataset.m;if(m==='lang')openLang();else go(m)});
-$('logoutBtn').onclick=hubLogout;$('topLogout').onclick=hubLogout;
+$('logoutBtn').onclick=hubLogout;
 
 function renderAll(){renderSettings();renderToday();if($('p-sum').classList.contains('show'))renderSum();renderBackup();renderCash();renderInv();if($('p-old').classList.contains('show'))renderOld();applyLang()}
 function openLang(){document.querySelectorAll('.lopt').forEach(b=>b.classList.toggle('on',b.dataset.l===LANG));$('langPop').classList.add('show')}

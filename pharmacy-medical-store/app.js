@@ -695,7 +695,8 @@ function checkout() {
   };
 }
 const W = () => S().paper === '58' ? 'w58' : 'w80';
-function billHtml(s) {
+function billHtml(s) { return QshBill(LG(), billHtmlEn(s)); }
+function billHtmlEn(s) {
   const st = S();
   return `<div class="rc ${W()}"><div class="c"><h3>${esc(st.name || 'Medical Store')}</h3>${st.address ? esc(st.address) + '<br>' : ''}${st.phone ? '📞 ' + esc(st.phone) + '<br>' : ''}${st.license ? 'DL# ' + esc(st.license) : ''}</div><hr>
   <table><tr><td>Bill #${esc(s.no)}</td><td class="n">${niceDay(s.date)} ${niceTime(s.created)}</td></tr>${s.name || s.phone ? `<tr><td colspan="2">${esc(s.name || '')} ${esc(s.phone || '')}</td></tr>` : ''}${s.doctor ? `<tr><td colspan="2">Dr. ${esc(s.doctor)}</td></tr>` : ''}</table>${s.status === 'void' ? '<div class="void">DELETED</div>' : ''}<hr>
@@ -705,7 +706,8 @@ function billHtml(s) {
   ${s.pay ? `<tr><td>Paid by</td><td class="n">${esc(s.pay.method)}</td></tr>${s.pay.recv > s.total ? `<tr><td>Cash</td><td class="n">${money(s.pay.recv)}</td></tr><tr><td>Change</td><td class="n">${money(s.pay.recv - s.total)}</td></tr>` : ''}` : ''}</table><hr>
   <div class="c">${esc(st.footer || '')}<br><small>Qureshi Software Hub · 0315-1088246</small></div></div>`;
 }
-function billText(s) {
+function billText(s) { return QshBill(LG(), billTextEn(s)); }
+function billTextEn(s) {
   const st = S();
   return `*${st.name || 'Medical Store'}*\nBill #${s.no} · ${niceDay(s.date)}\n\n` + (s.lines || []).map(l => `${l.name}: ${num(l.qty)} ${l.uname || ''} × ${r2(l.rate)} = ${money(num(l.qty) * num(l.rate))}`).join('\n') +
     `\n\n${num(s.discAmt) ? 'Discount: -' + money(s.discAmt) + '\n' : ''}*Total: ${money(s.total)}*\nPaid by: ${s.pay ? s.pay.method : ''}\n\n${st.footer || ''}`;

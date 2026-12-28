@@ -1100,7 +1100,8 @@ function checkout(o) {
 /* ---------- Bill / KOT print ---------- */
 const W = () => (S().paper === '58' ? 'w58' : 'w80');
 function rcHead() { const s = S(); return `<div class="c">${s.logo ? `<img class="lg" src="${esc(s.logo)}" alt="">` : ''}<h3>${esc(s.name || 'Restaurant')}</h3>${s.address ? esc(s.address) + '<br>' : ''}${s.phone ? '📞 ' + esc(s.phone) : ''}</div><hr>`; }
-function billHtml(o) {
+function billHtml(o) { return QshBill(LG(), billHtmlEn(o)); }
+function billHtmlEn(o) {
   const c = o.t || calc(o), s = S(), d = new Date(o.paidAt || o.billedAt || o.created);
   return `<div class="rc ${W()}">${rcHead()}
   ${o.status === 'void' ? '<div class="void">DELETED / CANCELLED</div>' : ''}
@@ -1117,7 +1118,8 @@ function billHtml(o) {
   ${o.pay ? `<tr><td>Paid by</td><td class="n">${esc(o.pay.method)}</td></tr>${o.pay.recv ? `<tr><td>Cash</td><td class="n">${money(o.pay.recv)}</td></tr><tr><td>Change</td><td class="n">${money(o.pay.recv - c.total)}</td></tr>` : ''}` : '<tr><td colspan="2" class="c">— UNPAID —</td></tr>'}</table><hr>
   <div class="c">${esc(s.footer || '')}<br><small>Qureshi Software Hub · 0315-1088246</small></div></div>`;
 }
-function kotHtml(o, delta) {
+function kotHtml(o, delta) { return QshBill(LG(), kotHtmlEn(o, delta)); }
+function kotHtmlEn(o, delta) {
   return `<div class="rc ${W()} kot"><div class="c"><h3>KITCHEN ORDER (KOT)</h3></div><hr>
   <table><tr><td><b>${esc(o.type === 'dine' ? TB(o.tableId).name || '' : TYPES[o.type] + (o.tok ? ' #' + o.tok : ''))}</b></td><td class="n">#${esc(o.no)} · KOT ${num(o.kots)}</td></tr><tr><td colspan="2">🕒 ${niceTime(Date.now())}${o.by ? ' · ' + esc(o.by) : ''}</td></tr></table><hr>
   <table>${delta.map(l => `<tr><td class="big">${l.qty < 0 ? '✕ CANCEL ' + (-l.qty) : l.qty} × ${esc(l.name)}${l.addons && l.addons.length ? '<br>&nbsp;+ ' + esc(l.addons.join(', ')) : ''}${l.desc ? '<br>&nbsp;(' + esc(l.desc) + ')' : ''}${l.note ? '<br>&nbsp;📝 ' + esc(l.note) : ''}</td></tr>`).join('')}</table>
@@ -1147,7 +1149,7 @@ $('billWa').onclick = () => BILL && shareBill(BILL);
 function loadImg(src) { return new Promise(r => { if (!src) return r(null); const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; }); }
 async function billImage(o) {
   const s = S(), c = o.t || calc(o), Wd = 600, lines = [];
-  const L = (l, r = '', st = '') => lines.push({ l, r, st });
+  const L = (l, r = '', st = '') => lines.push({ l: QshBill(LG(), l), r: QshBill(LG(), r), st });
   L('Bill # ' + o.no, niceDay(o.date) + ' ' + niceTime(o.paidAt || o.created));
   L(TYPES[o.type] + (o.type === 'dine' ? ' · ' + (TB(o.tableId).name || '') : o.tok ? ' · Token #' + o.tok : ''));
   if (o.name || o.phone) L((o.name || '') + ' ' + (o.phone || ''));
@@ -1172,7 +1174,8 @@ async function billImage(o) {
   x.fillStyle = '#8a7470'; x.font = '13px sans-serif'; x.fillText('Qureshi Software Hub · 0315-1088246', Wd / 2, H - 24);
   return new Promise(r => cv.toBlob(r, 'image/png'));
 }
-function billText(o) {
+function billText(o) { return QshBill(LG(), billTextEn(o)); }
+function billTextEn(o) {
   const c = o.t || calc(o), s = S();
   return `*${s.name || 'Restaurant'}*\nBill # ${o.no} · ${niceDay(o.date)}\n` + o.lines.map(l => `${l.qty} x ${l.name} = ${Math.round(l.price * l.qty)}`).join('\n') +
     `\n------\n${c.disc ? 'Discount: -' + c.disc + '\n' : ''}${c.svc ? 'Service: ' + c.svc + '\n' : ''}${c.gst ? 'GST: ' + c.gst + '\n' : ''}${c.del ? 'Delivery: ' + c.del + '\n' : ''}*Total: ${money(c.total)}*\n${s.footer || ''}`;

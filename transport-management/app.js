@@ -409,20 +409,21 @@ function words(n) {
   if (cr) parts.push(three(cr) + ' Crore'); if (lk) parts.push(two(lk) + ' Lakh'); if (th) parts.push(two(th) + ' Thousand'); if (rest) parts.push(three(rest));
   return parts.join(' ');
 }
+const wordsLine = n => LANG === 'en' ? `Amount in words: <b>${words(n)} Rupees Only</b>` : `${LX('', 'Kul raqam')}: <b>${money(n)} ${LX('', 'sirf')}</b>`; // lafzon mein raqam sirf English bill par
 function showBill(trips, stmtMonth) {
   const t0 = trips[0], c = C(t0.companyId), s = db.setting, total = trips.reduce((a, t) => a + num(t.rent), 0);
   const billNo = stmtMonth ? 'ST-' + stmtMonth.replace('-', '') : t0.no, date = stmtMonth ? dayKey() : (t0.doneDate || t0.date);
   BILL = { trips, c, total, billNo, date, stmtMonth };
-  $('billPage').innerHTML = `<div class="bHead"><div><h2>${esc(s.name || 'Transport Company')}</h2>${s.address ? `<p>${esc(s.address)}</p>` : ''}${s.phone ? `<p>📞 ${esc(s.phone)}</p>` : ''}</div>
+  $('billPage').innerHTML = QshBill(LG(), `<div class="bHead"><div><h2>${esc(s.name || 'Transport Company')}</h2>${s.address ? `<p>${esc(s.address)}</p>` : ''}${s.phone ? `<p>📞 ${esc(s.phone)}</p>` : ''}</div>
     <div class="bTitle"><h3>${stmtMonth ? 'STATEMENT' : 'INVOICE'}</h3><p><b>Bill No:</b> ${esc(billNo)}</p><p><b>Date:</b> ${niceDay(date)}</p>${stmtMonth ? `<p><b>Month:</b> ${niceMonth(stmtMonth)}</p>` : ''}</div></div>
     <div class="bTo"><div><small>Bill To</small><b>${esc(c.name || '-')}</b>${c.contact ? `<br>${esc(c.contact)}` : ''}${c.address ? `<br>${esc(c.address)}` : ''}${c.phone ? `<br>📞 ${esc(c.phone)}` : ''}</div>
       ${!stmtMonth ? `<div><small>Trip</small><b>${esc(t0.from)} → ${esc(t0.to)}</b><br>Vehicle: ${esc(V(t0.vehicleId).no || '-')}${t0.driverId ? `<br>Driver: ${esc(D(t0.driverId).name || '')}` : ''}${t0.ref ? `<br>Builty: ${esc(t0.ref)}` : ''}</div>` : ''}</div>
     <table class="bt"><tr><th>#</th><th>Date</th><th>Trip No</th><th>Vehicle</th><th>From → To</th><th>Goods</th><th class="n">Amount (Rs)</th></tr>
       ${trips.map((t, i) => `<tr><td>${i + 1}</td><td>${niceDay(t.date)}</td><td>${esc(t.no)}</td><td>${esc(V(t.vehicleId).no || '-')}</td><td>${esc(t.from)} → ${esc(t.to)}</td><td>${esc(t.goods || '')}${t.weight ? ' (' + esc(t.weight) + ')' : ''}</td><td class="n">${Math.round(num(t.rent)).toLocaleString('en-PK')}</td></tr>`).join('')}</table>
     <div class="bTot"><table><tr class="gt"><td>Total</td><td class="n">${money(total)}</td></tr></table></div>
-    <div class="bWords">Amount in words: <b>${words(total)} Rupees Only</b></div>
+    <div class="bWords">${wordsLine(total)}</div>
     <div class="bFoot"><div>Received by</div><div>For ${esc(s.name || 'Transport Company')}</div></div>
-    ${s.billNote ? `<div class="bNote">${esc(s.billNote)}</div>` : ''}`;
+    ${s.billNote ? `<div class="bNote">${esc(s.billNote)}</div>` : ''}`);
   $('billWrap').classList.add('show'); $('billWrap').scrollTop = 0; fitBill(); armBack();
 }
 function fitBill() { const z = Math.min(1, (innerWidth - 12) / 794); $('billPage').style.zoom = z < 1 ? z : ''; }
@@ -434,9 +435,9 @@ function sendWa(trips, stmtMonth) {
   if (!n) return toast('Company WhatsApp number missing');
   let msg = `*${s.name || 'Transport Company'}*\n`;
   if (stmtMonth) { msg += `*Statement: ${niceMonth(stmtMonth)}*\nTo: ${c.name}\n\n`; trips.forEach((t, i) => msg += `${i + 1}. ${niceDay(t.date)} · ${t.no} · ${V(t.vehicleId).no || ''} · ${t.from} → ${t.to} · Rs ${Math.round(num(t.rent)).toLocaleString('en-PK')}\n`); msg += `\n*Total: ${money(total)}*\nTrips: ${trips.length}`; }
-  else msg += `*INVOICE ${t0.no}*\nDate: ${niceDay(t0.doneDate || t0.date)}\nTo: ${c.name}\n\nTrip: ${t0.from} → ${t0.to}\nVehicle: ${V(t0.vehicleId).no || '-'}${t0.goods ? '\nGoods: ' + t0.goods + (t0.weight ? ' (' + t0.weight + ')' : '') : ''}${t0.ref ? '\nBuilty: ' + t0.ref : ''}\n\n*Amount: ${money(total)}*\n(${words(total)} Rupees Only)`;
+  else msg += `*INVOICE ${t0.no}*\nDate: ${niceDay(t0.doneDate || t0.date)}\nTo: ${c.name}\n\nTrip: ${t0.from} → ${t0.to}\nVehicle: ${V(t0.vehicleId).no || '-'}${t0.goods ? '\nGoods: ' + t0.goods + (t0.weight ? ' (' + t0.weight + ')' : '') : ''}${t0.ref ? '\nBuilty: ' + t0.ref : ''}\n\n*Amount: ${money(total)}*\n${LANG === 'en' ? `(${words(total)} Rupees Only)` : ''}`;
   if (s.phone) msg += `\n\n📞 ${s.phone}`;
-  window.open('https://wa.me/' + n + '?text=' + encodeURIComponent(msg), '_blank');
+  window.open('https://wa.me/' + n + '?text=' + encodeURIComponent(QshBill(LG(), msg)), '_blank');
   if (!stmtMonth) { t0.waAt = Date.now(); put('trip', t0); }
 }
 $('billBack').onclick = () => $('billWrap').classList.remove('show');

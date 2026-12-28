@@ -6,7 +6,7 @@ import { prayerTimes, makruhNow } from "./times.js";
 import { PRAYERS, ITEMS, isShown, nameOf, parseDate, computeTotals, balances, dateKey, fmt, startOfDay } from "./calc.js";
 // Zubaan: default English. Client chahe to Roman Urdu (button). L(english, roman)
 const LANG = (() => { try { return localStorage.getItem("qaza_lang") || "en"; } catch { return "en"; } })();
-const L = (en, ro) => (LANG === "ro" ? ro : en);
+const L = (en, ro) => QshSay(LANG, en, ro);
 { const r = ITEMS.find((i) => i.id === "roza"); if (r) r.name = L("Fasts", "Rozay"); }
 
 const $ = (id) => document.getElementById(id);
@@ -781,7 +781,7 @@ function renderHistory() {
     const rel = e.related_entry_id ? state.entries.find((x) => x.id === e.related_entry_id) : null;
     if (rel && rel.kind === "completed" && new Date(rel.recorded_at) >= from) done += -e.delta;
   }
-  const label = (LANG === "ro" ? { day: "Aaj", week: "Pichle 7 din", month: "Pichle 30 din", all: "Ab tak" } : { day: "Today", week: "Last 7 days", month: "Last 30 days", all: "All time" })[state.range];
+  const label = (LANG !== "en" ? { day: "Aaj", week: "Pichle 7 din", month: "Pichle 30 din", all: "Ab tak" } : { day: "Today", week: "Last 7 days", month: "Last 30 days", all: "All time" })[state.range];
   $("h-summary").textContent = L(`${label}: ${fmt(done)} prayed (after undo), ${list.length} entries.`, `${label}: ${fmt(done)} ada (undo ke baad), ${list.length} entries.`);
   const wrap = $("h-list"); wrap.replaceChildren();
   if (!list.length) { wrap.append(el("p", "muted small-left", L("No entries in this period.", "Is muddat mein koi entry nahi."))); return; }
@@ -817,16 +817,17 @@ $("btn-logout").addEventListener("click", async () => {
 
 // Roman Urdu chuni ho to page ki likhai (HTML) Roman mein
 const RO_TEXT = {"Prayer Times": "Namaz Ke Auqaat", "Times are worked out for your location (Karachi method, Hanafi Asr). They can differ from your mosque by 1-2 minutes. The azan plays when the app is open.": "Auqaat aap ki location ke hisaab se nikalte hain (Karachi tareeqa, Asr Hanafi). Masjid ke waqt se 1-2 minute farq ho sakta hai. Azan tab chalti hai jab app khuli ho.", "Use My Location": "Meri Location Lein", "Keep count of your qaza prayers, the easy way": "Apni qaza namazon ka hisaab, aasaan tareeqe se", "Demo: data is only on this phone, nothing is saved online.": "Demo: data sirf is phone par hai, online kuch save nahi hota.", "Loading…": "Load ho raha hai…", "Step 1 / 2": "Qadam 1 / 2", "Your Details": "Apni Maloomat", "The app uses these to estimate your qaza. DOB, gender and haiz details stay only on this device.": "In se app aapki qaza ka andaza lagayegi. DOB, gender aur haiz ki maloomat sirf aapke is device par rehti hai.", "Male": "Mard (Male)", "Female": "Aurat (Female)", "Start Counting From Which Age?": "Kis Umar Se Ginti Shuru Ho?", "(Default 10 Years)": "(Default 10 Saal)", "Prayers of these days will be subtracted from qaza. Fasts of these days in Ramzan stay in qaza fasts.": "In dinon ki namazein qaza se minus hongi. Ramzan ke in dinon ke rozay qaza rozon mein shamil rahenge.", "Calculate": "Hisaab Lagayein", "Write Numbers Myself (Without DOB)": "DOB Ke Baghair, Khud Number Likhna Hai", "Step 2 / 2": "Qadam 2 / 2", "Check Your Count": "Apna Hisaab Check Karein", "Prayed −": "Ada −", "In \"Prayed\", write the prayers/fasts you have already made up. Every number can be changed later from Settings. This is only an estimate, not a fatwa.": "\"Ada\" mein woh namazein/rozay likhein jo aap pehle hi parh/rakh chuke hain. Har number baad mein Settings se badla ja sakta hai. Yeh sirf andaza hai, fatwa nahi.", "OK, Save": "Theek Hai, Save Karein", "Back": "Wapas", "Qaza Prayers Left": "Baqi Qaza Namazein", "Prayed:": "Ada Ho Chuki:", "Complete": "Mukammal", "Today's Prayers": "Aaj Ki Namazein", "If you prayed on time today, tap": "Jo namaz aaj waqt par parhi, us par", "Prayed": "Ada", ". If you missed it, tap": " dabayein. Jo reh gayi, us par", "Missed": "Qaza", "Haiz: About How Many Days a Month?": "Haiz: Mahine Mein Andazan Kitne Din?", ". Prayers not marked by the end of the day are added to qaza automatically.": ". Jin ka haal din khatam hone tak darj na ho, woh khud qaza mein shamil ho jayengi.", "Prayed Today": "Aaj Ada Ki", "Qaza Fasts Left": "Qaza Rozay Baqi", "Qaza of Each Prayer": "Har Namaz Ki Qaza", "(Tap + = 1 Qaza Prayed)": "(+ Dabayein = 1 Qaza Ada)", "Recent": "Haal Hi Mein", "Made Up a Qaza? Add It": "Qaza Ada Ki? Darj Karein", "What Did You Pray?": "Kya Ada Kiya?", "How Many Prayed?": "Kitni Ada Ki?", "Decrease": "Kam karein", "Count": "Hisaab", "Increase": "Zyada karein", "Left Now": "Abhi Baqi", "After Save": "Save Ke Baad", "Save": "Save Karein", "If you make a mistake, you can Undo it from History.": "Ghalti ho jaye to History se Undo kar sakte hain.", "Day": "Din", "Week": "Hafta", "Month": "Mahina", "All": "Sab", "Also Show Undone Entries": "Undo Ki Hui Entries Bhi Dikhayein", "Name:": "Naam:", "Only you can see your count. Other people on this account keep their own separate count.": "Aap ka hisaab sirf aap dekh sakte hain. Isi account ke doosre log bhi apna alag hisaab rakhte hain.", "If the starting numbers look wrong, calculate again. Old records will not be deleted; the difference is written in history as a \"correction\".": "Shuru ke numbers ghalat lagein to dobara hisaab lagayein. Purana record mitega nahi; farq \"correction\" ke taur par history mein likha jayega.", "Change Starting Count": "Shuru Ka Hisaab Badlein", "Only you can see your data. This app is a way to keep count, not a fatwa.": "Aapka data sirf aap dekh sakte hain. Yeh app hisaab rakhne ka zariya hai, fatwa nahi."};
-if (LANG === "ro") {
-  document.documentElement.lang = "ur-Latn";
+if (LANG !== "en") {
+  document.documentElement.lang = LANG === "ur" ? "ur" : "ur-Latn";
   const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n;
   while ((n = w.nextNode())) { const t = n.nodeValue.trim(); if (t && RO_TEXT[t]) n.nodeValue = n.nodeValue.replace(t, RO_TEXT[t]); }
   document.querySelectorAll("[aria-label]").forEach((e) => { const t = e.getAttribute("aria-label"); if (RO_TEXT[t]) e.setAttribute("aria-label", RO_TEXT[t]); });
 }
-const langText = () => (LANG === "ro" ? "English" : "Roman Urdu");
-$("btn-lang").textContent = langText();
-$("btn-lang2").textContent = L("Language: English", "Zubaan: Roman Urdu");
-const flipLang = () => { flushAll(); try { localStorage.setItem("qaza_lang", LANG === "ro" ? "en" : "ro"); } catch { /* */ } location.reload(); };
+$("btn-lang").textContent = QshLangName(LANG);
+$("btn-lang2").textContent = L("Language", "Zaban") + ": " + QshLangName(LANG).slice(3);
+QshPage(LANG, { all: true, keep: () => [HUB.ctx && (HUB.ctx.full_name || HUB.ctx.username)] });
+if (LANG === "ur") QshDir("ur", [document.querySelector("main"), "qdr"]);
+const flipLang = () => QshPick(LANG, (l) => { flushAll(); try { localStorage.setItem("qaza_lang", l); } catch { /* */ } location.reload(); });
 $("btn-lang").addEventListener("click", flipLang);
 $("btn-lang2").addEventListener("click", flipLang);
 
@@ -852,7 +853,6 @@ $("qdr").addEventListener("click", (e) => {
   if (v === "logout") return $("btn-logout").click();
   go(v);
 });
-$("btn-logout2").addEventListener("click", () => $("btn-logout").click());
 
 // ================= NAVIGATION =================
 function go(v) {

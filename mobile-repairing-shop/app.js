@@ -836,7 +836,7 @@ function noteForm(r) { openForm(T('Write a note'), [{ k: 'unote', l: 'Note for o
 
 /* ---------- Customer ko WhatsApp aur us ka link (status.html, bina login) ---------- */
 const token = () => [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(36).padStart(2, '0')).join('');
-function linkOf(r) { let t = B(r.id).tok; if (!t) t = setBill(r.id, { tok: token() }).tok; return new URL('status.html?t=' + t + (LX('', '&u=1')), location.href).href; }
+function linkOf(r) { let t = B(r.id).tok; if (!t) t = setBill(r.id, { tok: token() }).tok; return new URL('status.html?t=' + t + ({ ur: '&u=1', pk: '&u=2' }[LANG] || ''), location.href).href; }
 /* Demo: data online nahi hota, is liye link isi phone par khule (status.js wahi parhta hai) */
 function demoLink(r) {
   if (!DEMO) return; const b = B(r.id), k = 'qsh_mrs_demo_links', m = lsJ(k, {}); m[b.tok] = Object.assign({ at: Date.now() }, { shop: shop(), phone: db.setting.phone, no: r.no, thing: r.thing, brand: r.brand, fault: r.fault, date: r.date, due: r.due, dues: r.dues || [], status: r.status, waitFor: r.waitFor || '', cant: r.cant || r.reason || '', warr: r.warr, lines: r.warr === 'yes' ? [] : b.lines || [], disc: num(b.disc), paid: repPaid(r), risk: r.risk, riskText: r.riskText, riskOk: r.riskOk || '', readyDate: r.readyDate || '', doneDate: r.doneDate || '', wdays: r.wdays || '' });

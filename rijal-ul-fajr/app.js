@@ -42,7 +42,7 @@ const WORDS = [
   ['Attendance app link', 'Haazri app ka link', 'حاضری ایپ کا لنک'], ['Only admin', 'Sirf admin', 'صرف ایڈمن'], ['Nothing here', 'Yahan kuch nahi', 'یہاں کچھ نہیں'],
   ['DEMO: sample data, saved only on this phone', 'DEMO: ye sirf namoona hai, data sirf is phone mein', 'ڈیمو: یہ صرف نمونہ ہے، ڈیٹا صرف اس فون میں'], ['☁️ All entries are safe online', '☁️ Sab entries online mehfooz hain', '☁️ سب اندراج آن لائن محفوظ ہیں'], ['☁️ Waiting to send online', '☁️ Online bhejni baqi', '☁️ آن لائن بھیجنا باقی'], ['{n} attendance was not accepted. Please tell the admin.', '{n} haazri qabool nahi hui. Admin ko batayein.', '{n} حاضری قبول نہیں ہوئی۔ ایڈمن کو بتائیں۔'], ['Phone memory full! Data not saved', 'Phone ki memory bhar gayi! Data save nahi hua', 'فون کی میموری بھر گئی! ڈیٹا محفوظ نہیں ہوا'],
 ];
-const DICT = { ro: {}, ur: {} }; WORDS.forEach(([e, r, u]) => { DICT.ro[e] = r; DICT.ur[e] = u; });
+const DICT = { ro: {}, ur: {} }; WORDS.forEach(([e, r, u]) => { DICT.ro[e] = QshRoman(r); DICT.ur[e] = u; });
 let LANG = lsJ(LS + 'lang', 'en'); if (!DICT[LANG]) LANG = 'en';
 const T = (s, v) => { let t = LANG === 'en' ? s : (DICT[LANG][s] ?? s); if (v) for (const k in v) t = t.split('{' + k + '}').join(v[k]); return t; };
 const MONTHS = { en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], ur: ['جنوری', 'فروری', 'مارچ', 'اپریل', 'مئی', 'جون', 'جولائی', 'اگست', 'ستمبر', 'اکتوبر', 'نومبر', 'دسمبر'] };
@@ -52,8 +52,8 @@ const ltr = s => LANG === 'ur' ? '\u2066' + s + '\u2069' : s; // Urdu jumle ke a
 const range = (a, b) => niceDay(a) + ' ' + (LANG === 'en' ? 'to' : LANG === 'ur' ? 'سے' : 'se') + ' ' + niceDay(b);
 function applyStatic() {
   document.querySelectorAll('[data-t]').forEach(el => { if (el._o === undefined) el._o = el.textContent.trim(); el.textContent = T(el._o); });
-  $('langBtn').textContent = { en: 'English', ro: 'Roman Urdu', ur: 'اردو' }[LANG];
-  document.body.classList.toggle('ur', LANG === 'ur');
+  $('langBtn').textContent = '🌐 ' + { en: 'English', ro: 'Roman Urdu', ur: 'اردو' }[LANG];
+  document.body.classList.toggle('ur', LANG === 'ur'); QshPage(LANG);
   ['main', 'drawer', 'sheet', 'printArea'].forEach(i => $(i).dir = LANG === 'ur' ? 'rtl' : 'ltr');
 }
 
@@ -513,7 +513,6 @@ document.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { menu(fals
 function openLang() { document.querySelectorAll('.lopt').forEach(b => b.classList.toggle('on', b.dataset.l === LANG)); $('langPop').classList.add('show'); }
 $('langBtn').onclick = openLang;
 document.querySelectorAll('.lopt').forEach(b => b.onclick = () => { if (PAGE === 'settings') readSet(); LANG = b.dataset.l; lsS(LS + 'lang', LANG); $('langPop').classList.remove('show'); render(); const d = document.querySelector('.demoBar'); if (d) d.textContent = T('DEMO: sample data, saved only on this phone'); });
-$('topLogout').onclick = hubLogout;
 /* Back: pehle popup/menu band, phir peeche, phir Home. App se bahar/logout nahi (Irum 10 Dec). */
 const HOME = () => isOwner() ? 'home' : 'attend';
 function armBack() { try { if (!(history.state && history.state.qshBack)) history.pushState({ qshBack: 1 }, ''); } catch (e) { } }

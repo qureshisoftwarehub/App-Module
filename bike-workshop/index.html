@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bike-Workshop</title>
-<link rel="manifest" href="../manifest.json"><script src="../client-app.js"></script><script src="../demo-clear.js"></script><meta name="theme-color" content="#c2410c"><link rel="icon" href="../icon.svg"><link rel="apple-touch-icon" href="../icon-192.png">
+<link rel="manifest" href="../manifest.json"><script src="../client-app.js"></script><script src="../demo-clear.js"></script><script src="../urdu.js"></script><meta name="theme-color" content="#c2410c"><link rel="icon" href="../icon.svg"><link rel="apple-touch-icon" href="../icon-192.png">
 <script src="../supabase.min.js"></script>
 <style>
 *{box-sizing:border-box}
@@ -95,7 +95,7 @@ details{margin-top:8px}summary{font-size:19px}
 
 <div id="app" hidden>
   <div class="topbar"><button class="hamb" id="menuBtn" aria-label="Menu"><span></span><span></span><span></span></button><div class="tbName" id="tbName"></div>
-    <div class="qrt"><button id="langBtn">🌐 Language</button><button id="topLogout">Logout</button></div></div>
+    <div class="qrt"><button id="langBtn">🌐 Language</button></div></div>
   <div class="drawerBg" id="drawerBg" hidden></div>
   <nav class="drawer" id="drawer" aria-hidden="true">
     <div class="drHead"><div class="drShop" id="drShop"></div><div class="drSub">Bike-Workshop</div></div>
@@ -258,6 +258,7 @@ details{margin-top:8px}summary{font-size:19px}
   <h3>🌐 Choose language</h3><div class="hint">Zaban chunein</div>
   <button class="lopt" data-l="en">English</button>
   <button class="lopt" data-l="ru">Roman Urdu</button>
+  <button class="lopt" data-l="ur">اردو</button>
 </div></div>
 
 <div class="bar" id="bar">Ready</div>

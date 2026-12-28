@@ -38,7 +38,7 @@ h2{font-size:17px;color:#7A1F2B;margin:16px 2px 10px}
 </style>
 </head>
 <body>
-<div id="app"><div class="msg">Loading menu...</div></div>
+<div id="app"><div class="msg">🍽️</div></div>
 <script src="../supabase.min.js"></script>
 <script src="../urdu.js"></script>
 <script>
@@ -66,7 +66,7 @@ function draw() {
   const s = M.setting || {}, both = s.ffOn !== false && s.rsOn !== false;
   const cats = M.categories.filter(inG).sort((a, b) => num(a.sort) - num(b.sort)), cid = new Set(cats.map(c => c.id)), deals = M.deals.filter(inG);
   const pic = x => x.photo ? `<img src="${esc(x.photo)}" alt="" loading="lazy">` : esc(x.emoji || '🍽️');
-  const card = (x, d) => { const sz = x.sizes && x.sizes.length; return `<div class="it"><div class="ph">${pic(x)}${d ? '<span class="dl">${T('DEAL', 'DEAL')}</span>' : ''}</div><div class="in"><b>${esc(x.name)}</b><div class="p">${sz ? x.sizes.map(z => esc(z.n) + ' ' + money(z.p)).join(' · ') : money(x.price)}</div>${d && x.desc ? `<small>${esc(x.desc)}</small>` : ''}${x.addons && x.addons.length ? `<small>+ ${x.addons.map(a => esc(a.n) + ' ' + money(a.p)).join(', ')}</small>` : ''}</div></div>`; };
+  const card = (x, d) => { const sz = x.sizes && x.sizes.length; return `<div class="it"><div class="ph">${pic(x)}${d ? `<span class="dl">${T('DEAL', 'DEAL')}</span>` : ''}</div><div class="in"><b>${esc(x.name)}</b><div class="p">${sz ? x.sizes.map(z => esc(z.n) + ' ' + money(z.p)).join(' · ') : money(x.price)}</div>${d && x.desc ? `<small>${esc(x.desc)}</small>` : ''}${x.addons && x.addons.length ? `<small>+ ${x.addons.map(a => esc(a.n) + ' ' + money(a.p)).join(', ')}</small>` : ''}</div></div>`; };
   let body = '';
   if (CAT === '_all' || CAT === '_deal') { if (deals.length) body += `<h2>🎁 ${T('Deals', 'Deals')}</h2><div class="grid">${deals.map(d => card(d, 1)).join('')}</div>`; }
   if (CAT !== '_deal') cats.filter(c => CAT === '_all' || c.id === CAT).forEach(c => { const its = M.items.filter(i => i.catId === c.id).sort((a, b) => String(a.name).localeCompare(b.name)); if (its.length) body += `<h2>${esc(c.emoji || '')} ${esc(c.name)}</h2><div class="grid">${its.map(i => card(i)).join('')}</div>`; });

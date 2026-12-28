@@ -1541,8 +1541,8 @@ async function webSiteSave(){const t={pct:db.settings.defaultPercent,tagline:val
 // ---------- Accessories chhupao (client ki farmaish, 3 Dec) ----------
 var HIDE_ACC=false; // platform: hub_licenses.features.hide_accessories
 const _stock4=views.stock;views.stock=()=>{if(HIDE_ACC)stockTab='mob';_stock4();if(!HIDE_ACC)return;
- const r=[...document.querySelectorAll('#main .row')].find(x=>/Accessories/.test(x.textContent)&&x.querySelector('button'));if(r)r.remove();
- [...document.querySelectorAll('#main h3')].forEach(h=>{if(/Accessories/.test(h.textContent)){let n=h.nextSibling;while(n){const nx=n.nextSibling;n.remove();n=nx}h.remove()}})};
+ const r=[...document.querySelectorAll('#main .row')].find(x=>/Accessories|ایکسیسریز/.test(x.textContent)&&x.querySelector('button'));if(r)r.remove();
+ [...document.querySelectorAll('#main h3')].forEach(h=>{if(/Accessories|ایکسیسریز/.test(h.textContent)){let n=h.nextSibling;while(n){const nx=n.nextSibling;n.remove();n=nx}h.remove()}})};
 
 // =====================================================================
 // ---------- Qureshi Software Hub platform se jor (Mobile Shop Module, code ms) ----------

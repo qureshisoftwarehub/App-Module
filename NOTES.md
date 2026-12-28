@@ -60,6 +60,12 @@ jw Jewellers · ms Mobile Shop & Installment ("Mobile Shop Module") · kh My Acc
 13. **Alag link par sign up (27 Dec, Irum)**: `/?app=<code>` aur `ms/app.html` par "Create demo account": 7 din, sirf wohi app (hub-trial body `app`). `&shop=` wale link par nahi; free apps (qn, rf) ka apna free account.
    - Notes "<App> ke link se demo (7 din)" (jaan boojh kar "Website se demo" nahi, warna `hub_module_to_trials` nayi apps bhi de deta).
    - Usi number ka demo pehle se ho: password sahi ho to doosri app bhi 7 din ke liye jud jati hai, har app ek hi dafa.
+14. **Teen zubaanein aur Logout (28 Dec, Irum)**: har app mein upar RIGHT par Language button (English / Roman Urdu / اردو, default English); Logout upar NAHI, sirf ☰ menu ka sab se AAKHRI item. Jo zubaan chuni ho sab kuch usi mein: screen, bill, parchi, WhatsApp message, gahak wala safha.
+   - Saanjha code `urdu.js` (index.html mein `<script src="../urdu.js"></script>`), font `fonts/noto-nastaliq-urdu.woff2`. App sirf English aur Roman likhti hai (`T(en, ro)`); اردو `urdu.js` Roman/English se banata hai. Lafz ghalat ya ajeeb lage to `urdu.js` ki WORDS / PHRASES / ROMAN mein theek karo, app mein nahi.
+   - `QshPage(lang,{all,keep})` screen ka tarjuma (sirf dikhne wali likhai; data, input aur option ki value nahi badalti; `keep` = client ke likhe naam; `.notr` / `data-notr` = na chhero). `QshPick(cur,cb)` zubaan wali popup. `QshSay(lang,en,ro)`. `QshBill(lang,html)` bill/parchi/WhatsApp. `QshDemo()` sirf demo mein namoone ke naam (`urdu-demo.js`).
+   - Saanjhi values: 'en' | 'ro' | 'ur'. localStorage mein purani values rakhi hain: 13 engine apps 'ur' = Roman, 'pk' = اردو; khata, school, water, profit, silver, bike 'ru' = Roman, 'ur' = اردو; ms, jewellers, qn, dc, rf 'ro' / 'ur'.
+   - Gahak ke link: gas `&l=ur` Roman, `&l=pk` اردو; repairing status `&u=1` Roman, `&u=2` اردو.
+   - likhai ko textContent se mat parho (zubaan ke saath badalti hai); value ya data attribute istemal karo.
 
 ## Modules jo ban chuke
 ### ms: Mobile Shop & Installment ("Mobile Shop Module")
@@ -327,6 +333,7 @@ jw Jewellers · ms Mobile Shop & Installment ("Mobile Shop Module") · kh My Acc
 index.html, style.css, app.js, config.json, sw.js, manifest.json, supabase.min.js (supabase-js 2.45.4), supabase/001_hub_core.sql, supabase/functions/hub-admin/index.ts
 
 ## Aakhri update
+28 Dec 2026: Teen zubaanein (urdu.js) aur Logout ☰ ke aakhir mein, saari 24 apps. Platform v1.54.
 25 Dec 2026: Electric Shop & Repairing v1 (electric-shop-repairing/). Platform v1.47.
 22 Dec 2026: Clinic Management System v1 (clinic-management-system/) + Pharmacy se jor. Platform v1.30.
 22 Dec 2026: Har client ka apna logo aur naam wali app (client-app.js, SQL 024). Platform v1.29.
@@ -348,7 +355,7 @@ index.html, style.css, app.js, config.json, sw.js, manifest.json, supabase.min.j
 
 ### pt: Profit Tracker (Easy Paisa) (folder `easy-paisa/`, table `easy_paisa_records`)
 - Irum ki haan (8 Dec): folder `easy-paisa/`, table `easy_paisa_records` (hub code `pt`, table_prefix `easy_paisa_`).
-- Page: `easy-paisa/index.html` (purani qureshisoftwarehub/easy-paisa index.html se port, hisaab wahi). APK-only rok, PIN lock, apna login/admin hataye; platform login. Default English, ☰ left, Language + Logout right, Back guard.
+- Page: `easy-paisa/index.html` (purani qureshisoftwarehub/easy-paisa index.html se port, hisaab wahi). APK-only rok, PIN lock, apna login/admin hataye; platform login. Default English, ☰ left, Language right (teen zubaanein), Logout ☰ ke aakhir mein, Back guard.
 - Table: (business_id, kind, id) primary key; kind = tx / mv / bal / cash / setting; data jsonb; deleted; updated_at server (trigger). SQL: supabase/011_easy_paisa_module.sql.
 - Data poore business ka saanjha (malik + staff, kai phone). RLS `easy_paisa_ok`. Staff: Settings/Investors nahi; sirf apni tx/mv badal sakta.
 - Offline: phone par `qsh_easy_paisa_data_<business>`, internet par sync (har 60 sec, online/visible par).
@@ -359,7 +366,7 @@ index.html, style.css, app.js, config.json, sw.js, manifest.json, supabase.min.j
 - Irum (8 Dec): module ka naam "Silver Jewellers" (pehle "Silver Store"). hub code `ss`; table_prefix 'silver_jewellers_', app_url 'silver-jewellers/'.
 - Page: `silver-jewellers/index.html`. Purani qureshisoftwarehub/silver-store sirf demo online store thi (Chandni Silver, data browser mein); us ka store design aur hisaab (wazan × rate/tola + banwai, sale %, finish, naam likhwana, gift box, discount code, delivery) yahan.
 - Do hisse: (1) malik/staff panel (login): Home (naye order, aaj, mahine ki sale, rate, store link, kam stock), Orders (status Pending/Confirmed/Dispatched/Delivered/Cancelled; cancel par stock wapas), Products (photo, wazan, banwai, pakki qeemat, sale, stock, size), Settings (sirf malik). (2) Grahak ka online store bina login: `silver-jewellers/?s=<tok>` -> RPC silver_jewellers_shop / _order (qeemat server par dobara, stock kam, order no SJ-1001...) / _track (order no + phone).
-- Table: `silver_jewellers_records` (business_id, kind product/order/setting, data jsonb, deleted_at). Photos: public bucket `silver-jewellery-photos`, rasta `<business_id>/<uuid>.jpg`. SQL: supabase/012_silver_jewellers_module.sql. Discount code (22 Dec) store ke data mein nahi jata (sirf `hasCode`); grahak likhe to RPC silver_jewellers_code check karta hai. Default English (localStorage `qsh_silver_jewellers_lang`), ☰ left, Language + Logout right, Back guard.
+- Table: `silver_jewellers_records` (business_id, kind product/order/setting, data jsonb, deleted_at). Photos: public bucket `silver-jewellery-photos`, rasta `<business_id>/<uuid>.jpg`. SQL: supabase/012_silver_jewellers_module.sql. Discount code (22 Dec) store ke data mein nahi jata (sirf `hasCode`); grahak likhe to RPC silver_jewellers_code check karta hai. Default English (localStorage `qsh_silver_jewellers_lang`), ☰ left, Language right (teen zubaanein), Logout ☰ ke aakhir mein, Back guard.
 
 ### bk: Bike-Workshop (folder `bike-workshop/`, tables `bk_*`)
 - Irum (9 Dec): naam "Bike-Workshop", code `bk`, prefix `bk_` (Irum ne khud chuna). app_url 'bike-workshop/', sort 10.
@@ -371,7 +378,7 @@ index.html, style.css, app.js, config.json, sw.js, manifest.json, supabase.min.j
 - Bill masla (client ki shikayat) theek: har tab likhte hi phone mein (`qsh_bk_jobs_<business>`), doosri khidki se bhi sync; Edit hamesha naye tab mein khulta hai (likha hua tab nahi mitta) aur wahi bill update hota hai (kabhi naya nahi); naya bill ki id phone par banti hai (retry par doosra bill nahi); Save + Print pehle save karta hai, fail ho to tab rehta hai.
 - Offline: naye bill phone mein line (`pending`) mein, net par khud online. Edit ke liye net zaroori (tab mehfooz rehta hai).
 - 10 Dec (Irum, client: "record ghayab"): khule tabs ka online backup `bk_drafts` (tid, data, status open/saved/removed; har 2.5 sec baad, har 60 sec pull). Phone saaf ho ya doosra phone, khule tabs wapas aate hain. Tab ✕ aur bill 🗑️ dono par DO dafa poochta hai. Bill mitana = `deleted_at` (record DB mein rehta hai, list se hat jata hai; Irum ne "Deleted bills" page nahi manga). Bill mitane par us mein shamil pichhla baqaya pichhle bills par wapas (moved_to null). WhatsApp naye panne mein khulta hai (app band nahi).
-- Zaban: English default, Roman Urdu (localStorage `qsh_bk_lang`). ☰ left, Language + Logout right, Back guard.
+- Zaban: English default, Roman Urdu (localStorage `qsh_bk_lang`). ☰ left, Language right (teen zubaanein), Logout ☰ ke aakhir mein, Back guard.
 - Demo (business.demo): namoona data sirf phone par (localStorage `qsh_bk_demo_db`). Trial asli online.
 - Baaqi: Shehbaz Autos ka purana data laana (purane Supabase ki sirf parhne ki rasai chahiye).
 - 10 Dec: Staff panel + Payment accounts (ms/index.html, alag `<script>` block "Staff panel + Payment accounts"). Malik: Menu → Payment Accounts (Cash/EasyPaisa/JazzCash/Bank/Other, title, number; ms_shops.settings.payAccounts), Money Received (har entry: account + staff, period/staff filter), Reports mein "Money by account". Qist wasooli, cash sale aur qist advance par "Payment received in (account)" chunna (entry par acc:{id,label}, byU = login). Staff: Home par "Where my money went today", Menu → My History (sirf apni entries). DB migration nahi lagi.

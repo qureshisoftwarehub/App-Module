@@ -464,8 +464,8 @@ function applyLang(){
   const lb=document.getElementById('langBtn');if(lb)lb.textContent=LN[LANG];QshDir(LANG,[]);
 }
 function langPop(){
-  openM(`<h3>🌐 Zubaan chunein / زبان / Language</h3>
-  ${['ro','ur','en'].map(k=>`<button class="lang ${k===LANG&&localStorage.getItem('dc_lang')?'on':''}" onclick="setLang('${k}')"><span class="${k==='ur'?'ur':''}">${LN[k]}</span><span>${k==='ro'?'Aap ka chanda':k==='ur'?'<span class=ur>آپ کا چندہ</span>':'Your payment'}</span></button>`).join('')}`);
+  openM(`<div class="notr"><h3>🌐 Language / زبان</h3>
+  ${['ro','ur','en'].map(k=>`<button class="lang ${k===LANG&&localStorage.getItem('dc_lang')?'on':''}" onclick="setLang('${k}')"><span class="${k==='ur'?'ur':''}">${LN[k]}</span><span>${k==='ro'?'Aap ka chanda':k==='ur'?'<span class=ur>آپ کا چندہ</span>':'Your payment'}</span></button>`).join('')}</div>`);
 }
 function setLang(k){LANG=k;localStorage.setItem('dc_lang',k);applyLang();closeM();
   if(document.getElementById('app').style.display==='block'){drawNav();$('#todayTxt').textContent=fd(today());$('#demoBar').textContent=L('Demo: data sirf is phone par hai, online kuch save nahi hota.');go(CUR)}
@@ -598,14 +598,14 @@ function demoRows(){const R=[],add=(kind,data)=>{const id=uid()+R.length;R.push(
     add('payment',{member:id,type:'entry',month:ym(joined),amount:1000,date:joined,method:'cash',rno:++rno,t:rno,coll:'Ahmed'});
     const upto=i<5?0:i<7?2:4; /* kuch members ke mahine baqi */
     let mm=ym(joined);while(mm<=M(upto)){add('payment',{member:id,month:mm,amount:300,date:day(mm,8),method:i%3===0?'online':'cash',rno:++rno,t:rno,coll:i%2?'Bilal':'Ahmed'});mm=addM(mm,1)}});
-  const did=add('death',{member:mids[2],name:'Bashiran',relation:'Walida',date:day(M(2),14),jtime:'Asr',jplace:'Jamia Masjid',acct:'cash',special:200,c:{cash:20000,kafan:4000,qabar:3000},amount:27000,note:'',accident:false,who:'3'});
+  const did=add('death',{member:mids[2],name:'Bashiran',relation:'Mother',date:day(M(2),14),jtime:'Asr',jplace:'Jamia Masjid',acct:'cash',special:200,c:{cash:20000,kafan:4000,qabar:3000},amount:27000,note:'',accident:false,who:'3'});
   mids.slice(0,5).forEach((m,i)=>add('spay',{death:did,member:m,amount:200,date:day(M(2),20),acct:'cash',coll:'Ahmed'}));
   const lid=add('loan',{member:mids[4],person:'',phone:'03055556667',amount:20000,inst:2000,date:day(M(4),2),acct:'bank',guar:'Zafar Iqbal',note:'Ilaaj ke liye'});
   [3,2,1].forEach(n=>add('loanpay',{loan:lid,amount:2000,date:day(M(n),5),acct:'cash'}));
-  add('expense',{title:'Register aur raseed book',amount:1500,date:day(M(3),3),acct:'cash',note:''});
-  add('expense',{title:'Chairs ki marammat',amount:3500,date:day(M(1),12),acct:'cash',note:''});
+  add('expense',{title:'Register and receipt book',amount:1500,date:day(M(3),3),acct:'cash',note:''});
+  add('expense',{title:'Chairs repair',amount:3500,date:day(M(1),12),acct:'cash',note:''});
   add('income',{title:'Haji Sahib ka atiya',itype:'Atiya',amount:10000,date:day(M(1),18),acct:'bank',note:''});
-  add('transfer',{dir:'c2b',amount:15000,date:day(M(1),25),note:'Bank mein jama'});
+  add('transfer',{dir:'c2b',amount:15000,date:day(M(1),25),note:'Deposited in bank'});
   add('officer',{post:'Sadar',member:mids[0],name:'Muhammad Aslam',phone:'03011112223',from:day(M(10),1),to:''});
   add('officer',{post:'Khazanchi',member:mids[1],name:'Ghulam Rasool',phone:'03022223334',from:day(M(10),1),to:''});
   return R}

@@ -818,7 +818,7 @@ function vCust(){
   const allC = of("customer");
   const totalDue = allC.reduce((x, c) => x + Math.max(0, (st[c.id] || {}).bal || 0), 0);
   const head = `<div class="tiles"><div class="tile"><b>${allC.length}</b><span>${L("Kul grahak","Customers")}</span></div>${fl ? `<div class="tile bad"><b>${rs(totalDue)}</b><span>${L("Kul udhaar","Total credit")}</span></div>` : ""}</div>
-  ${fl ? `<div class="seg"><button class="${S.cv === "all" ? "on" : ""}" data-act="cv" data-v="all">${L("All Customer","All customers")}</button><button class="${S.cv === "due" ? "on" : ""}" data-act="cv" data-v="due">${L("Udhaar khata","Credit ledger")}</button></div>` : ""}`;
+  ${fl ? `<div class="seg"><button class="${S.cv === "all" ? "on" : ""}" data-act="cv" data-v="all">${L("Saare grahak","All customers")}</button><button class="${S.cv === "due" ? "on" : ""}" data-act="cv" data-v="due">${L("Udhaar khata","Credit ledger")}</button></div>` : ""}`;
   if (S.cv === "due"){
     const last = {};
     S.recs.forEach(r => { if (r.kind === "payment" || (r.kind === "delivery" && num(r.data.paid) > 0)){ const c = r.data.cust; if (!last[c] || r.day > last[c]) last[c] = r.day; } });

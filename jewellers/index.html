@@ -651,7 +651,7 @@ function Home(){
   const sale=tb.reduce((a,b)=>a+b.total,0), cash=tb.reduce((a,b)=>a+b.paid,0);
   const inStock=S.stock.filter(s=>!s.sold), stockWt=inStock.reduce((a,s)=>a+s.gross,0);
   const udhaar=S.customers.reduce((a,c)=>a+Math.max(0,custBal(c.id)),0);
-  $("#main").innerHTML=head(t("greeting"),new Date().toLocaleDateString(LOC(),{weekday:"long",day:"numeric",month:"long",year:"numeric"}),`<button class="btn" onclick="go('bill')">+ ${t("newBill")}</button>`)+`
+  $("#main").innerHTML=head(t("greeting"),new Date().toLocaleDateString(LOC(),{weekday:"long",day:"numeric",month:"long",year:"numeric"}).replace(/.+/,s=>LANG=="ro"?QshRoman(s):s),`<button class="btn" onclick="go('bill')">+ ${t("newBill")}</button>`)+`
   <section class="panel"><div class="row"><h2>${t("todayRate")}</h2><span class="muted small">${t("perTola")}</span><span class="spacer"></span><button class="btn ghost sm" onclick="go('settings')">${t("updateRate")}</button></div>
    <div class="rates">${KARATS.map(k=>`<div class="rate"><small>${k}</small><b class="num">${rateOf(k).toLocaleString("en-PK")}</b></div>`).join("")}</div>
    <div class="row"><span class="muted small">${t("perGram")}</span></div>

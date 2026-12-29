@@ -72,9 +72,13 @@
       <h2>Your Details</h2>
       <p class="muted small-left">The app uses these to estimate your qaza. DOB, gender and haiz details stay only on this device.</p>
       <form id="form-setup" novalidate>
-        <label>Date of Birth
-          <input name="dob" type="date" required>
-        </label>
+        <fieldset class="seg dob">
+          <legend>Date of Birth</legend>
+          <input name="dob" type="hidden">
+          <select id="dob-d" aria-label="Day"></select>
+          <select id="dob-m" aria-label="Month"></select>
+          <input id="dob-y" type="text" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="Year">
+        </fieldset>
         <fieldset class="seg">
           <legend>Gender</legend>
           <label class="seg-opt"><input type="radio" name="gender" value="male" checked><span>Male</span></label>

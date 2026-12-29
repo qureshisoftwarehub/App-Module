@@ -416,17 +416,39 @@ function refresh() {
 // ================= SETUP =================
 const setupForm = $("form-setup");
 setupForm.addEventListener("change", () => { $("haiz-box").hidden = setupForm.gender.value !== "female"; });
+// Paidaish ki tareekh: phone ka calendar nahi, apne teen khane (29 Dec: ek phone ka calendar 1993 ko 1193 bana raha tha,
+// jis se 300,000 qaza ban gayi). setupForm.dob mein wahi YYYY-MM-DD rehta hai.
+const dobD = $("dob-d"), dobM = $("dob-m"), dobY = $("dob-y");
+{
+  const opt = (v, t) => { const o = el("option", null, t); o.value = v; return o; }, p2 = (n) => String(n).padStart(2, "0");
+  dobD.append(opt("", L("Day", "Din"))); for (let i = 1; i <= 31; i++) dobD.append(opt(p2(i), String(i)));
+  const en = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  const ro = ["Janwari", "Farwari", "March", "April", "Mai", "Joon", "Julai", "Agast", "Sitambar", "Aktubar", "Navambar", "Disambar"];
+  dobM.append(opt("", L("Month", "Mahina"))); en.forEach((m, i) => dobM.append(opt(p2(i + 1), L(m, ro[i]))));
+  dobY.placeholder = L("Year", "Saal");
+  const digits = (s) => s.replace(/[\u0660-\u0669\u06F0-\u06F9]/g, (c) => c.charCodeAt(0) & 15).replace(/\D/g, ""); // ۱۹۹۳ = 1993
+  const sync = () => {
+    const y = digits(dobY.value); if (dobY.value !== y) dobY.value = y;
+    const iso = `${y}-${dobM.value}-${dobD.value}`, d = parseDate(iso);
+    setupForm.dob.value = d && dateKey(d) === iso ? iso : ""; // 31 February jaisi tareekh nahi
+  };
+  for (const x of [dobD, dobM, dobY]) x.addEventListener("input", sync);
+}
+function setDob(iso) {
+  const ok = parseDate(iso) && +iso.slice(0, 4) >= 1900; // pehle se save ghalat saal wapas na aaye
+  setupForm.dob.value = ok ? iso : "";
+  [dobY.value, dobM.value, dobD.value] = ok ? iso.split("-") : ["", "", ""];
+}
 const setupKey = () => "qsh_qn_setup_" + HUB.uid;   // DOB, gender, haiz: sirf is phone par
 
 function openSetup() {
   const saved = lsGet(setupKey(), null);
   if (saved) {
-    setupForm.dob.value = saved.dob || "";
+    setDob(saved.dob || "");
     setupForm.gender.value = saved.gender || "male";
     setupForm.startAge.value = saved.startAge || 10;
     setupForm.haizDays.value = saved.haizDays ?? 7;
   }
-  setupForm.dob.max = dateKey(new Date());
   $("haiz-box").hidden = setupForm.gender.value !== "female";
   say(""); show("setup");
   if (lsGet(K("redo"), 0)) say(L("A number in your starting count was too big, so it could not be saved. Please check your count once more and save it.", "Shuru ke hisaab mein ek number bohat bara tha, is liye save nahi hua. Apna hisaab ek dafa dobara dekh kar save karein."));
@@ -438,7 +460,7 @@ setupForm.addEventListener("submit", (e) => {
   const startAge = parseInt(setupForm.startAge.value, 10);
   const gender = setupForm.gender.value;
   const haizDays = parseInt(setupForm.haizDays.value, 10) || 0;
-  if (!dob) return say(L("Please choose Date of Birth.", "Paidaish ki tareekh chunein."), "error");
+  if (!dob) return say(L("Please write the correct day, month and year of your Date of Birth.", "Paidaish ka din, mahina aur saal theek likhein."), "error");
   if (dob > new Date()) return say(L("Date of Birth cannot be after today.", "Paidaish ki tareekh aaj ke baad ki nahi ho sakti."), "error");
   if (dob.getFullYear() < 1900) return say(L("Please check the year of your Date of Birth.", "Paidaish ka saal dobara dekhein."), "error");
   if (!(startAge >= 1 && startAge <= 30)) return say(L("Start age must be between 1 and 30.", "Start age 1 se 30 ke darmiyan likhein."), "error");

@@ -333,3 +333,8 @@ body.makruh-on .topbar, body.makruh-on .nav { box-shadow: 0 0 0 2px #e5484d; }
 .mosque.photo { aspect-ratio: 1 / 1; max-width: 150px; }
 .donut { width: min(152px, 42vw); height: min(152px, 42vw); }
 .donut .sn { font-size: 11px; } .donut .sq { font-size: 14px; } .donut .sp { font-size: 10px; } .donut .cq { font-size: 19px; }
+
+/* 29 Dec: paidaish ki tareekh ke teen khane (phone ka calendar nahi) */
+.dob { display: grid; grid-template-columns: 1fr 1.5fr 1.1fr; gap: 8px; }
+.dob legend { grid-column: 1 / -1; }
+.dob select, .dob input { width: 100%; min-width: 0; height: 48px; padding: 0 10px; border: 1px solid var(--line, #cfd8d2); border-radius: 12px; background: var(--surface, #fff); color: inherit; font: inherit; font-size: 16px; }

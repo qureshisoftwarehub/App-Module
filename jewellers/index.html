@@ -589,6 +589,8 @@ function demoData(){
 }
 
 /* ===== STOCK TAG (Irum 29 Dec): aage dukan + QR, peeche wazan. Sirf print, baaqi app waisi hi ===== */
+/* Purana tag number dobara likha: us ka tag dobara dikhao */
+function tagAgain(v){if(editTag)return;const s=S.stock.find(x=>String(x.tag).toUpperCase()==String(v||"").trim().toUpperCase());if(s)showTag(s.tag)}
 function showTag(tag){const s=S.stock.find(x=>x.tag==tag);if(!s||typeof qrcode=="undefined")return;const x=stockItem(s),c=itemCalc(x),st=S.settings;
   const q=qrcode(0,"M");q.addData([s.tag,s.karat,"Gross "+(+s.gross).toFixed(2)+"g","Stone "+(+x.nag).toFixed(2)+"g","Net "+c.net.toFixed(2)+"g","Wastage "+x.wastage+"% ("+c.wast.toFixed(2)+"g)","Total "+c.goldWt.toFixed(2)+"g"].join(" | "));q.make();
   const L=(k,v)=>`<div><span>${k}</span><b>${v}</b></div>`;
@@ -893,7 +895,7 @@ function Stock(){
   <section class="panel" id="stockForm"><h2>${editTag?t("editItem",esc(editTag)):t("newStock")}</h2><div class="fields">
       <label>${t("category")}<span class="row" style="flex-wrap:nowrap"><select id="sCat" onchange="autoTag()">${allCats().map(c=>`<option value="${esc(c)}">${esc(catName(c))}</option>`).join("")}</select><button type="button" class="btn sm" style="flex-shrink:0;padding:8px 12px" title="${t("addCat")}" aria-label="${t("addCat")}" onclick="$('#catBox').hidden=!$('#catBox').hidden;$('#newCat').focus()">+</button></span>
     <span id="catBox" class="row" style="flex-wrap:nowrap" hidden><input id="newCat" placeholder="${t("newCatPh")}" onkeydown="if(event.key=='Enter'){event.preventDefault();addCat()}"><button type="button" class="btn sm" style="flex-shrink:0" onclick="addCat()">${t("save")}</button></span></label>
-   <label>${t("tagNo")}<input id="sTag" placeholder="R001"></label>
+   <label>${t("tagNo")}<input id="sTag" placeholder="R001" onchange="tagAgain(this.value)" onkeydown="if(event.key=='Enter'){event.preventDefault();tagAgain(this.value)}"></label>
    <label>${t("karat")}<select id="sKarat" oninput="stockLive()">${KARATS.map(k=>`<option ${k==DEFAULT_KARAT?"selected":""}>${k}</option>`).join("")}</select></label>
    <label>${t("gross")}<input id="sGross" type="number" step="0.01" oninput="stockLive()"></label><label>${t("wastagePct")}<input id="sWast" type="number" step="0.5" min="0" value="${st.wastage}" oninput="stockLive()"></label>
    <label>${t("stoneWt")}<input id="sNag" type="number" step="0.01" value="0" oninput="stockLive()"></label>
@@ -929,7 +931,7 @@ function fillStockForm(){const s=S.stock.find(x=>x.tag==editTag);if(!s){editTag=
   const ph=photoOf(s);if(ph){const p=$("#sPhotoPrev");p.classList.remove("empty");p.innerHTML=`<img src="${ph}" alt="">`}}
 /* Ask for confirmation before saving */
 function addStock(){const f=readStockForm();if(!f.tag||f.gross<=0){toast(t("tagWt"));return}
-  if(!editTag&&S.stock.some(s=>s.tag==f.tag)){toast(t("tagExists"));return}
+  if(!editTag&&S.stock.some(s=>s.tag==f.tag)){showTag(f.tag);return}
   const old=editTag&&S.stock.find(x=>x.tag==editTag);if(old&&!f.photo&&old.photo)f.photo=old.photo;
   const c=itemCalc(f),ph=f.photo||(old&&photoOf(old));
   const ov=document.createElement("div");ov.className="overlay";ov.onclick=e=>{if(e.target==ov)ov.remove()};

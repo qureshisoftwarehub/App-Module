@@ -261,7 +261,7 @@ const dayPaid = d => list('order').filter(o => o.status === 'paid' && o.date ===
 function orderRow(o, extra = '') {
   const c = o.t || calc(o), names = (o.lines || []).map(l => l.qty + ' ' + l.name).join(', ');
   const st = o.status === 'billed' ? `<span class="tag">${T('Bill due')}</span>` : o.status === 'open' ? `<span class="tag m">${T('Running')}</span>` : o.status === 'void' ? `<span class="tag red">${T('Deleted')}</span>` : `<span class="tag ${o.pay && o.pay.method === 'Udhaar' ? 'red' : 'grn'}">${esc(o.pay ? T(o.pay.method) : '')}</span>`;
-  return `<div class="row click" data-ord="${o.id}"><div class="l"><b>#${esc(o.no)} · ${esc(oLabel(o))}</b><small>${esc(names).slice(0, 70)}</small><small>${niceTime(o.paidAt || o.created)}${o.by ? ' · ' + esc(o.by) : ''}${o.riderId && db.staff[o.riderId] ? ' · 🛵 ' + esc(db.staff[o.riderId].name) : ''}${extra}</small></div><div class="r"><b>${money(c.total)}</b>${st}</div></div>`;
+  return `<div class="row click" data-ord="${o.id}"><div class="l"><b>#${esc(o.no)} · ${esc(oLabel(o))}</b><small>${esc(names)}</small><small>${niceTime(o.paidAt || o.created)}${o.by ? ' · ' + esc(o.by) : ''}${o.riderId && db.staff[o.riderId] ? ' · 🛵 ' + esc(db.staff[o.riderId].name) : ''}${extra}</small></div><div class="r"><b>${money(c.total)}</b>${st}</div></div>`;
 }
 const PAGES = {
   home() {
@@ -316,7 +316,7 @@ const PAGES = {
   },
   tables() {
     const ts = tables(), others = openOrders().filter(o => o.type !== 'dine'), rk = readyKots(), rt = new Set(rk.map(k => (db.order[k.orderId] || {}).tableId).filter(Boolean));
-    return `${rk.length ? `<div class="rdyBox"><div class="h2" style="margin-top:0">🔔 ${T('Ready to serve')} (${rk.length})</div>${rk.map(k => `<div class="lrow"><span><b>${esc(kLabel(k))}</b><small class="mu"> · KOT ${k.n} · ${k.items.filter(l => l.qty > 0).map(l => l.qty + ' ' + esc(l.name)).join(', ').slice(0, 60)}</small></span><button class="btn sm gold" data-kst="${k.id}|served">✓ ${T('Served')}</button></div>`).join('')}</div>` : ''}
+    return `${rk.length ? `<div class="rdyBox"><div class="h2" style="margin-top:0">🔔 ${T('Ready to serve')} (${rk.length})</div>${rk.map(k => `<div class="lrow"><span><b>${esc(kLabel(k))}</b><small class="mu"> · KOT ${k.n} · ${k.items.filter(l => l.qty > 0).map(l => l.qty + ' ' + esc(l.name)).join(', ')}</small></span><button class="btn sm gold" data-kst="${k.id}|served">✓ ${T('Served')}</button></div>`).join('')}</div>` : ''}
     <div class="legend"><span><i></i>${T('Free')}</span><span class="lb"><i></i>${T('Busy')}</span><span class="lp"><i></i>${T('Bill due')}</span></div>
     ${ts.length ? `<div class="tgrid">${ts.map(t => { const os = tableOrders(t.id), tot = os.reduce((a, o) => a + calc(o).total, 0), billed = os.length && os.every(o => o.status === 'billed');
       return `<button class="tb ${os.length ? (billed ? 'bill' : 'busy') : ''}" data-table="${t.id}">${rt.has(t.id) ? '<span class="bell">🔔</span>' : ''}<b>${esc(t.name)}</b><small>${os.length ? (billed ? T('Bill') + ' · ' : '') + money(tot) : T('Free')}</small></button>`; }).join('')}</div>` : `<div class="empty">${isOwner() ? '⚙️ ' + T('Settings') + ' → ' + T('Tables list (one per line)') : '—'}</div>`}
@@ -510,12 +510,12 @@ Object.assign(PAGES, {
       const ps = list('purchase').sort((a, b) => String(b.date).localeCompare(a.date) || num(b.at) - num(a.at)).slice(0, 150);
       const mon = dayKey().slice(0, 7), mt = list('purchase').filter(p => String(p.date).startsWith(mon)).reduce((a, p) => a + num(p.total), 0);
       body = `<div class="hcard"><span>${T('Purchases')} · ${T('This month')}</span><b>${money(mt)}</b></div>${own ? `<button class="btn gold full" data-act="newPur" style="margin-bottom:12px">＋ ${T('Purchase')}</button>` : ''}
-      <div class="card">${ps.length ? ps.map(p => `<div class="row${own ? ' click' : ''}" data-pur="${p.id}"><div class="l"><b>${esc(p.supplier || T('Purchase'))}</b><small>${(p.lines || []).map(l => esc(ING(l.ingId).name || '?') + ' ' + fq(l.qty) + ' ' + esc(ING(l.ingId).unit || '')).join(', ').slice(0, 90)}</small><small>${niceDay(p.date)} · ${esc(T(p.method || 'Cash'))}${p.by ? ' · ' + esc(p.by) : ''}</small></div><div class="r"><b>${money(p.total)}</b>${p.method === 'Credit' ? `<span class="tag red">${T('Credit')}</span>` : ''}</div></div>`).join('') : `<div class="empty">—</div>`}</div>`;
+      <div class="card">${ps.length ? ps.map(p => `<div class="row${own ? ' click' : ''}" data-pur="${p.id}"><div class="l"><b>${esc(p.supplier || T('Purchase'))}</b><small>${(p.lines || []).map(l => esc(ING(l.ingId).name || '?') + ' ' + fq(l.qty) + ' ' + esc(ING(l.ingId).unit || '')).join(', ')}</small><small>${niceDay(p.date)} · ${esc(T(p.method || 'Cash'))}${p.by ? ' · ' + esc(p.by) : ''}</small></div><div class="r"><b>${money(p.total)}</b>${p.method === 'Credit' ? `<span class="tag red">${T('Credit')}</span>` : ''}</div></div>`).join('') : `<div class="empty">—</div>`}</div>`;
     } else if (STAB === 'rec') {
       const cats = list('category').sort((a, b) => num(a.sort) - num(b.sort));
       const row = (x, isDeal) => { const r = x.recipe || {}, keys = !isDeal && x.sizes && x.sizes.length ? x.sizes.map(s => s.n) : [''], has = keys.some(k => (r[k] || r[''] || []).length);
         const k0 = keys[keys.length - 1], c = recCost(r[k0] || r['']), pr = !isDeal && x.sizes && x.sizes.length ? num(x.sizes[x.sizes.length - 1].p) : num(x.price);
-        return `<div class="mitem${own ? ' click' : ''}" data-rec="${isDeal ? 'd:' : ''}${x.id}"><div class="ic">${icon(x)}</div><div class="l"><b>${esc(x.name)}${k0 ? ' <small>(' + esc(k0) + ')</small>' : ''}</b><small>${has ? (r[k0] || r[''] || []).map(y => esc(ING(y.ingId).name || '?') + ' ' + fq(y.qty) + ' ' + esc(ING(y.ingId).unit || '')).join(', ').slice(0, 80) : '⚠️ ' + T('No recipe')}</small></div><div class="r">${has ? `<b>${money(c)}</b><small>${pr ? Math.round(c / pr * 100) + '% ' + T('cost') : ''}</small>` : ''}</div></div>`; };
+        return `<div class="mitem${own ? ' click' : ''}" data-rec="${isDeal ? 'd:' : ''}${x.id}"><div class="ic">${icon(x)}</div><div class="l"><b>${esc(x.name)}${k0 ? ' <small>(' + esc(k0) + ')</small>' : ''}</b><small>${has ? (r[k0] || r[''] || []).map(y => esc(ING(y.ingId).name || '?') + ' ' + fq(y.qty) + ' ' + esc(ING(y.ingId).unit || '')).join(', ') : '⚠️ ' + T('No recipe')}</small></div><div class="r">${has ? `<b>${money(c)}</b><small>${pr ? Math.round(c / pr * 100) + '% ' + T('cost') : ''}</small>` : ''}</div></div>`; };
       body = `<div class="hint">${T('Recipe: what goes in ONE plate. When it sells, stock goes down by itself.')}</div>` + cats.map(c => { const its = list('item').filter(i => i.catId === c.id).sort((a, b) => String(a.name).localeCompare(b.name)); return its.length ? `<div class="sub">${esc(c.name)}</div><div class="card">${its.map(i => row(i)).join('')}</div>` : ''; }).join('')
         + (list('deal').length ? `<div class="sub">${T('Deals')}</div><div class="card">${list('deal').map(d => row(d, 1)).join('')}</div>` : '');
     } else {
@@ -1459,7 +1459,7 @@ async function hubBoot() {
   HUB = { bid: ctx.business.id, uid: uidv, role: ctx.role || 'owner', user: ctx.username || ctx.full_name || '' };
   DEMO = !!ctx.business.demo;
   KEY = LS + 'data_' + (DEMO ? 'demo_' : '') + HUB.bid;
-  if (DEMO) { await import('../module-admin.js').then(m=>m.demoNewDay('rs',ctx,[])).catch(()=>false); demoOpen(ctx.business.name); document.body.insertAdjacentHTML('afterbegin', '<div class="demoBar">' + T('DEMO: sample data, saved only on this phone') + '</div>'); demoButton(ctx.business.name); }
+  if (DEMO) { await import('../module-admin.js').then(m=>m.demoNewDay('rs',ctx,[])).catch(()=>false); demoOpen(ctx.business.name); document.body.insertAdjacentHTML('afterbegin', '<div class="demoBar" data-t>DEMO: sample data, saved only on this phone</div>'); demoButton(ctx.business.name); }
   else { loadDb(); if (!db.setting.name && ctx.business.name) db.setting.name = ctx.business.name; }
   $('dUser').textContent = ctx.business.name || '';
   applyRole(); PAGE = homePage();

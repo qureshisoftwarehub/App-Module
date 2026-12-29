@@ -26,6 +26,19 @@
     if (document.readyState === 'complete') start(); else { addEventListener('load', start); setTimeout(start, 4000); }
   }
 
+  // Naya version aaye aur app pehle se khuli pari ho (phone app ko band nahi karta) to purani screen na rahe: jab app piche ja kar 1 minute baad
+  // wapas khule, aur is dauran kuch likha na ja raha ho, to khud taaza ho jaye.
+  if ('serviceWorker' in navigator && window.isSecureContext) {
+    var had = !!navigator.serviceWorker.controller, fresh = false, gone = 0, typed = 0;
+    navigator.serviceWorker.addEventListener('controllerchange', function () { if (had) fresh = true; had = true; });
+    document.addEventListener('input', function () { typed = Date.now(); }, true);
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'hidden') { gone = Date.now(); return; }
+      navigator.serviceWorker.getRegistration().then(function (r) { if (r) r.update().catch(function () {}); }).catch(function () {});
+      if (fresh && gone && Date.now() - gone > 60000 && Date.now() - typed > 600000 && navigator.onLine !== false) location.reload();
+    });
+  }
+
   // Jin modules ka data seedha server se aata hai (water-supply, silver-jewellers): aakhri data phone mein, baghair net sirf dekhne ke liye.
   // Cache storage mein, taake localStorage (baaqi apps ki entries) na bhare. sw.js isay nahi mitata.
   var BOX = 'qsh-data', at = function (k) { return root + 'qsh-data/' + encodeURIComponent(k); };
@@ -300,6 +313,8 @@ window.QshWa = function (phone, text, lang) {
     if (!w) location.href = u; // popup band ho to isi panne mein
   }
   function good(p) { var n = window.QshWaNum(p); return n.length >= 11 && n.length <= 15 ? n : ''; }
+  if (window.QshMsg) text = window.QshMsg(lang, text); // tareekh ke mahine waghera (urdu.js)
+  if (window.QshDemoWords && lang !== 'en') text = String(text).split('\n').map(function (l) { return window.QshDemoWords(l, lang); }).join('\n'); // demo: farzi naam bhi usi zubaan mein
   var n = good(phone); if (n) return open(n);
   function say(en, ro) { return window.QshSay ? window.QshSay(lang, en, ro) : lang === 'en' ? en : ro; }
   var old = document.getElementById('qsh-wa'); if (old) old.remove();

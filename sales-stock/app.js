@@ -365,7 +365,7 @@ const PAGES = {
   },
   purchases() {
     const ps = list('purchase').filter(inBr).sort((a, b) => String(b.date).localeCompare(a.date) || num(b.no) - num(a.no));
-    return `${brSelect(true)}<div class="card">${ps.slice(0, 300).map(p => `<div class="row click" data-pur="${p.id}"><div class="l"><b>#${esc(p.no)} · ${esc((db.supplier[p.supId] || {}).name || '-')}</b><small>${niceDay(p.date)}${p.inv ? ' · Inv ' + esc(p.inv) : ''} · ${(p.lines || []).length} ${T('Items')}${F('branch') ? ' · ' + esc(brName(brOf(p))) : ''}</small></div><div class="r"><b>${money(p.total)}</b>${num(p.total) - num(p.paid) > 0 ? `<small class="rd">${T('Balance')} ${money(num(p.total) - num(p.paid))}</small>` : ''}</div></div>`).join('') || `<div class="empty">${T('Nothing here')}</div>`}</div>
+    return `${brSelect(true)}<div class="card">${ps.slice(0, 300).map(p => `<div class="row click" data-pur="${p.id}"><div class="l"><b>#${esc(p.no)} · ${esc((db.supplier[p.supId] || {}).name || '-')}</b><small>${niceDay(p.date)}${p.inv ? ' · ' + LX('Inv', 'Bill') + ' ' + esc(p.inv) : ''} · ${(p.lines || []).length} ${T('Items')}${F('branch') ? ' · ' + esc(brName(brOf(p))) : ''}</small></div><div class="r"><b>${money(p.total)}</b>${num(p.total) - num(p.paid) > 0 ? `<small class="rd">${T('Balance')} ${money(num(p.total) - num(p.paid))}</small>` : ''}</div></div>`).join('') || `<div class="empty">${T('Nothing here')}</div>`}</div>
     <button class="fab" data-go="purchase">＋ ${T('New purchase')}</button>`;
   },
   purchase() {
@@ -385,8 +385,8 @@ const PAGES = {
   },
   purchaseView(id) {
     const p = db.purchase[id]; if (!p) return `<div class="empty">${T('Nothing here')}</div>`;
-    return `<div class="card"><h2>#${esc(p.no)} · ${esc((db.supplier[p.supId] || {}).name || '-')}</h2><small class="mu">${niceDay(p.date)}${p.inv ? ' · Inv ' + esc(p.inv) : ''} · ${esc(p.by || '')}${F('branch') ? ' · ' + esc(brName(brOf(p))) : ''}</small>
-      ${(p.lines || []).map(l => { const it = db.item[l.itemId] || {}; return `<div class="row"><div class="l"><b>${esc(it.name || l.name || '')}${l.vid ? ' (' + esc(vName(it, l.vid)) + ')' : ''}</b><small>${r3(l.qty)} ${esc(it.unit || '')} × ${money(l.cost)}${l.exp ? ' · Exp ' + niceDay(l.exp) : ''}</small></div><div class="r"><b>${money(num(l.qty) * num(l.cost))}</b></div></div>`; }).join('')}
+    return `<div class="card"><h2>#${esc(p.no)} · ${esc((db.supplier[p.supId] || {}).name || '-')}</h2><small class="mu">${niceDay(p.date)}${p.inv ? ' · ' + LX('Inv', 'Bill') + ' ' + esc(p.inv) : ''} · ${esc(p.by || '')}${F('branch') ? ' · ' + esc(brName(brOf(p))) : ''}</small>
+      ${(p.lines || []).map(l => { const it = db.item[l.itemId] || {}; return `<div class="row"><div class="l"><b>${esc(it.name || l.name || '')}${l.vid ? ' (' + esc(vName(it, l.vid)) + ')' : ''}</b><small>${r3(l.qty)} ${esc(it.unit || '')} × ${money(l.cost)}${l.exp ? ' · ' + LX('Exp', 'Miyaad') + ' ' + niceDay(l.exp) : ''}</small></div><div class="r"><b>${money(num(l.qty) * num(l.cost))}</b></div></div>`; }).join('')}
       <div class="tot">${num(p.disc) ? `<div><span>${T('Discount')}</span><span>-${money(p.disc)}</span></div>` : ''}<div class="gt"><span>${T('Total')}</span><span>${money(p.total)}</span></div><div><span>${T('Paid now')}</span><span>${money(p.paid)}</span></div></div>
       <div class="btns"><button class="btn red" data-act="purRemove" data-id="${p.id}">🗑️ ${T('Delete purchase')}</button></div></div>`;
   },
@@ -397,7 +397,7 @@ const PAGES = {
   },
   supplier(id) {
     const s = db.supplier[id]; if (!s) return `<div class="empty">${T('Nothing here')}</div>`; const b = supBal(id);
-    const ev = list('purchase').filter(p => p.supId === id).map(p => ({ d: p.date, t: p.at, h: `<div class="row click" data-pur="${p.id}"><div class="l"><b>📦 #${esc(p.no)}${p.inv ? ' · Inv ' + esc(p.inv) : ''}</b><small>${niceDay(p.date)}${num(p.paid) ? ' · ' + T('Paid now') + ' ' + money(p.paid) : ''}</small></div><div class="r"><b>${money(p.total)}</b></div></div>` }))
+    const ev = list('purchase').filter(p => p.supId === id).map(p => ({ d: p.date, t: p.at, h: `<div class="row click" data-pur="${p.id}"><div class="l"><b>📦 #${esc(p.no)}${p.inv ? ' · ' + LX('Inv', 'Bill') + ' ' + esc(p.inv) : ''}</b><small>${niceDay(p.date)}${num(p.paid) ? ' · ' + T('Paid now') + ' ' + money(p.paid) : ''}</small></div><div class="r"><b>${money(p.total)}</b></div></div>` }))
       .concat(list('payment').filter(p => p.party === 'sup' && p.pid === id).map(p => ({ d: p.date, t: p.at, h: `<div class="row"><div class="l"><b>💵 ${T('Paid')} · ${esc(p.method)}</b><small>${niceDay(p.date)}${p.note ? ' · ' + esc(p.note) : ''}</small></div><div class="r"><b class="g">${money(p.amount)}</b></div></div>` })))
       .sort((a, b) => String(b.d).localeCompare(a.d) || num(b.t) - num(a.t));
     return `<div class="card"><h2>🏭 ${esc(s.name)}</h2><small class="mu">${esc([s.company, s.phone, s.address].filter(Boolean).join(' · '))}</small>
@@ -989,7 +989,7 @@ async function hubBoot() {
   HIDE = m.features || {};
   DEMO = !!ctx.business.demo;
   KEY = LS + 'data_' + (DEMO ? 'demo_' : '') + HUB.bid;
-  if (DEMO) { await import('../module-admin.js').then(m=>m.demoNewDay('sk',ctx,[LS+'cart_'+HUB.bid,LS+'cartw_'+HUB.bid,LS+'pur_'+HUB.bid,LS+'br_'+HUB.bid])).catch(()=>false); demoOpen(ctx.business.name); document.body.insertAdjacentHTML('afterbegin', '<div class="demoBar">' + T('DEMO: sample data, saved only on this phone') + '</div>'); demoButton(ctx.business.name); }
+  if (DEMO) { await import('../module-admin.js').then(m=>m.demoNewDay('sk',ctx,[LS+'cart_'+HUB.bid,LS+'cartw_'+HUB.bid,LS+'pur_'+HUB.bid,LS+'br_'+HUB.bid])).catch(()=>false); demoOpen(ctx.business.name); document.body.insertAdjacentHTML('afterbegin', '<div class="demoBar" data-t>DEMO: sample data, saved only on this phone</div>'); demoButton(ctx.business.name); }
   else { loadDb(); if (!db.setting.name && ctx.business.name) db.setting.name = ctx.business.name; }
   CART = lsJ(LS + 'cart_' + HUB.bid, []) || []; CARTW = !!lsJ(LS + 'cartw_' + HUB.bid, false);
   BR = lsJ(LS + 'br_' + HUB.bid, 'main') || 'main'; if (BR !== 'all' && !branches().some(b => b.id === BR)) BR = branches()[0].id;

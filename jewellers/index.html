@@ -838,7 +838,7 @@ function showReceipt(b,dup){
   const L=(ur,en,v,cls="")=>`<div class="line ${cls}"><span>${X(ur,en)}</span><span class="num">${v}</span></div>`;
   const ov=document.createElement("div");ov.className="overlay";ov.onclick=e=>{if(e.target==ov)ov.remove()};
   ov.innerHTML=`<div class="modal"><div class="row"><h2>${t("bill")} #${b.no}</h2><span class="spacer"></span><button class="btn sm" onclick="window.print()">🖨 ${t("print")}</button><button class="btn ghost sm" onclick="this.closest('.overlay').remove();editBill(${b.no})">✏️ ${t("edit")}</button><button class="btn ghost sm" onclick="this.closest('.overlay').remove()">${t("close")}</button></div>
-  <div class="receipt">${dup?`<div class="dupmark">${say("DUPLICATE COPY","DUPLICATE COPY","ڈپلیکیٹ کاپی")}</div>`:""}<h3 style="font-size:1.25rem;margin:0">${esc(st.shop)}</h3>
+  <div class="receipt">${dup?`<div class="dupmark">${say("DUPLICATE COPY","DOOSRI NAQAL","ڈپلیکیٹ کاپی")}</div>`:""}<h3 style="font-size:1.25rem;margin:0">${esc(st.shop)}</h3>
    ${st.owner||st.phone?`<div style="text-align:center;font-weight:600;font-size:.85rem;margin-top:4px">${st.owner?esc(st.owner):""}${st.owner&&st.phone?" · ":""}${st.phone?`<span class="num">📞 ${esc(st.phone)}</span>`:""}</div>`:""}
    ${st.address?`<div style="text-align:center;font-size:.75rem;color:#7a6f5a">${esc(st.address)}</div>`:""}
    <div class="${LANG=="ur"?"ur":""}" style="text-align:center;font-size:1.1rem;margin:6px 0">${say("Receipt","Raseed","رسید")}</div>

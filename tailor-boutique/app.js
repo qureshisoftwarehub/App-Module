@@ -27,11 +27,11 @@ const PAYS = ['Cash', 'JazzCash', 'EasyPaisa', 'Bank'];
 /* Naap ke hisse (inch). Har item kin hisson ka naap leta hai. */
 /* Client ki farmaish (Irum 29 Dec): naap ek ek line mein, har line ke aage option. [naap ke khane, [option: radio = ek chuno, check = haan/na]] */
 const MLINES = {
-  kameez: [[['Length'], [['r', 'neck', ['Collar', 'Sherwani']], ['r', 'hem', ['Round', 'Straight']]]], [['Chest'], [['r', 'cufft', ['Cuff', 'Plain']]]], [['Shoulder'], [['c', 'patti', 'Patti']]],
-    [['Sleeve', 'Wrist', 'Cuff'], []], [['Collar'], [['c', 'pf', 'Front pocket'], ['c', 'ps', 'Side pocket']]], [['Waist', 'Daman', 'Armhole'], []]],
-  shalwar: [[['Length'], []], [['Paincha'], []], [[], [['r', 'pocket', ['Yes', 'No'], 'Pocket']]], [['Hip (Asan)'], []]]
+  kameez: [['Length', [['r', 'neck', ['Collar', 'Sherwani']], ['r', 'hem', ['Round', 'Straight']]]], ['Chest', [['r', 'cufft', ['Cuff', 'Plain']]]], ['Shoulder', [['c', 'patti', 'Patti']]],
+    ['Sleeve', [['r', 'wc', ['Wrist', 'Cuff']]]], ['Collar', [['c', 'pf', 'Front pocket']]]],
+  shalwar: [['Length', []], ['Paincha', []], ['Pocket', [['r', 'pocket', ['Yes', 'No']]], true]]
 };
-const measOpts = (g, v) => (MLINES[g] || []).flatMap(l => l[1]).filter(o => v && v['_' + o[1]]).map(o => o[0] === 'c' ? T(o[2]) : (o[3] ? T(o[3]) + ': ' : '') + T(v['_' + o[1]]));
+const measOpts = (g, v) => (MLINES[g] || []).flatMap(l => l[1].map(o => [o, l[2] ? l[0] : ''])).filter(([o]) => v && v['_' + o[1]]).map(([o, lb]) => o[0] === 'c' ? T(o[2]) : (lb ? T(lb) + ': ' : '') + T(v['_' + o[1]]));
 const MEAS = {
   kameez: ['Kameez', ['Length', 'Chest', 'Shoulder', 'Sleeve', 'Wrist', 'Cuff', 'Collar', 'Waist', 'Daman', 'Armhole']],
   shalwar: ['Shalwar', ['Length', 'Paincha', 'Hip (Asan)']],
@@ -51,8 +51,8 @@ const ST_NAME = { booked: 'Booked', cutting: 'Cutting', stitching: 'Stitching', 
 
 /* ---------- Zaban: English default, Roman Urdu ---------- */
 const UR = {
-  'Wrist': 'Kalai', 'Sherwani': 'Sherwani', 'Round': 'Gol', 'Straight': 'Seedha', 'Plain': 'Saadi', 'Patti': 'Patti', 'Front pocket': 'Aage jeb', 'Side pocket': 'Side jeb', 'Pocket': 'Jeb', 'Yes': 'Haan', 'No': 'Nahi',
-  'Daman': 'Daman', 'Paincha': 'Paincha', 'Kameez': 'Kameez', 'Shalwar': 'Shalwar', 'Shalwar Kameez': 'Shalwar Kameez', 'Pant / Trouser': 'Pant / Trouser', 'Waistcoat': 'Waistcoat', 'Coat': 'Coat',
+  'Wrist': 'Kalai', 'Sherwani': 'Sherwani', 'Round': 'Gol', 'Straight': 'Seedha', 'Plain': 'Saadi', 'Patti': 'Patti', 'Front pocket': 'Pocket front', 'Pocket': 'Jeb', 'Yes': 'Haan', 'No': 'Nahi',
+  'Daman': 'Daman', 'Paincha': 'Bottom', 'Kameez': 'Kameez', 'Shalwar': 'Shalwar', 'Shalwar Kameez': 'Shalwar Kameez', 'Pant / Trouser': 'Pant / Trouser', 'Waistcoat': 'Waistcoat', 'Coat': 'Coat',
   'Your part': 'Aap ka hissa', 'Your part is ready. Owner can see it.': 'Aap ka hissa tayyar. Malik ko nazar aa raha hai.',
   '0 = no limit': '0 = koi hadd nahi', 'Ban collar, 2 pockets...': 'Ban collar, 2 jeben...', 'Weekly': 'Haftawar',
   'Collar': 'Collar',
@@ -308,7 +308,7 @@ function measForm(groups, m, pre = 'm') {
     const opt = o => { const key = '_' + o[1], cur = v[key] || ''; const hid = `<input type="hidden" data-mg="${g}" data-mk="${key}" value="${esc(cur)}">`;
       return o[0] === 'c' ? `<div class="mopt">${hid}<button type="button" data-mo="c" class="${cur ? 'on' : ''}">${cur ? '☑' : '☐'} ${esc(T(o[2]))}</button></div>`
         : `<div class="mopt">${o[3] ? `<span>${esc(T(o[3]))}</span>` : ''}${hid}${o[2].map(x => `<button type="button" data-mo="r" data-v="${x}" class="${cur === x ? 'on' : ''}">${esc(T(x))}</button>`).join('')}</div>`; };
-    if (MLINES[g]) return `<div class="mbox"><h4>${esc(T(MEAS[g][0]))}</h4>${MLINES[g].map(l => `<div class="mline${l[1].length ? ' wo' : ''}"><div class="mgrid" style="--n:${l[0].length}">${l[0].map(box).join('')}</div>${l[1].length ? `<div class="mopts">${l[1].map(opt).join('')}</div>` : ''}</div>`).join('')}
+    if (MLINES[g]) return `<div class="mbox"><h4>${esc(T(MEAS[g][0]))}</h4>${MLINES[g].map(l => `<div class="mrow"><label>${esc(T(l[0]))}</label>${l[2] ? '' : `<input data-mg="${g}" data-mk="${esc(l[0])}" inputmode="decimal" value="${esc(v[l[0]] || '')}">`}${l[1].length ? `<div class="mopts">${l[1].map(opt).join('')}</div>` : ''}</div>`).join('')}
       <div class="fld" style="margin-top:6px"><input data-mg="${g}" data-mk="_note" placeholder="${esc(T('Style notes'))}" value="${esc(v._note || '')}"></div></div>`;
     return `<div class="mbox"><h4>${esc(T(MEAS[g][0]))}</h4><div class="mgrid">${MEAS[g][1].map((k, i) => box(k)).join('')}</div>
       <div class="fld" style="margin-top:6px"><input data-mg="${g}" data-mk="_note" placeholder="${esc(T('Style notes'))}" value="${esc(v._note || '')}"></div></div>`;
@@ -521,7 +521,7 @@ const PAGES = {
       ${fld('fName', 'Customer name', d.name, 'text', T('Name, phone or customer no'))}${fld('fPhone', 'Customer phone', d.phone, 'tel', '03xx-xxxxxxx')}<div id="custHit"></div></div>
     <div class="card"><h2>🧵 ${T('Item')}</h2>${d.items.map((i, n) => `<div class="bline" data-it="${i.id}">
         <div class="hd"><b>${n + 1}.</b>${d.items.length > 1 ? `<button class="btn sm red" data-rm="${i.id}">✕</button>` : ''}</div>
-        <div class="two">${sel('iT_' + i.id, 'Item', itemOpts, i.type)}${fld('iQ_' + i.id, 'Qty', i.qty, 'number')}</div>
+        <div class="two itq">${sel('iT_' + i.id, 'Item', itemOpts, i.type)}${fld('iQ_' + i.id, 'Qty', i.qty, 'number')}</div>
         <div class="two">${fld('iR_' + i.id, 'Rate (stitching)', i.rate, 'number')}${sel('iC_' + i.id, 'Cloth', [['own', T("Customer's own")], ['shop', T('From shop')]], i.cloth)}</div>
         ${i.cloth === 'shop' ? fld('iP_' + i.id, 'Cloth price', i.clothPrice, 'number') : ''}
         ${fld('iN_' + i.id, 'Design / notes', i.notes, 'text', 'Ban collar, 2 pockets...')}</div>`).join('')}

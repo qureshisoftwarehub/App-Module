@@ -51,6 +51,7 @@ const ST_NAME = { booked: 'Booked', cutting: 'Cutting', stitching: 'Stitching', 
 
 /* ---------- Zaban: English default, Roman Urdu ---------- */
 const UR = {
+  'Delete customer': 'Customer delete karein', 'Delete this customer?': 'Kya ye customer delete karna hai?', 'orders will stay in the record.': 'order record mein rahenge.', 'Deleted': 'Delete ho gaya',
   'Wrist': 'Kalai', 'Sherwani': 'Sherwani', 'Round': 'Gol', 'Straight': 'Seedha', 'Plain': 'Saadi', 'Patti': 'Patti', 'Front pocket': 'Pocket front', 'Pocket': 'Jeb', 'Yes': 'Haan', 'No': 'Nahi',
   'Daman': 'Daman', 'Paincha': 'Bottom', 'Kameez': 'Kameez', 'Shalwar': 'Shalwar', 'Shalwar Kameez': 'Shalwar Kameez', 'Pant / Trouser': 'Pant / Trouser', 'Waistcoat': 'Waistcoat', 'Coat': 'Coat',
   'Your part': 'Aap ka hissa', 'Your part is ready. Owner can see it.': 'Aap ka hissa tayyar. Malik ko nazar aa raha hai.',
@@ -222,7 +223,7 @@ const normPh = p => String(p || '').replace(/\D/g, '').replace(/^92/, '0');
 const waNum = p => QshWaNum(p);
 /* Customer ka number (Irum 23 Dec): 1001 se shuru, har naye customer ko agla. Purane customers ko khud mil jata hai. */
 const sameMeas = (a, b) => { const n = o => JSON.stringify(Object.keys(o || {}).sort().map(k => [k, String(o[k]).trim()])); return n(a) === n(b); };
-function nextCno() { let m = 1000; list('customer').forEach(c => { if (num(c.cno) > m) m = num(c.cno); }); return m + 1; }
+function nextCno() { let m = Math.max(1000, num(db.setting.maxCno)); list('customer').forEach(c => { if (num(c.cno) > m) m = num(c.cno); }); return m + 1; }
 function fixCno() { list('customer').filter(c => !c.cno).sort((a, b) => num(a.at) - num(b.at)).forEach(c => put('customer', c)); }
 function findCust(q) {
   q = String(q || '').trim().toLowerCase(); if (!q) return [];
@@ -787,7 +788,13 @@ const WIRE = {
 };
 function custSheet(c) {
   const n = !c; c = c || { name: '', phone: '', address: '', meas: {} };
-  openSheet(n ? 'New customer' : 'Edit', `${fld('cK', 'Customer no', c.cno || nextCno())}${fld('cN', 'Name', c.name)}${fld('cP', 'Phone', c.phone, 'tel')}${fld('cA', 'Address', c.address)}<div class="btns"><button class="btn full" id="cGo">✔ ${T('Save')}</button></div>`);
+  openSheet(n ? 'New customer' : 'Edit', `${fld('cK', 'Customer no', c.cno || nextCno())}${fld('cN', 'Name', c.name)}${fld('cP', 'Phone', c.phone, 'tel')}${fld('cA', 'Address', c.address)}<div class="btns"><button class="btn full" id="cGo">✔ ${T('Save')}</button></div>${!n && isOwner() ? `<button class="btn red full" id="cDel" style="margin-top:10px">🗑 ${T('Delete customer')}</button>` : ''}`);
+  if ($('cDel')) $('cDel').onclick = () => {
+    const k = custOrders(c.id).length;
+    if (!confirm(T('Delete this customer?') + '\n\n#' + (c.cno || '') + ' ' + c.name + (k ? '\n' + k + ' ' + T('orders will stay in the record.') : ''))) return;
+    if (num(c.cno) > num(db.setting.maxCno)) { db.setting.maxCno = num(c.cno); putSetting(); } // mita hua number dobara kisi ko na mile
+    del('customer', c.id); closeSheet(); toast('Deleted'); go('customers');
+  };
   $('cGo').onclick = () => {
     const name = gv('cN'); if (!name) return toast('Fill required fields');
     const dup = custByPhone(gv('cP')); if (dup && dup.id !== c.id) { closeSheet(); toast('Old customer found'); return go('customer', dup.id); }

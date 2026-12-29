@@ -25,8 +25,15 @@ const weekDay = s => { if (!s) return ''; const [y, m, d] = s.split('-').map(Num
 const PAYS = ['Cash', 'JazzCash', 'EasyPaisa', 'Bank'];
 
 /* Naap ke hisse (inch). Har item kin hisson ka naap leta hai. */
+/* Client ki farmaish (Irum 29 Dec): naap ek ek line mein, har line ke aage option. [naap ke khane, [option: radio = ek chuno, check = haan/na]] */
+const MLINES = {
+  kameez: [[['Length'], [['r', 'neck', ['Collar', 'Sherwani']], ['r', 'hem', ['Round', 'Straight']]]], [['Chest'], [['r', 'cufft', ['Cuff', 'Plain']]]], [['Shoulder'], [['c', 'patti', 'Patti']]],
+    [['Sleeve', 'Wrist', 'Cuff'], []], [['Collar'], [['c', 'pf', 'Front pocket'], ['c', 'ps', 'Side pocket']]], [['Waist', 'Daman', 'Armhole'], []]],
+  shalwar: [[['Length'], []], [['Paincha'], []], [[], [['r', 'pocket', ['Yes', 'No'], 'Pocket']]], [['Hip (Asan)'], []]]
+};
+const measOpts = (g, v) => (MLINES[g] || []).flatMap(l => l[1]).filter(o => v && v['_' + o[1]]).map(o => o[0] === 'c' ? T(o[2]) : (o[3] ? T(o[3]) + ': ' : '') + T(v['_' + o[1]]));
 const MEAS = {
-  kameez: ['Kameez', ['Length', 'Shoulder', 'Chest', 'Waist', 'Daman', 'Sleeve', 'Collar', 'Cuff', 'Armhole']],
+  kameez: ['Kameez', ['Length', 'Chest', 'Shoulder', 'Sleeve', 'Wrist', 'Cuff', 'Collar', 'Waist', 'Daman', 'Armhole']],
   shalwar: ['Shalwar', ['Length', 'Paincha', 'Hip (Asan)']],
   pant: ['Pant / Trouser', ['Length', 'Waist', 'Hip', 'Thigh', 'Bottom']],
   waistcoat: ['Waistcoat', ['Length', 'Shoulder', 'Chest', 'Waist', 'Hip', 'Collar']],
@@ -44,6 +51,7 @@ const ST_NAME = { booked: 'Booked', cutting: 'Cutting', stitching: 'Stitching', 
 
 /* ---------- Zaban: English default, Roman Urdu ---------- */
 const UR = {
+  'Wrist': 'Kalai', 'Sherwani': 'Sherwani', 'Round': 'Gol', 'Straight': 'Seedha', 'Plain': 'Saadi', 'Patti': 'Patti', 'Front pocket': 'Aage jeb', 'Side pocket': 'Side jeb', 'Pocket': 'Jeb', 'Yes': 'Haan', 'No': 'Nahi',
   'Daman': 'Daman', 'Paincha': 'Paincha', 'Kameez': 'Kameez', 'Shalwar': 'Shalwar', 'Shalwar Kameez': 'Shalwar Kameez', 'Pant / Trouser': 'Pant / Trouser', 'Waistcoat': 'Waistcoat', 'Coat': 'Coat',
   'Your part': 'Aap ka hissa', 'Your part is ready. Owner can see it.': 'Aap ka hissa tayyar. Malik ko nazar aa raha hai.',
   '0 = no limit': '0 = koi hadd nahi', 'Ban collar, 2 pockets...': 'Ban collar, 2 jeben...', 'Weekly': 'Haftawar',
@@ -66,7 +74,7 @@ const UR = {
   'Cuff': 'Kaf',
   'Sleeve': 'Bazu',
   'Waist': 'Kamar',
-  'Chest': 'Chhati',
+  'Chest': 'Chaurai',
   'Shoulder': 'Teera',
   'Length': 'Lambai',
   'Dashboard': 'Dashboard', 'Orders': 'Orders', 'New Order': 'Naya Order', 'Delivery': 'Delivery', 'Customers': 'Customers', 'Delivery Dates': 'Delivery ki Tareekhen',
@@ -288,18 +296,29 @@ function orderRow(o) {
 function measView(m) {
   let h = '';
   Object.keys(MEAS).forEach(g => {
-    const v = m && m[g]; if (!v) return; const f = MEAS[g][1].filter(k => v[k]); if (!f.length && !v._note) return;
-    h += `<div class="mbox"><h4>${esc(T(MEAS[g][0]))}</h4><div class="mview">${f.map(k => `<div><small>${esc(T(k))}</small><b>${esc(v[k])}</b></div>`).join('')}</div>${v._note ? `<div class="hint" style="margin:8px 0 0">📝 ${esc(v._note)}</div>` : ''}</div>`;
+    const v = m && m[g]; if (!v) return; const f = MEAS[g][1].filter(k => v[k]), op = measOpts(g, v); if (!f.length && !v._note && !op.length) return;
+    h += `<div class="mbox"><h4>${esc(T(MEAS[g][0]))}</h4><div class="mview">${f.map(k => `<div><small>${esc(T(k))}</small><b>${esc(v[k])}</b></div>`).join('')}</div>${op.length ? `<div class="mopv">${op.map(x => `<span>✔ ${esc(x)}</span>`).join('')}</div>` : ''}${v._note ? `<div class="hint" style="margin:8px 0 0">📝 ${esc(v._note)}</div>` : ''}</div>`;
   });
   return h || `<div class="empty">${T('Nothing here')}</div>`;
 }
 function measForm(groups, m, pre = 'm') {
   return groups.map(g => {
     const v = (m && m[g]) || {};
-    return `<div class="mbox"><h4>${esc(T(MEAS[g][0]))}</h4><div class="mgrid">${MEAS[g][1].map((k, i) => `<div class="fld"><label>${esc(T(k))}</label><input data-mg="${g}" data-mk="${esc(k)}" inputmode="decimal" value="${esc(v[k] || '')}"></div>`).join('')}</div>
+    const box = k => `<div class="fld"><label>${esc(T(k))}</label><input data-mg="${g}" data-mk="${esc(k)}" inputmode="decimal" value="${esc(v[k] || '')}"></div>`;
+    const opt = o => { const key = '_' + o[1], cur = v[key] || ''; const hid = `<input type="hidden" data-mg="${g}" data-mk="${key}" value="${esc(cur)}">`;
+      return o[0] === 'c' ? `<div class="mopt">${hid}<button type="button" data-mo="c" class="${cur ? 'on' : ''}">${cur ? '☑' : '☐'} ${esc(T(o[2]))}</button></div>`
+        : `<div class="mopt">${o[3] ? `<span>${esc(T(o[3]))}</span>` : ''}${hid}${o[2].map(x => `<button type="button" data-mo="r" data-v="${x}" class="${cur === x ? 'on' : ''}">${esc(T(x))}</button>`).join('')}</div>`; };
+    if (MLINES[g]) return `<div class="mbox"><h4>${esc(T(MEAS[g][0]))}</h4>${MLINES[g].map(l => `<div class="mline${l[1].length ? ' wo' : ''}"><div class="mgrid" style="--n:${l[0].length}">${l[0].map(box).join('')}</div>${l[1].length ? `<div class="mopts">${l[1].map(opt).join('')}</div>` : ''}</div>`).join('')}
+      <div class="fld" style="margin-top:6px"><input data-mg="${g}" data-mk="_note" placeholder="${esc(T('Style notes'))}" value="${esc(v._note || '')}"></div></div>`;
+    return `<div class="mbox"><h4>${esc(T(MEAS[g][0]))}</h4><div class="mgrid">${MEAS[g][1].map((k, i) => box(k)).join('')}</div>
       <div class="fld" style="margin-top:6px"><input data-mg="${g}" data-mk="_note" placeholder="${esc(T('Style notes'))}" value="${esc(v._note || '')}"></div></div>`;
   }).join('');
 }
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-mo]'); if (!b) return; const box = b.parentNode, h = box.querySelector('input[type=hidden]');
+  if (b.dataset.mo === 'c') { h.value = h.value ? '' : '1'; b.classList.toggle('on', !!h.value); b.textContent = (h.value ? '☑ ' : '☐ ') + b.textContent.slice(2); }
+  else { h.value = h.value === b.dataset.v ? '' : b.dataset.v; box.querySelectorAll('[data-mo]').forEach(x => x.classList.toggle('on', x.dataset.v === h.value)); }
+});
 function readMeas(root, into) {
   root.querySelectorAll('[data-mg]').forEach(i => { const g = i.dataset.mg, k = i.dataset.mk; into[g] = into[g] || {}; const v = i.value.trim(); if (v) into[g][k] = v; else delete into[g][k]; });
   Object.keys(into).forEach(g => { if (!Object.keys(into[g]).length) delete into[g]; });
@@ -808,7 +827,7 @@ const W = () => S().paper === '58' ? 'w58' : S().paper === '104' ? 'w104' : 'w80
 function slipHtml(o) { return QshBill(LG(), slipHtmlEn(o)); }
 function slipHtmlEn(o) {
   const st = S(), paid = paidOf(o.id), bal = balOf(o);
-  const meas = Object.keys(o.meas || {}).filter(g => MEAS[g]).map(g => { const v = o.meas[g]; return `<b>${esc(T(MEAS[g][0]))}</b><br>` + MEAS[g][1].filter(k => v[k]).map(k => `${esc(T(k))}: ${esc(v[k])}`).join(' · ') + (v._note ? `<br>${esc(v._note)}` : ''); }).join('<br>');
+  const meas = Object.keys(o.meas || {}).filter(g => MEAS[g]).map(g => { const v = o.meas[g]; return `<b>${esc(T(MEAS[g][0]))}</b><br>` + MEAS[g][1].filter(k => v[k]).map(k => `${esc(T(k))}: ${esc(v[k])}`).concat(measOpts(g, v).map(esc)).join(' · ') + (v._note ? `<br>${esc(v._note)}` : ''); }).join('<br>');
   return `<div class="rc ${W()}"><div class="c"><h3>${esc(st.name || 'Tailor & Boutique')}</h3>${st.address ? esc(st.address) + '<br>' : ''}${st.phone ? '📞 ' + esc(st.phone) : ''}</div><hr>
   <div class="c big">ORDER # ${esc(o.no)}</div>${o.status === 'cancelled' ? '<div class="void">CANCELLED</div>' : ''}
   <table><tr><td>${esc(o.name || '')}${custNo(o) ? ' (#' + custNo(o) + ')' : ''}</td><td class="n">${esc(o.phone || '')}</td></tr><tr><td>Order: ${niceDay(o.date)}</td><td class="n"></td></tr></table>
@@ -878,9 +897,9 @@ function slipRows(o) {
   });
   L('-'); if (num(o.disc)) L('Discount', '-' + money(o.disc));
   L('TOTAL', money(o.total), 'h'); L('Paid', money(paidOf(o.id))); L('BALANCE', money(balOf(o)), 'h');
-  const gs = Object.keys(o.meas || {}).filter(g => MEAS[g] && (o.meas[g]._note || MEAS[g][1].some(k => o.meas[g][k])));
+  const gs = Object.keys(o.meas || {}).filter(g => MEAS[g] && (o.meas[g]._note || measOpts(g, o.meas[g]).length || MEAS[g][1].some(k => o.meas[g][k])));
   if (gs.length) L('-');
-  gs.forEach(g => { const v = o.meas[g]; L(MEAS[g][0], '', 'b'); const t = MEAS[g][1].filter(k => v[k]).map(k => (k + ': ' + v[k]).replace(/ /g, '\u00a0')).join('\u00a0· '); if (t) L(t); if (v._note) L(v._note, '', 's'); });
+  gs.forEach(g => { const v = o.meas[g]; L(MEAS[g][0], '', 'b'); const t = MEAS[g][1].filter(k => v[k]).map(k => (k + ': ' + v[k]).replace(/ /g, '\u00a0')).concat(measOpts(g, v).map(x => x.replace(/ /g, '\u00a0'))).join('\u00a0· '); if (t) L(t); if (v._note) L(v._note, '', 's'); });
   L('-'); if (st.footer) L(st.footer, '', 'c');
   return R;
 }

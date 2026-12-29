@@ -521,7 +521,7 @@ const PAGES = {
       ${fld('fName', 'Customer name', d.name, 'text', T('Name, phone or customer no'))}${fld('fPhone', 'Customer phone', d.phone, 'tel', '03xx-xxxxxxx')}<div id="custHit"></div></div>
     <div class="card"><h2>🧵 ${T('Item')}</h2>${d.items.map((i, n) => `<div class="bline" data-it="${i.id}">
         <div class="hd"><b>${n + 1}.</b>${d.items.length > 1 ? `<button class="btn sm red" data-rm="${i.id}">✕</button>` : ''}</div>
-        <div class="two">${sel('iT_' + i.id, 'Item', itemOpts, i.type)}${fld('iQ_' + i.id, 'Qty', i.qty, 'number')}</div>
+        <div class="two itq">${sel('iT_' + i.id, 'Item', itemOpts, i.type)}${fld('iQ_' + i.id, 'Qty', i.qty, 'number')}</div>
         <div class="two">${fld('iR_' + i.id, 'Rate (stitching)', i.rate, 'number')}${sel('iC_' + i.id, 'Cloth', [['own', T("Customer's own")], ['shop', T('From shop')]], i.cloth)}</div>
         ${i.cloth === 'shop' ? fld('iP_' + i.id, 'Cloth price', i.clothPrice, 'number') : ''}
         ${fld('iN_' + i.id, 'Design / notes', i.notes, 'text', 'Ban collar, 2 pockets...')}</div>`).join('')}

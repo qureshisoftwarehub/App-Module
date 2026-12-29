@@ -1050,6 +1050,8 @@ function scanCaps(tr){scanTrack=tr;scanZ=1;if(!tr||!tr.getCapabilities)return;le
   if(c.zoom&&c.zoom.max>1){$('sc_zoom').style.display='';$('scantools').style.display=''}}
 async function scanTorch(){if(!scanTrack)return;scanTrack._t=!scanTrack._t;try{await scanTrack.applyConstraints({advanced:[{torch:scanTrack._t}]})}catch(e){}}
 async function scanZoom(){if(!scanTrack)return;const c=scanTrack.getCapabilities().zoom;scanZ=scanZ>=Math.min(3,c.max)?1:scanZ+1;try{await scanTrack.applyConstraints({advanced:[{zoom:Math.max(c.min,Math.min(scanZ,c.max))}]});$('sc_zoom').textContent='🔍 Zoom '+scanZ+'x'}catch(e){}}
+// App se bahar jaate hi camera band (warna Chrome ka 'site is using your camera' nishan rehta hai; Irum 29 Dec)
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&(scanStream||scanLib))stopScan()});
 function stopScan(){clearTimeout(scanTimer);if(scanStream){scanStream.getTracks().forEach(t=>t.stop());scanStream=null}if(scanLib){scanLib.stop().catch(()=>{});scanLib=null}scanTrack=null;closeM()}
 function closeM(){if(window._pendSale&&$('sheet').querySelector('#receipt'))return toast('Pehle bill Save karein, ya "Wapas" dabayein');$('modal').classList.remove('show')}
 $('modal').addEventListener('click',e=>{if(e.target.id==='modal'){if(scanStream||scanLib)stopScan();else closeM()}});

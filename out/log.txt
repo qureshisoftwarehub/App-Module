@@ -1,0 +1,60 @@
+> Task :app:sdkQazaReleaseDependencyData
+> Task :app:writeQazaReleaseAppMetadata
+> Task :app:writeQazaReleaseSigningConfigVersions
+> Task :app:preRijalReleaseBuild UP-TO-DATE
+> Task :app:mergeRijalReleaseJniLibFolders
+> Task :app:mergeExtDexQazaRelease
+> Task :app:mergeRijalReleaseNativeLibs NO-SOURCE
+> Task :app:stripRijalReleaseDebugSymbols NO-SOURCE
+> Task :app:extractRijalReleaseNativeSymbolTables NO-SOURCE
+> Task :app:mergeRijalReleaseNativeDebugMetadata NO-SOURCE
+> Task :app:checkRijalReleaseDuplicateClasses
+> Task :app:javaPreCompileRijalRelease
+> Task :app:checkRijalReleaseAarMetadata
+> Task :app:generateRijalReleaseResValues
+> Task :app:mapRijalReleaseSourceSetPaths
+> Task :app:generateRijalReleaseResources
+> Task :app:packageRijalReleaseResources
+> Task :app:createRijalReleaseCompatibleScreenManifests
+> Task :app:extractDeepLinksRijalRelease
+> Task :app:processRijalReleaseMainManifest
+> Task :app:processRijalReleaseManifest
+> Task :app:parseRijalReleaseLocalResources
+> Task :app:processRijalReleaseManifestForPackage
+> Task :app:desugarRijalReleaseFileDependencies
+> Task :app:mergeRijalReleaseStartupProfile
+> Task :app:mergeDexQazaRelease
+> Task :app:mergeRijalReleaseResources
+> Task :app:mergeRijalReleaseArtProfile
+> Task :app:compileQazaReleaseArtProfile
+> Task :app:mergeRijalReleaseShaders
+> Task :app:compileRijalReleaseShaders NO-SOURCE
+> Task :app:generateRijalReleaseAssets UP-TO-DATE
+> Task :app:mergeRijalReleaseAssets
+> Task :app:compressRijalReleaseAssets
+> Task :app:extractRijalReleaseVersionControlInfo
+> Task :app:processRijalReleaseJavaRes NO-SOURCE
+> Task :app:packageQazaRelease
+> Task :app:createQazaReleaseApkListingFileRedirect
+> Task :app:assembleQazaRelease
+> Task :app:collectRijalReleaseDependencies
+> Task :app:mergeRijalReleaseJavaResource
+> Task :app:sdkRijalReleaseDependencyData
+> Task :app:writeRijalReleaseAppMetadata
+> Task :app:writeRijalReleaseSigningConfigVersions
+> Task :app:processRijalReleaseResources
+> Task :app:compileRijalReleaseJavaWithJavac NO-SOURCE
+> Task :app:dexBuilderRijalRelease
+> Task :app:mergeRijalReleaseGlobalSynthetics
+> Task :app:optimizeRijalReleaseResources
+> Task :app:mergeExtDexRijalRelease
+> Task :app:mergeDexRijalRelease
+> Task :app:compileRijalReleaseArtProfile
+> Task :app:packageRijalRelease
+> Task :app:createRijalReleaseApkListingFileRedirect
+> Task :app:assembleRijalRelease
+> Task :app:assembleRelease
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798523784692.json
+
+BUILD SUCCESSFUL in 34s
+72 actionable tasks: 72 executed

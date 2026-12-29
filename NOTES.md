@@ -333,6 +333,7 @@ jw Jewellers · ms Mobile Shop & Installment ("Mobile Shop Module") · kh My Acc
 index.html, style.css, app.js, config.json, sw.js, manifest.json, supabase.min.js (supabase-js 2.45.4), supabase/001_hub_core.sql, supabase/functions/hub-admin/index.ts
 
 ## Aakhri update
+29 Dec 2026: Qaza Namaz: ek namaz ki ginti 40,000 se zyada nahi (server 100,000 se bari ginti radd karta hai aur us ke peeche line ki saari entries ruk jati thin); phansi hui ghalat entry app khulte hi khud nikalti hai aur shuru ka hisaab dobara poochti hai (`dropBadQueue`). Platform v1.55.
 28 Dec 2026: Teen zubaanein (urdu.js) aur Logout ☰ ke aakhir mein, saari 24 apps. Platform v1.54.
 25 Dec 2026: Electric Shop & Repairing v1 (electric-shop-repairing/). Platform v1.47.
 22 Dec 2026: Clinic Management System v1 (clinic-management-system/) + Pharmacy se jor. Platform v1.30.

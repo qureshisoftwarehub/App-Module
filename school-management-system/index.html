@@ -196,7 +196,7 @@ function modal(html){closeModal();const m=document.createElement("div");m.classN
 function closeModal(){const m=$("#mdl");if(m)m.remove();stopScan()}
 function ask(msg,yes){modal('<h3>'+esc(msg)+'</h3><div class="row"><button class="btn sec sp" onclick="closeModal()">Nahi</button><button class="btn bad sp" id="yesB">Haan</button></div>');$("#yesB").onclick=()=>{closeModal();yes()}}
 function avatar(st){return '<div class="av">'+(st.photo?'<img src="'+st.photo+'">':esc((st.name||"?")[0]))+'</div>'}
-function waNum(p){p=String(p||"").replace(/\D/g,"");if(p.startsWith("0"))p="92"+p.slice(1);return p}
+function waNum(p){return QshWaNum(p)}
 function netFee(st){return Math.max(0,(+st.fee||0)-(+st.discount||0))}
 function dueDate(m){return m+"-"+String(mem.settings.dueDay).padStart(2,"0")}
 
@@ -355,7 +355,8 @@ function voucherHTML(f,copy){const st=stu(f.sid),s=mem.settings,net=f.fee-f.disc
 function showVoucher(id){const f=mem.fees.find(x=>x.id===id),st=stu(f.sid);
   const msg=`*${mem.settings.school}*\n${f.status==="paid"?"Fee Receipt ✅":"Fee Voucher"} - ${monthName(f.month)}\nStudent: ${st.name} (${st.cls})\nRaqam: ${rs(f.total+(f.fine||0))}\n${f.status==="paid"?"Wusool: "+f.paidOn:"Akhri tareekh: "+dueDate(f.month)+"\nIs ke baad: "+rs(f.total+ +mem.settings.fine)}\nShukriya`;
   modal(`<div class="vwrap">${voucherHTML(f,f.status==="paid"?"RECEIPT":"PARENT COPY")}</div><br>
-  <div class="row"><button class="btn sec" onclick="closeModal()">Band</button><span class="sp"></span><a class="btn ok" style="text-decoration:none" target="_blank" href="https://wa.me/${waNum(st.phone)}?text=${encodeURIComponent(msg)}">WhatsApp</a><button class="btn" onclick="printVouchers('${id}')">🖨️ Print</button></div>`)}
+  <div class="row"><button class="btn sec" onclick="closeModal()">Band</button><span class="sp"></span><button class="btn ok" id="vWa">WhatsApp</button><button class="btn" onclick="printVouchers('${id}')">🖨️ Print</button></div>`);
+  document.getElementById("vWa").onclick=()=>QshWa(st.phone,msg,LANG==="ru"?"ro":LANG)}
 function printVouchers(one){const fs=one?mem.fees.filter(f=>f.id===one):mem.fees.filter(f=>f.month===S.month&&(S.cls==="Sab"||(stu(f.sid)||{}).cls===S.cls));
   $("#printArea").innerHTML=fs.filter(f=>stu(f.sid)).map(f=>`<div class="vwrap pbreak">${f.status==="paid"?voucherHTML(f,"RECEIPT"):["BANK COPY","SCHOOL COPY","PARENT COPY"].map(c=>voucherHTML(f,c)).join("")}</div>`).join("");
   try{window.print()}catch(e){toast("Print yahan nahi chalta, asal link par chalega")}}

@@ -508,7 +508,7 @@ function renderOrders(){
   $('oChips').innerHTML=['all',0,1,2,3,4].map(f=>{const n=f==='all'?ORDS.length:ORDS.filter(o=>(o.data.st||0)===f).length;return `<button data-f="${f}" class="${String(f)===String(oFilter)?'on':''}">${T(f==='all'?'All':STEPS[f])} (${n})</button>`}).join('');
   const q=$('oQ').value.trim().toLowerCase();
   const list=ORDS.filter(o=>(oFilter==='all'||(o.data.st||0)===+oFilter)&&(!q||[o.data.no,o.data.name,o.data.phone,o.data.city].join(' ').toLowerCase().includes(q)));
-  $('oList').innerHTML=list.length?list.map(o=>{const d=o.data,st=d.st||0,ph=String(d.phone||'');const wa=ph.replace(/^0/,'92');
+  $('oList').innerHTML=list.length?list.map(o=>{const d=o.data,st=d.st||0,ph=String(d.phone||'');const wa=QshWaNum(ph);
     return `<div><div class="row" style="justify-content:space-between"><b style="flex:none">${esc(d.no||'')}</b><span class="pill s${st}" style="flex:none">${T(STEPS[st])}</span></div>
     <div class="muted">${niceDate(o.created_at)}</div>
     <div style="margin-top:6px"><b>${esc(d.name)}</b> · ${esc(ph)}${d.city?' · '+esc(d.city):''}</div><div class="muted">${esc(d.addr||'')}</div>
@@ -617,7 +617,7 @@ addEventListener('popstate',()=>{
 const TOK=new URLSearchParams(location.search).get('s');
 let SH=null,cart=[],cat='All',sq='',ssort='',applied='',disc=null; // disc: server se tasdeeq shuda code {code,off,min}; store ka data khud code nahi batata
 const sp=p=>salePrice(p,SH.rate);
-const waNum=()=>{let n=String(SH&&SH.wa||'').replace(/\D/g,'');if(n.startsWith('0'))n='92'+n.slice(1);return n};
+const waNum=()=>QshWaNum(SH&&SH.wa);
 const finC=f=>{const x=(SH.fins||[]).find(z=>z.n===f);return x?+x.c||0:0};
 const lineP=l=>{const p=SH.products.find(x=>x.id===l.id);return p?sp(p)+finC(l.fin)+(l.txt&&p.pz?+SH.eng||0:0):0};
 const saveCart=()=>{lsS('qsh_silver_jewellers_cart_'+TOK,cart);$('stCount').textContent=cart.reduce((a,l)=>a+l.qty,0)};

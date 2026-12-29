@@ -714,8 +714,8 @@ function acctSel(cur,lbl){return `<label>${L(lbl)}</label><select id="f_acct"><o
 function collSel(cur){const c=[...new Set([...S().collectors,...list('officer').filter(o=>!o.to).map(o=>o.name)])];if(!c.length)return '';return `<label>${L('Kis ne wusool kiya')}</label><select id="f_coll"><option value="">-</option>${c.map(x=>`<option ${x===cur?'selected':''}>${esc(x)}</option>`).join('')}</select>`}
 const collVal=()=>{const e=document.getElementById('f_coll');return e?e.value:''};
 function printHTML(html){let p=document.getElementById('printArea');if(!p){p=document.createElement('div');p.id='printArea';document.body.appendChild(p)}p.innerHTML=html;p.dir=document.documentElement.dir;window.print()}
-function waNum(p){p=String(p||'').replace(/\D/g,'');if(p.startsWith('0'))p='92'+p.slice(1);return p}
-function wa(phone,msg){window.open('https://wa.me/'+waNum(phone)+'?text='+encodeURIComponent(msg),'_blank')}
+function waNum(p){return QshWaNum(p)}
+function wa(phone,msg){QshWa(phone,msg,LANG)}
 function memName(id){const m=get(id);return m?m.name:'-'}
 const memLbl=m=>(m.no?m.no+' - ':'')+m.name+(m.phone?' - '+m.phone:'');
 function memPick(sel,onch,emptyOk){const m=sel?get(sel):null;onch=onch||'';return `<div class="mp"><input id="f_mq" autocomplete="off" placeholder="🔍 ${L('Naam, phone ya number se dhoondein')}" value="${m?esc(memLbl(m)):''}" oninput="mpShow('${onch}')" onfocus="this.select();mpShow('${onch}')" onblur="setTimeout(mpHide,250)">

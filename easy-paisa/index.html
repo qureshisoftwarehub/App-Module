@@ -572,7 +572,7 @@ window.editTx=id=>{const t=db.tx.find(x=>x.id===id);if(!t)return;go('p-new');edi
 window.delTx=id=>{if(!confirm(T('Yeh entry delete karni hai?')))return;const t=db.tx.find(x=>x.id===id);if(t){SY().del[id]=t;delete SY().tx[id]}db.tx=db.tx.filter(x=>x.id!==id);save();renderAll();toast('Delete ho gayi')};
 window.wa=id=>{const t=db.tx.find(x=>x.id===id);if(!t)return;
   const msg=`*${db.settings.name||'Easy Paisa'}*\n${T('Payment Slip')}\n${T('Tareekh')}: ${niceDay(t.day)} ${time(t.ts)}\n${T('Receiver')}: ${t.number}${t.tid?`\nTID: ${t.tid}`:''}\n${T('Amount')}: ${rs(t.amount)}\n${T('Fees')}: ${rs(t.fee)}\n${T('Total')}: ${rs(t.amount+t.fee)}\n${T('Shukriya!')}`;
-  open('https://wa.me/?text='+encodeURIComponent(msg),'_blank')};
+  QshWa(/^(92|0)?3\d{9}$/.test(t.number)?t.number:'',msg,LANG==='ru'?'ro':LANG)};
 
 function sums(list){return list.reduce((s,t)=>{s.amt+=t.amount;s.fee+=t.fee;s.bank+=t.bank;s.n++;return s},{amt:0,fee:0,bank:0,n:0})}
 
@@ -718,7 +718,7 @@ $('saveInv').onclick=()=>{const who=$('ivWho').value.trim(),a=num($('ivAmt').val
 window.waInv=id=>{const m=db.mv.find(x=>x.id===id);if(!m)return;
   const tot=db.mv.filter(x=>x.kind==='inv'&&x.who===m.who).reduce((a,x)=>a+num(x.amount),0);
   const msg=`*${db.settings.name||'Easy Paisa'}*\n${T('Investor Raseed')}\n${T('Naam')}: ${m.who}\n${T('Tareekh')}: ${niceDay(m.day)} ${time(m.ts)}\n${T('Aaj diye')}: ${rs(m.amount)}\n${T('Ab tak kul diye')}: ${rs(tot)}${num(dues()[m.who])>0?'\n'+T('Baqi')+': '+rs(num(dues()[m.who])-tot):''}${m.note?'\n'+m.note:''}\n${T('Shukriya!')}`;
-  open('https://wa.me/?text='+encodeURIComponent(msg),'_blank')};
+  QshWa('',msg,LANG==='ru'?'ro':LANG)};
 function renderInv(){
   const inv=db.mv.filter(m=>m.kind==='inv'),by={};inv.forEach(m=>(by[m.who]=by[m.who]||[]).push(m));Object.keys(dues()).forEach(n=>{if(num(dues()[n])>0)by[n]=by[n]||[]});
   const mk=dayKey().slice(0,7),month=inv.filter(m=>m.day.startsWith(mk)).reduce((a,m)=>a+num(m.amount),0);

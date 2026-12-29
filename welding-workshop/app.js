@@ -669,8 +669,7 @@ async function sharePic(o) {
   if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f] }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
   const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 9000); toast('Picture saved. Attach it in WhatsApp');
 }
-function waNumber(p) { let d = String(p || '').replace(/\D/g, ''); if (d.startsWith('00')) d = d.slice(2); if (d.startsWith('0')) d = '92' + d.slice(1); if (d.length === 10 && d.startsWith('3')) d = '92' + d; return d; }
-function wa(phone, msg) { const n = waNumber(phone); if (!n) return toast('WhatsApp number is missing'); window.open('https://wa.me/' + n + '?text=' + encodeURIComponent(msg + '\n\n' + shop() + (db.setting.phone ? '\n📞 ' + db.setting.phone : '')), '_blank'); }
+function wa(phone, msg) { QshWa(phone, msg + '\n\n' + shop() + (db.setting.phone ? '\n📞 ' + db.setting.phone : ''), LG()); }
 function billText(o) {
   const d = billData(o);
   return `*${d.title} #${o.no}*\n${T('Date')}: ${d.date}\n${T('Customer')}: ${d.c.name || '-'}\n${T('Work')}: ${o.title}\n\n` + o.items.map((i, n) => `${n + 1}. ${i.name}${i.note ? ' (' + i.note + ')' : ''}\n   ${sizeTxt(i) ? sizeTxt(i) + ' = ' : ''}${fmt(qtyOf(i))} ${qUnit(i)} × ${fmt(i.rate)} = ${money(amtOf(i))}`).join('\n') + '\n\n' + d.sums.map(([l, v, g]) => g ? `*${l}: ${v}*` : `${l}: ${v}`).join('\n')

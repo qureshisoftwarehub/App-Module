@@ -273,7 +273,7 @@ const gv = id => { const e = $(id); return e ? e.value.trim() : ''; };
 const none = t => `<div class="empty">${T(t || 'Nothing here')}</div>`;
 const av = (c, cls = '') => `<div class="av ${cls}"${c.ph ? ` data-ph="${esc(c.ph)}"` : ''}>${esc([...(c.name || '?').trim()][0])}</div>`;
 const no = c => `<span class="no">${esc(c.no)}</span>`;
-const waNum = p => { const n = String(p || '').replace(/\D/g, ''); return n.startsWith('0') ? '92' + n.slice(1) : n; };
+const waNum = p => QshWaNum(p);
 const waLink = (ph, txt) => 'https://wa.me/' + waNum(ph) + '?text=' + encodeURIComponent(txt.replace(/[\u2066\u2069]/g, ''));
 const row = (c, sub, right = '') => `<div class="q" data-child="${esc(c.id)}">${av(c)}<div class="l"><b>${esc(c.name)}</b><small>${no(c)} ${sub}</small></div><div class="r">${right}</div></div>`;
 const busyUi = () => !!document.querySelector('.ovl.show') || PAGE === 'settings' || PAGE === 'staff' || (PAGE === 'attend' && (NUM || PICK)) || /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '');

@@ -147,7 +147,7 @@ const Cloud = (() => {
 
 /* ---------- Mareez, visit, hisaab ---------- */
 const normPh = p => String(p || '').replace(/\D/g, '').replace(/^92/, '0');
-const waNum = p => { let n = String(p || '').replace(/\D/g, ''); if (n.startsWith('0')) n = '92' + n.slice(1); return n; };
+const waNum = p => QshWaNum(p);
 let PHARM = false, PMEDS = [];
 const busyUi = () => !!document.querySelector('.ovl.show,.billWrap.show') || ['newVisit', 'settings'].includes(PAGE) || /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '');
 const dayAdd = (d, n) => { const [y, m, x] = d.split('-').map(Number); return dayKey(new Date(y, m - 1, x + n)); };
@@ -605,7 +605,7 @@ function showDoc(kind, id, print) { if (kind === 'rx' && !db.rx[id]) return; DOC
 function printDoc() { if (!DOC) return; const s = S(), rx = DOC.kind === 'rx'; $('printArea').innerHTML = `<style>@page{size:${rx ? (s.rxPaper === 'a4' ? 'A4' : 'A5') : (s.paper === '58' ? '58mm' : '80mm') + ' auto'};margin:0}</style>` + docHtml(DOC); setTimeout(() => { try { window.print(); } catch (e) { } }, 60); }
 $('billBack').onclick = () => { $('billWrap').classList.remove('show'); render(); };
 $('billPrint').onclick = printDoc;
-$('billWa').onclick = () => { if (!DOC) return; const p = db.patient[db.visit[DOC.id].patId] || {}; window.open(waLink(p.phone || '', docText(DOC)), '_blank'); };
+$('billWa').onclick = () => { if (!DOC) return; const p = db.patient[db.visit[DOC.id].patId] || {}; QshWa(p.phone, docText(DOC), LG()); };
 
 /* ---------- Menu / drawer / zaban ---------- */
 document.querySelectorAll('.bnav button').forEach(b => b.onclick = () => go(b.dataset.p));

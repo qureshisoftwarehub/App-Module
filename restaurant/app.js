@@ -27,7 +27,7 @@ const TYPES = { dine: 'Dine-In', take: 'Take Away', del: 'Delivery' };
 const UR = {
   'Dashboard': 'Dashboard', 'Tables': 'Tables', 'New Order': 'Naya Order', 'Sales': 'Sales', 'Menu': 'Menu', 'Running Orders': 'Chalte Orders',
   'Sales History': 'Sales History', 'Deleted Sales': 'Mitayi gayi Sales', 'Customers & Udhaar': 'Customers aur Udhaar', 'Settings': 'Settings',
-  'Language': 'Zaban', 'Logout': 'Logout', 'Back': 'Wapas', 'Print': 'Print', "Today's Sale": 'Aaj ki Sale', 'Orders': 'Orders',
+  'Language': 'Zaban', 'Logout': 'Logout', 'Back': 'Wapas', 'Print': 'Print', 'WhatsApp picture': 'WhatsApp tasveer', "Today's Sale": 'Aaj ki Sale', 'Orders': 'Orders',
   'Running': 'Chal rahe', 'Udhaar due': 'Udhaar baqi', 'Average bill': 'Ausat bill', 'Top Selling': 'Sab se zyada bikne wale',
   'By payment': 'Payment ke hisaab se', 'Free': 'Khali', 'Busy': 'Masroof', 'Bill due': 'Bill baqi', 'Bill': 'Bill', 'Choose table': 'Table chunein',
   'Take Away': 'Take Away', 'Delivery': 'Delivery', 'Dine-In': 'Dine-In', 'Deals': 'Deals', 'All': 'Sab', 'Search': 'Talash karein',
@@ -406,7 +406,7 @@ const curGrp = () => { const s = S(); if (s.ffOn === false && s.rsOn !== false) 
 const inGrp = x => { const g = curGrp(); return !g || !x.group || x.group === 'all' || x.group === g; };
 const itemGrp = i => { const c = db.category[i.catId]; return c ? c : {}; };
 const GROUPS = [['rs', 'Restaurant'], ['ff', 'Fast Food'], ['all', 'Both']];
-const waNum = p => { let n = String(p || '').replace(/\D/g, ''); if (n.startsWith('0')) n = '92' + n.slice(1); return n; };
+const waNum = p => QshWaNum(p);
 
 /* ---------- Hissa 3: Stock, ingredients, recipe se auto minus, kharche ---------- */
 const UNITS = ['kg', 'g', 'litre', 'ml', 'pcs', 'dozen', 'packet'];
@@ -1143,7 +1143,8 @@ function showBill(o, fresh) {
 }
 $('billBack').onclick = () => { $('billWrap').classList.remove('show'); render(); };
 $('billPrint').onclick = () => BILL && printNow(billHtml(BILL));
-$('billWa').onclick = () => BILL && shareBill(BILL);
+$('billWa').onclick = () => BILL && QshWa(BILL.phone, billText(BILL), LG());
+$('billPic').onclick = () => BILL && shareBill(BILL);
 
 /* WhatsApp: bill ki tasveer (logo ke saath) share; na ho sake to text */
 function loadImg(src) { return new Promise(r => { if (!src) return r(null); const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; }); }
@@ -1185,7 +1186,7 @@ async function shareBill(o) {
     const b = await billImage(o), f = new File([b], 'bill-' + o.no + '.png', { type: 'image/png' });
     if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], text: (S().name || '') + ' · Bill # ' + o.no }); return; }
   } catch (e) { if (e && e.name === 'AbortError') return; }
-  window.open('https://wa.me/' + (o.phone ? waNum(o.phone) : '') + '?text=' + encodeURIComponent(billText(o)), '_blank');
+  QshWa(o.phone, billText(o), LG());
 }
 
 /* ---------- Menu forms (malik) ---------- */

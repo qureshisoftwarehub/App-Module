@@ -71,6 +71,11 @@ jw Jewellers · ms Mobile Shop & Installment ("Mobile Shop Module") · kh My Acc
    - Gahak ke link: gas `&l=ur` Roman, `&l=pk` اردو; repairing status `&u=1` Roman, `&u=2` اردو.
    - likhai ko textContent se mat parho (zubaan ke saath badalti hai); value ya data attribute istemal karo.
 
+15. **WhatsApp seedha gahak ke number par (29 Dec, Irum)**: bill, raseed, yaad-dihani, har cheez save kiye number ki chat mein khule, naam dhoondna na pare. `client-app.js` ka `QshWa(phone, text, lang)` istemal karein (number na ho to wahin poochta hai); link mein `https://wa.me/${QshWaNum(phone)}?text=`. Khud se number saaf na karein.
+   - Bina number sirf jahan group ya apne liye ho (committee ka nateeja, mahana hisaab, wafat ka elaan, apni report).
+   - QshSay ko English kabhi khali ("") na dein: English mein paigham khali jata hai (Tailor mein 28 se 29 Dec tak aisa tha).
+   - "WhatsApp picture" (navigator.share) mein WhatsApp khud gahak chunwata hai: website kisi khaas number par tasveer nahi bhej sakti. Is liye bill par pehla button seedha paigham wala.
+
 ## Modules jo ban chuke
 ### ms: Mobile Shop & Installment ("Mobile Shop Module")
 - Page: `ms/index.html` (purani qureshisoftwarehub/mobile-shops app.html se port, logic wahi). `hub_modules.app_url = 'ms/'`.

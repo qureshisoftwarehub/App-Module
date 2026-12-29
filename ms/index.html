@@ -745,11 +745,11 @@ function remind(pid){const p=db.plans.find(x=>x.id===pid),c=cust(p.customerId),s
  const amt=st.lateAmt||(nx.amount-nx.paid);
  let t=lang==='en'?`Dear ${c.name},\n${st.c==='late'?'Your instalment of '+rs(amt)+' is overdue (due '+fmtD(p.schedule.find(s=>s.paid<s.amount).due)+').':'Your instalment of '+rs(amt)+' is due today ('+fmtD(nx.due)+').'}\nItem: ${p.item}\nTotal remaining: ${rs(remaining(p))}\nPlease pay at the shop.\n- ${db.settings.shop} ${db.settings.phone||''}`
  :QshSay(lang,'',`Assalam o Alaikum ${c.name},\n${st.c==='late'?'Aap ki qist '+rs(amt)+' late ho chuki hai (tareekh '+fmtD(p.schedule.find(s=>s.paid<s.amount).due)+').':'Aap ki qist '+rs(amt)+' aaj ('+fmtD(nx.due)+') due hai.'}\nCheez: ${p.item}\nKul baqi: ${rs(remaining(p))}\nMeharbani kar ke dukaan par ada kar dein.\n- ${db.settings.shop} ${db.settings.phone||''}`);
- window.open('https://wa.me/'+waNum(c.phone)+'?text='+encodeURIComponent(t),'_blank')}
+ QshWa(c.phone,t,lang)}
 
 function remindAhead(pid){const p=db.plans.find(x=>x.id===pid),c=cust(p.customerId),nx=nextDue(p);const amt=nx.amount-nx.paid;
  const t=lang==='en'?`Dear ${c.name},\nReminder: your instalment of ${rs(amt)} is due on ${fmtD(nx.due)}.\nItem: ${p.item}\n- ${db.settings.shop} ${db.settings.phone||''}`:QshSay(lang,'',`Assalam o Alaikum ${c.name},\nYaad dihani: aap ki qist ${rs(amt)} ki tareekh ${fmtD(nx.due)} hai.\nCheez: ${p.item}\n- ${db.settings.shop} ${db.settings.phone||''}`);
- window.open('https://wa.me/'+waNum(c.phone)+'?text='+encodeURIComponent(t),'_blank')}
+ QshWa(c.phone,t,lang)}
 // ---------- Demo data ----------
 function wipeAll(){if(!confirm('Saara data (customers, stock, qistain, sales) mit jaye ga. Pakka?'))return;db.accessories=[];db.mobiles=[];db.customers=[];db.plans=[];db.sales=[];db.models={};db.dealers=[];db.dealerTx=[];photoClear().catch(()=>{});save();toast('Data saaf ho gaya');render()}
 /* "Delete all demo data" (../demo-clear.js): namoona ek dafa alag bana kar us se milti cheezein pehchani jati hain, apni entries rahein */
@@ -979,7 +979,7 @@ function planReceipt(p,title){const c=cust(p.customerId);return head()+`${title.
 function saleReceipt(id){const s=db.sales.find(x=>x.id===id);showReceipt(saleText(s),s.phone)}
 function saleText(s){const it=i=>{const m=String(i.name).match(/^(.*?)\s*\((\d{15})\)$/);return`* ${m?m[1]:i.name}${m?'\nIMEI: '+m[2]:''}\n${i.qty} x ${rs(i.price)}: ${rs(i.qty*i.price)}`};
  return head()+`CASH BILL\nDate: ${fmtD(s.date)}${s.time?'  '+s.time:''}${s.cname?'\nCustomer: '+s.cname:''}${s.phone?'\nPhone: '+s.phone:''}\n--------------------------------\n${s.items.map(it).join('\n\n')}\n--------------------------------${s.discount?'\nSub total: '+rs(s.total+s.discount)+'\nDiscount: -'+rs(s.discount):''}\nTOTAL: ${rs(s.total)}\n--------------------------------\nShukriya! Dobara tashreef layein`}
-function waNum(p){p=(p||'').replace(/\D/g,'');if(p.startsWith('0'))p='92'+p.slice(1);return p}
+function waNum(p){return QshWaNum(p)}
 function showReceipt(text,phone){
   text=tr(text);let img='';try{img=drawReceipt(text).toDataURL('image/png')}catch(e){}
   $('sheet').innerHTML=`<div id="receipt" class="notranslate" translate="no">${img?`<img src="${img}" alt="Bill">`:`<pre style="text-align:left;white-space:pre-wrap;font-family:monospace">${esc(text)}</pre>`}</div>
@@ -987,7 +987,7 @@ function showReceipt(text,phone){
   <button class="btn" onclick="thermalPrint()">🖨️ Thermal</button><button class="btn sec" onclick="thermalPrint(true)" title="Naya printer chunein ya dobara jodein">🔄 Printer badlein</button><button class="btn sec" onclick="window.print();if(window._pendSale)saleSave()">Print</button><button class="btn wa" onclick="sendWa()">WhatsApp</button>${window._pendSale?`<button class="btn full big" style="background:#16a34a" onclick="saleSave()">✔ Save karein</button><button class="btn sec full" onclick="saleBack()">← Wapas (bill badlein)</button><p class="muted" style="text-align:center">Bill abhi save nahi hua. WhatsApp se save nahi hota. Print karne par ya "Save karein" dabane par sale save hogi aur stock se mobile kam hoga.</p>`:`<button class="btn sec" onclick="closeM()">Band karein</button>`}`;
   window._rt=text;$('modal').classList.add('show');
 }
-function sendWa(){const n=waNum(val('wa_n'));window.open('https://wa.me/'+n+'?text='+encodeURIComponent(window._rt),'_blank')}
+function sendWa(){QshWa(val('wa_n'),window._rt,lang)}
 // ---------- Barcode scan (v2: tez, sahi number, IMEI bhi) ----------
 // - Sirf beech wale dabbe (frame) ke andar ka barcode parhta hai, taake dabbe par lage doosre barcode na uthaye
 // - EAN: sirf EAN-13/EAN-8/UPC + check digit sahi ho. IMEI: 15 hindsay + Luhn check sahi ho
@@ -1745,7 +1745,7 @@ function udDetail(id){const d=db.dealers.find(x=>x.id===id);if(!d)return;const t
  ${b>0&&d.phone?`<button class="btn wa" onclick="udRemind('${id}')">WhatsApp reminder</button>`:''}${d.phone?`<a class="btn sec" href="tel:${esc(d.phone)}">Call</a>`:''}<button class="btn sec full" onclick="closeM();render()">Close</button>`;$('modal').classList.add('show')}
 function udTx(id,type){const a=num('ut_a');if(!(a>0))return alert('Enter amount');const t={id:uid(),dealerId:id,date:today(),type,amount:a,note:val('ut_n')||(type==='pay'?'Payment':'Mobile on udhaar'),by:whoName()};if(type==='buy')t.due=udDueDate(7);db.dealerTx.push(t);save();toast('Saved');udDetail(id)}
 function udDel(id,tid){if(!confirm('Delete this entry?'))return;db.dealerTx=db.dealerTx.filter(t=>t.id!==tid);save();udDetail(id)}
-function udRemind(id){const d=db.dealers.find(x=>x.id===id),b=dealerBal(id),due=udDue(id);const msg=`Assalam o Alaikum ${d.name}, ${db.settings.shop||''} ki taraf se yaad-dihani: aap ke zimme ${rs(b)} baqi hain${due?' (tareekh '+fmtD(due)+')':''}. Shukriya.`;window.open('https://wa.me/'+waNum(d.phone)+'?text='+encodeURIComponent(msg),'_blank')}
+function udRemind(id){const d=db.dealers.find(x=>x.id===id),b=dealerBal(id),due=udDue(id);const msg=`Assalam o Alaikum ${d.name}, ${db.settings.shop||''} ki taraf se yaad-dihani: aap ke zimme ${rs(b)} baqi hain${due?' (tareekh '+fmtD(due)+')':''}. Shukriya.`;QshWa(d.phone,msg,lang)}
 // Cash Sale: Cash ya Udhaar
 {const _rc=renderCart;renderCart=function(){_rc.apply(this,arguments);if(featOff('udhaar')||!cart.length)return;const btn=document.querySelector('#cartbox button[onclick="finishSale()"]');if(!btn)return;const u=window._ud||{};
  btn.insertAdjacentHTML('beforebegin',`<div style="background:#fff7ed;border-radius:12px;padding:10px;margin:10px 0"><label>Cash or udhaar?</label><select id="c_ud" onchange="udPick(this.value)"><option value="">💵 Cash (paid now)</option>${shopKs().map(d=>`<option value="${d.id}" ${u.id===d.id?'selected':''}>🏪 Udhaar: ${esc(d.name)}</option>`).join('')}<option value="+">➕ New shopkeeper (udhaar)</option></select>

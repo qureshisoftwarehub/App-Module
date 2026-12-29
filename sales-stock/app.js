@@ -204,7 +204,7 @@ function alertLists() {
 }
 function nextNo(kind) { let m = 1000; list(kind).forEach(o => { if (num(o.no) > m) m = num(o.no); }); return m + 1; }
 const normPh = p => String(p || '').replace(/\D/g, '').replace(/^92/, '0');
-const waNum = p => { let n = String(p || '').replace(/\D/g, ''); if (n.startsWith('0')) n = '92' + n.slice(1); return n; };
+const waNum = p => QshWaNum(p);
 function custByPhone(ph) { const n = normPh(ph); if (n.length < 7) return null; return list('customer').find(c => normPh(c.phone) === n) || null; }
 const saleDue = s => s.pay && s.pay.method === 'Udhaar' ? Math.max(0, num(s.total) - num(s.pay.paid)) : 0;
 function custBal(id) {
@@ -846,7 +846,7 @@ function voidSale(s) {
 }
 $('billBack').onclick = () => { $('billWrap').classList.remove('show'); render(); };
 $('billPrint').onclick = () => BILL && printNow(billHtml(BILL));
-$('billWa').onclick = () => BILL && window.open('https://wa.me/' + (BILL.phone ? waNum(BILL.phone) : '') + '?text=' + encodeURIComponent(billText(BILL)), '_blank');
+$('billWa').onclick = () => BILL && QshWa(BILL.phone, billText(BILL), LG());
 
 /* ---------- Menu / drawer / zaban ---------- */
 document.querySelectorAll('.bnav button').forEach(b => b.onclick = () => go(b.dataset.p));

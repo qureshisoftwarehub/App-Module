@@ -276,3 +276,52 @@ var QSH_FOLD = { 'jewellers': 'jw', 'ms': 'ms', 'khata': 'kh', 'school-managemen
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', chip); else chip();
 })();
+
+/* WhatsApp seedha gahak ke number par (Irum 29 Dec 2026), saari apps ke liye. NOTES.md #15
+   QshWaNum(phone): save kiya number wa.me wali shakal mein (0300..., 300..., +92 0300..., 0092...; do number likhe hon to pehla).
+   QshWa(phone, text, lang): seedha usi number ki chat, message likha hua. Number na ho to yahin poochta hai. lang 'en' | 'ro' | 'ur'. */
+window.QshWaNum = function (p) {
+  var l = String(p == null ? '' : p).split(/[,;\/|\n]|\s(?:or|ya|aur|and)\s/i).map(function (s) {
+    var d = s.replace(/\D/g, '');
+    if (d.indexOf('00') === 0) d = d.slice(2);
+    if (d.indexOf('920') === 0) d = '92' + d.slice(3);
+    if (d[0] === '0') d = '92' + d.slice(1);
+    if (d.length === 10 && d[0] === '3') d = '92' + d;
+    return d;
+  });
+  // "0300/1234567" jaisa ek hi number ho to tukre na karo
+  var one = l.filter(function (d) { return d.length >= 11 && d.length <= 15; })[0], all = !one && l.length > 1 ? window.QshWaNum(String(p).replace(/\D/g, '')) : '';
+  return one || (/^923\d{9}$/.test(all) ? all : l[0]);
+};
+window.QshWa = function (phone, text, lang) {
+  function open(n) {
+    var u = 'https://wa.me/' + n + '?text=' + encodeURIComponent(text), w = null;
+    try { w = window.open(u, '_blank'); } catch (e) {}
+    if (!w) location.href = u; // popup band ho to isi panne mein
+  }
+  function good(p) { var n = window.QshWaNum(p); return n.length >= 11 && n.length <= 15 ? n : ''; }
+  var n = good(phone); if (n) return open(n);
+  function say(en, ro) { return window.QshSay ? window.QshSay(lang, en, ro) : lang === 'en' ? en : ro; }
+  var old = document.getElementById('qsh-wa'); if (old) old.remove();
+  var w = document.createElement('div'), B = 'border:0;border-radius:12px;padding:13px 10px;font:700 15px system-ui,sans-serif;cursor:pointer;margin:0;';
+  w.id = 'qsh-wa'; w.className = 'notr'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true');
+  w.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:rgba(8,16,40,.6);display:flex;align-items:center;justify-content:center;padding:16px';
+  w.innerHTML = '<form novalidate dir="' + (lang === 'ur' ? 'rtl' : 'ltr') + '" style="background:#fff;color:#111c3a;width:100%;max-width:400px;box-sizing:border-box;border-radius:18px;padding:18px;font:500 16px/1.7 system-ui,sans-serif;display:flex;flex-direction:column;gap:10px">' +
+    '<label for="qsh-wa-n" style="font-weight:800;font-size:17px;color:#111c3a;margin:0"></label>' +
+    '<input id="qsh-wa-n" type="tel" dir="ltr" placeholder="03XX XXXXXXX" autocomplete="off" style="box-sizing:border-box;width:100%;border:2px solid #cbd5e1;border-radius:12px;padding:12px;font:700 19px system-ui,sans-serif;color:#111c3a;background:#fff;margin:0">' +
+    '<small role="alert" style="color:#b42318;font-weight:700" hidden></small>' +
+    '<button type="submit" style="' + B + 'background:#128c4a;color:#fff"></button>' +
+    '<button type="button" data-a="pick" style="' + B + 'background:#e8edf7;color:#111c3a"></button>' +
+    '<button type="button" data-a="close" style="' + B + 'background:#fff;color:#475569"></button></form>';
+  var f = w.firstChild, i = f.querySelector('input'), er = f.querySelector('small'), b = f.querySelectorAll('button');
+  f.querySelector('label').textContent = say('Customer WhatsApp number', 'Gahak ka WhatsApp number');
+  er.textContent = say('Write the full number', 'Poora number likhein');
+  b[0].textContent = say('Send', 'Bhejein'); b[1].textContent = say('Choose in WhatsApp', 'WhatsApp mein chunein'); b[2].textContent = say('Close', 'Band karein');
+  i.value = phone || '';
+  function shut() { w.remove(); removeEventListener('popstate', shut); }
+  addEventListener('popstate', shut);
+  f.onsubmit = function (e) { e.preventDefault(); var m = good(i.value); if (!m) { er.hidden = false; return i.focus(); } shut(); open(m); };
+  b[1].onclick = function () { shut(); open(''); };
+  b[2].onclick = shut; w.onclick = function (e) { if (e.target === w) shut(); };
+  document.body.appendChild(w); i.focus();
+};

@@ -429,15 +429,13 @@ function showBill(trips, stmtMonth) {
 function fitBill() { const z = Math.min(1, (innerWidth - 12) / 794); $('billPage').style.zoom = z < 1 ? z : ''; }
 addEventListener('resize', () => { if ($('billWrap').classList.contains('show')) fitBill(); });
 addEventListener('beforeprint', () => $('billPage').style.zoom = ''); addEventListener('afterprint', fitBill);
-function waNumber(p) { let d = String(p || '').replace(/\D/g, ''); if (d.startsWith('00')) d = d.slice(2); if (d.startsWith('0')) d = '92' + d.slice(1); if (d.length === 10 && d.startsWith('3')) d = '92' + d; return d; }
 function sendWa(trips, stmtMonth) {
-  const t0 = trips[0], c = C(t0.companyId), s = db.setting, total = trips.reduce((a, t) => a + num(t.rent), 0), n = waNumber(c.phone);
-  if (!n) return toast('Company WhatsApp number missing');
+  const t0 = trips[0], c = C(t0.companyId), s = db.setting, total = trips.reduce((a, t) => a + num(t.rent), 0);
   let msg = `*${s.name || 'Transport Company'}*\n`;
   if (stmtMonth) { msg += `*Statement: ${niceMonth(stmtMonth)}*\nTo: ${c.name}\n\n`; trips.forEach((t, i) => msg += `${i + 1}. ${niceDay(t.date)} · ${t.no} · ${V(t.vehicleId).no || ''} · ${t.from} → ${t.to} · Rs ${Math.round(num(t.rent)).toLocaleString('en-PK')}\n`); msg += `\n*Total: ${money(total)}*\nTrips: ${trips.length}`; }
   else msg += `*INVOICE ${t0.no}*\nDate: ${niceDay(t0.doneDate || t0.date)}\nTo: ${c.name}\n\nTrip: ${t0.from} → ${t0.to}\nVehicle: ${V(t0.vehicleId).no || '-'}${t0.goods ? '\nGoods: ' + t0.goods + (t0.weight ? ' (' + t0.weight + ')' : '') : ''}${t0.ref ? '\nBuilty: ' + t0.ref : ''}\n\n*Amount: ${money(total)}*\n${LANG === 'en' ? `(${words(total)} Rupees Only)` : ''}`;
   if (s.phone) msg += `\n\n📞 ${s.phone}`;
-  window.open('https://wa.me/' + n + '?text=' + encodeURIComponent(QshBill(LG(), msg)), '_blank');
+  QshWa(c.phone, QshBill(LG(), msg), LG());
   if (!stmtMonth) { t0.waAt = Date.now(); put('trip', t0); }
 }
 $('billBack').onclick = () => $('billWrap').classList.remove('show');

@@ -219,7 +219,7 @@ const custOrders = id => orders().filter(o => o.custId === id).sort((a, b) => nu
 const custBal = id => custOrders(id).reduce((a, o) => a + balOf(o), 0);
 function nextNo() { let m = 100; orders().forEach(o => { if (num(o.no) > m) m = num(o.no); }); return m + 1; }
 const normPh = p => String(p || '').replace(/\D/g, '').replace(/^92/, '0');
-const waNum = p => { let n = String(p || '').replace(/\D/g, ''); if (n.startsWith('0')) n = '92' + n.slice(1); return n; };
+const waNum = p => QshWaNum(p);
 /* Customer ka number (Irum 23 Dec): 1001 se shuru, har naye customer ko agla. Purane customers ko khud mil jata hai. */
 const sameMeas = (a, b) => { const n = o => JSON.stringify(Object.keys(o || {}).sort().map(k => [k, String(o[k]).trim()])); return n(a) === n(b); };
 function nextCno() { let m = 1000; list('customer').forEach(c => { if (num(c.cno) > m) m = num(c.cno); }); return m + 1; }
@@ -845,8 +845,10 @@ function slipTextEn(o) {
     `\n\n*Delivery: ${weekDay(o.due)} ${niceDay(o.due)}*\nTotal: ${money(o.total)}\nPaid: ${money(paidOf(o.id))}\n*Balance: ${money(balOf(o))}*\n\nTrack your order: ${trackUrl(o)}\n\n${st.footer || ''}`;
 }
 const custNo = o => (o.custId && db.customer[o.custId] && db.customer[o.custId].cno) || '';
-const remindText = o => QshSay(LG(), '', `Assalam o Alaikum ${o.name || ''},\nYaad-dihani: aap ka order #${o.no} (${itemTxt(o)}) kal ${weekDay(o.due)} ${niceDay(o.due)} ko milega.${balOf(o) > 0 ? '\nBaqaya: ' + money(balOf(o)) : ''}\nHaalat dekhein: ${trackUrl(o)}\n\n${S().name || ''}${S().phone ? ' · ' + S().phone : ''}`);
-const readyText = o => QshSay(LG(), '', `Assalam o Alaikum ${o.name || ''},\nAap ka order #${o.no} (${itemTxt(o)}) tayyar hai. Meherbani kar ke le jayein.\n${balOf(o) > 0 ? 'Baqaya: ' + money(balOf(o)) + '\n' : ''}\n${S().name || ''}${S().phone ? ' · ' + S().phone : ''}\n\nOrder dekhein: ${trackUrl(o)}`);
+const remindText = o => QshSay(LG(), `Assalam o Alaikum ${o.name || ''},\nReminder: your order #${o.no} (${itemTxt(o)}) will be ready for you tomorrow, ${weekDay(o.due)} ${niceDay(o.due)}.${balOf(o) > 0 ? '\nBalance: ' + money(balOf(o)) : ''}\nCheck your order: ${trackUrl(o)}\n\n${S().name || ''}${S().phone ? ' · ' + S().phone : ''}`,
+  `Assalam o Alaikum ${o.name || ''},\nYaad-dihani: aap ka order #${o.no} (${itemTxt(o)}) kal ${weekDay(o.due)} ${niceDay(o.due)} ko milega.${balOf(o) > 0 ? '\nBaqaya: ' + money(balOf(o)) : ''}\nHaalat dekhein: ${trackUrl(o)}\n\n${S().name || ''}${S().phone ? ' · ' + S().phone : ''}`);
+const readyText = o => QshSay(LG(), `Assalam o Alaikum ${o.name || ''},\nYour order #${o.no} (${itemTxt(o)}) is ready. Please come and collect it.\n${balOf(o) > 0 ? 'Balance: ' + money(balOf(o)) + '\n' : ''}\n${S().name || ''}${S().phone ? ' · ' + S().phone : ''}\n\nCheck your order: ${trackUrl(o)}`,
+  `Assalam o Alaikum ${o.name || ''},\nAap ka order #${o.no} (${itemTxt(o)}) tayyar hai. Meherbani kar ke le jayein.\n${balOf(o) > 0 ? 'Baqaya: ' + money(balOf(o)) + '\n' : ''}\n${S().name || ''}${S().phone ? ' · ' + S().phone : ''}\n\nOrder dekhein: ${trackUrl(o)}`);
 /* Customer ka Order track link (23 Dec, Irum): har order ka khufia code (tk). Demo mein data link ke andar (Supabase nahi). */
 function newTk() { const a = new Uint8Array(9); crypto.getRandomValues(a); return btoa(String.fromCharCode(...a)).replace(/\+/g, '-').replace(/\//g, '_'); }
 function trackUrl(o) {
@@ -860,7 +862,8 @@ function trackUrl(o) {
   u.searchParams.set('b', HUB.bid); u.searchParams.set('o', o.id); u.searchParams.set('k', o.tk);
   return u.href;
 }
-const trackText = o => QshSay(LG(), '', `Assalam o Alaikum ${o.name || ''},\nAap ke order #${o.no} ki haalat (Cutting, Silai, Tayyar) is link par dekhein:\n${trackUrl(o)}\n\n${S().name || ''}`);
+const trackText = o => QshSay(LG(), `Assalam o Alaikum ${o.name || ''},\nSee the progress of your order #${o.no} (Cutting, Stitching, Ready) on this link:\n${trackUrl(o)}\n\n${S().name || ''}`,
+  `Assalam o Alaikum ${o.name || ''},\nAap ke order #${o.no} ki haalat (Cutting, Silai, Tayyar) is link par dekhein:\n${trackUrl(o)}\n\n${S().name || ''}`);
 function printNow(html) {
   const mm = S().paper === '58' ? '58mm' : S().paper === '104' ? '104mm' : '80mm';
   // Android print "auto" lambai nahi maanta aur poora lamba page deta hai (neeche khali kaghaz, Irum 23 Dec): parchi ki asli lambai naap kar page utna hi
@@ -881,7 +884,7 @@ $('billBack').onclick = () => { $('billWrap').classList.remove('show'); render()
 $('billPrint').onclick = () => SLIP && printNow(slipHtml(SLIP));
 $('billBt').onclick = () => SLIP && btPrint(SLIP);
 $('billPic').onclick = () => SLIP && shareSlip(SLIP);
-$('billWa').onclick = () => SLIP && window.open('https://wa.me/' + (SLIP.phone ? waNum(SLIP.phone) : '') + '?text=' + encodeURIComponent(slipText(SLIP)), '_blank');
+$('billWa').onclick = () => SLIP && QshWa(SLIP.phone, slipText(SLIP), LG());
 
 /* ---------- Parchi ki tasveer (WhatsApp) aur Bluetooth thermal print (23 Dec, Irum) ----------
    Dono ek hi canvas se: Bluetooth par poori parchi tasveer ban kar jati hai, is liye Urdu naam bhi sahi chhapte hain. */

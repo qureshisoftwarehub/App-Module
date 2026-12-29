@@ -565,9 +565,8 @@ const savedMsg=b=>b.pending?TX("Saved in phone ⏳ (goes online with internet)")
 $("save").onclick=async()=>{try{const b=await saveBill();if(b)say(savedMsg(b))}catch(e){say(TX("Not saved: ")+e.message)}};
 
 /* ---------- purane bills: tareekh ke hisaab se ---------- */
-const waNum=p=>{let d=String(p||"").replace(/\D/g,"");if(d.startsWith("0"))d="92"+d.slice(1);return d};
 /* WhatsApp naye panne mein: app (aur khula tab) band nahi hota */
-const wa=(phone,text)=>{flush();draftPush();const u="https://wa.me/"+waNum(phone)+"?text="+encodeURIComponent(text);let w=null;try{w=window.open(u,"_blank")}catch(e){}if(!w)location.href=u};
+const wa=(phone,text)=>{flush();draftPush();QshWa(phone,text,LANG==="ru"?"ro":LANG)};
 const shopHead=()=>{const L=["*"+SHOP+"*"];if(ME&&ME.phone)L.push("Phone: "+ME.phone);if(ME&&ME.address)L.push(ME.address);return L};
 const billText=b=>{
   const L=[...shopHead(),(b.bill_no?"Bill #"+b.bill_no+" · ":"")+fmtD(new Date(b.created_at||Date.now())),"Bike: "+(b.bike||"-")];

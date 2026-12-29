@@ -734,7 +734,7 @@ function ledForm(pid,kind,id){
 function waRemind(pid){const p=D.people.find(x=>x.id===pid),b=pBal(pid);
   const msg=b>0?`Assalam o Alaikum ${p.name}, aap ki taraf mera ${rs(b)} baqi hai. Meharbani kar ke yaad rakhiye ga. Shukriya`:`Assalam o Alaikum ${p.name}, mujhe aap ko ${rs(b)} dene hain. InshaAllah jald ada kar dunga.`;
   waOpen(p.phone,msg)}
-function waOpen(phone,msg){let ph=(phone||'').replace(/\D/g,'');if(ph.startsWith('0'))ph='92'+ph.slice(1);window.open('https://wa.me/'+ph+'?text='+encodeURIComponent(msg),'_blank')}
+function waOpen(phone,msg){QshWa(phone,msg,LANG==='ru'?'ro':LANG)}
 
 /* ================= COMMITTEE ================= */
 function cActive(c,m){const end=addM(c.start,c.members-1);return m>=c.start&&m<=end}
@@ -889,7 +889,7 @@ function vReport(v){
 function shareWA(){const {inc,out,cats}=monthSummary(cur);
   let lena=0,dena=0;D.people.forEach(p=>{const b=pBal(p.id);if(b>0)lena+=b;else dena-=b});
   const msg=`*${D.set.name||'My Account'} — ${mLabel(cur)}*\n\n⬇ Aamdani: ${rs(inc)}\n⬆ Kharcha: ${rs(out)}\n💰 Bachat: ${srs(inc-out)}\n\n*Kharcha:*\n${cats.map(([c,a],i)=>`${i+1}. ${c}: ${rs(a)}`).join('\n')||'-'}\n\n🤝 Lene hain: ${rs(lena)}\n🤝 Dene hain: ${rs(dena)}`;
-  waOpen('',msg)}
+  window.open('https://wa.me/?text='+encodeURIComponent(msg),'_blank')}
 
 /* ================= ZAKAT ================= */
 function vZakat(v){

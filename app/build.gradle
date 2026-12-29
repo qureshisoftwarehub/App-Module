@@ -1,0 +1,19 @@
+plugins { id "com.android.application" version "8.7.3" }
+android {
+  namespace "digital.qureshibrothers.apps"
+  compileSdk 35
+  defaultConfig { minSdk 23; targetSdk 35; versionCode 1; versionName "1.0" }
+  flavorDimensions "app"
+  productFlavors {
+    qaza { dimension "app"; applicationId "digital.qureshibrothers.qaza"
+      resValue "string","app_name","Qaza Namaz"; resValue "string","start_url","https://apps.qureshibrothers.digital/?app=qn"
+      resValue "color","brand","#25a82e" }
+    rijal { dimension "app"; applicationId "digital.qureshibrothers.rijal"
+      resValue "string","app_name","Rijal ul Fajr"; resValue "string","start_url","https://apps.qureshibrothers.digital/?app=rf"
+      resValue "color","brand","#0F6B55" }
+  }
+  buildTypes { release { minifyEnabled false } }
+  compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+  lint { checkReleaseBuilds false }
+}
+dependencies { implementation "com.google.androidbrowserhelper:androidbrowserhelper:2.5.0" }

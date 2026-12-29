@@ -101,7 +101,6 @@ jw Jewellers · ms Mobile Shop & Installment ("Mobile Shop Module") · kh My Acc
 - Photos ONLINE: private bucket `jewellery-photos`, rasta `<business_id>/stock/<stock id>.jpg`; phone par IndexedDB mein copy.
 - Offline: data phone par (localStorage), internet par jewellers_* se sync (45 sec, online hone par).
 - Demo account: sample data sirf phone par, online kuch save nahi.
-- 29 Dec (Irum): stock item mein **Tadaad (piece)** (`qty`, data jsonb mein; jaise 6 chooriyan ek tag). Save ke baad **QR label** (jewellers/qrcode.js): tag | karat | Qty | Gross | Stone | Net | Wastage | Total; Print. Stock list mein "🏷 QR". New Bill mein "📷 QR scan" (BarcodeDetector, warna html5-qrcode unpkg; Photo se scan) tag chun leta hai. Kai piece wale tag par "Kitne piece" field: wazan = fi piece × piece; bill ke baad stock ki qty/gross/nag kam, sab bik jayein to sold.
 
 ### dc: Death Committee (folder `death-committee/`, tables `death_committee_*`)
 - Irum ka faisla: poore naam. hub module code `dc`; hub_modules.table_prefix = 'death_committee_'.

@@ -168,9 +168,6 @@ html[lang="ur"] .num,html[lang="ur"] input[type="number"]{font-family:var(--font
 html[lang="ur"] .lang{font-family:var(--font-body)}
 .lang-ur{font-family:var(--font-urdu)}
 .dupmark{text-align:center;font-weight:800;letter-spacing:.08em;font-size:.78rem;color:#9a2f2f;border:1.5px dashed #9a2f2f;border-radius:6px;padding:3px 6px;margin-bottom:8px}
-.jwlabel{display:flex;gap:10px;align-items:center;border:1px dashed #999;border-radius:8px;padding:8px;background:#fff;color:#000}
-.jwlabel .qr{width:110px;height:110px;flex-shrink:0}.jwlabel .qr svg{width:100%;height:100%}
-.jwlabel .lt{font-size:.78rem;line-height:1.35}.jwlabel .lt b.tg{font-size:1.2rem;display:block}
 @media print{
   body>*:not(.overlay){display:none!important}
   .overlay{position:static;background:none;padding:0;overflow:visible}
@@ -207,7 +204,6 @@ html[lang="ur"] .lang{font-family:var(--font-body)}
 <div id="root"></div>
 
 <script src="../supabase.min.js"></script>
-<script src="qrcode.js"></script>
 <script>
 /* ===== CONFIG: units and default settings ===== */
 const TOLA_G = 11.664, MASHA_G = TOLA_G/12, RATTI_G = MASHA_G/8;
@@ -551,7 +547,7 @@ function demoData(){
       {demo:1,tag:"R001",name:"Ladies Ring",cat:"Ring",karat:"22K",gross:4.2,nag:0.3,sold:false},
       {demo:1,tag:"R002",name:"Gents Ring",cat:"Ring",karat:"21K",gross:6.8,nag:0,sold:false},
       {demo:1,tag:"C001",name:"Chain 20 inch",cat:"Chain",karat:"22K",gross:11.5,nag:0,sold:false},
-      {demo:1,tag:"B001",name:"Bangles (6 pcs)",cat:"Bangle",karat:"21K",gross:69.9,nag:0,qty:6,sold:false},
+      {demo:1,tag:"B001",name:"Bangles (pair)",cat:"Bangle",karat:"21K",gross:23.3,nag:0,sold:false},
       {demo:1,tag:"E001",name:"Jhumka Earrings",cat:"Earring",karat:"22K",gross:7.1,nag:1.2,sold:false},
       {demo:1,tag:"S001",name:"Bridal Set",cat:"Set",karat:"22K",gross:58.4,nag:4.5,sold:false},
       {demo:1,tag:"P001",name:"Locket",cat:"Pendant",karat:"21K",gross:3.4,nag:0.2,sold:true}
@@ -585,62 +581,6 @@ function demoData(){
     nextBill:1006
   };
 }
-
-/* ===== QUANTITY, QR LABEL, QR SCAN (Irum 29 Dec) ===== */
-const qtyOf=s=>Math.max(1,Math.round(+s.qty||1));
-/* Bill: pieces change -> weight per piece x pieces */
-function pcsChange(){const s=S.stock.find(x=>x.tag==$("#bTag").value);if(!s)return;const q=qtyOf(s);let p=Math.round(num("bPcs"))||1;if(p>q){p=q;$("#bPcs").value=q}if(p<1)p=1;
-  $("#bGross").value=+(s.gross*p/q).toFixed(3);$("#bNag").value=+((s.nag||0)*p/q).toFixed(3);live()}
-/* QR text: tag pehle, phir saari tafseel (kisi bhi QR reader mein parhi ja sake) */
-function qrText(s){const x=stockItem(s),c=itemCalc(x);
-  return [s.tag,s.karat,"Qty "+qtyOf(s),"Gross "+(+s.gross).toFixed(2)+"g","Stone "+(+x.nag).toFixed(2)+"g","Net "+c.net.toFixed(2)+"g","Wastage "+x.wastage+"% ("+c.wast.toFixed(2)+"g)","Total "+c.goldWt.toFixed(2)+"g"].join(" | ")}
-function showLabel(tag){const s=S.stock.find(x=>x.tag==tag);if(!s||typeof qrcode=="undefined")return;const x=stockItem(s),c=itemCalc(x);
-  const q=qrcode(0,"M");q.addData(qrText(s));q.make();
-  const L=(k,v)=>`<div>${k}: <b>${v}</b></div>`;
-  const ov=document.createElement("div");ov.className="overlay";ov.onclick=e=>{if(e.target==ov)ov.remove()};
-  ov.innerHTML=`<div class="modal"><div class="row"><h2>🏷 ${say("QR Label","QR label","QR لیبل")}</h2><span class="spacer"></span><button class="btn sm" onclick="window.print()">🖨 ${t("print")}</button><button class="btn ghost sm" onclick="this.closest('.overlay').remove()">✕</button></div>
-   <div class="receipt" style="padding:0;border:0;background:none"><div class="jwlabel"><div class="qr">${q.createSvgTag({cellSize:4,margin:0,scalable:true})}</div><div class="lt">
-    <b class="tg">${esc(s.tag)}</b>${esc(S.settings.shop||"")}
-    ${L(t("karat"),s.karat)}${L(say("Qty","Tadaad","تعداد"),qtyOf(s))}${L(say("Gross","Gross","کل وزن"),g(s.gross))}${L(say("Stone","Nag","نگ"),g(x.nag))}${L(say("Net","Net","خالص"),g(c.net))}${L(say("Wastage","Chheejat","چھیجت"),x.wastage+"% · "+g(c.wast))}${L(say("Total","Kul","ٹوٹل"),g(c.goldWt))}</div></div></div>
-   <p class="muted small" style="margin:0">${say("Print this label and stick it on the item. In New Bill, tap 📷 Scan QR to fill the item.","Ye label print kar ke zewar par lagayein. New Bill mein 📷 QR scan dabayein, item khud bhar jayega.","یہ لیبل پرنٹ کر کے زیور پر لگائیں۔ نیا بل میں 📷 QR اسکین دبائیں، آئٹم خود بھر جائے گا۔")}</p></div>`;
-  document.body.appendChild(ov)}
-/* New Bill: scanned QR -> item */
-function billFromQR(txt){const tag=String(txt||"").split("|")[0].trim();const s=S.stock.find(x=>String(x.tag).toUpperCase()==tag.toUpperCase());
-  if(!s)return toast(say("Tag not found in stock: ","Stock mein ye tag nahi mila: ","اسٹاک میں یہ ٹیگ نہیں ملا: ")+tag);
-  if(s.sold)return toast(say("Already sold: ","Ye pehle bik chuka: ","یہ پہلے بک چکا: ")+s.tag);
-  if(cart.some(c=>c.tag==s.tag))return toast(say("Already in the bill","Pehle se bill mein hai","پہلے سے بل میں ہے"));
-  $("#bTag").value=s.tag;pickTag();toast("✔ "+s.tag)}
-/* QR camera scanner: phone ka apna scanner, warna ZXing (html5-qrcode) */
-let qrStream=null,qrTimer=null;
-async function qrZx(){if(!window.Html5Qrcode)await new Promise((ok,no)=>{const e=document.createElement("script");e.src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js";e.onload=ok;e.onerror=no;document.head.appendChild(e)});
-  if(!$("#qr_h")){const d=document.createElement("div");d.id="qr_h";d.style.display="none";document.body.appendChild(d)}
-  const zx=new Html5Qrcode("qr_h",{formatsToSupport:[Html5QrcodeSupportedFormats.QR_CODE],verbose:false});
-  return {file:f=>zx.scanFile(f,false),detect:cv=>new Promise(ok=>cv.toBlob(async b=>{try{ok([{rawValue:await zx.scanFile(new File([b],"f.png",{type:"image/png"}),false)}])}catch(e){ok([])}},"image/png"))}}
-function stopQR(){clearTimeout(qrTimer);if(qrStream){qrStream.getTracks().forEach(x=>x.stop());qrStream=null}const o=$("#qrOv");if(o)o.remove()}
-document.addEventListener("visibilitychange",()=>{if(document.hidden&&qrStream)stopQR()});
-async function qrPhoto(inp){const f=inp.files&&inp.files[0];inp.value="";if(!f)return;const st=$("#qrSt");if(st)st.textContent="...";let v=null;
-  try{if("BarcodeDetector" in window){const r=await new BarcodeDetector({formats:["qr_code"]}).detect(await createImageBitmap(f));if(r[0])v=r[0].rawValue}}catch(e){}
-  if(!v){try{v=await (await qrZx()).file(f)}catch(e){}}
-  if(!v){if(st)st.textContent=say("No QR found in the photo. Try again closer.","Tasveer mein QR nahi mila. Qareeb se dobara lein.","تصویر میں QR نہیں ملا۔ قریب سے دوبارہ لیں۔");return}
-  const cb=window._qrCb;stopQR();if(navigator.vibrate)navigator.vibrate(80);cb&&cb(v)}
-async function scanQR(cb){stopQR();window._qrCb=cb;
-  const ov=document.createElement("div");ov.className="overlay";ov.id="qrOv";ov.onclick=e=>{if(e.target==ov)stopQR()};
-  ov.innerHTML=`<div class="modal"><h2>📷 ${say("Scan QR label","QR label scan","QR لیبل اسکین")}</h2>
-   <div style="position:relative;border-radius:10px;overflow:hidden;background:#000"><video id="qrV" playsinline muted style="display:block;width:100%"></video></div>
-   <p class="muted small" id="qrSt" style="margin:0;text-align:center">${say("Opening camera...","Camera khul raha hai...","کیمرہ کھل رہا ہے...")}</p>
-   <label class="btn ghost" style="flex-direction:row;color:var(--ink)">📸 ${say("Scan from photo","Photo se scan","تصویر سے اسکین")}<input type="file" accept="image/*" capture="environment" hidden onchange="qrPhoto(this)"></label>
-   <button class="btn ghost" onclick="stopQR()">${t("cancel")}</button></div>`;
-  document.body.appendChild(ov);
-  try{let det=null,nat=false;
-    if("BarcodeDetector" in window){try{if((await BarcodeDetector.getSupportedFormats()).includes("qr_code")){det=new BarcodeDetector({formats:["qr_code"]});nat=true}}catch(e){}}
-    if(!det)det=await qrZx();
-    qrStream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:"environment"},width:{ideal:1280},height:{ideal:720}}});
-    const v=$("#qrV");if(!v){stopQR();return}v.srcObject=qrStream;await v.play();$("#qrSt").textContent=say("Hold the QR label in front of the camera","QR label camera ke saamne rakhein","QR لیبل کیمرے کے سامنے رکھیں");
-    const cv=document.createElement("canvas"),cx=cv.getContext("2d",{willReadFrequently:true});const t0=Date.now();let zx2=null,ld=false;
-    const loop=async()=>{if(!qrStream)return;try{if(v.videoWidth){cv.width=v.videoWidth;cv.height=v.videoHeight;cx.drawImage(v,0,0);
-      let r=await det.detect(cv);if(!r.length&&nat&&Date.now()-t0>3000){if(!zx2&&!ld){ld=true;qrZx().then(z=>zx2=z).catch(()=>{})}if(zx2)r=await zx2.detect(cv)}
-      if(r[0]&&r[0].rawValue){const val=r[0].rawValue;stopQR();if(navigator.vibrate)navigator.vibrate(80);cb(val);return}}}catch(e){}qrTimer=setTimeout(loop,120)};loop();
-  }catch(e){const st=$("#qrSt");if(st)st.textContent=say("Camera did not open. Allow camera permission, or use Scan from photo.","Camera nahi khula. Camera ki permission dein, ya 'Photo se scan' dabayein.","کیمرہ نہیں کھلا۔ اجازت دیں، یا 'تصویر سے اسکین' دبائیں۔")}}
 
 /* ===== STORAGE ===== */
 function emptyData(name){return {settings:{shop:name||"Jewellers",owner:"",phone:"",address:"",pin:"",rates:{"24K":0,"22K":0,"21K":0},wastage:15,mazType:"gram",mazRate:1500,kaat:6,lowLimit:2},
@@ -738,13 +678,12 @@ function Bill(){
   $("#main").innerHTML=head(t("newBill"),`${t("bill")} #${S.nextBill} · ${fmtD(today())}`)+`
   <div class="g2">
   <section class="panel"><h2>${t("addItem")}</h2>
-   <label>${t("pickStock")}<span class="row" style="flex-wrap:nowrap"><select id="bTag" onchange="pickTag()"><option value="">${t("manual")}</option>
-    ${S.stock.filter(s=>!s.sold&&!cart.some(c=>c.tag==s.tag)).map(s=>`<option value="${s.tag}">${s.tag} · ${esc(s.name)} · ${s.gross} gm${qtyOf(s)>1?" · "+qtyOf(s)+" pcs":""}</option>`).join("")}</select><button type="button" class="btn sm" style="flex-shrink:0" onclick="scanQR(billFromQR)">📷 ${say("Scan QR","QR scan","QR اسکین")}</button></span></label>
+   <label>${t("pickStock")}<select id="bTag" onchange="pickTag()"><option value="">${t("manual")}</option>
+    ${S.stock.filter(s=>!s.sold&&!cart.some(c=>c.tag==s.tag)).map(s=>`<option value="${s.tag}">${s.tag} · ${esc(s.name)} · ${s.gross} gm</option>`).join("")}</select></label>
    <div id="bPhoto" class="photoprev" hidden></div>
    <div class="fields">
     <label>${t("itemName")}<input id="bName" placeholder="e.g. Ring"></label>
     <label>${t("karat")}<select id="bKarat" onchange="lockKarat()" oninput="live()">${KARATS.map(k=>`<option ${k==DEFAULT_KARAT?"selected":""}>${k}</option>`).join("")}</select></label>
-    <label id="bPcsL" hidden>${say("Pieces sold","Kitne piece bechne","کتنے پیس")} <small id="bPcsOf" class="muted"></small><input id="bPcs" type="number" min="1" step="1" value="1" inputmode="numeric" oninput="pcsChange()"></label>
     <label>${t("gross")}<input id="bGross" type="number" step="0.01" oninput="live()"></label>
     <label>${t("stoneWt")}<input id="bNag" type="number" step="0.01" value="0" oninput="live()"></label>
     <label>${t("wastagePct")}<input id="bWast" type="number" step="0.1" value="${st.wastage}" oninput="live()"></label>
@@ -760,7 +699,7 @@ function Bill(){
    <div class="fields"><label>${t("custName")}<input id="bCName" placeholder="${t("custName")}"></label><label>${t("custMobile")}<input id="bCPhone" type="tel" placeholder="03xx-xxxxxxx"></label></div>
    <div id="ncBox" class="panel" style="background:var(--bg)" hidden><h3>${t("newCustomer")}</h3><div class="fields"><label>${t("custName")} *<input id="ncName"></label><label>${t("custMobile")}<input id="ncPhone" type="tel" placeholder="03xx-xxxxxxx"></label><label>${t("address")}<input id="ncAddr"></label></div><div class="row"><button type="button" class="btn sm" onclick="saveNewCust()">${t("saveCust")}</button><button type="button" class="btn ghost sm" onclick="$('#ncBox').hidden=true">${t("cancel")}</button></div></div>
    <div class="tbl"><table><tr><th>${t("item")}</th><th>${t("weight")}</th><th class="r">Rs</th><th></th></tr>
-    ${cart.length?cart.map((it,i)=>{const c=itemCalc(it),st0=S.stock.find(x=>x.tag==it.tag),ph=st0&&photoOf(st0);return `<tr><td><div class="tagcell">${ph?`<img class="thumb-md" src="${ph}" alt="">`:""}<div>${esc(it.name)}<div class="muted small">${it.karat}${it.tag?" · "+it.tag:""}${it.pcs?" · "+it.pcs+" pcs":""}</div></div></div></td><td class="num small"><b>${g(c.goldWt)}</b><div class="muted">${t("netShort")} ${g(c.net)} + ${t("wastShort")} ${g(c.wast)}</div><div class="muted">${tmr(c.goldWt)}</div></td><td class="r num">${rs(c.total)}</td><td><button class="btn ghost sm" onclick="cart.splice(${i},1);Bill()">✕</button></td></tr>`}).join(""):`<tr><td colspan="4" class="muted">${t("noItems")}</td></tr>`}
+    ${cart.length?cart.map((it,i)=>{const c=itemCalc(it),st0=S.stock.find(x=>x.tag==it.tag),ph=st0&&photoOf(st0);return `<tr><td><div class="tagcell">${ph?`<img class="thumb-md" src="${ph}" alt="">`:""}<div>${esc(it.name)}<div class="muted small">${it.karat}${it.tag?" · "+it.tag:""}</div></div></div></td><td class="num small"><b>${g(c.goldWt)}</b><div class="muted">${t("netShort")} ${g(c.net)} + ${t("wastShort")} ${g(c.wast)}</div><div class="muted">${tmr(c.goldWt)}</div></td><td class="r num">${rs(c.total)}</td><td><button class="btn ghost sm" onclick="cart.splice(${i},1);Bill()">✕</button></td></tr>`}).join(""):`<tr><td colspan="4" class="muted">${t("noItems")}</td></tr>`}
    </table></div>
    <details ${oldGold?"open":""}><summary style="cursor:pointer;font-weight:600">${t("oldGold")}</summary>
     <div class="fields" style="margin-top:10px">
@@ -787,12 +726,12 @@ function saveNewCust(){const n=$("#ncName").value.trim();if(!n)return toast(t("e
   const sel=$("#bCust");if(!sel.querySelector(`option[value="${r.c.id}"]`)){const o=document.createElement("option");o.value=r.c.id;o.textContent=r.c.name;sel.appendChild(o)}
   sel.value=r.c.id;fillCust();$("#ncBox").hidden=true;toast(r.isNew?t("custAdded"):t("custExists"))}
 function fillCust(){const c=cust(+$("#bCust").value);$("#bCName").value=c?c.name:"";$("#bCPhone").value=c?c.phone||"":""}
-function readItem(){return {tag:$("#bTag").value,name:$("#bName").value||"Jewellery",karat:$("#bKarat").value,gross:num("bGross"),nag:num("bNag"),wastage:num("bWast"),mazType:$("#bMazType").value,mazRate:num("bMaz"),nagPrice:num("bNagP"),pcs:$("#bPcsL")&&!$("#bPcsL").hidden?Math.max(1,Math.round(num("bPcs"))||1):undefined}}
+function readItem(){return {tag:$("#bTag").value,name:$("#bName").value||"Jewellery",karat:$("#bKarat").value,gross:num("bGross"),nag:num("bNag"),wastage:num("bWast"),mazType:$("#bMazType").value,mazRate:num("bMaz"),nagPrice:num("bNagP")}}
 /* Karat is locked once chosen; pick "Enter manually" to start the item again */
 function lockKarat(){$("#bKarat").disabled=true;live()}
 function unlockKarat(){$("#bKarat").disabled=false}
 function showBillPhoto(s){const el=$("#bPhoto"),src=s&&photoOf(s);el.hidden=!src;el.innerHTML=src?`<img src="${src}" alt=""><div><b>${esc(s.tag)}</b><span>${esc(catName(s.cat))} · ${s.karat} · ${g(s.gross)}</span></div>`:""}
-function pickTag(){const s=S.stock.find(x=>x.tag==$("#bTag").value);const q=s?qtyOf(s):1;$("#bPcsL").hidden=q<2;$("#bPcs").max=q;$("#bPcs").value=q;$("#bPcsOf").textContent=q>1?"(/"+q+")":"";if(!s){showBillPhoto(null);unlockKarat();$("#bKarat").value=DEFAULT_KARAT;live();return}$("#bName").value=s.name;$("#bKarat").value=s.karat;$("#bKarat").disabled=true;$("#bGross").value=s.gross;$("#bNag").value=s.nag;const x=stockItem(s);$("#bWast").value=x.wastage;$("#bMazType").value=x.mazType;$("#bMaz").value=x.mazRate;showBillPhoto(s);live()}
+function pickTag(){const s=S.stock.find(x=>x.tag==$("#bTag").value);if(!s){showBillPhoto(null);unlockKarat();$("#bKarat").value=DEFAULT_KARAT;live();return}$("#bName").value=s.name;$("#bKarat").value=s.karat;$("#bKarat").disabled=true;$("#bGross").value=s.gross;$("#bNag").value=s.nag;const x=stockItem(s);$("#bWast").value=x.wastage;$("#bMazType").value=x.mazType;$("#bMaz").value=x.mazRate;showBillPhoto(s);live()}
 /* Full weight breakdown (used in Stock > Add New Item) */
 function calcHTML(it,c){return `
  <div style="font-weight:700"><span>${t("calcTitle")}</span><span></span></div>
@@ -845,8 +784,7 @@ function finalizeBill(x,cid){
   const bill={no:S.nextBill++,date:today(),cid,total:x.total,paid:Math.min(x.paid,x.total),gold,items:cart.map(it=>({...it,calc:itemCalc(it)})),old:oldGold?{...oldGold,val:x.ov}:null,disc:x.disc,sub:x.sub,
     custName:$("#bCName").value.trim(),custPhone:$("#bCPhone").value.trim(),rates:Object.fromEntries(KARATS.map(k=>[k,rateOf(k)]))};
   S.bills.push(bill);
-  cart.forEach(it=>{const s=S.stock.find(y=>y.tag==it.tag);if(!s)return;const q=qtyOf(s);
-    if(it.pcs&&it.pcs<q){s.qty=q-it.pcs;s.gross=Math.max(0,+(s.gross-it.gross).toFixed(3));s.nag=Math.max(0,+((s.nag||0)-it.nag).toFixed(3))}else{s.sold=true}});
+  cart.forEach(it=>{const s=S.stock.find(y=>y.tag==it.tag);if(s)s.sold=true});
   if(x.baqi>0)S.ledger.push({cid,date:today(),amt:Math.round(x.baqi),bill:bill.no,note:`Balance of bill #${bill.no}`});
   cart=[];oldGold=null;save();Bill();showReceipt(bill);
 }
@@ -927,7 +865,7 @@ function showReceipt(b,dup){
 let stockFilter="all";
 /* Stock item with defaults for wastage/making */
 function stockItem(s){const st=S.settings;return {...s,nag:s.nag||0,wastage:s.wastage??st.wastage,mazType:s.mazType||st.mazType,mazRate:s.mazRate??st.mazRate,nagPrice:0}}
-function readStockForm(){return {tag:$("#sTag").value.trim(),name:$("#sCat").value,cat:$("#sCat").value,karat:$("#sKarat").value,gross:num("sGross"),nag:num("sNag"),wastage:num("sWast"),mazType:$("#sMazType").value,mazRate:num("sMaz"),nagPrice:0,qty:Math.max(1,Math.round(num("sQty"))||1),photo:stockPhoto||undefined}}
+function readStockForm(){return {tag:$("#sTag").value.trim(),name:$("#sCat").value,cat:$("#sCat").value,karat:$("#sKarat").value,gross:num("sGross"),nag:num("sNag"),wastage:num("sWast"),mazType:$("#sMazType").value,mazRate:num("sMaz"),nagPrice:0,photo:stockPhoto||undefined}}
 function stockLive(){const it=readStockForm();$("#stockCalc").innerHTML=calcHTML(it,itemCalc(it))}
 function Stock(){
   const st=S.settings;
@@ -939,7 +877,7 @@ function Stock(){
     <span id="catBox" class="row" style="flex-wrap:nowrap" hidden><input id="newCat" placeholder="${t("newCatPh")}" onkeydown="if(event.key=='Enter'){event.preventDefault();addCat()}"><button type="button" class="btn sm" style="flex-shrink:0" onclick="addCat()">${t("save")}</button></span></label>
    <label>${t("tagNo")}<input id="sTag" placeholder="R001"></label>
    <label>${t("karat")}<select id="sKarat" oninput="stockLive()">${KARATS.map(k=>`<option ${k==DEFAULT_KARAT?"selected":""}>${k}</option>`).join("")}</select></label>
-   <label>${t("gross")}<input id="sGross" type="number" step="0.01" oninput="stockLive()"></label><label>${say("Quantity (pieces)","Tadaad (piece)","تعداد (پیس)")}<input id="sQty" type="number" min="1" step="1" value="1" inputmode="numeric"></label><label>${t("wastagePct")}<input id="sWast" type="number" step="0.5" min="0" value="${st.wastage}" oninput="stockLive()"></label>
+   <label>${t("gross")}<input id="sGross" type="number" step="0.01" oninput="stockLive()"></label><label>${t("wastagePct")}<input id="sWast" type="number" step="0.5" min="0" value="${st.wastage}" oninput="stockLive()"></label>
    <label>${t("stoneWt")}<input id="sNag" type="number" step="0.01" value="0" oninput="stockLive()"></label>
    <label>${t("making")}<select id="sMazType" oninput="stockLive()"><option value="gram" ${st.mazType=="gram"?"selected":""}>${t("perGramOpt")}</option><option value="fixed" ${st.mazType=="fixed"?"selected":""}>${t("fixed")}</option></select></label>
    <label>${t("makingRate")}<input id="sMaz" type="number" value="" placeholder="0" oninput="stockLive()"></label>
@@ -949,7 +887,7 @@ function Stock(){
   ${stockChart()}
   <section class="panel"><div class="row"><h2>${t("inShopList")}</h2><span class="spacer"></span><button class="btn ghost sm" onclick="go('bills')">${t("soldItems")} →</button></div>
   <div class="tbl"><table><tr><th>${t("tag")}</th><th>${t("itemName")}</th><th>${t("karat")}</th><th class="r">${t("weight")}</th><th class="r">${t("makingCol")}</th><th class="r">${t("valueToday")}</th><th>${t("status")}</th></tr>
-   ${list.map(s=>{const x=stockItem(s),c=itemCalc(x),ph=photoOf(s);return `<tr><td><div class="tagcell">${ph?`<img class="thumb-sm" src="${ph}" alt="">`:""}<b>${esc(s.tag)}</b></div></td><td>${esc(s.name==s.cat?catName(s.cat):s.name)}${qtyOf(s)>1?` <span class="pill ok">${qtyOf(s)} ${say("pcs","piece","پیس")}</span>`:""}${s.name==s.cat?"":`<div class="muted small">${esc(catName(s.cat))}</div>`}</td><td>${s.karat}</td><td class="r num"><b>${g(c.goldWt)}</b><div class="muted small">${t("netShort")} ${g(c.net)} + ${t("wastShort")} ${g(c.wast)} (${x.wastage}%)</div><div class="muted small">${tmr(c.goldWt)}</div></td><td class="r num">${rs(c.maz)}<div class="muted small">${x.mazType=="gram"?rs(x.mazRate)+"/gm":t("fixed")}</div></td><td class="r num">${rs(c.goldVal)}</td><td>${s.sold?`<span class="pill off">${t("soldF")}</span>`:`<span class="pill ok">${t("inShopF")}</span><div><button class="btn ghost sm" style="margin-top:6px" onclick="editStock('${esc(s.tag)}')">✏️ ${t("edit")}</button> <button class="btn ghost sm" style="margin-top:6px" onclick="showLabel('${esc(s.tag)}')">🏷 QR</button></div>`}</td></tr>`}).join("")}
+   ${list.map(s=>{const x=stockItem(s),c=itemCalc(x),ph=photoOf(s);return `<tr><td><div class="tagcell">${ph?`<img class="thumb-sm" src="${ph}" alt="">`:""}<b>${esc(s.tag)}</b></div></td><td>${esc(s.name==s.cat?catName(s.cat):s.name)}${s.name==s.cat?"":`<div class="muted small">${esc(catName(s.cat))}</div>`}</td><td>${s.karat}</td><td class="r num"><b>${g(c.goldWt)}</b><div class="muted small">${t("netShort")} ${g(c.net)} + ${t("wastShort")} ${g(c.wast)} (${x.wastage}%)</div><div class="muted small">${tmr(c.goldWt)}</div></td><td class="r num">${rs(c.maz)}<div class="muted small">${x.mazType=="gram"?rs(x.mazRate)+"/gm":t("fixed")}</div></td><td class="r num">${rs(c.goldVal)}</td><td>${s.sold?`<span class="pill off">${t("soldF")}</span>`:`<span class="pill ok">${t("inShopF")}</span><div><button class="btn ghost sm" style="margin-top:6px" onclick="editStock('${esc(s.tag)}')">✏️ ${t("edit")}</button></div>`}</td></tr>`}).join("")}
   </table></div><p class="muted small" style="margin:0">${t("valueNote")}</p></section>`;
   if(editTag)fillStockForm();else autoTag();stockLive();
 }
@@ -968,7 +906,7 @@ function addCat(){const n=$("#newCat").value.trim();if(!n)return toast(t("enterN
 let editTag=null;
 function editStock(tag){editTag=tag;stockPhoto=null;Stock();$("#stockForm").scrollIntoView({behavior:"smooth",block:"start"})}
 function fillStockForm(){const s=S.stock.find(x=>x.tag==editTag);if(!s){editTag=null;return}const x=stockItem(s);
-  $("#sCat").value=s.cat;$("#sTag").value=s.tag;$("#sTag").readOnly=true;$("#sKarat").value=s.karat;$("#sGross").value=s.gross;$("#sNag").value=s.nag||0;$("#sQty").value=qtyOf(s);
+  $("#sCat").value=s.cat;$("#sTag").value=s.tag;$("#sTag").readOnly=true;$("#sKarat").value=s.karat;$("#sGross").value=s.gross;$("#sNag").value=s.nag||0;
   $("#sWast").value=x.wastage;$("#sMazType").value=x.mazType;$("#sMaz").value=s.mazRate??"";
   const ph=photoOf(s);if(ph){const p=$("#sPhotoPrev");p.classList.remove("empty");p.innerHTML=`<img src="${ph}" alt="">`}}
 /* Ask for confirmation before saving */
@@ -980,7 +918,7 @@ function addStock(){const f=readStockForm();if(!f.tag||f.gross<=0){toast(t("tagW
   const R=(k,v)=>`<div><span>${k}</span><span>${v}</span></div>`;
   ov.innerHTML=`<div class="modal"><h2>${editTag?t("confirmUpdate"):t("confirmAdd")}</h2>
    ${ph?`<img src="${ph}" alt="" style="width:140px;height:140px;object-fit:cover;border-radius:10px;align-self:center">`:""}
-   <div class="calc num">${R(t("tagNo"),`<b>${esc(f.tag)}</b>`)}${R(t("category"),esc(catName(f.cat)))}${R(t("karat"),f.karat)}${R(say("Quantity","Tadaad","تعداد"),f.qty+" "+say("pcs","piece","پیس"))}${R(t("gross"),g(f.gross))}${R(t("stoneWt"),g(f.nag))}${R(t("wastagePct"),f.wastage+"%")}${R(t("totalWt"),`<b>${g(c.goldWt)}</b>`)}${R(t("makingL"),rs(c.maz))}<div class="tot"><span>${t("itemTotal")}</span><span class="gold">${rs(c.total)}</span></div></div>
+   <div class="calc num">${R(t("tagNo"),`<b>${esc(f.tag)}</b>`)}${R(t("category"),esc(catName(f.cat)))}${R(t("karat"),f.karat)}${R(t("gross"),g(f.gross))}${R(t("stoneWt"),g(f.nag))}${R(t("wastagePct"),f.wastage+"%")}${R(t("totalWt"),`<b>${g(c.goldWt)}</b>`)}${R(t("makingL"),rs(c.maz))}<div class="tot"><span>${t("itemTotal")}</span><span class="gold">${rs(c.total)}</span></div></div>
    <div class="row"><button class="btn" id="cfYes">${t("confirmYes")}</button><button class="btn ghost" onclick="this.closest('.overlay').remove()">${t("confirmBack")}</button></div></div>`;
   document.body.appendChild(ov);$("#cfYes").onclick=()=>{ov.remove();doSaveStock(f)}}
 function doSaveStock(f){delete f.nagPrice;if(!f.photo)delete f.photo;
@@ -1247,7 +1185,7 @@ const _doSaveStock=doSaveStock;
 doSaveStock=function(f){const ph=f.photo;delete f.photo;const tag=editTag?(S.stock.find(x=>x.tag==editTag)||{}).tag:f.tag;
   if(!isOwner()&&editTag&&!HUB.demo){/* staff bhi edit kar sakta hai (RLS update ijazat deta hai) */}
   _doSaveStock(f);
-  const s=S.stock.find(x=>x.tag==tag);if(s){if(!s._u)s._u=uid();if(ph){PH[s._u]=ph;phPut(s._u,ph);s.hasPhoto=1;photoQueue(s._u)}save();if(screen=="stock")Stock();showLabel(s.tag)}};
+  const s=S.stock.find(x=>x.tag==tag);if(s){if(!s._u)s._u=uid();if(ph){PH[s._u]=ph;phPut(s._u,ph);s.hasPhoto=1;photoQueue(s._u)}save();if(screen=="stock")Stock()}};
 
 /* ---------- save: phone par + online queue ---------- */
 const _saveLocal=save;

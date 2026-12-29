@@ -172,7 +172,7 @@ html[lang="ur"] .lang{font-family:var(--font-body)}
 .jwtag>div{flex:1;padding:8px;display:flex;flex-direction:column;gap:2px}
 .jwtag .tf{align-items:center;text-align:center;border-inline-end:1px dashed #999}
 .jwtag .tf b{font-size:.9rem}.jwtag .qr{width:96px;height:96px;margin-top:4px}.jwtag .qr svg{width:100%;height:100%}
-.jwtag .tb .tg{font-size:1.1rem;font-weight:700}.jwtag .tb div{display:flex;justify-content:space-between;gap:6px}
+.jwtag .tb .tg{font-size:1.1rem;font-weight:700}.jwtag .tb div{display:flex;justify-content:space-between;gap:6px;white-space:nowrap}
 @media print{
   body>*:not(.overlay){display:none!important}
   .overlay{position:static;background:none;padding:0;overflow:visible}
@@ -595,8 +595,8 @@ function showTag(tag){const s=S.stock.find(x=>x.tag==tag);if(!s||typeof qrcode==
   const ov=document.createElement("div");ov.className="overlay";ov.onclick=e=>{if(e.target==ov)ov.remove()};
   ov.innerHTML=`<div class="modal"><div class="row"><h2>🏷 ${say("Tag","Tag","ٹیگ")} ${esc(s.tag)}</h2><span class="spacer"></span><button class="btn sm" onclick="window.print()">🖨 ${t("print")}</button><button class="btn ghost sm" onclick="this.closest('.overlay').remove()">✕</button></div>
    <div class="receipt" style="padding:0;border:0;background:none"><div class="jwtag">
-    <div class="tf"><b>${esc(st.shop||"")}</b>${st.address?`<span>${esc(st.address)}</span>`:""}${st.phone?`<span>${esc(st.phone)}</span>`:""}<div class="qr">${q.createSvgTag({cellSize:4,margin:0,scalable:true})}</div></div>
-    <div class="tb"><span class="tg">${esc(s.tag)}</span>${L(t("karat"),s.karat)}${L(say("Gross","Gross","کل وزن"),g(s.gross))}${L(say("Stone","Nag","نگ"),g(x.nag))}${L(say("Net","Net","خالص"),g(c.net))}${L(say("Wastage","Chheejat","چھیجت"),x.wastage+"% · "+g(c.wast))}${L(say("Total","Kul","ٹوٹل"),g(c.goldWt))}</div>
+    <div class="tf"><b>${esc(String(st.shop||"").replace(/\s*\(Demo\)\s*$/i,""))}</b><div class="qr">${q.createSvgTag({cellSize:4,margin:0,scalable:true})}</div></div>
+    <div class="tb"><span class="tg">${esc(s.tag)}</span>${L(say("Gross","Gross","کل وزن"),g(s.gross))}${L(say("Stone","Nag","نگ"),g(x.nag))}${L(say("Net","Net","خالص"),g(c.net))}${L(say("Wastage","Chheejat","چھیجت"),g(c.wast))}${L(say("Total","Kul","ٹوٹل"),g(c.goldWt))}${L(t("karat"),s.karat)}</div>
    </div></div></div>`;
   document.body.appendChild(ov)}
 

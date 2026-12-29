@@ -567,16 +567,16 @@ $("save").onclick=async()=>{try{const b=await saveBill();if(b)say(savedMsg(b))}c
 /* ---------- purane bills: tareekh ke hisaab se ---------- */
 /* WhatsApp naye panne mein: app (aur khula tab) band nahi hota */
 const wa=(phone,text)=>{flush();draftPush();QshWa(phone,text,LANG==="ru"?"ro":LANG)};
-const shopHead=()=>{const L=["*"+SHOP+"*"];if(ME&&ME.phone)L.push("Phone: "+ME.phone);if(ME&&ME.address)L.push(ME.address);return L};
+const shopHead=()=>{const L=["*"+SHOP+"*"];if(ME&&ME.phone)L.push(TX("Phone: ")+ME.phone);if(ME&&ME.address)L.push(ME.address);return L};
 const billText=b=>{
-  const L=[...shopHead(),(b.bill_no?"Bill #"+b.bill_no+" · ":"")+fmtD(new Date(b.created_at||Date.now())),"Bike: "+(b.bike||"-")];
-  if(b.cust_name)L.push("Customer: "+b.cust_name);
+  const L=[...shopHead(),(b.bill_no?TX("Bill")+" #"+b.bill_no+" · ":"")+fmtD(new Date(b.created_at||Date.now())),TX("Bike: ")+(b.bike||"-")];
+  if(b.cust_name)L.push(TX("Customer: ")+b.cust_name);
   if(b.work.length){L.push("",TX("Work:"));b.work.forEach(x=>L.push("- "+x.n+": "+x.p))}
-  if(b.parts.length){L.push("",TX("Parts:"));b.parts.forEach(x=>L.push("- "+qn(x)+": "+x.p))}
+  if(b.parts.length){L.push("",TX("Parts:"));b.parts.forEach(x=>L.push("- "+(x.n==="Misc"?TX("Misc"):qn(x))+": "+x.p))}
   const dc=b.discount||0,pv=b.prev_due||0,pay=b.total-dc+pv;
   L.push("");
-  if(dc||pv){L.push("Bill: Rs "+b.total);if(dc)L.push("Discount: -Rs "+dc);if(pv)L.push(TX("Old balance: +Rs ")+pv)}
-  L.push("*Total: Rs "+pay+"*");
+  if(dc||pv){L.push(TX("Bill: Rs ")+b.total);if(dc)L.push(TX("Discount: -Rs ")+dc);if(pv)L.push(TX("Old balance: +Rs ")+pv)}
+  L.push("*"+TX("Total: Rs ")+pay+"*");
   if(b.paid!=null&&b.paid<pay)L.push(TX("Received: Rs ")+b.paid,TX("Balance: Rs ")+(pay-b.paid));
   L.push(TX("Thank you!"));return L.join("\n");
 };

@@ -518,7 +518,7 @@ function applyLang(root){
   const h=document.documentElement;h.lang=LANG==='en'?'en':'ur';h.dir=LANG==='ur'?'rtl':'ltr';
   $('langBtn').textContent='🌐 '+{en:'English',ru:'Roman Urdu',ur:'اردو'}[LANG];QshDir(LANG==='ru'?'ro':LANG,[]);
 }
-function setLang(l){LANG=l;$('saveBtn').textContent=T(editId?'Badlav Save Karein':'Save Karein');$('langPop').classList.remove('show');try{localStorage.setItem('qsh_easy_paisa_lang',l)}catch(e){}renderAll();updateCalc();applyLang()}
+function setLang(l){LANG=l;if($('demoBar'))$('demoBar').textContent=T('DEMO: yeh sirf namoona hai, data sirf is phone mein');$('saveBtn').textContent=T(editId?'Badlav Save Karein':'Save Karein');$('langPop').classList.remove('show');try{localStorage.setItem('qsh_easy_paisa_lang',l)}catch(e){}renderAll();updateCalc();applyLang()}
 
 let db={settings:{name:'',rate:20,min:20,bank:0},tx:[],bal:{},mv:[],cash:{}};
 try{const s=localStorage.getItem(KEY);if(s)db=Object.assign(db,JSON.parse(s));}catch(e){}
@@ -890,7 +890,7 @@ async function hubBoot(){
   if(localStorage.getItem('qsh_easy_paisa_bid')!==want){localStorage.setItem('qsh_easy_paisa_bid',want);return location.reload()}
   if(DEMO&&await import('../module-admin.js').then(m=>m.demoNewDay('pt',ctx,[KEY])).catch(()=>false))db={settings:{name:'',rate:20,min:20,bank:0},tx:[],bal:{},mv:[],cash:{}};
   if(!db.settings.name&&ctx.business.name)db.settings.name=ctx.business.name;
-  if(DEMO){if(!db.tx.length&&!DemoSaaf.cleared('pt',HUB.bid))seedDemo();document.body.insertAdjacentHTML('afterbegin','<div class="demoBar">'+T('DEMO: yeh sirf namoona hai, data sirf is phone mein')+'</div>');demoButton()}
+  if(DEMO){if(!db.tx.length&&!DemoSaaf.cleared('pt',HUB.bid))seedDemo();document.body.insertAdjacentHTML('afterbegin','<div class="demoBar" id="demoBar">'+T('DEMO: yeh sirf namoona hai, data sirf is phone mein')+'</div>');demoButton()}
   if(!isOwner())document.querySelectorAll('[data-go="p-set"],[data-m="p-set"],[data-go="p-inv"],[data-m="p-inv"]').forEach(b=>b.style.display='none');
   renderAll();updateCalc();applyLang();
   $('hubWait').classList.remove('show');armBack();

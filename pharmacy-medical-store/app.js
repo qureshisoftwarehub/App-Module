@@ -372,12 +372,12 @@ const PAGES = {
       <div class="btns"><button class="btn" data-act="sellMed" data-id="${id}">＋ ${T('New Sale')}</button>${isOwner() ? `<button class="btn ghost" data-act="editMed" data-id="${id}">✏️ ${T('Edit')}</button><button class="btn gold" data-act="addStock" data-id="${id}">📦 ${T('Add stock')}</button>` : ''}</div></div>
       <div class="h2">${T('Batches')}</div><div class="card">${bs.filter(b => batchLeft(b.id) !== 0).map(b => {
         const L = batchLeft(b.id), d = expDays(b.exp), tag = !b.exp ? '' : d < 0 ? `<span class="tag red">${T('Expired')}</span>` : d <= num(S().expDays) ? `<span class="tag or">${d} ${T('days')}</span>` : '';
-        return `<div class="row"><div class="l"><b>${esc(b.no || '-')} · Exp ${esc(niceExp(b.exp))}</b><small>${niceDay(b.date)}${b.supId && db.supplier[b.supId] ? ' · ' + esc(db.supplier[b.supId].name) : ''}${isOwner() ? ' · ' + T('Cost') + ' ' + money(b.cost) : ''}</small></div><div class="r"><b>${esc(fmtStock(L, m))}</b>${tag}${isOwner() && L > 0 ? `<br><button class="btn sm ghost" data-act="adjust" data-id="${b.id}">${T('Stock adjust')}</button>` : ''}</div></div>`;
+        return `<div class="row"><div class="l"><b>${esc(b.no || '-')} · ${LX('Exp', 'Miyaad')} ${esc(niceExp(b.exp))}</b><small>${niceDay(b.date)}${b.supId && db.supplier[b.supId] ? ' · ' + esc(db.supplier[b.supId].name) : ''}${isOwner() ? ' · ' + T('Cost') + ' ' + money(b.cost) : ''}</small></div><div class="r"><b>${esc(fmtStock(L, m))}</b>${tag}${isOwner() && L > 0 ? `<br><button class="btn sm ghost" data-act="adjust" data-id="${b.id}">${T('Stock adjust')}</button>` : ''}</div></div>`;
       }).join('') || `<div class="empty">${T('Nothing here')}</div>`}</div>`;
   },
   alerts() {
     const A = alertLists(), cnt = { expired: A.ex.length, soon: A.soon.length, low: A.low.length, out: A.out.length };
-    const bRow = b => { const m = db.medicine[b.medId], L = batchLeft(b.id), d = expDays(b.exp); return `<div class="row"><div class="l click" data-med="${m.id}"><b>${medEmoji(m)} ${esc(m.name)}</b><small>Batch ${esc(b.no || '-')} · Exp ${esc(niceExp(b.exp))} · ${d < 0 ? T('Expired') : T('Expires in') + ' ' + d + ' ' + T('days')}</small><small>${b.supId && db.supplier[b.supId] ? esc(db.supplier[b.supId].name) : ''}</small></div><div class="r"><b>${esc(fmtStock(L, m))}</b>${isOwner() ? `<small>${money(L * num(b.cost || m.cost) / pk(m))}</small><br><button class="btn sm ${d < 0 ? 'red' : 'ghost'}" data-act="adjust" data-id="${b.id}">${T('Remove from stock')}</button>` : ''}</div></div>`; };
+    const bRow = b => { const m = db.medicine[b.medId], L = batchLeft(b.id), d = expDays(b.exp); return `<div class="row"><div class="l click" data-med="${m.id}"><b>${medEmoji(m)} ${esc(m.name)}</b><small>Batch ${esc(b.no || '-')} · ${LX('Exp', 'Miyaad')} ${esc(niceExp(b.exp))} · ${d < 0 ? T('Expired') : T('Expires in') + ' ' + d + ' ' + T('days')}</small><small>${b.supId && db.supplier[b.supId] ? esc(db.supplier[b.supId].name) : ''}</small></div><div class="r"><b>${esc(fmtStock(L, m))}</b>${isOwner() ? `<small>${money(L * num(b.cost || m.cost) / pk(m))}</small><br><button class="btn sm ${d < 0 ? 'red' : 'ghost'}" data-act="adjust" data-id="${b.id}">${T('Remove from stock')}</button>` : ''}</div></div>`; };
     const body = ATAB === 'expired' ? A.ex.map(bRow).join('') : ATAB === 'soon' ? A.soon.map(bRow).join('') : (ATAB === 'low' ? A.low : A.out).map(m => medRow(m, ` <small>min ${num(m.min)}</small>`)).join('');
     return `<div class="tabs" data-atab>${[['expired', 'Expired'], ['soon', 'Expiring soon'], ['low', 'Low stock'], ['out', 'Out of stock']].map(([v, l]) => `<button data-v="${v}" class="${ATAB === v ? 'on' : ''}">${T(l)}<i>${cnt[v]}</i></button>`).join('')}</div>
     ${ATAB === 'soon' ? `<p class="hint">${T('Expiry alert (days before)')}: ${num(S().expDays)}</p>` : ''}
@@ -385,7 +385,7 @@ const PAGES = {
   },
   purchases() {
     const ps = list('purchase').sort((a, b) => String(b.date).localeCompare(a.date) || num(b.no) - num(a.no));
-    return `<div class="card">${ps.slice(0, 300).map(p => `<div class="row click" data-pur="${p.id}"><div class="l"><b>#${esc(p.no)} · ${esc((db.supplier[p.supId] || {}).name || '-')}</b><small>${niceDay(p.date)}${p.inv ? ' · Inv ' + esc(p.inv) : ''} · ${(p.lines || []).length} ${T('Medicines')}</small></div><div class="r"><b>${money(p.total)}</b>${num(p.total) - num(p.paid) > 0 ? `<small class="rd">${T('Balance')} ${money(num(p.total) - num(p.paid))}</small>` : ''}</div></div>`).join('') || `<div class="empty">${T('Nothing here')}</div>`}</div>
+    return `<div class="card">${ps.slice(0, 300).map(p => `<div class="row click" data-pur="${p.id}"><div class="l"><b>#${esc(p.no)} · ${esc((db.supplier[p.supId] || {}).name || '-')}</b><small>${niceDay(p.date)}${p.inv ? ' · ' + LX('Inv', 'Bill') + ' ' + esc(p.inv) : ''} · ${(p.lines || []).length} ${T('Medicines')}</small></div><div class="r"><b>${money(p.total)}</b>${num(p.total) - num(p.paid) > 0 ? `<small class="rd">${T('Balance')} ${money(num(p.total) - num(p.paid))}</small>` : ''}</div></div>`).join('') || `<div class="empty">${T('Nothing here')}</div>`}</div>
     <button class="fab" data-go="purchase">＋ ${T('New purchase')}</button>`;
   },
   purchase() {
@@ -406,8 +406,8 @@ const PAGES = {
   },
   purchaseView(id) {
     const p = db.purchase[id]; if (!p) return `<div class="empty">${T('Nothing here')}</div>`;
-    return `<div class="card"><h2>#${esc(p.no)} · ${esc((db.supplier[p.supId] || {}).name || '-')}</h2><small class="mu">${niceDay(p.date)}${p.inv ? ' · Inv ' + esc(p.inv) : ''} · ${esc(p.by || '')}</small>
-      ${(p.lines || []).map(l => { const m = db.medicine[l.medId] || {}; return `<div class="row"><div class="l"><b>${esc(m.name || l.name || '')}</b><small>Batch ${esc(l.no || '-')} · Exp ${esc(niceExp(l.exp))} · ${num(l.packs)}${num(l.free) ? ' + ' + num(l.free) + ' free' : ''} × ${money(l.cost)}</small></div><div class="r"><b>${money(num(l.packs) * num(l.cost))}</b></div></div>`; }).join('')}
+    return `<div class="card"><h2>#${esc(p.no)} · ${esc((db.supplier[p.supId] || {}).name || '-')}</h2><small class="mu">${niceDay(p.date)}${p.inv ? ' · ' + LX('Inv', 'Bill') + ' ' + esc(p.inv) : ''} · ${esc(p.by || '')}</small>
+      ${(p.lines || []).map(l => { const m = db.medicine[l.medId] || {}; return `<div class="row"><div class="l"><b>${esc(m.name || l.name || '')}</b><small>Batch ${esc(l.no || '-')} · ${LX('Exp', 'Miyaad')} ${esc(niceExp(l.exp))} · ${num(l.packs)}${num(l.free) ? ' + ' + num(l.free) + ' free' : ''} × ${money(l.cost)}</small></div><div class="r"><b>${money(num(l.packs) * num(l.cost))}</b></div></div>`; }).join('')}
       <div class="tot">${num(p.disc) ? `<div><span>${T('Discount')}</span><span>-${money(p.disc)}</span></div>` : ''}<div class="gt"><span>${T('Total')}</span><span>${money(p.total)}</span></div><div><span>${T('Paid now')}</span><span>${money(p.paid)}</span></div></div>
       <div class="btns"><button class="btn red" data-act="purRemove" data-id="${p.id}">🗑️ ${T('Delete purchase')}</button></div></div>`;
   },
@@ -418,7 +418,7 @@ const PAGES = {
   },
   supplier(id) {
     const s = db.supplier[id]; if (!s) return `<div class="empty">${T('Nothing here')}</div>`; const b = supBal(id);
-    const ev = list('purchase').filter(p => p.supId === id).map(p => ({ d: p.date, t: p.at, h: `<div class="row click" data-pur="${p.id}"><div class="l"><b>📦 #${esc(p.no)}${p.inv ? ' · Inv ' + esc(p.inv) : ''}</b><small>${niceDay(p.date)}${num(p.paid) ? ' · ' + T('Paid now') + ' ' + money(p.paid) : ''}</small></div><div class="r"><b>${money(p.total)}</b></div></div>` }))
+    const ev = list('purchase').filter(p => p.supId === id).map(p => ({ d: p.date, t: p.at, h: `<div class="row click" data-pur="${p.id}"><div class="l"><b>📦 #${esc(p.no)}${p.inv ? ' · ' + LX('Inv', 'Bill') + ' ' + esc(p.inv) : ''}</b><small>${niceDay(p.date)}${num(p.paid) ? ' · ' + T('Paid now') + ' ' + money(p.paid) : ''}</small></div><div class="r"><b>${money(p.total)}</b></div></div>` }))
       .concat(list('payment').filter(p => p.party === 'sup' && p.pid === id).map(p => ({ d: p.date, t: p.at, h: `<div class="row"><div class="l"><b>💵 ${T('Paid')} · ${esc(p.method)}</b><small>${niceDay(p.date)}${p.note ? ' · ' + esc(p.note) : ''}</small></div><div class="r"><b class="g">${money(p.amount)}</b></div></div>` })))
       .sort((a, b) => String(b.d).localeCompare(a.d) || num(b.t) - num(a.t));
     return `<div class="card"><h2>🚚 ${esc(s.name)}</h2><small class="mu">${esc([s.company, s.phone, s.address].filter(Boolean).join(' · '))}</small>
@@ -603,7 +603,7 @@ function stockForm(medId) {
 }
 function adjustForm(batchId) {
   const b = db.batch[batchId], m = db.medicine[b.medId], L = batchLeft(batchId), exp = isExpired(b.exp);
-  openSheet(exp ? 'Remove from stock' : 'Stock adjust', `<p class="hint">${esc(m.name)} · Batch ${esc(b.no || '-')} · Exp ${esc(niceExp(b.exp))}<br>${T('Left')}: <b>${esc(fmtStock(L, m))}</b> (${L} ${esc(unitName(m))})</p>
+  openSheet(exp ? 'Remove from stock' : 'Stock adjust', `<p class="hint">${esc(m.name)} · Batch ${esc(b.no || '-')} · ${LX('Exp', 'Miyaad')} ${esc(niceExp(b.exp))}<br>${T('Left')}: <b>${esc(fmtStock(L, m))}</b> (${L} ${esc(unitName(m))})</p>
     ${fld('jU', 'Units to remove', L, 'number')}${sel('jR', 'Reason', [['Expired', 'Expired'], ['Returned to supplier', 'Returned to supplier'], ['Damaged / broken', 'Damaged / broken'], ['Count correction', 'Count correction']], exp ? 'Expired' : 'Count correction')}
     <p class="hint">${T('Count correction')}: − = ${T('Remove from stock')}, (-5 = +5)</p>
     <div class="btns"><button class="btn full red" id="jSave">✅ ${T('Save')}</button></div>`);
@@ -872,7 +872,7 @@ async function hubBoot() {
   HUB = { bid: ctx.business.id, uid: uidv, role: ctx.role || 'owner', user: ctx.username || ctx.full_name || '' };
   DEMO = !!ctx.business.demo;
   KEY = LS + 'data_' + (DEMO ? 'demo_' : '') + HUB.bid;
-  if (DEMO) { await import('../module-admin.js').then(m=>m.demoNewDay('ph',ctx,[LS+'cart_'+HUB.bid,LS+'pur_'+HUB.bid,LS+'rx_'+HUB.bid])).catch(()=>false); demoOpen(ctx.business.name); document.body.insertAdjacentHTML('afterbegin', '<div class="demoBar">' + T('DEMO: sample data, saved only on this phone') + '</div>'); demoButton(ctx.business.name); }
+  if (DEMO) { await import('../module-admin.js').then(m=>m.demoNewDay('ph',ctx,[LS+'cart_'+HUB.bid,LS+'pur_'+HUB.bid,LS+'rx_'+HUB.bid])).catch(()=>false); demoOpen(ctx.business.name); document.body.insertAdjacentHTML('afterbegin', '<div class="demoBar" data-t>DEMO: sample data, saved only on this phone</div>'); demoButton(ctx.business.name); }
   else { loadDb(); if (!db.setting.name && ctx.business.name) db.setting.name = ctx.business.name; }
   CART = lsJ(LS + 'cart_' + HUB.bid, []) || [];
   CRX = CART.length ? lsJ(LS + 'rx_' + HUB.bid, null) : null;

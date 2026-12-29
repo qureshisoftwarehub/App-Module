@@ -67,6 +67,8 @@ jw Jewellers · ms Mobile Shop & Installment ("Mobile Shop Module") · kh My Acc
 14. **Teen zubaanein aur Logout (28 Dec, Irum)**: har app mein upar RIGHT par Language button (English / Roman Urdu / اردو, default English); Logout upar NAHI, sirf ☰ menu ka sab se AAKHRI item. Jo zubaan chuni ho sab kuch usi mein: screen, bill, parchi, WhatsApp message, gahak wala safha.
    - Saanjha code `urdu.js` (index.html mein `<script src="../urdu.js"></script>`), font `fonts/noto-nastaliq-urdu.woff2`. App sirf English aur Roman likhti hai (`T(en, ro)`); اردو `urdu.js` Roman/English se banata hai. Lafz ghalat ya ajeeb lage to `urdu.js` ki WORDS / PHRASES / ROMAN mein theek karo, app mein nahi.
    - `QshPage(lang,{all,keep})` screen ka tarjuma (sirf dikhne wali likhai; data, input aur option ki value nahi badalti; `keep` = client ke likhe naam; `.notr` = na chhero). `QshPick(cur,cb)` zubaan wali popup. `QshSay(lang,en,ro)`. `QshBill(lang,html)` bill/parchi/WhatsApp. `QshDemo()` sirf demo mein namoone ke naam (`urdu-demo.js`).
+   - **Test (29 Dec, zaroori)**: app English mein khol kar button se zubaan badlein (pehle se Urdu khuli app mein ghalti chhup jati hai), aur `urdu-demo.js` ke baghair bhi dekhein (demo ke lafz asli client ki kami chhupa dete hain). App khulte waqt lagne wali patti `data-t` ke saath English mein likhein, `T()` ka nateeja nahi.
+   - Tareekh ke khane: Roman/Urdu mein `urdu.js` apna calendar kholta hai (phone wala hamesha English); value wahi YYYY-MM-DD. Din ke naam `QshDays`. Bill ke neeche ki default likhai (footer): `FOOT` mein nayi default likhai jorein.
    - Saanjhi values: 'en' | 'ro' | 'ur'. localStorage mein purani values rakhi hain: 13 engine apps 'ur' = Roman, 'pk' = اردو; khata, school, water, profit, silver, bike 'ru' = Roman, 'ur' = اردو; ms, jewellers, qn, dc, rf 'ro' / 'ur'.
    - Gahak ke link: gas `&l=ur` Roman, `&l=pk` اردو; repairing status `&u=1` Roman, `&u=2` اردو.
    - likhai ko textContent se mat parho (zubaan ke saath badalti hai); value ya data attribute istemal karo.
@@ -343,6 +345,7 @@ jw Jewellers · ms Mobile Shop & Installment ("Mobile Shop Module") · kh My Acc
 index.html, style.css, app.js, config.json, sw.js, manifest.json, supabase.min.js (supabase-js 2.45.4), supabase/001_hub_core.sql, supabase/functions/hub-admin/index.ts
 
 ## Aakhri update
+29 Dec 2026: Zubaan badalne par bache English lafz (Tailor aur saari apps), apna calendar, naya version aane par khuli app khud taaza. Platform v1.58.
 29 Dec 2026: Qaza Namaz: paidaish ki tareekh teen khanon mein (Din, Mahina, Saal). Kuch phones ka apna calendar (`<input type=date>`) 1993 ko 1193 bana deta hai. Platform v1.56.
 29 Dec 2026: Qaza Namaz: ek namaz ki ginti 40,000 se zyada nahi (server 100,000 se bari ginti radd karta hai aur us ke peeche line ki saari entries ruk jati thin); phansi hui ghalat entry app khulte hi khud nikalti hai aur shuru ka hisaab dobara poochti hai (`dropBadQueue`). Platform v1.55.
 28 Dec 2026: Teen zubaanein (urdu.js) aur Logout ☰ ke aakhir mein, saari 24 apps. Platform v1.54.

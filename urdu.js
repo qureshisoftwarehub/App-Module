@@ -23,6 +23,7 @@
     [/\bInvestors\b/gi, 'investor'], [/\bMobiles\b/gi, 'mobile'], [/\bAccounts\b/gi, 'account'], [/\bShopkeepers?\b/gi, 'dukandar'], [/\bDealers\b/gi, 'dealer'], [/\bStudents\b/gi, 'student'], [/\bTeachers\b/gi, 'teacher'], [/\bVouchers\b/gi, 'voucher'],
     [/\bSpare parts?\b/gi, 'purza'], [/\bParts(?= (?:ke|ka|ki|ko|se|mein|par|ne)\b)/gi, 'purzon'], [/\bParts\b/gi, 'purze'], [/\bInventory\b/gi, 'saman ki list'], [/\bSalary\b/gi, 'tankhwah'], [/\bProducts?\b/gi, 'cheezein'], [/\bAppointments?\b/gi, 'waqt lena'], [/\bServices\b/gi, 'khidmaat'], [/\bRecipes\b/gi, 'tarkeebein'], [/\bRecipe\b/gi, 'tarkeeb'], [/\bLate fine\b/gi, 'late ka jurmana'], [/\bCharges\b/gi, 'kharche'], [/\bAverage\b/gi, 'ausat'], [/\bAmount\b/gi, 'raqam'], [/\bcheck karein\b/gi, 'dekhein'], [/\bcheck kar ke\b/gi, 'dekh kar'], [/\bAaj due\b/gi, 'aaj ki qist'], [/\bdue\b/gi, 'wajib'], [/\bCredit card\b/gi, 'credit card'], [/\bMiscellaneous\b/gi, 'mutafarriq'], [/\bMisc\b/g, 'mutafarriq'], [/\bnet worth\b/gi, 'kul maliyat'], [/\bGoals?\b/gi, 'maqsad'], [/\bWallet\b/gi, 'batwa'], [/\bpercent\b/gi, 'feesad'], [/\bfixed\b/gi, 'muqarrar'], [/\bDark mode\b/gi, 'andhere wala rang'], [/\bSubject\b/gi, 'mazmoon'], [/\bParents\b/gi, 'walidain'], [/\bfamilies\b/gi, 'khandan'], [/\bquarterly\b/gi, 'har 3 mahine'], [/\bMaintenance\b/gi, 'dekh bhal'], [/\bGrocery\b/gi, 'raashan'], [/\bdefault\b/gi, 'aam'], [/\bhusband\b/gi, 'shohar'], [/\bwife\b/gi, 'biwi'],
     [/\bJanuary\b/g, 'Janwari'], [/\bFebruary\b/g, 'Farwari'], [/\bDecember\b/g, 'Disambar'], [/\bNovember\b/g, 'Navambar'], [/\bOctober\b/g, 'Aktubar'], [/\bSeptember\b/g, 'Sitambar'], [/\bAugust\b/g, 'Agast'], [/\bJuly\b/g, 'Julai'], [/\bJune\b/g, 'Joon'],
+    [/\bBy weight\b/gi, 'wazan se'], [/\bBy wazan\b/gi, 'wazan se'], [/Damaged \/ broken/gi, 'kharab / toota hua'], [/Kharab \/ broken/gi, 'kharab / toota hua'], [/\bMon(?= \d)/g, 'Peer'], [/\bTue(?= \d)/g, 'Mangal'], [/\bWed(?= \d)/g, 'Budh'], [/\bThu(?= \d)/g, 'Jumerat'], [/\bFri(?= \d)/g, 'Juma'], [/\bSat(?= \d)/g, 'Hafta'], [/\bSun(?= \d)/g, 'Itwar'],
     [/\bMonday\b/g, 'Peer'], [/\bTuesday\b/g, 'Mangal'], [/\bWednesday\b/g, 'Budh'], [/\bThursday\b/g, 'Jumerat'], [/\bFriday\b/g, 'Juma'], [/\bSaturday\b/g, 'Hafta'], [/\bSunday\b/g, 'Itwar'],
     [/\bDashboard\b/gi, 'khulasa'], [/\bSettings?\b/gi, 'tarteebat'], [/\bReports\b/gi, 'reportein'], [/\bFeatures\b/gi, 'sahuliyatein'],
     [/\bSave\b/gi, 'mehfooz'], [/\bAdd\b/gi, 'shamil'], [/\bTotal\b/gi, 'kul'], [/\bBalance\b/gi, 'baqaya'], [/\bDiscount\b/gi, 'riayat'], [/\bAdvance\b/gi, 'peshgi'], [/\bCash\b/gi, 'naqad'],
@@ -40,7 +41,7 @@
     'Roman Urdu': 'رومن اردو', 'English': 'English', 'Assalam o Alaikum': 'السلام علیکم', 'Mubarak ho!': 'مبارک ہو!', 'Qureshi Software Hub': 'قریشی سافٹ ویئر ہب', 'Pakka?': 'کیا آپ کو یقین ہے؟', 'No': 'نہیں', 'To': 'تک', 'Line': 'قطار', 'Kholein': 'کھولیں', 'Rack / khana': 'ریک / خانہ', 'Rs': 'روپے'
   };
   /* ---------- Lafz ---------- */
-  var WORDS = `front=فرنٹ bottom=باٹم patti=پٹی kalai=کلائی gol=گول saadi=سادی side=سائیڈ a=ا aa=آ aadha=آدھا aadhi=آدھی aage=آگے aaj=آج aakhir=آخر aakhri=آخری akhri=آخری aam=عام aamad=آمد aamdan=آمدن aamdani=آمدنی aana=آنا aane=آنے aani=آنی aankh=آنکھ aap=آپ aapka=آپ کا aapki=آپ کی aapke=آپ کے aata=آتا aate=آتے aati=آتی aaya=آیا aaye=آئے aayega=آئے گا aayegi=آئے گی aayenge=آئیں گے aayein=آئیں aayi=آئی aayin=آئیں ab=اب abhi=ابھی accessories=ایکسیسریز account=اکاؤنٹ ada=ادا adad=عدد admission=داخلہ after=بعد agar=اگر agent=ایجنٹ agla=اگلا agle=اگلے agli=اگلی aik=ایک aisa=ایسا aise=ایسے aisi=ایسی alag=الگ alaikum=علیکم alert=الرٹ allergy=الرجی allow=اجازت anday=انڈے andar=اندر andaza=اندازہ andazan=اندازاً andazi=اندازی andraaj=اندراج ank=ہندسے apna=اپنا apne=اپنے apni=اپنی app=ایپ apps=ایپس appointment=اپائنٹمنٹ appointments=اپائنٹمنٹ asal=اصل asaan=آسان aasaan=آسان aasan=آسن asan=آسن asli=اصلی assalam=السلام aur=اور aurat=عورت ausat=اوسط auqaat=اوقات auzaar=اوزار awaaz=آواز away=اوے az=از azan=اذان asr=عصر
+  var WORDS = `front=فرنٹ saamne=سامنے jaib=جیب bottom=باٹم mashroob=مشروب thande=ٹھنڈے mm=ملی‌میٹر deal=ڈیل imei=آئی‌ایم‌ای‌آئی cbc=سی‌بی‌سی pmdc=پی‌ایم‌ڈی‌سی seene=سینے trailer=ٹریلر fitness=فٹنس truck=ٹرک mazda=مزدا shehzore=شہزور durust=درست memory=میموری ginti=گنتی mashroob=مشروب surf=سرف snacks=اسنیکس daalein=دالیں jild=جلد balon=بالوں makeup=میک اپ khushbu=خوشبو garments=گارمنٹس mardana=مردانہ zanana=زنانہ bachon=بچوں sila=سلا an=ان joote=جوتے khel=کھیل hardware=ہارڈویئر sanitary=سینٹری auzaar=اوزار pipe=پائپ fitting=فٹنگ handsfree=ہینڈز فری gharelu=گھریلو machinein=مشینیں mithai=مٹھائی bread=بریڈ cake=کیک biscuit=بسکٹ stationery=اسٹیشنری kitabein=کتابیں copiyan=کاپیاں qalam=قلم cosmetics=کاسمیٹکس electronics=الیکٹرونکس bakery=بیکری kiryana=کریانہ raashan=راشن cheeni=چینی allah=اللہ sehat=صحت valve=والو sabun=صابن khalis=خالص aaiyega=آئیے گا daraz=دراز cm=سینٹی‌میٹر ean=ای اے این guarantor=گارنٹر by=سے broken=ٹوٹا damaged=خراب amanat=امانت dauran=دوران rukegi=رکے گی zimmedar=ذمہ دار barabar=برابر mutabiq=مطابق hongi=ہوں گی muqarrara=مقررہ peechhe=پیچھے khali=خالی islamabad=اسلام آباد jhang=جھنگ okara=اوکاڑہ rahim=رحیم yar=یار khan=خان dera=ڈیرہ ghazi=غازی ismail=اسماعیل muzaffarabad=مظفرآباد sub=ذیلی zuban=زبان ga=گا hare=ہرے notification=نوٹیفکیشن patti=پٹی kalai=کلائی gol=گول saadi=سادی side=سائیڈ a=ا aa=آ aadha=آدھا aadhi=آدھی aage=آگے aaj=آج aakhir=آخر aakhri=آخری akhri=آخری aam=عام aamad=آمد aamdan=آمدن aamdani=آمدنی aana=آنا aane=آنے aani=آنی aankh=آنکھ aap=آپ aapka=آپ کا aapki=آپ کی aapke=آپ کے aata=آتا aate=آتے aati=آتی aaya=آیا aaye=آئے aayega=آئے گا aayegi=آئے گی aayenge=آئیں گے aayein=آئیں aayi=آئی aayin=آئیں ab=اب abhi=ابھی accessories=ایکسیسریز account=اکاؤنٹ ada=ادا adad=عدد admission=داخلہ after=بعد agar=اگر agent=ایجنٹ agla=اگلا agle=اگلے agli=اگلی aik=ایک aisa=ایسا aise=ایسے aisi=ایسی alag=الگ alaikum=علیکم alert=الرٹ allergy=الرجی allow=اجازت anday=انڈے andar=اندر andaza=اندازہ andazan=اندازاً andazi=اندازی andraaj=اندراج ank=ہندسے apna=اپنا apne=اپنے apni=اپنی app=ایپ apps=ایپس appointment=اپائنٹمنٹ appointments=اپائنٹمنٹ asal=اصل asaan=آسان aasaan=آسان aasan=آسن asan=آسن asli=اصلی assalam=السلام aur=اور aurat=عورت ausat=اوسط auqaat=اوقات auzaar=اوزار awaaz=آواز away=اوے az=از azan=اذان asr=عصر
 ba=بہ baad=بعد baaqi=باقی baqi=باقی bacha=بچا bacha=بچہ bachay=بچے bache=بچے bachat=بچت bachne=بچنے back=بیک backup=بیک اپ bada=بڑا badal=بدل badla=بدلا badle=بدلے badalna=بدلنا badalta=بدلتا badlega=بدلے گا badlein=بدلیں badli=بدلی badlav=تبدیلی baghair=بغیر baghal=بغل bahar=باہر bahut=بہت bohat=بہت baithta=بیٹھتا bakery=بیکری ban=بن bana=بنا banana=بنانا banane=بنانے banate=بناتے banaya=بنایا banaye=بنائے banayi=بنائی banayein=بنائیں band=بند banda=بندہ bane=بنے banegi=بنے گی banega=بنے گا bani=بنی bank=بینک banne=بننے bante=بنتے banta=بنتا banti=بنتی bantta=بٹتا bantega=بٹے گا baqaya=بقایا baqaye=بقائے bar=بار baar=بار bara=بڑا bari=بڑی bare=بڑے baraf=برف baraye=برائے barcode=بارکوڈ barh=بڑھ barha=بڑھا barhayein=بڑھائیں barhein=بڑھیں barhenge=بڑھیں گے batao=بتاؤ batayein=بتائیں batch=بیچ batches=بیچ battery=بیٹری bazaar=بازار bazar=بازار bazu=بازو becha=بیچا beche=بیچے bechein=بیچیں bechna=بیچنا bechne=بیچنے bechte=بیچتے bech=بیچ beech=بیچ beshi=بیشی bhai=بھائی behan=بہن bhains=بھینس bhar=بھر bhara=بھرا bhare=بھرے bharein=بھریں bhari=بھری bharna=بھرنا bharne=بھرنے bhej=بھیج bheja=بھیجا bheje=بھیجے bheji=بھیجی bhejein=بھیجیں bhejna=بھیجنا bhejne=بھیجنے bhejni=بھیجنی bhejta=بھیجتا bhi=بھی bhool=بھول bijli=بجلی bik=بک bika=بکا bike=بائیک bikes=بائیکس biki=بکی bikne=بکنے bikri=بکری bikta=بکتا biky=بکے bilkul=بالکل bill=بل bilty=بلٹی bimari=بیماری blender=بلینڈر blood=بلڈ bluetooth=بلوٹوتھ board=بورڈ body=باڈی bola=بولا bolain=بولیں bolein=بولیں bonus=بونس book=بک booking=بکنگ box=ڈبا bp=بی پی brake=بریک branch=برانچ bread=بریڈ browser=براؤزر bukhar=بخار bulayein=بلائیں button=بٹن buttons=بٹن
 cable=کیبل calculator=کیلکولیٹر call=کال camera=کیمرہ card=کارڈ cards=کارڈ cart=بل cashier=کیشیئر chaand=چاند chabi=چابی chahiye=چاہیے chahiyein=چاہئیں chahein=چاہیں chahe=چاہے chahte=چاہتے chai=چائے chain=چین chakkar=چکر chakkaron=چکروں chal=چل chala=چلا chalayein=چلائیں chale=چلے chalega=چلے گا chali=چلی chalna=چلنا chalta=چلتا chalte=چلتے chalti=چلتی chalu=چالو chanda=چندہ chande=چندے charge=چارج charger=چارجر charges=چارجز charging=چارجنگ chassis=چیسس chaurai=چوڑائی chorai=چوڑائی check=چیک check-up=چیک اپ cheeni=چینی cheez=چیز cheezein=چیزیں cheezon=چیزوں cheque=چیک chhape=چھپے chhapne=چھاپنے chhati=چھاتی chhod=چھوڑ chhor=چھوڑ chhora=چھوڑا chhorein=چھوڑیں chhori=چھوڑی chhorne=چھوڑنے chhoot=چھوٹ chhota=چھوٹا chhote=چھوٹے chhoti=چھوٹی chhupaye=چھپائے chhupayein=چھپائیں choose=چنیں chrome=کروم chuka=چکا chuke=چکے chuki=چکی chulha=چولہا chun=چن chuna=چنا chuni=چنی chune=چنے chunein=چنیں chunna=چننا clinic=کلینک class=کلاس classes=کلاسیں click=کلک coat=کوٹ code=کوڈ codes=کوڈ collar=کالر colour=رنگ comma=کوما commission=کمیشن committee=کمیٹی committees=کمیٹیاں company=کمپنی companiyan=کمپنیاں company's=کمپنی cook=باورچی cooker=ککر copy=کاپی correction=درستی counter=کاؤنٹر cover=کور csv=سی ایس وی cylinder=سلنڈر
 daalein=ڈالیں daalna=ڈالنا daal=ڈال daale=ڈالے daali=ڈالی dabana=دبانا dabane=دبانے dabaye=دبائے dabayein=دبائیں dabayen=دبائیں dabba=ڈبا dabbe=ڈبے dafa=دفعہ daftar=دفتر dahi=دہی daira=دائرہ darj=درج darjan=درجن darmiyan=درمیان dastakhat=دستخط data=ڈیٹا dawa=دوا dawaen=دوائیں dawaon=دواؤں dayein=دائیں de=دے dead=ڈیڈ deal=ڈیل dealer=ڈیلر dealers=ڈیلر deals=ڈیلز death=وفات default=عام deegar=دیگر dega=دے گا degi=دے گی dehani=دہانی dein=دیں dekh=دیکھ dekha=دیکھا dekhe=دیکھے dekhein=دیکھیں dekhna=دیکھنا dekhne=دیکھنے dekhta=دیکھتا dekhte=دیکھتے deliver=ڈیلیور delivery=ڈیلیوری demo=ڈیمو den=دیں dena=دینا dene=دینے deni=دینی denge=دیں گے der=دیر desi=دیسی design=ڈیزائن deta=دیتا dete=دیتے deti=دیتی device=ڈیوائس di=دی diagnosis=تشخیص diesel=ڈیزل dihani=دہانی dihari=دہاڑی dikh=دکھ dikhaye=دکھائے dikhayein=دکھائیں dikhega=دکھے گا dikhengi=دکھیں گی dikhenge=دکھیں گے dilayein=دلائیں din=دن dinon=دنوں dine=ڈائن diya=دیا diye=دیے do=دو dobara=دوبارہ doctor=ڈاکٹر doctoron=ڈاکٹروں dono=دونوں donon=دونوں doodh=دودھ door=دور doosra=دوسرا doosre=دوسرے doosri=دوسری downloads=ڈاؤن لوڈز download=ڈاؤن لوڈ draft=ڈرافٹ dressing=پٹی drive=ڈرائیو driver=ڈرائیور driveron=ڈرائیوروں driving=ڈرائیونگ drug=ڈرگ dryer=ڈرائر due=واجب dhoond=ڈھونڈ dhoonda=ڈھونڈا dhoondein=ڈھونڈیں dukaan=دکان dukan=دکان dukandar=دکاندار
@@ -105,14 +106,28 @@ sahab=صاحب baji=باجی chacha=چچا haji=حاجی ustad=استاد model=
   }
   var base = document.currentScript.src;
   /* Har app ka T() yahan se: lang 'en' | 'ro' | 'ur' */
-  window.QshSay = function (lang, en, ro) { return lang === 'en' ? en : lang === 'ur' ? urdu(ro) : roman(ro); };
+  window.QshSay = function (lang, en, ro) {
+    if (lang === 'en') return en; var f = lang === 'ur' ? urdu : roman; return ro && ro.length > 25 ? held(ro, f) : f(ro);
+  };
+  /* Paigham aur bill mein client ke likhe naam (gahak "Malik", dukan "New ...") lafz samajh kar tarjuma na hon */
+  var PN = [], PT = 0, PK = /customer|patient|member|worker|supplier|doctor|driver|person|party|company|staff|ustad|dealer|child|branch/i;
+  function people() {
+    if (Date.now() - PT < 1000) return PN;
+    var s = {}, put = function (x) { x = x && String(x).trim(); if (x && x.length > 2 && x.length < 80) s[x] = 1; };
+    try { /* global db */ put(db.setting && db.setting.name); put(db.setting && db.setting.address); Object.keys(db).forEach(function (k) { if (PK.test(k) && db[k] && typeof db[k] === 'object') Object.keys(db[k]).forEach(function (i) { put(db[k][i] && db[k][i].name); }); }); } catch (e) { /* is app ka data kisi aur tarah hai: opt.keep */ }
+    names().forEach(put); PN = Object.keys(s).sort(function (a, b) { return b.length - a.length; }); PT = Date.now(); return PN;
+  }
+  function held(s, f) {
+    var h = []; people().forEach(function (k) { if (s.indexOf(k) >= 0) { h.push(k); s = s.split(k).join('\ue000' + (h.length - 1) + '\ue001'); } });
+    s = f(s); return h.length ? s.replace(/\ue000(\d+)\ue001/g, function (m, i) { return h[+i]; }) : s;
+  }
   var QshRs = window.QshRs = function (lang, s) { return lang === 'ur' ? s.replace(/(-?)Rs (-?)(?=[\d.])/g, function (m, a, b) { return 'روپے \u200e' + (a || b); }) : s; };
   /* ---------- Safhe par seedhi likhi cheezein ----------
      Kuch lafz (Cash, pcs, Rent, Owner...) data ke saath seedhe safhe par aate hain. Unhein yahan nazar aate waqt badla jata hai;
      data mein kuch nahi badalta. all = true: poora safha Roman Urdu mein bana hai (Mobile Shop, Khata, School...), har jumla badlo.
      keep: () => [dukan ka naam, gahakon ke naam...] jinhein nahi chherna. Demo mein urdu-demo.js ke naam aur namoone bhi. */
   var TERMS = {}, now = 'en', opt = {}, DEMO = null, seenN = new WeakMap(), seenP = new WeakMap(), SKIP = 'script,style,textarea,#receipt,#langBtn,.lopt,[data-l],.notr,.langNo';
-  ('Cash=Naqad|Bank=Bank|Card=Card|Owner=Malik|Demo=Demo|today=aaj|yrs=saal|months=mahine|min=minute|pcs=adad|pair=jora|dozen=darjan|packet=packet|litre=litre|bottle=botal|box=dabba|bag=thaila|roll=roll|meter=meter|kg=kg|gram=gram|add-ons=izafi|' +
+  ('Misc=Mutafarriq|Receiver=Wasool karne wala|mm=mm|DEAL=Deal|Model=Model|Token=Token|IMEI=IMEI|Warranty=Warranty|CBC=CBC|X-ray chest=Seene ka X-ray|PMDC=PMDC|Urdu=Urdu|English=English|broken=toota hua|Phone memory full! Data not saved=Phone ki memory bhar gayi! Data mehfooz nahi hua|Count correction=Ginti durust ki|Grocery=Raashan|Kiryana=Kiryana|Rice & Flour=Chawal aur atta|Pulses=Daalein|Oil & Ghee=Tel aur ghee|Spices=Masale|Tea & Sugar=Chai aur cheeni|Drinks=Thande mashroob|Snacks=Snacks|Soap & Detergent=Sabun aur surf|Cosmetics=Cosmetics|Skin care=Jild ki cheezein|Hair care=Balon ki cheezein|Makeup=Makeup|Perfume=Khushbu|Clothes=Kapre|Garments=Garments|Gents=Mardana|Ladies=Zanana|Kids=Bachon ka|Unstitched=An sila|Shoes=Joote|Sports=Khel ke|Hardware=Hardware|Sanitary=Sanitary|Tools=Auzaar|Pipes & Fittings=Pipe aur fitting|Electric=Bijli ka saman|Paint=Rang|Electronics=Electronics|Accessories=Saman|Mobiles=Mobile|Chargers & Cables=Charger aur cable|Handsfree=Handsfree|Appliances=Gharelu machinein|Bakery=Bakery|Sweets=Mithai|Bread=Bread|Cakes=Cake|Biscuits=Biscuit|Stationery=Stationery|Books=Kitabein|Copies=Copiyan|Pens=Qalam|Office=Daftar|Other shop=Koi aur dukan|General=Aam|Size & Colour=Size aur rang|Expiry date=Miyaad ki tareekh|Serial=Serial|Sale by weight=Wazan se bikri|Wholesale rate=Thok ka rate|Branches=Branch|Customer Udhaar=Gahak ka udhaar|Expenses=Kharche|Expense=Kharcha|Add expense=Kharcha likhein|Damaged=Kharab|Expired=Miyaad khatam|Bank transfer=Bank transfer|Engine oil=Engine oil|Driver food & tea=Driver ka khana aur chai|Truck=Truck|Mazda=Mazda|Shehzore=Shehzore|Trailer=Trailer|Fitness=Fitness|Dine-In=Yahan khana|Truck/Mazda=Truck/Mazda|Urdu + English=Urdu + English|Customer name=Gahak ka naam|Count=Ginti|Mon=Peer|Tue=Mangal|Wed=Budh|Thu=Jumerat|Fri=Juma|Sat=Hafta|Sun=Itwar|Wrong entry=Ghalat entry|Cash=Naqad|Bank=Bank|Card=Card|Owner=Malik|Demo=Demo|today=aaj|yrs=saal|months=mahine|min=minute|pcs=adad|pair=jora|dozen=darjan|packet=packet|litre=litre|bottle=botal|box=dabba|bag=thaila|roll=roll|meter=meter|kg=kg|gram=gram|add-ons=izafi|' +
     'Rent=Kiraya|Shop rent=Dukan ka kiraya|Electricity=Bijli|Electricity bill=Bijli ka bill|Salary=Tankhwah|Staff salary=Staff ki tankhwah|Tea=Chai|Food=Khana|Tea / Food=Chai / Khana|Transport=Kiraya bhara|Repair=Marammat|Cleaning=Safai|Other=Deegar|Marketing=Ishtehar|Internet=Internet|Packing=Packing|Gas=Gas|Water=Pani|Taxes=Tax|Tax=Tax|Stock=Stock|Medicine & supplies=Dawa aur saman|Kitchen items=Kitchen ka saman|' +
     'Exp=Miyaad|Batch=Batch|Inv=Bill|House=Makan|Walk-in=Aam gahak|Small=Chhota|Medium=Darmiyana|Large=Bara|Regular=Aam|Single=Ek|Double=Dohra|Half=Aadha|Full=Poora|Tab=Goli|Cap=Capsule|Strip=Patta|Tablet=Goli|Capsule=Capsule|Syrup=Sharbat|Injection=Injection|Vial=Sheeshi|Bottle=Botal|Tube=Tube|Piece=Adad|Cream=Cream|Drops=Qatre|Drops=Qatre|Sachet=Sachet|Inhaler=Inhaler|' +
     'Diesel=Diesel|Driver food & tea=Driver ka khana aur chai|Labour (Mazdoori)=Mazdoori|Labour=Mazdoori|Mazdoori=Mazdoori|Puncture / Repair=Puncture / Marammat|Puncture=Puncture|Police=Police|Toll tax=Toll tax|Oil change=Oil badalna|Tyre=Tyre|Engine=Engine|Service=Service|' +
@@ -130,9 +145,18 @@ sahab=صاحب baji=باجی chacha=چچا haji=حاجی ustad=استاد model=
     try { var s = {}; opt.keep().forEach(function (k) { k = k && String(k).trim(); if (k && k.length > 2) s[k] = 1; }); NM = Object.keys(s).sort(function (a, b) { return b.length - a.length; }); } catch (e) { NM = []; }
     NT = Date.now(); return NM;
   }
+  /* Bill/parchi ke neeche ki likhai jo app khud bhar kar deti hai: client ne na badli ho to chuni hui zubaan mein */
+  var FOOT = [[/Get well soon\. (?:Thank you|Shukriya)!/, 'Allah sehat de. Shukriya!'], [/Please bring this slip at delivery\. (?:Thank you|Shukriya)!/, 'Order lene aate waqt ye parchi sath layein. Shukriya!'], [/Thank you! Come again\./, 'Shukriya! Phir aaiyega.'], [/Shukriya! Phir tashreef layen\./, 'Shukriya! Phir aaiyega.'],
+    [/Thank you! Bring this bill for warranty\./, 'Shukriya! Warranty ke liye ye bill sath layein.'], [/Please take your item within (\d+) days\./, 'Apni cheez $1 din ke andar le jayein.'], [/Please take your mobile within (\d+) days\. Keep this receipt safe\./, 'Apna mobile $1 din ke andar le jayein. Ye raseed sambhal kar rakhein.'],
+    [/Please pay your installment by the (\d+)(?:st|nd|rd|th) of every month\. Thank you!/, 'Har mahine ki $1 tareekh tak apni qist jama karein. Shukriya!'], [/Keep the cylinder upright and check the valve with soap water\./, 'Cylinder seedha rakhein aur valve sabun wale pani se check karein.'],
+    [/Pure milk, fresh every day\. Thank you!/, 'Khalis doodh, har roz taaza. Shukriya!'], [/(\d+)% advance with order\. Thank you\./, 'Order ke sath $1% peshgi. Shukriya.'], [/(\d+)% advance with order\./, 'Order ke sath $1% peshgi.'], [/Mon to Sat, (\d+) (am|pm) to (\d+) (am|pm)/, function (m, a, x, b, y) { var w = { am: 'subah', pm: 'shaam' }; return 'Peer se Hafta, ' + w[x] + ' ' + a + ' se ' + w[y] + ' ' + b; }], [/Thank you for your business\./, 'Aap ka shukriya.'], [/^Thank you[.!]$/, 'Shukriya!']];
+  function foot(l, s) {
+    if (l === 'en' || !/[a-z] [a-z]/i.test(s)) return s;
+    FOOT.forEach(function (f) { if (f[0].test(s)) s = s.replace(f[0], function (m) { var ro = m.replace(f[0], f[1]); return l === 'ur' ? urdu(ro) : ro; }); }); return s;
+  }
   function shown(s) {
     if (now === 'en' || !/[A-Za-z]/.test(s)) return s;
-    var hold = [], r = s;
+    s = foot(now, s); var hold = [], r = s;
     names().forEach(function (k) { if (r.indexOf(k) >= 0) { hold.push(k); r = r.split(k).join('\ue000' + (hold.length - 1) + '\ue001'); } });
     r = QshRs(now, terms(r));
     if (DEMO) r = DEMO(r, now);
@@ -157,8 +181,65 @@ sahab=صاحب baji=باجی chacha=چچا haji=حاجی ustad=استاد model=
   function walk(root) {
     if (!root) return; if (root.nodeType === 3) return text(root); if (root.nodeType !== 1) return;
     var w = document.createTreeWalker(root, 4), n, a = []; while ((n = w.nextNode())) a.push(n); a.forEach(text);
-    if (root.placeholder) hint(root); root.querySelectorAll('[placeholder]').forEach(hint);
+    if (root.placeholder) hint(root); root.querySelectorAll('[placeholder]').forEach(hint); if (VAL[root.tagName]) filled(root); if (root.matches(DT)) dateIn(root); root.querySelectorAll(DT).forEach(dateIn); root.querySelectorAll('input[type=text],input:not([type]),textarea').forEach(filled);
   }
+  /* Settings ke khane mein app ki apni bhari likhai (upar FOOT): nazar chuni hui zubaan mein aati hai, .value asli deta hai, is liye data nahi badalta */
+  var VAL = {}; ['INPUT', 'TEXTAREA'].forEach(function (t) { var P = window[t === 'INPUT' ? 'HTMLInputElement' : 'HTMLTextAreaElement']; if (P) VAL[t] = Object.getOwnPropertyDescriptor(P.prototype, 'value'); });
+  function filled(e) {
+    var d = VAL[e.tagName]; if (!d || e.closest('.notr') || (e.tagName === 'INPUT' && e.type !== 'text')) return;
+    var v = d.get.call(e), o = e._qo; if (o && v === o.v) v = o.o; else o = null;
+    var t = foot(now, v), said = opt.fill ? opt.fill() : [];
+    if (now !== 'en' && said.indexOf(v) >= 0) t = v.split('\n').map(now === 'ur' ? urdu : roman).join('\n');
+    else if (t === v && DEMO && e !== document.activeElement && e.defaultValue && !/search/i.test(e.type + e.id + e.className) && !/dhoond|likhein|لکھیں|ڈھونڈ/i.test(e.placeholder || '')) t = DEMO(terms(v), now);
+    if (t === v && !o) return;
+    d.set.call(e, t); if (t === v) { e._qo = null; return; } e._qo = { o: v, v: t };
+    if (!e._qp) { e._qp = 1; Object.defineProperty(e, 'value', { configurable: true, get: function () { var x = d.get.call(e); return e._qo && x === e._qo.v ? e._qo.o : x; }, set: function (x) { e._qo = null; d.set.call(e, x); } }); }
+  }
+  /* ---------- Tareekh ----------
+     Phone/browser ka apna calendar hamesha us ki zubaan (English: Today, Clear, December) mein khulta hai. Roman/Urdu mein us ki jagah ye calendar.
+     Input ki value wahi YYYY-MM-DD (month: YYYY-MM) rehti hai, input aur change event bhi chalte hain. English mein browser wala hi. */
+  var DV = window.HTMLInputElement && Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value'), DT = 'input[type=date],input[type=month]';
+  function dateText(v, month) {
+    var a = String(v).split('-').map(Number); if (!a[0]) return now === 'ur' ? 'تاریخ چنیں' : 'Tareekh chunein';
+    return '\u2067'.slice(now === 'ur' ? 0 : 1) + (month ? '' : a[2] + ' ') + QshMonths(now)[a[1] - 1] + ' ' + a[0] + '\u2069'.slice(now === 'ur' ? 0 : 1);
+  }
+  function dateIn(e) {
+    if (now === 'en') { if (e._qd) { e._qd = 0; e.readOnly = false; e.removeAttribute('data-qd'); } return; }
+    if (e.closest('.notr') || (e.readOnly && !e._qd)) return;
+    e._qd = 1; e.readOnly = true; var t = dateText(DV.get.call(e), e.type === 'month'); if (e.getAttribute('data-qd') !== t) e.setAttribute('data-qd', t);
+    if (!e._qv) { e._qv = 1; Object.defineProperty(e, 'value', { configurable: true, get: function () { return DV.get.call(e); }, set: function (x) { DV.set.call(e, x); if (e._qd) dateIn(e); } }); }
+  }
+  function calendar(e) {
+    var old = document.getElementById('qshCal'); if (old) old.remove();
+    var month = e.type === 'month', val = DV.get.call(e), t = new Date(), p2 = function (n) { return (n < 10 ? '0' : '') + n; }, a = val ? val.split('-').map(Number) : [t.getFullYear(), t.getMonth() + 1], Y = a[0], M = a[1] - 1, u = now === 'ur';
+    var today = t.getFullYear() + '-' + p2(t.getMonth() + 1) + (month ? '' : '-' + p2(t.getDate())), min = e.min || '', max = e.max || '', L = function (r) { return u ? urdu(r) : r; };
+    var ok = function (v) { return (!min || v >= min) && (!max || v <= max); };
+    var o = document.createElement('div'); o.id = 'qshCal'; o.className = 'notr'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true');
+    o.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:14px';
+    function shut() { o.remove(); removeEventListener('popstate', shut); }
+    function pick(v) { shut(); if (v === DV.get.call(e)) return; e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); }
+    function draw() {
+      var ys = '', y0 = Math.min(Y, min ? +min.slice(0, 4) : t.getFullYear() - 100), y1 = Math.max(Y, max ? +max.slice(0, 4) : t.getFullYear() + 15), i, h, v;
+      for (i = y1; i >= y0; i--) ys += '<option' + (i === Y ? ' selected' : '') + '>' + i + '</option>';
+      var names = QshMonths(now), nx = u ? '‹' : '›', pv = u ? '›' : '‹';
+      h = '<div class="qcb" dir="' + (u ? 'rtl' : 'ltr') + '"><div class="qch"><button type="button" data-n="-1" aria-label="' + L('Peechhe') + '">' + pv + '</button>' +
+        (month ? '' : '<select data-s="m">' + [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(function (m) { return '<option value="' + m + '"' + (m === M ? ' selected' : '') + '>' + names[m] + '</option>'; }).join('') + '</select>') +
+        '<select data-s="y">' + ys + '</select><button type="button" data-n="1" aria-label="' + L('Aage') + '">' + nx + '</button></div><div class="' + (month ? 'qcm' : 'qcg') + '">';
+      if (month) for (i = 0; i < 12; i++) { v = Y + '-' + p2(i + 1); h += '<button type="button" data-v="' + v + '" class="' + (v === val ? 'on' : v === today ? 'td' : '') + '"' + (ok(v) ? '' : ' disabled') + '>' + names[i] + '</button>'; }
+      else {
+        QshDays(now).forEach(function (d) { h += '<small>' + d + '</small>'; });
+        for (i = new Date(Y, M, 1).getDay(); i > 0; i--) h += '<span></span>';
+        for (i = 1; i <= new Date(Y, M + 1, 0).getDate(); i++) { v = Y + '-' + p2(M + 1) + '-' + p2(i); h += '<button type="button" data-v="' + v + '" class="' + (v === val ? 'on' : v === today ? 'td' : '') + '"' + (ok(v) ? '' : ' disabled') + '>' + i + '</button>'; }
+      }
+      h += '</div><div class="qcf">' + (ok(today) ? '<button type="button" data-v="' + today + '">' + L(month ? 'Ye mahina' : 'Aaj') + '</button>' : '') + (e.required ? '' : '<button type="button" data-v="">' + L('Khali karein') + '</button>') + '<button type="button" data-x>' + L('Band karein') + '</button></div></div>';
+      o.innerHTML = h;
+    }
+    function step(n) { if (month) Y += n; else { var d = new Date(Y, M + n, 1); Y = d.getFullYear(); M = d.getMonth(); } draw(); }
+    o.onclick = function (ev) { ev.stopPropagation(); if (ev.target === o) return shut(); var b = ev.target.closest('button'); if (!b) return; if (b.dataset.n) return step(+b.dataset.n); if ('x' in b.dataset) return shut(); pick(b.dataset.v); };
+    o.onchange = function (ev) { ev.stopPropagation(); if (ev.target.dataset.s === 'm') M = +ev.target.value; else Y = +ev.target.value; draw(); };
+    draw(); document.body.appendChild(o); addEventListener('popstate', shut);
+  }
+  document.addEventListener && document.addEventListener('click', function (ev) { var e = ev.target; if (now !== 'en' && e && e._qd && !e.disabled) { ev.preventDefault(); calendar(e); } }, true);
   var obs = null;
   window.QshPage = function (lang, o) { // zubaan badle ya app khule to
     if (o) opt = Object.assign(opt, o); var was = now; now = lang;
@@ -187,8 +268,11 @@ sahab=صاحب baji=باجی chacha=چچا haji=حاجی ustad=استاد model=
   BRE = new RegExp('(?<![A-Za-z])(' + Object.keys(BILL).sort(function (a, b) { return b.length - a.length; }).map(function (k) { return k.replace(/[()\/-]/g, '\\$&'); }).join('|') + ')(?![A-Za-z])', 'g');
   window.QshBill = function (lang, s) {
     if (!s) return s; if (lang === 'en') return String(s).replace(/\bUdhaar\b/g, 'Credit');
-    return String(s).split(/(<[^>]*>|&[a-z#0-9]+;|https?:\/\/\S+)/).map(function (x, i) {
-      if (i % 2) return x; return QshRs(lang, x.replace(BRE, function (m) { return lang === 'ur' ? urdu(BILL[m]) : BILL[m]; }));
+    return held(String(s), function (s) { return bill(lang, s); });
+  };
+  function bill(lang, s) {
+    return s.split(/(<[^>]*>|&[a-z#0-9]+;|https?:\/\/\S+)/).map(function (x, i) {
+      if (i % 2) return x; x = foot(lang, x); return QshRs(lang, x.replace(BRE, function (m) { return lang === 'ur' ? urdu(BILL[m]) : BILL[m]; }));
     }).join('');
   };
   /* Demo: farzi naam aur namoone ki cheezein bhi chuni hui zubaan mein (urdu-demo.js sirf demo mein khulti hai) */
@@ -205,8 +289,20 @@ sahab=صاحب baji=باجی chacha=چچا haji=حاجی ustad=استاد model=
   };
   var css = document.createElement('style');
   css.textContent = '@font-face{font-family:"Qsh Nastaliq";src:url(' + new URL('fonts/noto-nastaliq-urdu.woff2', base).href + ') format("woff2");font-weight:400 700;font-display:swap;unicode-range:U+0600-06FF,U+200C-200F,U+FB50-FDFF,U+FE70-FEFF}' +
-    '[dir=rtl] header{direction:ltr}body.urdu,body.urdu *{font-family:"Qsh Nastaliq",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}body.urdu{line-height:1.85}body.urdu button,body.urdu .bnav span{line-height:1.7}body.urdu [dir=rtl] table{direction:rtl}.lopt[data-l=ur],.lopt[data-l=pk]{font-family:"Qsh Nastaliq",system-ui,sans-serif}';
+    '[dir=rtl] header{direction:ltr}body.urdu,body.urdu *{font-family:"Qsh Nastaliq",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}body.urdu{line-height:1.85}body.urdu .rc{line-height:1.9}body.urdu button,body.urdu .bnav span{line-height:1.7}body.urdu [dir=rtl] table{direction:rtl}.lopt[data-l=ur],.lopt[data-l=pk]{font-family:"Qsh Nastaliq",system-ui,sans-serif}';
+  css.textContent += 'input[data-qd]{cursor:pointer;position:relative}input[data-qd]::before{content:attr(data-qd);position:absolute;inset:0;display:flex;align-items:center;padding:0 12px;white-space:nowrap;overflow:hidden;line-height:1.4}input[data-qd]::-webkit-datetime-edit{opacity:0}input[data-qd]::-webkit-date-and-time-value{opacity:0}' +
+    '#qshCal .qcb{background:#fff;color:#1f2937;border-radius:18px;padding:14px;width:100%;max-width:350px;font:600 16px/1.6 system-ui,sans-serif}#qshCal button,#qshCal select{all:unset;box-sizing:border-box;text-align:center;cursor:pointer;border-radius:10px;min-height:42px;line-height:42px;font-size:16px;color:#1f2937}' +
+    '#qshCal .qch{display:flex;gap:6px;margin-bottom:8px}#qshCal .qch button{width:44px;background:#eef2f7;font-size:24px}#qshCal .qch select{flex:1;border:1px solid #d1d5db;background:#fff}#qshCal .qcg{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}#qshCal .qcg small{font-size:11px;color:#6b7280;overflow:hidden}' +
+    '#qshCal .qcm{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#qshCal .td{box-shadow:inset 0 0 0 2px #1a82ff}#qshCal .on{background:#1a82ff;color:#fff}#qshCal button:disabled{opacity:.3;cursor:default}#qshCal .qcf{display:flex;gap:6px;margin-top:10px}#qshCal .qcf button{flex:1;background:#eef2f7;font-size:14px}#qshCal button:focus-visible,#qshCal select:focus-visible{outline:2px solid #1a82ff}';
   document.head.appendChild(css);
+  /* WhatsApp ke paigham mein tareekh, waqt aur wazan (link ko nahi chherta) */
+  window.QshMsg = function (lang, s) {
+    if (lang !== 'ur') return s; var en = QshMonths('ro'), ur = QshMonths('ur');
+    return String(s).split(/(https?:\/\/\S+)/).map(function (x, i) {
+      return i % 2 ? x : x.replace(/(\d) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\b/g, function (m, d, k) { return d + ' ' + ur[en.indexOf(k)]; }).replace(/(\d) ?([ap])m\b/g, function (m, d, k) { return d + (k === 'a' ? ' صبح' : ' شام'); }).replace(/(\d) ?kg\b/g, '$1 کلو').replace(/(\d) ?gram\b/g, '$1 گرام').replace(/(\d) ?litre\b/g, '$1 لیٹر');
+    }).join('');
+  };
+  window.QshDays = function (lang) { return lang === 'ur' ? ['اتوار', 'پیر', 'منگل', 'بدھ', 'جمعرات', 'جمعہ', 'ہفتہ'] : lang === 'ro' ? ['Itwar', 'Peer', 'Mangal', 'Budh', 'Jumerat', 'Juma', 'Hafta'] : ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']; };
   window.QshRoman = roman; window.QshUrdu = urdu; window.QshUrdu.missing = seen;
   window.QshMonths = function (lang) {
     return lang === 'ur' ? ['جنوری', 'فروری', 'مارچ', 'اپریل', 'مئی', 'جون', 'جولائی', 'اگست', 'ستمبر', 'اکتوبر', 'نومبر', 'دسمبر']

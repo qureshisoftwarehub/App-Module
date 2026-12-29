@@ -32,6 +32,16 @@ const MLINES = {
   shalwar: [['Length', []], ['Paincha', []], ['Pocket', [['r', 'pocket', ['Yes', 'No']]], true]]
 };
 const measOpts = (g, v) => (MLINES[g] || []).flatMap(l => l[1].map(o => [o, l[2] ? l[0] : ''])).filter(([o]) => v && v['_' + o[1]]).map(([o, lb]) => o[0] === 'c' ? T(o[2]) : (lb ? T(lb) + ': ' : '') + T(v['_' + o[1]]));
+/* Parchi par naap usi tarteeb se, har cheez apni line mein (Irum 29 Dec): "Lambai: 10 · Collar · Gol" */
+function measLines(g, v) {
+  if (!MLINES[g]) { const t = MEAS[g][1].filter(k => v[k]).map(k => T(k) + ': ' + v[k]); return t.length ? [t.join(' · ')] : []; }
+  const out = [], used = new Set();
+  MLINES[g].forEach(l => { const ops = l[1].filter(o => v['_' + o[1]]).map(o => o[0] === 'c' ? T(o[2]) : T(v['_' + o[1]]));
+    if (!l[2]) used.add(l[0]); if ((l[2] || !v[l[0]]) && !ops.length) return;
+    out.push(T(l[0]) + ':' + (l[2] ? '' : ' ' + (v[l[0]] || '-')) + (ops.length ? (l[2] ? ' ' : ' · ') + ops.join(' · ') : '')); });
+  const rest = MEAS[g][1].filter(k => !used.has(k) && v[k]).map(k => T(k) + ': ' + v[k]); if (rest.length) out.push(rest.join(' · '));
+  return out;
+}
 const MEAS = {
   kameez: ['Kameez', ['Length', 'Chest', 'Shoulder', 'Sleeve', 'Wrist', 'Cuff', 'Collar', 'Waist', 'Daman', 'Armhole']],
   shalwar: ['Shalwar', ['Length', 'Paincha', 'Hip (Asan)']],
@@ -51,6 +61,7 @@ const ST_NAME = { booked: 'Booked', cutting: 'Cutting', stitching: 'Stitching', 
 
 /* ---------- Zaban: English default, Roman Urdu ---------- */
 const UR = {
+  'Delete customer': 'Customer delete karein', 'Delete this customer?': 'Kya ye customer delete karna hai?', 'orders will stay in the record.': 'order record mein rahenge.', 'Deleted': 'Delete ho gaya',
   'Wrist': 'Kalai', 'Sherwani': 'Sherwani', 'Round': 'Gol', 'Straight': 'Seedha', 'Plain': 'Saadi', 'Patti': 'Patti', 'Front pocket': 'Pocket front', 'Pocket': 'Jeb', 'Yes': 'Haan', 'No': 'Nahi',
   'Daman': 'Daman', 'Paincha': 'Bottom', 'Kameez': 'Kameez', 'Shalwar': 'Shalwar', 'Shalwar Kameez': 'Shalwar Kameez', 'Pant / Trouser': 'Pant / Trouser', 'Waistcoat': 'Waistcoat', 'Coat': 'Coat',
   'Your part': 'Aap ka hissa', 'Your part is ready. Owner can see it.': 'Aap ka hissa tayyar. Malik ko nazar aa raha hai.',
@@ -129,7 +140,7 @@ function applyStatic() {
 let sb = null, DEMO = false, SEEDING = false, HUB = { bid: '', uid: '', role: 'owner', user: '' }, HIDE = {}, KEY = '', VER = 0, VIEW_AS = '';
 let db = blank();
 function blank() {
-  const d = { setting: { name: '', phone: '', address: '', footer: 'Please bring this slip at delivery. Thank you!', paper: '80', days: 7, workers: true, cap: 20 }, sync: { dirty: {}, pullAt: null, first: false } };
+  const d = { setting: { name: '', phone: '', address: '', footer: 'Please bring this slip at delivery. Thank you!', paper: '58', days: 7, workers: true, cap: 20 }, sync: { dirty: {}, pullAt: null, first: false } };
   KINDS.forEach(k => d[k] = {}); return d;
 }
 function loadDb() { const s = lsJ(KEY, null); db = blank(); if (s) { Object.assign(db, s); KINDS.forEach(k => db[k] = db[k] || {}); db.sync = Object.assign({ dirty: {}, pullAt: null, first: false }, db.sync || {}); db.setting = Object.assign(blank().setting, db.setting || {}); } VER++; }
@@ -222,7 +233,7 @@ const normPh = p => String(p || '').replace(/\D/g, '').replace(/^92/, '0');
 const waNum = p => QshWaNum(p);
 /* Customer ka number (Irum 23 Dec): 1001 se shuru, har naye customer ko agla. Purane customers ko khud mil jata hai. */
 const sameMeas = (a, b) => { const n = o => JSON.stringify(Object.keys(o || {}).sort().map(k => [k, String(o[k]).trim()])); return n(a) === n(b); };
-function nextCno() { let m = 1000; list('customer').forEach(c => { if (num(c.cno) > m) m = num(c.cno); }); return m + 1; }
+function nextCno() { let m = Math.max(1000, num(db.setting.maxCno)); list('customer').forEach(c => { if (num(c.cno) > m) m = num(c.cno); }); return m + 1; }
 function fixCno() { list('customer').filter(c => !c.cno).sort((a, b) => num(a.at) - num(b.at)).forEach(c => put('customer', c)); }
 function findCust(q) {
   q = String(q || '').trim().toLowerCase(); if (!q) return [];
@@ -787,7 +798,13 @@ const WIRE = {
 };
 function custSheet(c) {
   const n = !c; c = c || { name: '', phone: '', address: '', meas: {} };
-  openSheet(n ? 'New customer' : 'Edit', `${fld('cK', 'Customer no', c.cno || nextCno())}${fld('cN', 'Name', c.name)}${fld('cP', 'Phone', c.phone, 'tel')}${fld('cA', 'Address', c.address)}<div class="btns"><button class="btn full" id="cGo">✔ ${T('Save')}</button></div>`);
+  openSheet(n ? 'New customer' : 'Edit', `${fld('cK', 'Customer no', c.cno || nextCno())}${fld('cN', 'Name', c.name)}${fld('cP', 'Phone', c.phone, 'tel')}${fld('cA', 'Address', c.address)}<div class="btns"><button class="btn full" id="cGo">✔ ${T('Save')}</button></div>${!n && isOwner() ? `<button class="btn red full" id="cDel" style="margin-top:10px">🗑 ${T('Delete customer')}</button>` : ''}`);
+  if ($('cDel')) $('cDel').onclick = () => {
+    const k = custOrders(c.id).length;
+    if (!confirm(T('Delete this customer?') + '\n\n#' + (c.cno || '') + ' ' + c.name + (k ? '\n' + k + ' ' + T('orders will stay in the record.') : ''))) return;
+    if (num(c.cno) > num(db.setting.maxCno)) { db.setting.maxCno = num(c.cno); putSetting(); } // mita hua number dobara kisi ko na mile
+    del('customer', c.id); closeSheet(); toast('Deleted'); go('customers');
+  };
   $('cGo').onclick = () => {
     const name = gv('cN'); if (!name) return toast('Fill required fields');
     const dup = custByPhone(gv('cP')); if (dup && dup.id !== c.id) { closeSheet(); toast('Old customer found'); return go('customer', dup.id); }
@@ -827,7 +844,7 @@ const W = () => S().paper === '58' ? 'w58' : S().paper === '104' ? 'w104' : 'w80
 function slipHtml(o) { return QshBill(LG(), slipHtmlEn(o)); }
 function slipHtmlEn(o) {
   const st = S(), paid = paidOf(o.id), bal = balOf(o);
-  const meas = Object.keys(o.meas || {}).filter(g => MEAS[g]).map(g => { const v = o.meas[g]; return `<b>${esc(T(MEAS[g][0]))}</b><br>` + MEAS[g][1].filter(k => v[k]).map(k => `${esc(T(k))}: ${esc(v[k])}`).concat(measOpts(g, v).map(esc)).join(' · ') + (v._note ? `<br>${esc(v._note)}` : ''); }).join('<br>');
+  const meas = Object.keys(o.meas || {}).filter(g => MEAS[g]).map(g => { const v = o.meas[g], ls = measLines(g, v); if (!ls.length && !v._note) return ''; return `<b>${esc(T(MEAS[g][0]))}</b><br>` + ls.map(esc).join('<br>') + (v._note ? `<br>${esc(v._note)}` : ''); }).filter(Boolean).join('<br>');
   return `<div class="rc ${W()}"><div class="c"><h3>${esc(st.name || 'Tailor & Boutique')}</h3>${st.address ? esc(st.address) + '<br>' : ''}${st.phone ? '📞 ' + esc(st.phone) : ''}</div><hr>
   <div class="c big">ORDER # ${esc(o.no)}</div>${o.status === 'cancelled' ? '<div class="void">CANCELLED</div>' : ''}
   <table><tr><td>${esc(o.name || '')}${custNo(o) ? ' (#' + custNo(o) + ')' : ''}</td><td class="n">${esc(o.phone || '')}</td></tr><tr><td>Order: ${niceDay(o.date)}</td><td class="n"></td></tr></table>
@@ -876,13 +893,14 @@ function printNow(html) {
 let SLIP = null;
 function showSlip(o, fresh) {
   SLIP = o;
-  $('billPage').innerHTML = slipHtml(o) + (fresh ? `<div class="btns" style="max-width:80mm;margin:0 auto 30px"><button class="btn gold" id="slNew">＋ ${T('New Order')}</button></div>` : '');
+  $('billPage').innerHTML = `<div class="paperPick">🧾 ${T('Printer paper')}: ${['58', '80', '104'].map(p => `<button data-paper="${p}" class="${(S().paper || '80') === p ? 'on' : ''}">${p} mm</button>`).join('')}</div>` + slipHtml(o) + (fresh ? `<div class="btns" style="max-width:80mm;margin:0 auto 30px"><button class="btn gold" id="slNew">＋ ${T('New Order')}</button></div>` : '');
   $('billWrap').classList.add('show');
   if (fresh) $('slNew').onclick = () => { $('billWrap').classList.remove('show'); DRAFT = null; PAGE = 'x'; go('newOrder'); };
 }
 $('billBack').onclick = () => { $('billWrap').classList.remove('show'); render(); };
 $('billPrint').onclick = () => SLIP && printNow(slipHtml(SLIP));
 $('billBt').onclick = () => SLIP && btPrint(SLIP);
+$('billPage').addEventListener('click', e => { const b = e.target.closest('[data-paper]'); if (!b) return; S().paper = b.dataset.paper; putSetting(); const fr = !!$('slNew'); showSlip(SLIP, fr); });
 $('billPic').onclick = () => SLIP && shareSlip(SLIP);
 $('billWa').onclick = () => SLIP && QshWa(SLIP.phone, slipText(SLIP), LG());
 
@@ -902,7 +920,7 @@ function slipRows(o) {
   L('TOTAL', money(o.total), 'h'); L('Paid', money(paidOf(o.id))); L('BALANCE', money(balOf(o)), 'h');
   const gs = Object.keys(o.meas || {}).filter(g => MEAS[g] && (o.meas[g]._note || measOpts(g, o.meas[g]).length || MEAS[g][1].some(k => o.meas[g][k])));
   if (gs.length) L('-');
-  gs.forEach(g => { const v = o.meas[g]; L(MEAS[g][0], '', 'b'); const t = MEAS[g][1].filter(k => v[k]).map(k => (k + ': ' + v[k]).replace(/ /g, '\u00a0')).concat(measOpts(g, v).map(x => x.replace(/ /g, '\u00a0'))).join('\u00a0· '); if (t) L(t); if (v._note) L(v._note, '', 's'); });
+  gs.forEach(g => { const v = o.meas[g]; L(T(MEAS[g][0]), '', 'b'); measLines(g, v).forEach(t => L(t)); if (v._note) L(v._note, '', 's'); });
   L('-'); if (st.footer) L(st.footer, '', 'c');
   return R;
 }

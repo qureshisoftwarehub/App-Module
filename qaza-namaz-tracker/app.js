@@ -47,6 +47,7 @@ function friendly(err) {
   const m = (err && err.message) || String(err);
   if (/network|fetch/i.test(m)) return L("Could not connect to the internet. Please check your connection.", "Internet se rabta nahi ho saka. Connection check karein.");
   if (/row-level security|permission denied/i.test(m)) return L("This could not be done right now (license off or ended). Please contact Qureshi Software Hub.", "Ye kaam abhi nahi ho saka (license band ya khatam). Qureshi Software Hub se rabta karein.");
+  if (/check constraint/i.test(m)) return L("One of the numbers is not right. Please close the app and open it again.", "Koi number theek nahi. App band kar ke dobara kholein.");
   return L("Something went wrong: ", "Masla aa gaya: ") + m;
 }
 
@@ -86,6 +87,24 @@ function saveLocal() {
 function recompute() {
   state.entries.sort((a, b) => (a.recorded_at < b.recorded_at ? 1 : a.recorded_at > b.recorded_at ? -1 : 0));
   state.bal = balances(state.entries, dateKey(new Date()));
+}
+// Ek namaz ki had se zyada ginti (40,000 din = taqreeban 110 saal). Server 100,000 se bari ginti leta hi nahi:
+// ek aisi entry line mein ho to us ke peeche saari entries ruk jati hain (29 Dec, naye login par hua).
+const MAX_COUNT = 40000, SERVER_MAX = 100000;
+const tooBig = (name, n) => L(`${name}: ${fmt(n)} is too big. 40,000 days are about 110 years. Please write the right number.`, `${name}: ${fmt(n)} bohat zyada hai. 40,000 din taqreeban 110 saal hote hain. Sahi number likhein.`);
+// Phone ki line mein pehle se phansi hui ghalat ginti nikaalo (online kabhi nahi gayi). Wapas: true = shuru ka hisaab dobara likhna hai
+function dropBadQueue() {
+  const isBad = (r) => !Number.isInteger(r.delta) || r.delta === 0 || Math.abs(r.delta) > SERVER_MAX;
+  const ents = queue.filter((q) => q.t === "e").map((q) => q.row);
+  const bad = new Set(ents.filter(isBad).map((r) => r.id));
+  if (!bad.size) return false;
+  for (let n = -1; n !== bad.size;) { n = bad.size; for (const r of ents) if (bad.has(r.related_entry_id)) bad.add(r.id); }
+  const redo = ents.some((r) => bad.has(r.id) && (r.kind === "initial" || r.kind === "correction"));
+  queue = queue.filter((q) => q.t !== "e" || !bad.has(q.row.id));
+  state.entries = state.entries.filter((e) => !bad.has(e.id));
+  if (redo) lsSet(K("redo"), 1);
+  recompute(); saveLocal();
+  return redo;
 }
 const dKey = (day, prayer) => day + "|" + prayer;
 const todayStatus = (prayer) => state.daily[dKey(dateKey(new Date()), prayer)];
@@ -341,6 +360,7 @@ async function start() {
   state.daily = lsGet(K("daily"), {}) || {};
   queue = lsGet(K("queue"), []) || [];
   recompute();
+  dropBadQueue();
   showLastOpened();
   askLocation(false); tickTimes(); setInterval(tickTimes, 20000);
   if ("Notification" in window && Notification.permission === "default") document.addEventListener("click", () => Notification.requestPermission().catch(() => {}), { once: true });
@@ -364,6 +384,7 @@ async function start() {
 
 async function enterApp(background) {
   say(""); syncBadge();
+  if (lsGet(K("redo"), 0)) return openSetup();
   if (!background && !state.entries.some((e) => e.kind === "initial")) return openSetup();
   if (!state.entries.some((e) => e.kind === "initial") && background) {
     // phone par purana data tha magar shuru ka hisaab nahi: online se check
@@ -408,6 +429,7 @@ function openSetup() {
   setupForm.dob.max = dateKey(new Date());
   $("haiz-box").hidden = setupForm.gender.value !== "female";
   say(""); show("setup");
+  if (lsGet(K("redo"), 0)) say(L("A number in your starting count was too big, so it could not be saved. Please check your count once more and save it.", "Shuru ke hisaab mein ek number bohat bara tha, is liye save nahi hua. Apna hisaab ek dafa dobara dekh kar save karein."));
 }
 
 setupForm.addEventListener("submit", (e) => {
@@ -418,6 +440,7 @@ setupForm.addEventListener("submit", (e) => {
   const haizDays = parseInt(setupForm.haizDays.value, 10) || 0;
   if (!dob) return say(L("Please choose Date of Birth.", "Paidaish ki tareekh chunein."), "error");
   if (dob > new Date()) return say(L("Date of Birth cannot be after today.", "Paidaish ki tareekh aaj ke baad ki nahi ho sakti."), "error");
+  if (dob.getFullYear() < 1900) return say(L("Please check the year of your Date of Birth.", "Paidaish ka saal dobara dekhein."), "error");
   if (!(startAge >= 1 && startAge <= 30)) return say(L("Start age must be between 1 and 30.", "Start age 1 se 30 ke darmiyan likhein."), "error");
   if (gender === "female" && (haizDays < 0 || haizDays > 15)) return say(L("Haiz days must be between 0 and 15.", "Haiz ke din 0 se 15 ke darmiyan likhein."), "error");
   const t = computeTotals({ dob, startAge, gender, haizDays });
@@ -462,6 +485,7 @@ function openReview(totals, info) {
       const v = Math.max(0, (parseInt(tot.value, 10) || 0) - (parseInt(ada.value, 10) || 0));
       res.textContent = fmt(v); state.review[it.id] = v; state.reviewAda[it.id] = parseInt(ada.value, 10) || 0;
     };
+    for (const i of [tot, ada]) { i.max = String(MAX_COUNT); i.addEventListener("focus", () => i.select()); } // naya number purane ke saath na jure
     tot.addEventListener("input", recalc); ada.addEventListener("input", recalc);
     row.append(tot, ada, res); rows.append(row); recalc();
   }
@@ -474,6 +498,8 @@ $("btn-save-initial").addEventListener("click", (e) => busy(e.currentTarget, asy
   const target = state.review || {};
   const totalAll = Object.values(target).reduce((a, b) => a + b, 0);
   if (totalAll <= 0) return say(L("Write a number for at least one item.", "Kam az kam ek item ka number likhein."), "error");
+  const big = ITEMS.find((it) => (target[it.id] || 0) > MAX_COUNT);
+  if (big) { say(tooBig(big.name, target[big.id]), "error"); window.scrollTo(0, 0); return; }
   const rows = [];
   const inits = initialEntries();
   for (const it of ITEMS) {
@@ -486,6 +512,7 @@ $("btn-save-initial").addEventListener("click", (e) => busy(e.currentTarget, asy
     else if (want > 0) rows.push({ item: it.id, kind: "initial", delta: want });
   }
   if (rows.length) await insertEntries(rows);
+  lsSet(K("redo"), null);
   lsSet(setupKey(), { ...(lsGet(setupKey(), null) || {}), ada: state.reviewAda });
   renderDashboard(); show("dashboard");
   say(inits.length ? L("Count updated ✓ (difference written in history)", "Hisaab update ho gaya ✓ (farq history mein likha gaya)") : L("Count saved ✓", "Hisaab save ho gaya ✓"));

@@ -3,58 +3,58 @@
 > Task :app:extractTailorReleaseNativeSymbolTables NO-SOURCE
 > Task :app:mergeTailorReleaseNativeDebugMetadata NO-SOURCE
 > Task :app:checkTailorReleaseDuplicateClasses
-> Task :app:mergeExtDexSalesstockRelease
 > Task :app:javaPreCompileTailorRelease
 > Task :app:checkTailorReleaseAarMetadata
 > Task :app:generateTailorReleaseResValues
+> Task :app:mergeExtDexSalesstockRelease
 > Task :app:mapTailorReleaseSourceSetPaths
 > Task :app:generateTailorReleaseResources
-> Task :app:packageTailorReleaseResources
-> Task :app:createTailorReleaseCompatibleScreenManifests
-> Task :app:extractDeepLinksTailorRelease
-> Task :app:parseTailorReleaseLocalResources
-> Task :app:processTailorReleaseMainManifest
 > Task :app:processSalesstockReleaseResources
-> Task :app:processTailorReleaseManifest
 > Task :app:compileSalesstockReleaseJavaWithJavac NO-SOURCE
 > Task :app:dexBuilderSalesstockRelease
+> Task :app:optimizeSalesstockReleaseResources
+> Task :app:packageTailorReleaseResources
 > Task :app:mergeSalesstockReleaseGlobalSynthetics
+> Task :app:createTailorReleaseCompatibleScreenManifests
+> Task :app:extractDeepLinksTailorRelease
+> Task :app:processTailorReleaseMainManifest
+> Task :app:parseTailorReleaseLocalResources
+> Task :app:processTailorReleaseManifest
 > Task :app:processTailorReleaseManifestForPackage
 > Task :app:desugarTailorReleaseFileDependencies
 > Task :app:mergeTailorReleaseStartupProfile
-> Task :app:optimizeSalesstockReleaseResources
-> Task :app:mergeDexSalesstockRelease
-> Task :app:mergeTailorReleaseArtProfile
-> Task :app:compileSalesstockReleaseArtProfile
 > Task :app:mergeTailorReleaseResources
+> Task :app:mergeTailorReleaseArtProfile
+> Task :app:mergeDexSalesstockRelease
 > Task :app:mergeTailorReleaseShaders
+> Task :app:compileSalesstockReleaseArtProfile
 > Task :app:compileTailorReleaseShaders NO-SOURCE
 > Task :app:generateTailorReleaseAssets UP-TO-DATE
 > Task :app:mergeTailorReleaseAssets
 > Task :app:compressTailorReleaseAssets
 > Task :app:extractTailorReleaseVersionControlInfo
 > Task :app:processTailorReleaseJavaRes NO-SOURCE
+> Task :app:processTailorReleaseResources
+> Task :app:compileTailorReleaseJavaWithJavac NO-SOURCE
+> Task :app:mergeTailorReleaseJavaResource
+> Task :app:dexBuilderTailorRelease
 > Task :app:packageSalesstockRelease
 > Task :app:createSalesstockReleaseApkListingFileRedirect
 > Task :app:assembleSalesstockRelease
-> Task :app:mergeExtDexTailorRelease
-> Task :app:mergeTailorReleaseJavaResource
+> Task :app:mergeTailorReleaseGlobalSynthetics
 > Task :app:collectTailorReleaseDependencies
 > Task :app:sdkTailorReleaseDependencyData
 > Task :app:writeTailorReleaseAppMetadata
 > Task :app:writeTailorReleaseSigningConfigVersions
-> Task :app:processTailorReleaseResources
-> Task :app:compileTailorReleaseJavaWithJavac NO-SOURCE
-> Task :app:dexBuilderTailorRelease
-> Task :app:mergeTailorReleaseGlobalSynthetics
 > Task :app:optimizeTailorReleaseResources
+> Task :app:mergeExtDexTailorRelease
 > Task :app:mergeDexTailorRelease
 > Task :app:compileTailorReleaseArtProfile
 > Task :app:packageTailorRelease
 > Task :app:createTailorReleaseApkListingFileRedirect
 > Task :app:assembleTailorRelease
 > Task :app:assembleRelease
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798618907784.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798619028392.json
 
-BUILD SUCCESSFUL in 34s
+BUILD SUCCESSFUL in 49s
 180 actionable tasks: 180 executed

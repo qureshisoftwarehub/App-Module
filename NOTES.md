@@ -23,7 +23,7 @@ Ek app (PWA), ek login. Account sirf admin banata hai. Client ko sirf wo module 
 - `hub_payments`: fee jama; jama karne par license ki date khud aage (trigger)
 
 ## Module codes aur table prefix
-jw Jewellers · ms Mobile Shop & Installment ("Mobile Shop Module") · kh My Account (Khata) · sc School Management System · ws Water Supply Application · pt Profit Tracker (Easy Paisa) · ss Silver Jewellers · dc Death Committee · qn Qaza Namaz Tracker · bk Bike-Workshop · tm Transport Management · rs Restaurant Management System · ph Pharmacy (Medical Store) · tb Tailor & Boutique · sk Sales & Stock · cl Clinic Management System · rf Rijal ul Fajr · ww Welding Workshop · gc Gas Cylinder · mk Milk Shop · uc Umrah Committee · bc Bike Committee · es Electric Shop & Repairing · mr Mobile Repairing Shop
+jw Jewellers · ms Mobile Shop & Installment ("Mobile Shop Module") · kh My Account (Khata) · sc School Management System · ws Water Supply Application · pt Profit Tracker (Easy Paisa) · ss Silver Jewellers · dc Death Committee · qn Qaza Namaz Tracker · bk Bike-Workshop · tm Transport Management · rs Restaurant Management System · ph Pharmacy (Medical Store) · tb Tailor & Boutique · sk Sales & Stock · cl Clinic Management System · rf Rijal ul Fajr · ww Welding Workshop · gc Gas Cylinder · mk Milk Shop · uc Umrah Committee · bc Bike Committee · es Electric Shop & Repairing · mr Mobile Repairing Shop · gm Gym & Fitness Club
 
 ## Naya module jodne ka tareeqa (har module apni thread mein)
 1. Module ki tables `<code>_` prefix ke saath, har table mein `business_id uuid not null references hub_businesses(id)`.
@@ -294,6 +294,18 @@ jw Jewellers · ms Mobile Shop & Installment ("Mobile Shop Module") · kh My Acc
 - Staff (RLS): customer, sale, payment, repair, stockin (baghair rate), make likhta hai; ret, adjust, item sirf dekhta hai; cost, spay, wearn, wpay, expense server se aate hi nahi.
 - ON/OFF: setting.repair / make / whole (malik), Super Admin hide_repair / hide_make / hide_wholesale.
 - Phone ka data IndexedDB `qsh_electric_shop_repairing`. Demo: "Bright Electric Works". Test flag `window.ES_TEST` (phir `startApp(ctx, uid, features)`).
+
+### gm: Gym & Fitness Club (folder `gym-fitness-club/`, table `gym_fitness_club_records`)
+- Irum (30 Dec): counter wale ko pata chale kis ki fee due hai; dakhla fee + mahana fee; chhor kar wapas aane walon ka purana record; jo cheez har gym mein nahi wo Admin se ON/OFF; ladies gym ka bhi. Naam Irum ne chuna. hub code `gm`, sort 25, SQL 038, v1.59. Rang kala #15171C + neon sabz #C6F135.
+- `term` = fee ki ek muddat (from..to). Agli fee = to + 1 + freeze ke din. `day` = asal tareekh (31 wala member Feb ke baad phir 31 par). Baqaya = open + term + sale - payment; jo fee abhi li nahi gayi wo baqaya mein nahi, `st(m).amt` mein.
+- Rang (`st(m).k`): ok hara; soon / bal peela; due / new laal; frozen neela; left grey. Fee guzre 15 din se zyada aur member us ke baad aaya hi nahi to nayi fee aaj se, warna purani tareekh se.
+- `visit` id = tareekh_member (din mein ek dafa). Settings `block` = fee due ho to haazri na lage.
+- Chhora: member.status left, `hist` [{left, reason, back}]. "Start again" par dakhla fee dobara ka sawal.
+- Super Admin: on_ladiesgym (sirf ladies: mard ka option, ladies time nahi), hide_trainer, hide_shop, hide_measure, hide_freeze, hide_locker, hide_ladies, hide_photo. Malik Settings mein bhi: This gym is for, dukan, naap.
+- Munafa naqad par: fee mili + dukan ki payment - biki cheezon ki laagat (kul ausat) - kharche - di hui tankhwah. Trainer ka hissa = us mahine li gayi `pt` ka %.
+- Sirf malik: cost (khareed, tankhwah), spay, expense. Staff ghalat haazri hata sakta hai, baaqi mita nahi sakta.
+- Phone ka data IndexedDB `qsh_gym_fitness_club`. Demo: "Power Zone Gym" (40 members; ladies switch par "Pink Fitness Ladies Gym"). Test flag `window.GM_TEST` (phir `startApp(ctx, uid, features)`).
+- Abhi NAHI: fingerprint / darwaze ki machine, member ka apna login, Android APK.
 
 ### mr: Mobile Repairing Shop (folder `mobile-repairing-shop/`, table `mobile_repairing_shop_records`)
 - Irum (27-28 Dec): repairing ki dukan jahan ek malik ke kai ustad hon; har ustad ko alag mobile. hub code `mr`, sort 24, SQL 037, v1.53. Rang navy #0B2545 + teal #0E7C86 + orange #FF7A1A.

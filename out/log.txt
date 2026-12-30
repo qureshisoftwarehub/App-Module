@@ -1,5 +1,3 @@
-> Task :app:mergeWeldingworkshopReleaseJniLibFolders
-> Task :app:mergeWeldingworkshopReleaseNativeLibs NO-SOURCE
 > Task :app:stripWeldingworkshopReleaseDebugSymbols NO-SOURCE
 > Task :app:extractWeldingworkshopReleaseNativeSymbolTables NO-SOURCE
 > Task :app:mergeWeldingworkshopReleaseNativeDebugMetadata NO-SOURCE
@@ -8,43 +6,45 @@
 > Task :app:checkWeldingworkshopReleaseAarMetadata
 > Task :app:generateWeldingworkshopReleaseResValues
 > Task :app:mapWeldingworkshopReleaseSourceSetPaths
+> Task :app:mergeWatersupplyReleaseResources
 > Task :app:generateWeldingworkshopReleaseResources
+> Task :app:mergeExtDexWatersupplyRelease
+> Task :app:packageWeldingworkshopReleaseResources
+> Task :app:parseWeldingworkshopReleaseLocalResources
+> Task :app:createWeldingworkshopReleaseCompatibleScreenManifests
+> Task :app:extractDeepLinksWeldingworkshopRelease
+> Task :app:processWeldingworkshopReleaseMainManifest
+> Task :app:processWeldingworkshopReleaseManifest
 > Task :app:processWatersupplyReleaseResources
 > Task :app:compileWatersupplyReleaseJavaWithJavac NO-SOURCE
 > Task :app:dexBuilderWatersupplyRelease
+> Task :app:processWeldingworkshopReleaseManifestForPackage
 > Task :app:optimizeWatersupplyReleaseResources
 > Task :app:mergeWatersupplyReleaseGlobalSynthetics
-> Task :app:mergeDexWatersupplyRelease
-> Task :app:packageWeldingworkshopReleaseResources
-> Task :app:compileWatersupplyReleaseArtProfile
-> Task :app:createWeldingworkshopReleaseCompatibleScreenManifests
-> Task :app:extractDeepLinksWeldingworkshopRelease
-> Task :app:parseWeldingworkshopReleaseLocalResources
-> Task :app:processWeldingworkshopReleaseMainManifest
-> Task :app:processWeldingworkshopReleaseManifest
-> Task :app:processWeldingworkshopReleaseManifestForPackage
 > Task :app:desugarWeldingworkshopReleaseFileDependencies
 > Task :app:mergeWeldingworkshopReleaseStartupProfile
-> Task :app:packageWatersupplyRelease
-> Task :app:createWatersupplyReleaseApkListingFileRedirect
-> Task :app:assembleWatersupplyRelease
-> Task :app:mergeWeldingworkshopReleaseResources
 > Task :app:mergeWeldingworkshopReleaseArtProfile
+> Task :app:mergeDexWatersupplyRelease
 > Task :app:mergeWeldingworkshopReleaseShaders
+> Task :app:compileWatersupplyReleaseArtProfile
 > Task :app:compileWeldingworkshopReleaseShaders NO-SOURCE
 > Task :app:generateWeldingworkshopReleaseAssets UP-TO-DATE
 > Task :app:mergeWeldingworkshopReleaseAssets
 > Task :app:compressWeldingworkshopReleaseAssets
 > Task :app:extractWeldingworkshopReleaseVersionControlInfo
 > Task :app:processWeldingworkshopReleaseJavaRes NO-SOURCE
+> Task :app:mergeExtDexWeldingworkshopRelease
 > Task :app:collectWeldingworkshopReleaseDependencies
+> Task :app:mergeWeldingworkshopReleaseJavaResource
 > Task :app:sdkWeldingworkshopReleaseDependencyData
 > Task :app:writeWeldingworkshopReleaseAppMetadata
+> Task :app:packageWatersupplyRelease
+> Task :app:createWatersupplyReleaseApkListingFileRedirect
+> Task :app:assembleWatersupplyRelease
 > Task :app:writeWeldingworkshopReleaseSigningConfigVersions
-> Task :app:mergeWeldingworkshopReleaseJavaResource
+> Task :app:mergeWeldingworkshopReleaseResources
 > Task :app:processWeldingworkshopReleaseResources
 > Task :app:compileWeldingworkshopReleaseJavaWithJavac NO-SOURCE
-> Task :app:mergeExtDexWeldingworkshopRelease
 > Task :app:dexBuilderWeldingworkshopRelease
 > Task :app:mergeWeldingworkshopReleaseGlobalSynthetics
 > Task :app:optimizeWeldingworkshopReleaseResources
@@ -54,7 +54,7 @@
 > Task :app:createWeldingworkshopReleaseApkListingFileRedirect
 > Task :app:assembleWeldingworkshopRelease
 > Task :app:assembleRelease
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798620487792.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798620602243.json
 
-BUILD SUCCESSFUL in 47s
+BUILD SUCCESSFUL in 1m 1s
 864 actionable tasks: 864 executed

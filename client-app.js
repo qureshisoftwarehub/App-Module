@@ -226,8 +226,12 @@ var QSH_FOLD = { 'jewellers': 'jw', 'ms': 'ms', 'khata': 'kh', 'school-managemen
       iosApp: ['یہ لنک کسی دوسری ایپ کے اندر کھلا ہے، یہاں انسٹال نہیں ہوتا۔', 'لنک کاپی کر کے سفاری میں کھولیں۔', 'شیئر دبائیں، پھر "Add to Home Screen"۔'],
       pc: ['یہ لنک کروم یا ایج میں کھولیں۔', 'ایڈریس بار کے دائیں کنارے پر انسٹال کا نشان دبائیں۔', '"Install" دبائیں۔'] }
   };
+  // download/ safha kisi install shuda app ke andar khul jaye (sab ka scope ek hi hai) to bhi Chrome mein kholne ka kahe
+  var page = folder === 'download';
+  if (page && installed()) where = ios ? 'iosApp' : android ? 'andApp' : where;
   // Module ke andar bhi link wahi do jo client ko diya tha
   function appLink() {
+    if (page) return location.href;
     var s = shop ? 'shop=' + encodeURIComponent(shop) : '';
     if (ms) return location.origin + location.pathname + (s ? '?' + s : '');
     return root + '?app=' + encodeURIComponent(only) + (s ? '&' + s : '');
@@ -257,7 +261,7 @@ var QSH_FOLD = { 'jewellers': 'jw', 'ms': 'ms', 'khata': 'kh', 'school-managemen
     w.onclick = function (e) {
       if (e.target === w) return w.remove();
       var b = e.target.closest('button'); if (!b) return;
-      if (b.dataset.l) { lang = b.dataset.l; try { localStorage.setItem(KEY, lang); } catch (x) {} return draw(); }
+      if (b.dataset.l) { lang = b.dataset.l; try { localStorage.setItem(KEY, lang); } catch (x) {} dispatchEvent(new CustomEvent('qsh-inst-lang', { detail: lang })); return draw(); }
       if (b.dataset.a === 'close') return w.remove();
       if (b.dataset.a === 'open') { location.href = 'intent://' + appLink().replace(/^https?:\/\//, '') + '#Intent;scheme=https;package=com.android.chrome;end'; return; }
       var done = function () { b.textContent = T[lang].copied; };
@@ -266,6 +270,7 @@ var QSH_FOLD = { 'jewellers': 'jw', 'ms': 'ms', 'khata': 'kh', 'school-managemen
     };
   }
   window.QshInstall = {
+    ios: ios, steps: function (l) { return (T[l] || T.en)[where]; }, // download/ safhe ke liye
     can: function () { return !installed() && !window.__qshInstalled; },
     go: async function () {
       // Page abhi khula ho to Chrome ki ijazat ek lamhe baad aati hai

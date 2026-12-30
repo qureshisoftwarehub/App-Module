@@ -78,6 +78,11 @@ jw Jewellers · ms Mobile Shop & Installment ("Mobile Shop Module") · kh My Acc
    - QshSay ko English kabhi khali ("") na dein: English mein paigham khali jata hai (Tailor mein 28 se 29 Dec tak aisa tha).
    - "WhatsApp picture" (navigator.share) mein WhatsApp khud gahak chunwata hai: website kisi khaas number par tasveer nahi bhej sakti. Is liye bill par pehla button seedha paigham wala.
 
+16. **Install safha (30 Dec, Irum)**: website ke Download button se `download/?app=<code>` khulta hai: app ka icon, "Install app" button, us phone ka tareeqa, teen zubaanein. Code na ho to saari apps ki list.
+   - Naam/icon/list `QSH_FOLD` aur har folder ki `app-manifest.json` se khud aate hain; naye module ke liye yahan kuch nahi karna.
+   - Install `QshInstall` se (#12). Safha kisi install shuda app ke andar khul jaye to "Open in Chrome" batata hai.
+   - Website (softwarehub) mein qn aur rf ka Android Download seedha APK hai (#14 Android APK), usay is se na badlein.
+
 ## Modules jo ban chuke
 ### ms: Mobile Shop & Installment ("Mobile Shop Module")
 - Page: `ms/index.html` (purani qureshisoftwarehub/mobile-shops app.html se port, logic wahi). `hub_modules.app_url = 'ms/'`.

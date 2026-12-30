@@ -84,7 +84,15 @@ button:focus-visible,a:focus-visible{outline:3px solid #fcd34d;outline-offset:2p
   function pick(l) { lang = l; try { localStorage.setItem(KEY, l); } catch (e) {} draw(); }
   document.querySelector('.lang').onclick = function (e) { var b = e.target.closest('button'); if (b) pick(b.dataset.l); };
   addEventListener('qsh-inst-lang', function (e) { pick(e.detail); });
-  addEventListener('appinstalled', function () { $('done').hidden = false; $('how').hidden = true; draw(); });
+  // Website (softwarehub) ke neeche wali "App downloads" ginti: install poora hone par +1 (NOTES.md #16)
+  function count() {
+    var id = { qn: 'qaza', rf: 'rijal' }[CODE] || CODE, k = 'dl_' + id;
+    try { if (Date.now() - (+localStorage.getItem(k) || 0) < 6e5) return; localStorage.setItem(k, Date.now()); } catch (e) {}
+    fetch('../config.json').then(function (r) { return r.json(); }).then(function (c) {
+      return fetch(c.core.url + '/rest/v1/rpc/site_download_hit', { method: 'POST', keepalive: true, headers: { apikey: c.core.key, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_app: id }) });
+    }).then(function (r) { if (!r.ok) throw r.status; }).catch(function () { try { localStorage.removeItem(k); } catch (e) {} });
+  }
+  addEventListener('appinstalled', function () { if (FOLDER) count(); $('done').hidden = false; $('how').hidden = true; draw(); });
   $('go').onclick = QshInstall.go;
   function name(f) { return fetch('../' + f + '/app-manifest.json').then(function (r) { return r.json(); }).then(function (m) { return m.name; }); }
   if (FOLDER) {

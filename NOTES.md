@@ -82,6 +82,7 @@ jw Jewellers · ms Mobile Shop & Installment ("Mobile Shop Module") · kh My Acc
    - Naam/icon/list `QSH_FOLD` aur har folder ki `app-manifest.json` se khud aate hain; naye module ke liye yahan kuch nahi karna.
    - Install `QshInstall` se (#12). Safha kisi install shuda app ke andar khul jaye to "Open in Chrome" batata hai.
    - Website (softwarehub) mein qn aur rf ka Android Download seedha APK hai (#14 Android APK), usay is se na badlein.
+   - Ginti (30 Dec, Irum): is safhe par install poora ho (`appinstalled`) to `site_download_hit(p_app)` se table `site_downloads` mein +1; website ke neeche sab apps ka ek total. qn/rf ki id `qaza`/`rijal`, baqi ka code. **Naya module: table mein us ke code ki row daalein** (`insert into site_downloads(app) values ('xx')`), warna nahi ginta. iPhone install ki khabar nahi deta, is liye nahi ginta.
 
 ## Modules jo ban chuke
 ### ms: Mobile Shop & Installment ("Mobile Shop Module")

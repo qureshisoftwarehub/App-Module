@@ -22,5 +22,41 @@
         "00:B5:81:83:12:E8:C4:ED:14:16:34:4B:30:AA:12:70:9E:B3:9C:33:73:10:31:4D:B5:91:70:C5:A4:B5:0C:8F"
       ]
     }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "digital.qureshibrothers.mobileshop",
+      "sha256_cert_fingerprints": [
+        "2D:16:8F:97:81:F1:C8:A9:F9:4F:D7:20:8D:91:27:78:65:E9:24:34:BB:01:5C:D2:8B:39:5D:A1:95:F1:D8:FB"
+      ]
+    }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "digital.qureshibrothers.tailor",
+      "sha256_cert_fingerprints": [
+        "2D:16:8F:97:81:F1:C8:A9:F9:4F:D7:20:8D:91:27:78:65:E9:24:34:BB:01:5C:D2:8B:39:5D:A1:95:F1:D8:FB"
+      ]
+    }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "digital.qureshibrothers.salesstock",
+      "sha256_cert_fingerprints": [
+        "2D:16:8F:97:81:F1:C8:A9:F9:4F:D7:20:8D:91:27:78:65:E9:24:34:BB:01:5C:D2:8B:39:5D:A1:95:F1:D8:FB"
+      ]
+    }
   }
 ]

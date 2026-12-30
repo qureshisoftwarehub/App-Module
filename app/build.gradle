@@ -20,6 +20,63 @@ android {
     salesstock { dimension "app"; applicationId "digital.qureshibrothers.salesstock"
       resValue "string","app_name","Sales & Stock"; resValue "string","start_url","https://apps.qureshibrothers.digital/?app=sk"
       resValue "color","brand","#3A3FB8" }
+    jewellers { dimension "app"; applicationId "digital.qureshibrothers.jewellers"
+      resValue "string","app_name","Jewellers"; resValue "string","start_url","https://apps.qureshibrothers.digital/?app=jw"
+      resValue "color","brand","#9a0a2a" }
+    khata { dimension "app"; applicationId "digital.qureshibrothers.khata"
+      resValue "string","app_name","My Account"; resValue "string","start_url","https://apps.qureshibrothers.digital/?app=kh"
+      resValue "color","brand","#db4c09" }
+    school { dimension "app"; applicationId "digital.qureshibrothers.school"
+      resValue "string","app_name","School"; resValue "string","start_url","https://apps.qureshibrothers.digital/?app=sc"
+      resValue "color","brand","#22a812" }
+    watersupply { dimension "app"; applicationId "digital.qureshibrothers.watersupply"
+      resValue "string","app_name","Water Supply"; resValue "string","start_url","https://apps.qureshibrothers.digital/?app=ws"
+      resValue "color","brand","#ce0288" }
+    profittracker { dimension "app"; applicationId "digital.qureshibrothers.profittracker"
+      resValue "string","app_name","Profit Tracker"; resValue "string","start_url","https://apps.qureshibrothers.digital/?app=pt"
+      resValue "color","brand","#05819f" }
+    silverjewellers { dimension "app"; applicationId "digital.qureshibrothers.silverjewellers"
+      resValue "string","app_name","Silver Jewellers"; resValue "string","start_url","https://apps.qureshibrothers.digital/?app=ss"
+      resValue "color","brand","#480abd" }
+    deathcommittee { dimension "app"; applicationId "digital.qureshibrothers.deathcommittee"
+      resValue "string","app_name","Death Committee"; resValue "string","start_url","https://apps.qureshibrothers.digital/?app=dc"
+      resValue "color","brand","#6a06c8" }
+    bikeworkshop { dimension "app"; applicationId "digital.qureshibrothers.bikeworkshop"
+      resValue "string","app_name","Bike-Workshop"; resValue "string","start_url","https://apps.qureshibrothers.digital/?app=bk"
+      resValue "color","brand","#334155" }
+    transport { dimension "app"; applicationId "digital.qureshibrothers.transport"
+      resValue "string","app_name","Transport"; resValue "string","start_url","https://apps.qureshibrothers.digital/?app=tm"
+      resValue "color","brand","#1a6fd6" }
+    restaurant { dimension "app"; applicationId "digital.qureshibrothers.restaurant"
+      resValue "string","app_name","Restaurant"; resValue "string","start_url","https://apps.qureshibrothers.digital/?app=rs"
+      resValue "color","brand","#7A1F2B" }
+    pharmacy { dimension "app"; applicationId "digital.qureshibrothers.pharmacy"
+      resValue "string","app_name","Pharmacy"; resValue "string","start_url","https://apps.qureshibrothers.digital/?app=ph"
+      resValue "color","brand","#0E7C6B" }
+    clinic { dimension "app"; applicationId "digital.qureshibrothers.clinic"
+      resValue "string","app_name","Clinic"; resValue "string","start_url","https://apps.qureshibrothers.digital/?app=cl"
+      resValue "color","brand","#1464B4" }
+    weldingworkshop { dimension "app"; applicationId "digital.qureshibrothers.weldingworkshop"
+      resValue "string","app_name","Welding Workshop"; resValue "string","start_url","https://apps.qureshibrothers.digital/?app=ww"
+      resValue "color","brand","#1F2A37" }
+    gascylinder { dimension "app"; applicationId "digital.qureshibrothers.gascylinder"
+      resValue "string","app_name","Gas Cylinder"; resValue "string","start_url","https://apps.qureshibrothers.digital/?app=gc"
+      resValue "color","brand","#13923a" }
+    milkshop { dimension "app"; applicationId "digital.qureshibrothers.milkshop"
+      resValue "string","app_name","Milk Shop"; resValue "string","start_url","https://apps.qureshibrothers.digital/?app=mk"
+      resValue "color","brand","#23500F" }
+    umrahcommittee { dimension "app"; applicationId "digital.qureshibrothers.umrahcommittee"
+      resValue "string","app_name","Umrah Committee"; resValue "string","start_url","https://apps.qureshibrothers.digital/?app=uc"
+      resValue "color","brand","#0B3D2E" }
+    bikecommittee { dimension "app"; applicationId "digital.qureshibrothers.bikecommittee"
+      resValue "string","app_name","Bike Committee"; resValue "string","start_url","https://apps.qureshibrothers.digital/?app=bc"
+      resValue "color","brand","#172554" }
+    electricshop { dimension "app"; applicationId "digital.qureshibrothers.electricshop"
+      resValue "string","app_name","Electric Shop"; resValue "string","start_url","https://apps.qureshibrothers.digital/?app=es"
+      resValue "color","brand","#1C1F26" }
+    mobilerepairing { dimension "app"; applicationId "digital.qureshibrothers.mobilerepairing"
+      resValue "string","app_name","Mobile Repairing"; resValue "string","start_url","https://apps.qureshibrothers.digital/?app=mr"
+      resValue "color","brand","#0B2545" }
   }
   buildTypes { release { minifyEnabled false } }
   compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }

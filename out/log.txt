@@ -1,60 +1,60 @@
-> Task :app:mergeTailorReleaseNativeLibs NO-SOURCE
-> Task :app:stripTailorReleaseDebugSymbols NO-SOURCE
-> Task :app:extractTailorReleaseNativeSymbolTables NO-SOURCE
-> Task :app:mergeTailorReleaseNativeDebugMetadata NO-SOURCE
-> Task :app:checkTailorReleaseDuplicateClasses
-> Task :app:javaPreCompileTailorRelease
-> Task :app:checkTailorReleaseAarMetadata
-> Task :app:generateTailorReleaseResValues
-> Task :app:mergeExtDexSalesstockRelease
-> Task :app:mapTailorReleaseSourceSetPaths
-> Task :app:generateTailorReleaseResources
-> Task :app:processSalesstockReleaseResources
-> Task :app:compileSalesstockReleaseJavaWithJavac NO-SOURCE
-> Task :app:dexBuilderSalesstockRelease
-> Task :app:optimizeSalesstockReleaseResources
-> Task :app:packageTailorReleaseResources
-> Task :app:mergeSalesstockReleaseGlobalSynthetics
-> Task :app:createTailorReleaseCompatibleScreenManifests
-> Task :app:extractDeepLinksTailorRelease
-> Task :app:processTailorReleaseMainManifest
-> Task :app:parseTailorReleaseLocalResources
-> Task :app:processTailorReleaseManifest
-> Task :app:processTailorReleaseManifestForPackage
-> Task :app:desugarTailorReleaseFileDependencies
-> Task :app:mergeTailorReleaseStartupProfile
-> Task :app:mergeTailorReleaseResources
-> Task :app:mergeTailorReleaseArtProfile
-> Task :app:mergeDexSalesstockRelease
-> Task :app:mergeTailorReleaseShaders
-> Task :app:compileSalesstockReleaseArtProfile
-> Task :app:compileTailorReleaseShaders NO-SOURCE
-> Task :app:generateTailorReleaseAssets UP-TO-DATE
-> Task :app:mergeTailorReleaseAssets
-> Task :app:compressTailorReleaseAssets
-> Task :app:extractTailorReleaseVersionControlInfo
-> Task :app:processTailorReleaseJavaRes NO-SOURCE
-> Task :app:processTailorReleaseResources
-> Task :app:compileTailorReleaseJavaWithJavac NO-SOURCE
-> Task :app:mergeTailorReleaseJavaResource
-> Task :app:dexBuilderTailorRelease
-> Task :app:packageSalesstockRelease
-> Task :app:createSalesstockReleaseApkListingFileRedirect
-> Task :app:assembleSalesstockRelease
-> Task :app:mergeTailorReleaseGlobalSynthetics
-> Task :app:collectTailorReleaseDependencies
-> Task :app:sdkTailorReleaseDependencyData
-> Task :app:writeTailorReleaseAppMetadata
-> Task :app:writeTailorReleaseSigningConfigVersions
-> Task :app:optimizeTailorReleaseResources
-> Task :app:mergeExtDexTailorRelease
-> Task :app:mergeDexTailorRelease
-> Task :app:compileTailorReleaseArtProfile
-> Task :app:packageTailorRelease
-> Task :app:createTailorReleaseApkListingFileRedirect
-> Task :app:assembleTailorRelease
+> Task :app:mergeWeldingworkshopReleaseJniLibFolders
+> Task :app:mergeWeldingworkshopReleaseNativeLibs NO-SOURCE
+> Task :app:stripWeldingworkshopReleaseDebugSymbols NO-SOURCE
+> Task :app:extractWeldingworkshopReleaseNativeSymbolTables NO-SOURCE
+> Task :app:mergeWeldingworkshopReleaseNativeDebugMetadata NO-SOURCE
+> Task :app:checkWeldingworkshopReleaseDuplicateClasses
+> Task :app:javaPreCompileWeldingworkshopRelease
+> Task :app:checkWeldingworkshopReleaseAarMetadata
+> Task :app:generateWeldingworkshopReleaseResValues
+> Task :app:mapWeldingworkshopReleaseSourceSetPaths
+> Task :app:generateWeldingworkshopReleaseResources
+> Task :app:processWatersupplyReleaseResources
+> Task :app:compileWatersupplyReleaseJavaWithJavac NO-SOURCE
+> Task :app:dexBuilderWatersupplyRelease
+> Task :app:optimizeWatersupplyReleaseResources
+> Task :app:mergeWatersupplyReleaseGlobalSynthetics
+> Task :app:mergeDexWatersupplyRelease
+> Task :app:packageWeldingworkshopReleaseResources
+> Task :app:compileWatersupplyReleaseArtProfile
+> Task :app:createWeldingworkshopReleaseCompatibleScreenManifests
+> Task :app:extractDeepLinksWeldingworkshopRelease
+> Task :app:parseWeldingworkshopReleaseLocalResources
+> Task :app:processWeldingworkshopReleaseMainManifest
+> Task :app:processWeldingworkshopReleaseManifest
+> Task :app:processWeldingworkshopReleaseManifestForPackage
+> Task :app:desugarWeldingworkshopReleaseFileDependencies
+> Task :app:mergeWeldingworkshopReleaseStartupProfile
+> Task :app:packageWatersupplyRelease
+> Task :app:createWatersupplyReleaseApkListingFileRedirect
+> Task :app:assembleWatersupplyRelease
+> Task :app:mergeWeldingworkshopReleaseResources
+> Task :app:mergeWeldingworkshopReleaseArtProfile
+> Task :app:mergeWeldingworkshopReleaseShaders
+> Task :app:compileWeldingworkshopReleaseShaders NO-SOURCE
+> Task :app:generateWeldingworkshopReleaseAssets UP-TO-DATE
+> Task :app:mergeWeldingworkshopReleaseAssets
+> Task :app:compressWeldingworkshopReleaseAssets
+> Task :app:extractWeldingworkshopReleaseVersionControlInfo
+> Task :app:processWeldingworkshopReleaseJavaRes NO-SOURCE
+> Task :app:collectWeldingworkshopReleaseDependencies
+> Task :app:sdkWeldingworkshopReleaseDependencyData
+> Task :app:writeWeldingworkshopReleaseAppMetadata
+> Task :app:writeWeldingworkshopReleaseSigningConfigVersions
+> Task :app:mergeWeldingworkshopReleaseJavaResource
+> Task :app:processWeldingworkshopReleaseResources
+> Task :app:compileWeldingworkshopReleaseJavaWithJavac NO-SOURCE
+> Task :app:mergeExtDexWeldingworkshopRelease
+> Task :app:dexBuilderWeldingworkshopRelease
+> Task :app:mergeWeldingworkshopReleaseGlobalSynthetics
+> Task :app:optimizeWeldingworkshopReleaseResources
+> Task :app:mergeDexWeldingworkshopRelease
+> Task :app:compileWeldingworkshopReleaseArtProfile
+> Task :app:packageWeldingworkshopRelease
+> Task :app:createWeldingworkshopReleaseApkListingFileRedirect
+> Task :app:assembleWeldingworkshopRelease
 > Task :app:assembleRelease
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798619028392.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798620487792.json
 
-BUILD SUCCESSFUL in 49s
-180 actionable tasks: 180 executed
+BUILD SUCCESSFUL in 47s
+864 actionable tasks: 864 executed

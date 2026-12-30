@@ -172,6 +172,8 @@ html:has(#v-login:not([hidden])){background:#016c91}
 .sc-gc{background:linear-gradient(180deg,#3cc35a,#1f9d43 60%,#0f6e2b)}
 .sc-mk{background:linear-gradient(180deg,#5ea634,#3F7D20 60%,#23500F)}
 .sc-es{background:linear-gradient(180deg,#d18a12,#8a5a0a 50%,#1C1F26)}
+.sc-mr{background:linear-gradient(180deg,#14a3b0,#0E7C86 50%,#0B2545)}
+.sc-gm{background:linear-gradient(180deg,#8fb80f,#3b4a12 48%,#15171C)}
 .sc-uc{background:linear-gradient(180deg,#1f8a68,#14694E 60%,#0B3D2E)}
 .sc-bc{background:linear-gradient(180deg,#4a7bf0,#1D4ED8 60%,#172554)}
 .sc-tb{background:linear-gradient(180deg,#8e3f95,#6A2C70 60%,#3E1846)}

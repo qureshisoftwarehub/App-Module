@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Install app | Qureshi Software Hub</title>
+<meta name="description" content="Install Qureshi Software Hub apps on your phone or computer.">
+<meta name="theme-color" content="#4f46e5">
+<script src="../client-app.js"></script>
+<script>
+/* Install safha (Irum 30 Dec 2026): website ke Download button se. download/?app=<code> = us app ka safha; code na ho to saari apps.
+   Install ka asli kaam client-app.js ke QshInstall mein. NOTES.md #16 */
+var CODE = new URLSearchParams(location.search).get('app'), FOLDER = Object.keys(QSH_FOLD).find(function (f) { return QSH_FOLD[f] === CODE; });
+if (FOLDER) [['manifest', 'app-manifest.json'], ['icon', 'app-icon-192.png'], ['apple-touch-icon', 'app-icon-192.png']].forEach(function (x) {
+  var l = document.createElement('link'); l.rel = x[0]; l.href = '../' + FOLDER + '/' + x[1]; document.head.appendChild(l);
+});
+</script>
+<style>
+@font-face{font-family:Poppins;font-weight:600;src:url(../fonts/poppins-latin-600-normal.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Poppins;font-weight:800;src:url(../fonts/poppins-latin-800-normal.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Nastaliq;src:url(../fonts/noto-nastaliq-urdu.woff2) format('woff2');font-display:swap}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;min-height:100svh;background:#4f46e5 linear-gradient(165deg,#4f46e5,#7c3aed 60%,#a21caf) no-repeat;color:#0d1020;font:500 17px/1.5 system-ui,sans-serif;padding:14px 14px calc(24px + env(safe-area-inset-bottom))}
+main{max-width:480px;margin:auto}
+.lang{display:flex;gap:6px;margin:0 0 16px}
+.lang button{flex:1;border:0;border-radius:10px;padding:10px 4px;font:600 14px/20px system-ui,sans-serif;background:rgba(255,255,255,.2);color:#fff;cursor:pointer}
+.lang button[aria-pressed=true]{background:#fff;color:#3730a3}
+.card{background:#fff;border-radius:24px;padding:26px 20px 22px;text-align:center;box-shadow:0 20px 50px rgba(20,10,70,.35)}
+.ic{width:112px;height:112px;border-radius:26px;display:block;margin:0 auto 14px;box-shadow:0 10px 24px rgba(20,10,70,.25)}
+h1{font:800 26px/1.2 Poppins,system-ui,sans-serif;margin:0;text-wrap:balance}
+.by{margin:4px 0 20px;color:#565b73;font-size:15px}
+.go{display:block;width:100%;border:0;border-radius:16px;background:#15803d;color:#fff;font:600 19px/1.4 Poppins,system-ui,sans-serif;padding:16px;cursor:pointer}
+.done{background:#dcfce7;color:#14532d;border-radius:16px;padding:16px;font-weight:600;margin:0}
+.how{text-align:start;background:#f3f4fb;border-radius:16px;padding:14px 16px;margin:16px 0 0}
+.how b{display:block}.how ol{margin:6px 0 0;padding:0;padding-inline-start:22px}.how li{margin:5px 0}
+.next{margin:16px 0 0;color:#3d4258;font-size:15.5px;text-align:start}
+.open{display:inline-block;margin-top:14px;padding:8px;color:#4338ca;font-weight:600}
+button:focus-visible,a:focus-visible{outline:3px solid #fcd34d;outline-offset:2px}
+.all h1{color:#fff;text-align:center}.all p{color:#ede9fe;text-align:center;margin:6px 0 18px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid a{background:#fff;border-radius:18px;padding:16px 10px;text-align:center;color:#0d1020;text-decoration:none;font-weight:600;font-size:15px;line-height:1.35}
+.grid img{width:64px;height:64px;border-radius:15px;display:block;margin:0 auto 10px}
+.ur{font-family:Nastaliq,system-ui,sans-serif;line-height:2.1}.ur .go,.ur .all h1{font-family:Nastaliq,system-ui,sans-serif;line-height:2}
+</style>
+</head>
+<body>
+<main>
+  <div class="lang" dir="ltr"><button type="button" data-l="en">English</button><button type="button" data-l="ro">Roman Urdu</button><button type="button" data-l="ur">اردو</button></div>
+  <section class="card" id="one" hidden>
+    <img class="ic" id="ic" alt="" width="112" height="112">
+    <h1 id="nm" dir="ltr"></h1><p class="by" dir="ltr">Qureshi Software Hub</p>
+    <button type="button" class="go" id="go"></button>
+    <p class="done" id="done" role="status" hidden></p>
+    <div class="how" id="how"><b id="howT"></b><ol id="steps"></ol></div>
+    <p class="next" id="next"></p>
+    <a class="open" id="open"></a>
+  </section>
+  <section class="all" id="all" hidden><h1 id="allT"></h1><p id="allP"></p><div class="grid" id="grid" dir="ltr"></div></section>
+</main>
+<script>
+(function () {
+  var W = {
+    en: { go: '📲 Install app', how: 'If install does not start:', ios: 'How to install on iPhone:', done: '✓ App installed. Open it from its icon on your phone or computer.', open: 'Open without installing',
+      demo: 'After installing, open the app and tap "Create demo account". The demo is free for 7 days. If you already have a login, use that.', free: 'After installing, open the app and tap "Create free account". This app is always free.',
+      all: 'Install our apps', allP: 'Choose the app you need.' },
+    ro: { go: '📲 App install karein', how: 'Agar install shuru na ho:', ios: 'iPhone par install ka tareeqa:', done: '✓ App install ho gayi. Phone ya computer par us ke icon se kholein.', open: 'Baghair install kiye kholein',
+      demo: 'Install ke baad app kholein aur "Create demo account" dabayein. Demo 7 din free hai. Login pehle se ho to wahi istemal karein.', free: 'Install ke baad app kholein aur "Create free account" dabayein. Ye app hamesha free hai.',
+      all: 'Hamari apps install karein', allP: 'Jo app chahiye wo chunein.' },
+    ur: { go: '📲 ایپ انسٹال کریں', how: 'اگر انسٹال شروع نہ ہو:', ios: 'آئی فون پر انسٹال کا طریقہ:', done: '✓ ایپ انسٹال ہو گئی۔ فون یا کمپیوٹر پر اس کے آئیکن سے کھولیں۔', open: 'بغیر انسٹال کیے کھولیں',
+      demo: 'انسٹال کے بعد ایپ کھولیں اور "Create demo account" دبائیں۔ ڈیمو 7 دن مفت ہے۔ لاگ ان پہلے سے ہو تو وہی استعمال کریں۔', free: 'انسٹال کے بعد ایپ کھولیں اور "Create free account" دبائیں۔ یہ ایپ ہمیشہ مفت ہے۔',
+      all: 'ہماری ایپس انسٹال کریں', allP: 'جو ایپ چاہیے وہ چنیں۔' }
+  };
+  var $ = function (i) { return document.getElementById(i); }, KEY = 'qsh_inst_lang', lang = 'en', FREE = ['qn', 'rf'];
+  try { lang = localStorage.getItem(KEY) || 'en'; } catch (e) {}
+  if (!W[lang]) lang = 'en';
+  function draw() {
+    var w = W[lang]; document.documentElement.lang = lang === 'ur' ? 'ur' : 'en'; document.documentElement.dir = lang === 'ur' ? 'rtl' : 'ltr'; document.body.className = lang;
+    document.querySelectorAll('.lang button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.l === lang); });
+    $('go').textContent = w.go; $('go').hidden = QshInstall.ios || !$('done').hidden; $('done').textContent = w.done;
+    $('howT').textContent = QshInstall.ios ? w.ios : w.how;
+    $('steps').replaceChildren.apply($('steps'), QshInstall.steps(lang).map(function (s) { var l = document.createElement('li'); l.textContent = s; return l; }));
+    $('next').textContent = FREE.indexOf(CODE) < 0 ? w.demo : w.free; $('open').textContent = w.open; $('allT').textContent = w.all; $('allP').textContent = w.allP;
+  }
+  function pick(l) { lang = l; try { localStorage.setItem(KEY, l); } catch (e) {} draw(); }
+  document.querySelector('.lang').onclick = function (e) { var b = e.target.closest('button'); if (b) pick(b.dataset.l); };
+  addEventListener('qsh-inst-lang', function (e) { pick(e.detail); });
+  addEventListener('appinstalled', function () { $('done').hidden = false; $('how').hidden = true; draw(); });
+  $('go').onclick = QshInstall.go;
+  function name(f) { return fetch('../' + f + '/app-manifest.json').then(function (r) { return r.json(); }).then(function (m) { return m.name; }); }
+  if (FOLDER) {
+    $('one').hidden = false; $('ic').src = '../' + FOLDER + '/app-icon-192.png';
+    $('open').href = CODE === 'ms' ? '../ms/app.html' : '../?app=' + CODE;
+    name(FOLDER).then(function (n) { $('nm').textContent = n; document.title = n + ' | Install'; }).catch(function () {});
+  } else {
+    $('all').hidden = false;
+    Object.keys(QSH_FOLD).forEach(function (f) {
+      var a = document.createElement('a'), i = document.createElement('img'), s = document.createElement('span');
+      a.href = '?app=' + QSH_FOLD[f]; i.src = '../' + f + '/app-icon-192.png'; i.alt = ''; i.loading = 'lazy'; a.append(i, s); $('grid').append(a);
+      name(f).then(function (n) { s.textContent = n; }).catch(function () { s.textContent = f; });
+    });
+  }
+  draw();
+})();
+</script>
+</body>
+</html>

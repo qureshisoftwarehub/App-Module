@@ -58,5 +58,233 @@
         "2D:16:8F:97:81:F1:C8:A9:F9:4F:D7:20:8D:91:27:78:65:E9:24:34:BB:01:5C:D2:8B:39:5D:A1:95:F1:D8:FB"
       ]
     }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "digital.qureshibrothers.jewellers",
+      "sha256_cert_fingerprints": [
+        "2D:16:8F:97:81:F1:C8:A9:F9:4F:D7:20:8D:91:27:78:65:E9:24:34:BB:01:5C:D2:8B:39:5D:A1:95:F1:D8:FB"
+      ]
+    }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "digital.qureshibrothers.khata",
+      "sha256_cert_fingerprints": [
+        "2D:16:8F:97:81:F1:C8:A9:F9:4F:D7:20:8D:91:27:78:65:E9:24:34:BB:01:5C:D2:8B:39:5D:A1:95:F1:D8:FB"
+      ]
+    }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "digital.qureshibrothers.school",
+      "sha256_cert_fingerprints": [
+        "2D:16:8F:97:81:F1:C8:A9:F9:4F:D7:20:8D:91:27:78:65:E9:24:34:BB:01:5C:D2:8B:39:5D:A1:95:F1:D8:FB"
+      ]
+    }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "digital.qureshibrothers.watersupply",
+      "sha256_cert_fingerprints": [
+        "2D:16:8F:97:81:F1:C8:A9:F9:4F:D7:20:8D:91:27:78:65:E9:24:34:BB:01:5C:D2:8B:39:5D:A1:95:F1:D8:FB"
+      ]
+    }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "digital.qureshibrothers.profittracker",
+      "sha256_cert_fingerprints": [
+        "2D:16:8F:97:81:F1:C8:A9:F9:4F:D7:20:8D:91:27:78:65:E9:24:34:BB:01:5C:D2:8B:39:5D:A1:95:F1:D8:FB"
+      ]
+    }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "digital.qureshibrothers.silverjewellers",
+      "sha256_cert_fingerprints": [
+        "2D:16:8F:97:81:F1:C8:A9:F9:4F:D7:20:8D:91:27:78:65:E9:24:34:BB:01:5C:D2:8B:39:5D:A1:95:F1:D8:FB"
+      ]
+    }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "digital.qureshibrothers.deathcommittee",
+      "sha256_cert_fingerprints": [
+        "2D:16:8F:97:81:F1:C8:A9:F9:4F:D7:20:8D:91:27:78:65:E9:24:34:BB:01:5C:D2:8B:39:5D:A1:95:F1:D8:FB"
+      ]
+    }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "digital.qureshibrothers.bikeworkshop",
+      "sha256_cert_fingerprints": [
+        "2D:16:8F:97:81:F1:C8:A9:F9:4F:D7:20:8D:91:27:78:65:E9:24:34:BB:01:5C:D2:8B:39:5D:A1:95:F1:D8:FB"
+      ]
+    }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "digital.qureshibrothers.transport",
+      "sha256_cert_fingerprints": [
+        "2D:16:8F:97:81:F1:C8:A9:F9:4F:D7:20:8D:91:27:78:65:E9:24:34:BB:01:5C:D2:8B:39:5D:A1:95:F1:D8:FB"
+      ]
+    }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "digital.qureshibrothers.restaurant",
+      "sha256_cert_fingerprints": [
+        "2D:16:8F:97:81:F1:C8:A9:F9:4F:D7:20:8D:91:27:78:65:E9:24:34:BB:01:5C:D2:8B:39:5D:A1:95:F1:D8:FB"
+      ]
+    }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "digital.qureshibrothers.pharmacy",
+      "sha256_cert_fingerprints": [
+        "2D:16:8F:97:81:F1:C8:A9:F9:4F:D7:20:8D:91:27:78:65:E9:24:34:BB:01:5C:D2:8B:39:5D:A1:95:F1:D8:FB"
+      ]
+    }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "digital.qureshibrothers.clinic",
+      "sha256_cert_fingerprints": [
+        "2D:16:8F:97:81:F1:C8:A9:F9:4F:D7:20:8D:91:27:78:65:E9:24:34:BB:01:5C:D2:8B:39:5D:A1:95:F1:D8:FB"
+      ]
+    }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "digital.qureshibrothers.weldingworkshop",
+      "sha256_cert_fingerprints": [
+        "2D:16:8F:97:81:F1:C8:A9:F9:4F:D7:20:8D:91:27:78:65:E9:24:34:BB:01:5C:D2:8B:39:5D:A1:95:F1:D8:FB"
+      ]
+    }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "digital.qureshibrothers.gascylinder",
+      "sha256_cert_fingerprints": [
+        "2D:16:8F:97:81:F1:C8:A9:F9:4F:D7:20:8D:91:27:78:65:E9:24:34:BB:01:5C:D2:8B:39:5D:A1:95:F1:D8:FB"
+      ]
+    }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "digital.qureshibrothers.milkshop",
+      "sha256_cert_fingerprints": [
+        "2D:16:8F:97:81:F1:C8:A9:F9:4F:D7:20:8D:91:27:78:65:E9:24:34:BB:01:5C:D2:8B:39:5D:A1:95:F1:D8:FB"
+      ]
+    }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "digital.qureshibrothers.umrahcommittee",
+      "sha256_cert_fingerprints": [
+        "2D:16:8F:97:81:F1:C8:A9:F9:4F:D7:20:8D:91:27:78:65:E9:24:34:BB:01:5C:D2:8B:39:5D:A1:95:F1:D8:FB"
+      ]
+    }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "digital.qureshibrothers.bikecommittee",
+      "sha256_cert_fingerprints": [
+        "2D:16:8F:97:81:F1:C8:A9:F9:4F:D7:20:8D:91:27:78:65:E9:24:34:BB:01:5C:D2:8B:39:5D:A1:95:F1:D8:FB"
+      ]
+    }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "digital.qureshibrothers.electricshop",
+      "sha256_cert_fingerprints": [
+        "2D:16:8F:97:81:F1:C8:A9:F9:4F:D7:20:8D:91:27:78:65:E9:24:34:BB:01:5C:D2:8B:39:5D:A1:95:F1:D8:FB"
+      ]
+    }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "digital.qureshibrothers.mobilerepairing",
+      "sha256_cert_fingerprints": [
+        "2D:16:8F:97:81:F1:C8:A9:F9:4F:D7:20:8D:91:27:78:65:E9:24:34:BB:01:5C:D2:8B:39:5D:A1:95:F1:D8:FB"
+      ]
+    }
   }
 ]

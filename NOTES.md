@@ -59,6 +59,7 @@ jw Jewellers · ms Mobile Shop & Installment ("Mobile Shop Module") · kh My Acc
 
 14. **Android APK (29 Dec): Qaza Namaz aur Rijal ul Fajr**. Website (softwarehub) ke Download button se seedha APK. APK sirf `/?app=qn` / `/?app=rf` ko full screen kholti hai (TWA), is liye app ka har badlaav khud aata hai, nayi APK nahi chahiye.
    - Code branch `android-apk` (Actions unsigned APK banata hai, `out/`). Packages `digital.qureshibrothers.qaza` / `.rijal`. Keystore repo mein NAHI: user ke paas hai (Google Drive); naya version usi se sign ho.
+   - 30 Dec: Mobile Shop (`ms/app.html`), Tailor (`?app=tb`), Sales & Stock (`?app=sk`) bhi: packages `.mobileshop` / `.tailor` / `.salesstock`. In ki key ALAG hai (qureshi-apps.keystore, project files `apk/signing-key/` mein, repo mein KABHI nahi); APK files `download/` mein hain, website wahin ka link deti hai; aage ki nayi APK bhi isi se.
    - `.well-known/assetlinks.json` aur `_config.yml` mat mitana: warna APK mein upar address bar aa jayegi.
 
 13. **Alag link par sign up (27 Dec, Irum)**: `/?app=<code>` aur `ms/app.html` par "Create demo account": 7 din, sirf wohi app (hub-trial body `app`). `&shop=` wale link par nahi; free apps (qn, rf) ka apna free account.
@@ -81,7 +82,7 @@ jw Jewellers · ms Mobile Shop & Installment ("Mobile Shop Module") · kh My Acc
 16. **Install safha (30 Dec, Irum)**: website ke Download button se `download/?app=<code>` khulta hai: app ka icon, "Install app" button, us phone ka tareeqa, teen zubaanein. Code na ho to saari apps ki list.
    - Naam/icon/list `QSH_FOLD` aur har folder ki `app-manifest.json` se khud aate hain; naye module ke liye yahan kuch nahi karna.
    - Install `QshInstall` se (#12). Safha kisi install shuda app ke andar khul jaye to "Open in Chrome" batata hai.
-   - Website (softwarehub) mein qn aur rf ka Android Download seedha APK hai (#14 Android APK), usay is se na badlein.
+   - Website (softwarehub) mein qn, rf, ms, tb, sk ka Android Download seedha APK hai (#14 Android APK), usay is se na badlein.
    - Ginti (30 Dec, Irum): is safhe par install poora ho (`appinstalled`) to `site_download_hit(p_app)` se table `site_downloads` mein +1; website ke neeche sab apps ka ek total. qn/rf ki id `qaza`/`rijal`, baqi ka code. **Naya module: table mein us ke code ki row daalein** (`insert into site_downloads(app) values ('xx')`), warna nahi ginta. iPhone install ki khabar nahi deta, is liye nahi ginta.
 
 ## Modules jo ban chuke

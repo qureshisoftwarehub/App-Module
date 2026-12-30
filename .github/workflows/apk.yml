@@ -1,5 +1,5 @@
 name: apk
-on: { push: { branches: [android-apk], paths-ignore: ["out/**"] } }
+on: { push: { branches: [android-apk, "claude/**"], paths-ignore: ["out/**"] } }
 permissions: { contents: write }
 jobs:
   build:

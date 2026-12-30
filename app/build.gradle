@@ -11,6 +11,15 @@ android {
     rijal { dimension "app"; applicationId "digital.qureshibrothers.rijal"
       resValue "string","app_name","Rijal ul Fajr"; resValue "string","start_url","https://apps.qureshibrothers.digital/?app=rf"
       resValue "color","brand","#0F6B55" }
+    mobileshop { dimension "app"; applicationId "digital.qureshibrothers.mobileshop"
+      resValue "string","app_name","Mobile Shop"; resValue "string","start_url","https://apps.qureshibrothers.digital/ms/app.html"
+      resValue "color","brand","#4f46e5" }
+    tailor { dimension "app"; applicationId "digital.qureshibrothers.tailor"
+      resValue "string","app_name","Tailor & Boutique"; resValue "string","start_url","https://apps.qureshibrothers.digital/?app=tb"
+      resValue "color","brand","#6A2C70" }
+    salesstock { dimension "app"; applicationId "digital.qureshibrothers.salesstock"
+      resValue "string","app_name","Sales & Stock"; resValue "string","start_url","https://apps.qureshibrothers.digital/?app=sk"
+      resValue "color","brand","#3A3FB8" }
   }
   buildTypes { release { minifyEnabled false } }
   compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }

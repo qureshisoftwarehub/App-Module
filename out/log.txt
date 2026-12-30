@@ -1,60 +1,60 @@
-> Task :app:sdkQazaReleaseDependencyData
-> Task :app:writeQazaReleaseAppMetadata
-> Task :app:writeQazaReleaseSigningConfigVersions
-> Task :app:preRijalReleaseBuild UP-TO-DATE
-> Task :app:mergeRijalReleaseJniLibFolders
-> Task :app:mergeExtDexQazaRelease
-> Task :app:mergeRijalReleaseNativeLibs NO-SOURCE
-> Task :app:stripRijalReleaseDebugSymbols NO-SOURCE
-> Task :app:extractRijalReleaseNativeSymbolTables NO-SOURCE
-> Task :app:mergeRijalReleaseNativeDebugMetadata NO-SOURCE
-> Task :app:checkRijalReleaseDuplicateClasses
-> Task :app:javaPreCompileRijalRelease
-> Task :app:checkRijalReleaseAarMetadata
-> Task :app:generateRijalReleaseResValues
-> Task :app:mapRijalReleaseSourceSetPaths
-> Task :app:generateRijalReleaseResources
-> Task :app:packageRijalReleaseResources
-> Task :app:createRijalReleaseCompatibleScreenManifests
-> Task :app:extractDeepLinksRijalRelease
-> Task :app:processRijalReleaseMainManifest
-> Task :app:processRijalReleaseManifest
-> Task :app:parseRijalReleaseLocalResources
-> Task :app:processRijalReleaseManifestForPackage
-> Task :app:desugarRijalReleaseFileDependencies
-> Task :app:mergeRijalReleaseStartupProfile
-> Task :app:mergeDexQazaRelease
-> Task :app:mergeRijalReleaseResources
-> Task :app:mergeRijalReleaseArtProfile
-> Task :app:compileQazaReleaseArtProfile
-> Task :app:mergeRijalReleaseShaders
-> Task :app:compileRijalReleaseShaders NO-SOURCE
-> Task :app:generateRijalReleaseAssets UP-TO-DATE
-> Task :app:mergeRijalReleaseAssets
-> Task :app:compressRijalReleaseAssets
-> Task :app:extractRijalReleaseVersionControlInfo
-> Task :app:processRijalReleaseJavaRes NO-SOURCE
-> Task :app:packageQazaRelease
-> Task :app:createQazaReleaseApkListingFileRedirect
-> Task :app:assembleQazaRelease
-> Task :app:collectRijalReleaseDependencies
-> Task :app:mergeRijalReleaseJavaResource
-> Task :app:sdkRijalReleaseDependencyData
-> Task :app:writeRijalReleaseAppMetadata
-> Task :app:writeRijalReleaseSigningConfigVersions
-> Task :app:processRijalReleaseResources
-> Task :app:compileRijalReleaseJavaWithJavac NO-SOURCE
-> Task :app:dexBuilderRijalRelease
-> Task :app:mergeRijalReleaseGlobalSynthetics
-> Task :app:optimizeRijalReleaseResources
-> Task :app:mergeExtDexRijalRelease
-> Task :app:mergeDexRijalRelease
-> Task :app:compileRijalReleaseArtProfile
-> Task :app:packageRijalRelease
-> Task :app:createRijalReleaseApkListingFileRedirect
-> Task :app:assembleRijalRelease
+> Task :app:mergeTailorReleaseNativeLibs NO-SOURCE
+> Task :app:stripTailorReleaseDebugSymbols NO-SOURCE
+> Task :app:extractTailorReleaseNativeSymbolTables NO-SOURCE
+> Task :app:mergeTailorReleaseNativeDebugMetadata NO-SOURCE
+> Task :app:checkTailorReleaseDuplicateClasses
+> Task :app:mergeExtDexSalesstockRelease
+> Task :app:javaPreCompileTailorRelease
+> Task :app:checkTailorReleaseAarMetadata
+> Task :app:generateTailorReleaseResValues
+> Task :app:mapTailorReleaseSourceSetPaths
+> Task :app:generateTailorReleaseResources
+> Task :app:packageTailorReleaseResources
+> Task :app:createTailorReleaseCompatibleScreenManifests
+> Task :app:extractDeepLinksTailorRelease
+> Task :app:parseTailorReleaseLocalResources
+> Task :app:processTailorReleaseMainManifest
+> Task :app:processSalesstockReleaseResources
+> Task :app:processTailorReleaseManifest
+> Task :app:compileSalesstockReleaseJavaWithJavac NO-SOURCE
+> Task :app:dexBuilderSalesstockRelease
+> Task :app:mergeSalesstockReleaseGlobalSynthetics
+> Task :app:processTailorReleaseManifestForPackage
+> Task :app:desugarTailorReleaseFileDependencies
+> Task :app:mergeTailorReleaseStartupProfile
+> Task :app:optimizeSalesstockReleaseResources
+> Task :app:mergeDexSalesstockRelease
+> Task :app:mergeTailorReleaseArtProfile
+> Task :app:compileSalesstockReleaseArtProfile
+> Task :app:mergeTailorReleaseResources
+> Task :app:mergeTailorReleaseShaders
+> Task :app:compileTailorReleaseShaders NO-SOURCE
+> Task :app:generateTailorReleaseAssets UP-TO-DATE
+> Task :app:mergeTailorReleaseAssets
+> Task :app:compressTailorReleaseAssets
+> Task :app:extractTailorReleaseVersionControlInfo
+> Task :app:processTailorReleaseJavaRes NO-SOURCE
+> Task :app:packageSalesstockRelease
+> Task :app:createSalesstockReleaseApkListingFileRedirect
+> Task :app:assembleSalesstockRelease
+> Task :app:mergeExtDexTailorRelease
+> Task :app:mergeTailorReleaseJavaResource
+> Task :app:collectTailorReleaseDependencies
+> Task :app:sdkTailorReleaseDependencyData
+> Task :app:writeTailorReleaseAppMetadata
+> Task :app:writeTailorReleaseSigningConfigVersions
+> Task :app:processTailorReleaseResources
+> Task :app:compileTailorReleaseJavaWithJavac NO-SOURCE
+> Task :app:dexBuilderTailorRelease
+> Task :app:mergeTailorReleaseGlobalSynthetics
+> Task :app:optimizeTailorReleaseResources
+> Task :app:mergeDexTailorRelease
+> Task :app:compileTailorReleaseArtProfile
+> Task :app:packageTailorRelease
+> Task :app:createTailorReleaseApkListingFileRedirect
+> Task :app:assembleTailorRelease
 > Task :app:assembleRelease
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798523784692.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798618907784.json
 
 BUILD SUCCESSFUL in 34s
-72 actionable tasks: 72 executed
+180 actionable tasks: 180 executed

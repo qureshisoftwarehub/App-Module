@@ -73,6 +73,7 @@ const ST_NAME = { booked: 'Booked', cutting: 'Cutting', stitching: 'Stitching', 
 
 /* ---------- Zaban: English default, Roman Urdu ---------- */
 const UR = {
+  'Send measurements on WhatsApp': 'Naap WhatsApp par bhejein', 'Backup (Excel file)': 'Backup (Excel file)', 'Customers with measurements, orders and payments.': 'Customers naap ke saath, orders aur payments.', 'Last backup': 'Aakhri backup', 'Daily': 'Rozana', 'Weekly': 'Haftawar', 'Monthly': 'Mahana', 'Quarterly': '3 mahine', 'Yearly': 'Saalana', 'All': 'Sab', 'Backup saved': 'Backup ban gaya', 'Customer no': 'Customer number', 'Order no': 'Order number', 'Order date': 'Order ki tareekh', 'Delivery date': 'Delivery ki tareekh', 'Method': 'Tareeqa', 'Amount': 'Raqam', 'Worker': 'Karigar', 'Balance': 'Baqaya', 'Paid': 'Diye', 'Status': 'Haalat', 'Orders': 'Orders', 'Address': 'Pata', 'Name': 'Naam',
   'Measurement order': 'Naap ki tarteeb', 'Move lines up or down. Each shop can keep its own order.': 'Lines ko oopar ya neeche karein. Har dukaan apni tarteeb rakh sakti hai.', 'Add measurement': 'Naya naap shamil karein', 'New measurement name': 'Naye naap ka naam', 'Options (Collar, Gol, Kaf...)': 'Options (Collar, Gol, Kaf waghera)', 'Next to each line': 'Har line ke saath', 'All at the bottom': 'Sab se neeche', 'Default order': 'Pehle wali tarteeb', 'Already there': 'Ye pehle se mojood hai', 'Seena': 'Seena', 'Style': 'Design', 'Add': 'Shamil karein',
   'Delete customer': 'Customer delete karein', 'Delete this customer?': 'Kya ye customer delete karna hai?', 'orders will stay in the record.': 'order record mein rahenge.', 'Deleted': 'Delete ho gaya',
   'Wrist': 'Kalai', 'Sherwani': 'Sherwani', 'Round': 'Gol', 'Straight': 'Seedha', 'Plain': 'Saadi', 'Patti': 'Patti', 'Front pocket': 'Pocket front', 'Pocket': 'Jeb', 'Yes': 'Haan', 'No': 'Nahi',
@@ -608,7 +609,7 @@ const PAGES = {
     return `<div class="card"><h2><span>👤 ${esc(c.name)} <span class="pill">#${esc(c.cno || '')}</span></span><button class="btn sm ghost" id="cEdit">✏️ ${T('Edit')}</button></h2>
       <div class="row"><div class="l"><small>${T('Phone')}</small><b>${esc(c.phone || '-')}</b>${c.address ? `<small>${esc(c.address)}</small>` : ''}</div><div class="r"><small>${T('Customer total due')}</small><b class="${bal > 0 ? 'rd' : 'g'}">${money(bal)}</b></div></div>
       <div class="btns"><button class="btn" id="cNew">＋ ${T('New Order')}</button>${c.phone ? `<button class="btn wa" id="cWa">WhatsApp</button>` : ''}</div></div>
-    <div class="card"><h2><span>📏 ${T('Measurements')}</span><button class="btn sm ghost" id="cMeas">✏️ ${T('Edit')}</button></h2>${measView(c.meas)}</div>
+    <div class="card"><h2><span>📏 ${T('Measurements')}</span><button class="btn sm ghost" id="cMeas">✏️ ${T('Edit')}</button></h2>${measView(c.meas)}${Object.keys(c.meas || {}).length ? `<div class="btns"><button class="btn wa full" id="cMwa">💬 ${T('Send measurements on WhatsApp')}</button></div>` : ''}</div>
     <div class="h2">${T('Orders history')} <span class="pill">${os.length}</span></div><div class="card">${os.length ? os.map(orderRow).join('') : `<div class="empty">${T('No orders yet')}</div>`}</div>`;
   },
   dues() {
@@ -659,6 +660,8 @@ const PAGES = {
       <div class="two">${sel('sW', 'Printer paper', [['58', '58 mm (2 inch)'], ['80', '80 mm (3 inch)'], ['104', '104 mm (4 inch)']], s.paper)}${fld('sD', 'Default delivery days', s.days, 'number')}</div>
       ${fld('sC', 'Suits per day (Eid rush limit)', s.cap || '', 'number', '0 = no limit')}
       <button class="btn ghost full" id="sMlay" style="margin:4px 0 10px">📏 ${T('Measurement order')}</button>
+      <div class="sub">💾 ${T('Backup (Excel file)')}</div><div class="hint" style="margin:0 0 6px">${T('Customers with measurements, orders and payments.')}${s.lastBackup ? ' ' + T('Last backup') + ': ' + niceDay(dayKey(new Date(s.lastBackup))) : ''}</div>
+      <div class="bkp">${[['day', 'Daily'], ['week', 'Weekly'], ['month', 'Monthly'], ['quarter', 'Quarterly'], ['year', 'Yearly'], ['all', 'All']].map(([k, l]) => `<button class="btn sm ghost" data-bk="${k}">${T(l)}</button>`).join('')}</div>
       <div class="sub">${T('Workers feature')}</div>${seg('sWk', [['1', 'ON'], ['0', 'OFF']], wkOn() ? '1' : '0')}
       <div class="btns"><button class="btn full" id="sSave">✔ ${T('Save')}</button></div></div>`;
   }
@@ -693,6 +696,7 @@ const WIRE = {
     $('cEdit').onclick = () => custSheet(c);
     $('cNew').onclick = () => { DRAFT = null; PAGE = 'x'; go('newOrder', 'c:' + c.id); };
     if ($('cWa')) $('cWa').onclick = () => window.open('https://wa.me/' + waNum(c.phone), '_blank');
+    if ($('cMwa')) $('cMwa').onclick = () => QshWa(c.phone, measText(c), LG());
     $('cMeas').onclick = () => {
       openSheet('Measurements', `<div id="mw">${measForm(Object.keys(MEAS), c.meas)}</div><div class="btns"><button class="btn full" id="mSave">✔ ${T('Save')}</button></div>`);
       $('mSave').onclick = () => { c.meas = readMeas($('mw'), {}); put('customer', c); closeSheet(); toast('Saved'); render(); };
@@ -838,6 +842,7 @@ const WIRE = {
   settings() {
     wireSeg($('main'));
     $('sMlay').onclick = () => mlaySheet('kameez');
+    document.querySelectorAll('[data-bk]').forEach(b => b.onclick = () => makeBackup(b.dataset.bk));
     $('sSave').onclick = () => { Object.assign(S(), { name: gv('sN'), phone: gv('sP'), address: gv('sA'), footer: gv('sF'), paper: gv('sW'), days: num(gv('sD')) || 7, cap: num(gv('sC')), workers: segVal('sWk') !== '0' }); putSetting(); toast('Saved'); render(); };
   }
 };
@@ -899,6 +904,41 @@ function slipHtmlEn(o) {
   <tr><td>Paid</td><td class="n">${money(paid)}</td></tr><tr class="big"><td>BALANCE</td><td class="n">${money(bal)}</td></tr></table>
   ${meas ? `<hr><div>${meas}</div>` : ''}<hr>
   <div class="c">${esc(st.footer || '')}<br><small>Qureshi Software Hub · 0315-1088246</small></div></div>`;
+}
+/* Ek customer ka naap WhatsApp par (Irum 31 Dec) */
+function measText(c) {
+  const st = S(), gs = Object.keys(c.meas || {}).filter(g => MEAS[g]);
+  return `*${st.name || 'Tailor & Boutique'}*\n${T('Measurements')}: ${c.name || ''}${c.cno ? ' (#' + c.cno + ')' : ''}\n` +
+    gs.map(g => { const v = c.meas[g], ls = measLines(g, v); return ls.length || v._note ? `\n*${T(MEAS[g][0])}*\n` + ls.join('\n') + (v._note ? '\n📝 ' + v._note : '') : ''; }).join('') + `\n\n${st.phone ? '📞 ' + st.phone : ''}`;
+}
+/* Backup (Irum 31 Dec): roz, hafta, mahina, 3 mahine, saal ya sab. Excel file: Customers (sab, naap ke saath), Orders aur Payments us muddat ke */
+function backupRange(k) {
+  const t = dayKey(), d = new Date();
+  if (k === 'day') return [t, t];
+  if (k === 'week') return [addDays(t, -6), t];
+  if (k === 'month') return [t.slice(0, 8) + '01', t];
+  if (k === 'quarter') { const m = Math.floor(d.getMonth() / 3) * 3; return [dayKey(new Date(d.getFullYear(), m, 1)), t]; }
+  if (k === 'year') return [d.getFullYear() + '-01-01', t];
+  return ['0000-00-00', '9999-12-31'];
+}
+function makeBackup(k) {
+  const [a, b] = backupRange(k), inR = x => x >= a && x <= b, X = v => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const cell = v => typeof v === 'number' ? `<Cell><Data ss:Type="Number">${v}</Data></Cell>` : `<Cell><Data ss:Type="String">${X(v)}</Data></Cell>`;
+  const sheet = (name, head, rows) => `<Worksheet ss:Name="${X(name)}"><Table><Row ss:StyleID="h">${head.map(h => cell(T(h))).join('')}</Row>${rows.map(r => `<Row>${r.map(cell).join('')}</Row>`).join('')}</Table></Worksheet>`;
+  const os = orders().filter(o => inR(o.date)).sort((x, y) => num(x.no) - num(y.no)), wk = id => (db.worker[id] || {}).name || '';
+  const cs = list('customer').sort((x, y) => num(x.cno) - num(y.cno)).map(c => [num(c.cno) || String(c.cno || ''), c.name || '', c.phone || '', c.address || '', custOrders(c.id).length, custBal(c.id),
+    Object.keys(c.meas || {}).filter(g => MEAS[g]).map(g => T(MEAS[g][0]) + ': ' + measLines(g, c.meas[g]).join(', ')).join(' | ')]);
+  const orw = os.map(o => [num(o.no), o.date, o.due, o.name || '', custNo(o), o.phone || '', itemTxt(o), T(ST_NAME[o.status] || o.status), num(o.total), paidOf(o.id), balOf(o),
+    o.split ? partsOf(o).map(p => T(partName(p.g)) + ': ' + wk(p.workerId)).join(', ') : wk(o.workerId)]);
+  const pay = list('payment').filter(p => inR(p.date)).sort((x, y) => String(x.date).localeCompare(y.date)).map(p => { const o = db.order[p.orderId] || {}; return [p.date, num(o.no) || '', o.name || '', T(p.method || ''), num(p.amount)]; });
+  const xml = `<?xml version="1.0"?><?mso-application progid="Excel.Sheet"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"><Styles><Style ss:ID="h"><Font ss:Bold="1"/></Style></Styles>` +
+    sheet('Customers', ['Customer no', 'Name', 'Phone', 'Address', 'Orders', 'Balance', 'Measurements'], cs) +
+    sheet('Orders', ['Order no', 'Order date', 'Delivery date', 'Customer', 'Customer no', 'Phone', 'Item', 'Status', 'Total', 'Paid', 'Balance', 'Worker'], orw) +
+    sheet('Payments', ['Date', 'Order no', 'Customer', 'Method', 'Amount'], pay) + `</Workbook>`;
+  const f = 'tailor-backup-' + k + '-' + dayKey() + '.xls', bl = new Blob([xml], { type: 'application/vnd.ms-excel' }), el = document.createElement('a');
+  el.href = URL.createObjectURL(bl); el.download = f; document.body.appendChild(el); el.click(); el.remove(); setTimeout(() => URL.revokeObjectURL(el.href), 9000);
+  S().lastBackup = Date.now(); putSetting();
+  toast(T('Backup saved') + ': ' + cs.length + ' ' + T('Customers') + ', ' + orw.length + ' ' + T('Orders'));
 }
 function slipText(o) { return QshBill(LG(), slipTextEn(o)); }
 function slipTextEn(o) {

@@ -259,3 +259,4 @@ body.kg .drawer>button[data-m]:not([data-m="home"]):not([data-m="lang"]):not([da
 @media print{.paperPick{display:none}}
 .mlr{display:flex;align-items:center;gap:8px;padding:8px 4px;border-bottom:1px dashed var(--line)}.mlr b{font-size:15px;color:var(--m1)}.mlr small{flex:1;color:var(--mu);font-size:11.5px;min-width:0}.mlr.off b{opacity:.4;text-decoration:line-through}
 .mlr b+span{margin-left:auto}.mlr span{display:flex;gap:4px;margin-left:auto}.mlr span button{border:1.5px solid var(--line);background:#fff;border-radius:8px;min-width:36px;height:34px;font-size:14px;color:var(--m1)}.mlr span button[disabled]{opacity:.3}
+.bkp{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}

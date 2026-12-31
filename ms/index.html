@@ -582,7 +582,7 @@ views.stock=()=>{
   ${stockTab==='mob'?`${o?`<div class="card"><h2>Mobile stock mein add</h2>
   <label>Dabbe ka barcode (EAN) — scan karein</label><div class="scanrow"><input id="m_e" inputmode="numeric" value="${esc(mf.e)}" onchange="eanLookup()" onkeydown="if(event.key==='Enter'){eanLookup();$('m_i').focus()}"><button class="btn sec" onclick="scan(v=>{$('m_e').value=v;eanLookup()})">📷 Scan</button></div>
   <p class="muted" id="m_info"></p>
-  <label>Model (RAM/storage/colour ke saath)</label><input id="m_m" value="${esc(mf.m)}" placeholder="Jaise: Tecno Spark 10 8/128 Black">
+  <label>Model (RAM/storage/colour ke saath)</label><div class="scanrow"><input id="m_m" value="${esc(mf.m)}" placeholder="Jaise: Tecno Spark 10 8/128 Black"><label class="btn sec" style="margin:0;white-space:nowrap">📷 Label<input type="file" accept="image/*" capture="environment" style="display:none" onchange="labelRead(this)"></label></div>
   <label>IMEI — scan karein</label><div class="scanrow"><input id="m_i" inputmode="numeric" oninput="tacLookup()" onkeydown="if(event.key==='Enter')addMob()"><button class="btn sec" onclick="scan(v=>{$('m_i').value=v;tacLookup()},true)">📷 Scan</button></div>
   <div class="row"><div><label>Khareed qeemat</label><input id="m_c" type="number" value="${mf.c||''}"></div><div><label>Cash qeemat</label><input id="m_p" type="number" value="${mf.p||''}"></div></div>${dealerFields('m',mf.dl,mf.pm)}${usedFields()}
   <button class="btn" onclick="addMob()">Add</button> <button class="btn sec" onclick="mf={};views.stock()">Form saaf</button>
@@ -615,6 +615,30 @@ function tacLookup(){const v=val('m_i').replace(/\D/g,'');if(v.length<8)return;c
  if(!val('m_m')){$('m_m').value=f.name;if(f.cost&&!val('m_c'))$('m_c').value=f.cost;if(f.price&&!val('m_p'))$('m_p').value=f.price;$('m_info').textContent='✔ IMEI se pehchana gaya: '+f.name}
  else if(val('m_m')!==f.name)$('m_info').textContent='IMEI ke hisaab se ye model lagta hai: '+f.name}
 function tacHint(v){if(String(v||'').replace(/\D/g,'').length!==15)return'';const f=tacFind(v);return f?'\n(IMEI ke hisaab se ye model hai: '+f.name+')':''}
+// Dabbe ke label ki likhai (OCR, Tesseract.js) se model / RAM / rang / IMEI (Irum 31 Dec). Pehli dafa ~4 MB download, phir phone mein cache.
+const LB_BRANDS=['Tecno','Infinix','itel','Samsung','Redmi','Xiaomi','POCO','Vivo','Oppo','Realme','Honor','Huawei','Nokia','Motorola','OnePlus','iPhone','Apple','Google','Pixel','ZTE','Sparx','QMobile','Nothing','Lenovo','Alcatel','Meizu'];
+const LB_COLORS=['Black','Blue','Green','White','Gold','Silver','Purple','Grey','Gray','Mint','Cyan','Orange','Pink','Red','Yellow','Violet','Titanium','Gradient','Starry','Shadow','Midnight','Ocean','Sky','Moonlit','Glacier','Crystal','Sunset','Emerald','Lavender','Champagne','Navy','Graphite'];
+function labelParse(t){const T=String(t||'').replace(/[|]/g,'I'),L=T.split(/\n+/).map(x=>x.replace(/\s+/g,' ').trim()).filter(Boolean);const cap=w=>w.replace(/\b([a-z])([a-z]*)/gi,(m,a,b)=>/^\d/.test(m)?m:a.toUpperCase()+b.toLowerCase());
+  const brandIn=x=>LB_BRANDS.find(b=>new RegExp('\\b'+b+'\\b','i').test(x));let brand=brandIn(T)||'';if(/^(Apple)$/i.test(brand))brand='iPhone';if(/^(Xiaomi)$/i.test(brand)&&/\bRedmi\b/i.test(T))brand='Redmi';
+  let model='';for(const x of L){const m=x.match(/(?:model|model name|product name|name)\s*[:.]?\s*(.+)/i);if(m&&/[a-z]/i.test(m[1])&&m[1].length<40){model=m[1];break}}
+  if(!model&&brand){for(const x of L){const r=new RegExp('\\b'+brand+'\\b\\s*([A-Za-z0-9][A-Za-z0-9 +\\-]{1,24})','i'),m=x.match(r);if(m){model=m[1];break}}}
+  if(!model&&brand){const i=L.findIndex(x=>new RegExp('^'+brand+'$','i').test(x));const nx=i>=0?L[i+1]:'';if(nx&&/[a-z]/i.test(nx)&&/\d/.test(nx)&&nx.length<25&&!/imei|ram|rom|\+/i.test(nx))model=nx}
+  model=model.replace(/\b(\d{1,2})\s*G?B?\s*[+\/]\s*(\d{2,4})\s*(GB|TB)?\b.*$/i,'').replace(/\b(ram|rom|memory|colou?r)\b.*$/i,'').replace(new RegExp('^\\s*'+(brand||'@@')+'\\s*','i'),'').trim();
+  {const w=model.split(' ');if(w.length>=3&&/^\d+[a-z]?$/i.test(w[w.length-2])&&/^[A-Z]{1,3}-?[A-Z0-9]*\d[A-Z0-9]*$/.test(w[w.length-1]))model=w.slice(0,-1).join(' ')} // model code (KJ5) hatao
+  let mem='';const mm=T.match(/\b(\d{1,2})\s*(?:GB)?\s*[+\/]\s*(\d{2,4})\s*(?:GB|TB)?\b/i);if(mm&&+mm[1]<=24&&+mm[2]>=16)mem=mm[1]+'/'+mm[2];
+  if(!mem){const r=T.match(/RAM\s*[:.]?\s*(\d{1,2})\s*GB/i),o=T.match(/(?:ROM|Storage)\s*[:.]?\s*(\d{2,4})\s*GB/i);if(r&&o)mem=r[1]+'/'+o[1]}
+  let color='';const cm=T.match(/colou?r\s*[:.]?\s*([A-Za-z][A-Za-z ]{2,20})/i);if(cm)color=cm[1].trim().split(' ').slice(0,2).join(' ');if(!color){const has=x=>LB_COLORS.some(c=>new RegExp('\\b'+c+'\\b','i').test(x));const ln=L.find(x=>x.length<=25&&!/\d/.test(x)&&has(x)&&!brandIn(x));if(ln)color=ln;else{const c=LB_COLORS.find(c=>new RegExp('\\b'+c+'\\b','i').test(T));if(c)color=c}}
+  const imeis=[...new Set((T.replace(/[oO](?=\d)|(?<=\d)[oO]/g,'0').match(/\d[\d ]{13,20}\d/g)||[]).map(x=>x.replace(/\s/g,'')).flatMap(x=>{const o=[];for(let i=0;i+15<=x.length;i++){const c=x.slice(i,i+15);if(luhnOk(c)&&/^[1-9]/.test(c)){o.push(c);i+=14}}return o}))];
+  const name=cap([brand,model,mem,color].filter(Boolean).join(' ').replace(/\s+/g,' ').trim());return{name:brand||model?name:'',imeis}}
+async function labelRead(inp){const f=inp.files&&inp.files[0];inp.value='';if(!f)return;const info=$('m_info'),say=t=>{if(info)info.textContent=tr(t)};
+  say('⏳ Label parh raha hoon... (pehli dafa 20-30 second)');
+  try{if(!window.Tesseract)await new Promise((ok,no)=>{const t=document.createElement('script');t.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';t.onload=ok;t.onerror=no;document.head.appendChild(t)});
+    const im=await createImageBitmap(f),k=Math.min(1,1800/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const x=c.getContext('2d');x.filter='grayscale(1) contrast(1.4)';x.drawImage(im,0,0,c.width,c.height);
+    const{data}=await Tesseract.recognize(c,'eng');const r=labelParse(data&&data.text);
+    if(!r.name&&!r.imeis.length)return say('Label par model nahi mila. Seedhi aur saaf photo lein, ya haath se likhein.');
+    if(r.name)$('m_m').value=r.name;if(r.imeis[0]&&!val('m_i')){$('m_i').value=r.imeis[0];if(typeof tacLookup==='function')tacLookup()}
+    if(info)info.textContent=tr('✔ Label se mila: ')+(r.name||'')+(r.imeis[0]?' · IMEI '+r.imeis[0]:'')+tr(' — check kar lein');
+  }catch(e){say('Label nahi parh saka. Internet check karein, ya haath se likhein.')}}
 function eanLookup(){const e=val('m_e');const m=db.models[e];if(e&&m){$('m_m').value=m.name;if(m.cost)$('m_c').value=m.cost;if(m.price)$('m_p').value=m.price;$('m_info').textContent='✔ Pehchana gaya: '+m.name}else if(e){$('m_info').textContent='Naya barcode — model ka naam likhein, agli dafa khud aa jaye ga';$('m_m').focus()}}
 // Irum 18 Dec: bika hua mobile dobara stock mein (wapsi / used). Purani sale record mein rehti hai.
 function soldAgainOk(imei){const olds=db.mobiles.filter(m=>m.imei===imei&&m.status!=='stock');if(!olds.length)return true;const m=olds[olds.length-1];let info='';
@@ -1829,6 +1853,7 @@ const RDICT_EX={"Mobiles (bought with this money)":"Mobile (is paise se liye)","
 "New username":"Naya username","e.g. INV01-0005 or SHOP-0001":"Jaise: INV01-0005 ya SHOP-0001","e.g. 9/10, screen scratch, no box":"Jaise: 9/10, screen par line, dabba nahi","Bank account":"Bank account","Accounts":"Accounts"};
 const RDICT_RE=[[/^(\d+) · (\d+) accounts$/,'$1 · $2 account'],[/^(\d+) people$/,'$1 log'],[/^(\d+) months %$/,'$1 mahine %'],[/\(Owner\)$/,'(Malik)'],[/^e\.g\. /,'Jaise: '],[/^Written in (.*) udhaar khata$/,'$1 ke udhaar khate mein likh diya'],[/ · pay by /,' · wapsi '],[/^pay by /,'wapsi ']];
 DICT.push([/(^|[^A-Za-z])📸 Photo se scan(?![A-Za-z])/g,"📸 Scan from photo"]);
+DICT.push([/(^|[^A-Za-z])⏳ Label parh raha hoon\.\.\. \(pehli dafa 20-30 second\)/g,"⏳ Reading label... (first time 20-30 seconds)"],[/(^|[^A-Za-z])Label par model nahi mila\. Seedhi aur saaf photo lein, ya haath se likhein\./g,"No model found on the label. Take a straight, clear photo, or type it."],[/(^|[^A-Za-z])✔ Label se mila: /g,"✔ Found on label: "],[/(^|[^A-Za-z]) — check kar lein/g," — please check"],[/(^|[^A-Za-z])Label nahi parh saka\. Internet check karein, ya haath se likhein\./g,"Could not read the label. Check internet, or type it."]);
 DICT.push([/(^|[^A-Za-z])Ye barcode nahi chalega: /g,"This barcode is not usable: "]);
 DICT.unshift(["Camera ki ijazat band hai \\(Chrome ya site\\)\\.","Camera permission is blocked (Chrome or site)."],["Camera kisi aur app ya tab mein chal raha hai\\. Doosri apps band karein ya phone restart karein\\.","Camera is busy in another app or tab. Close other apps or restart the phone."],["Phone mein camera nahi mila\\.","No camera found on the phone."],["Ye browser camera nahi deta\\. Link Chrome mein kholein \\(WhatsApp/Facebook ke andar nahi\\)\\.","This browser does not give camera. Open the link in Chrome (not inside WhatsApp/Facebook)."]);
 // Bachay hue English jumle (Irum 28 Dec: Roman Urdu mein koi English jumla nahi)

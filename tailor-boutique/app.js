@@ -548,7 +548,7 @@ const PAGES = {
         ${open(o) ? `<div class="flow">${['booked', 'cutting', 'stitching', 'ready'].map((st, i) => `<button data-pst="${p.g}:${st}" class="${st === (p.st || 'booked') ? 'on' : i < STATUS.indexOf(p.st || 'booked') ? 'done' : ''}">${esc(T(ST_NAME[st]))}</button>`).join('')}</div>` : ''}</div>`; }).join('')}</div>`
       : `<div class="card"><div class="row"><div class="l"><small>${T('Worker')}</small><b>${w ? esc(w.name) : T('Not assigned')}</b></div><div class="r"><small>${T('Wage')}</small><b>${money(o.wage)}</b></div></div></div>`) : ''}
     ${photoCard(o)}
-    <div class="card"><h2>${T('Measurements')}</h2>${measView(o.meas)}</div>
+    <div class="card"><h2>${T('Measurements')}</h2>${measView(o.meas)}${Object.keys(o.meas || {}).length ? `<div class="btns"><button class="btn wa full" id="oMwa">💬 ${T('Send measurements on WhatsApp')}</button></div>` : ''}</div>
     ${histCard(o)}
     <div class="btns">
       ${open(o) && bal > 0 ? `<button class="btn" id="bPay">💵 ${T('Receive payment')}</button>` : ''}
@@ -714,6 +714,7 @@ const WIRE = {
     if ($('bDel')) $('bDel').onclick = () => deliverSheet(o);
     $('bSlip').onclick = () => showSlip(o);
     if ($('bReady')) $('bReady').onclick = () => window.open('https://wa.me/' + waNum(o.phone) + '?text=' + encodeURIComponent(readyText(o)), '_blank');
+    if ($('oMwa')) $('oMwa').onclick = () => QshWa(o.phone, measText({ name: o.name, cno: custNo(o), meas: o.meas }), LG());
     if ($('bTrack')) $('bTrack').onclick = () => {
       const url = trackUrl(o);
       openSheet('Track link', `<div class="hint" style="margin:0 0 10px">${T('Customer can see order status on this link')}</div><div class="fld"><input id="tkU" readonly value="${esc(url)}"></div>

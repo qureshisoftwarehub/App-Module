@@ -31,14 +31,26 @@ const MLINES = {
     ['Sleeve', [['r', 'wc', ['Wrist', 'Cuff']]]], ['Collar', [['c', 'pf', 'Front pocket']]]],
   shalwar: [['Length', []], ['Paincha', []], ['Pocket', [['r', 'pocket', ['Yes', 'No']]], true]]
 };
-const measOpts = (g, v) => (MLINES[g] || []).flatMap(l => l[1].map(o => [o, l[2] ? l[0] : ''])).filter(([o]) => v && v['_' + o[1]]).map(([o, lb]) => o[0] === 'c' ? T(o[2]) : (lb ? T(lb) + ': ' : '') + T(v['_' + o[1]]));
+/* Har dukaan apni naap ki tarteeb (Irum 31 Dec): Settings > Naap ki tarteeb. S().mlay[g] = { order: [naam], hide: [naam], add: [naya naam], bottom: true (options sab se neeche) } */
+const mlay = g => ((db.setting || {}).mlay || {})[g] || null;
+function ML(g) {
+  const c = mlay(g); if (!MLINES[g] && !c) return null;
+  let rows = (MLINES[g] || MEAS[g][1].map(k => [k, []])).concat((c && c.add || []).map(n => [n, []]));
+  if (c && c.order) { const ix = n => { const i = c.order.indexOf(n); return i < 0 ? 999 : i; }; rows = rows.map((r, i) => [r, i]).sort((a, b) => ix(a[0][0]) - ix(b[0][0]) || a[1] - b[1]).map(x => x[0]); }
+  return c && c.hide ? rows.filter(r => !c.hide.includes(r[0])) : rows;
+}
+const mBottom = g => !!(mlay(g) || {}).bottom;
+const mKeys = g => [...new Set((ML(g) || []).filter(l => !l[2]).map(l => l[0]).concat(MEAS[g][1]))];
+const measOpts = (g, v) => (ML(g) || []).flatMap(l => l[1].map(o => [o, l[2] ? l[0] : ''])).filter(([o]) => v && v['_' + o[1]]).map(([o, lb]) => o[0] === 'c' ? T(o[2]) : (lb ? T(lb) + ': ' : '') + T(v['_' + o[1]]));
 /* Parchi par naap usi tarteeb se, har cheez apni line mein (Irum 29 Dec): "Lambai: 10 · Collar · Gol" */
 function measLines(g, v) {
-  if (!MLINES[g]) { const t = MEAS[g][1].filter(k => v[k]).map(k => T(k) + ': ' + v[k]); return t.length ? [t.join(' · ')] : []; }
-  const out = [], used = new Set();
-  MLINES[g].forEach(l => { const ops = l[1].filter(o => v['_' + o[1]]).map(o => o[0] === 'c' ? T(o[2]) : T(v['_' + o[1]]));
+  if (!ML(g)) { const t = MEAS[g][1].filter(k => v[k]).map(k => T(k) + ': ' + v[k]); return t.length ? [t.join(' · ')] : []; }
+  const out = [], used = new Set(), bot = mBottom(g), later = [];
+  ML(g).forEach(l => { const ops = l[1].filter(o => v['_' + o[1]]).map(o => o[0] === 'c' ? T(o[2]) : T(v['_' + o[1]]));
     if (!l[2]) used.add(l[0]); if ((l[2] || !v[l[0]]) && !ops.length) return;
+    if (bot) { if (!l[2] && v[l[0]]) out.push(T(l[0]) + ': ' + v[l[0]]); if (ops.length) later.push(T(l[0]) + ': ' + ops.join(' · ')); return; }
     out.push(T(l[0]) + ':' + (l[2] ? '' : ' ' + (v[l[0]] || '-')) + (ops.length ? (l[2] ? ' ' : ' · ') + ops.join(' · ') : '')); });
+  out.push(...later);
   const rest = MEAS[g][1].filter(k => !used.has(k) && v[k]).map(k => T(k) + ': ' + v[k]); if (rest.length) out.push(rest.join(' · '));
   return out;
 }
@@ -61,6 +73,7 @@ const ST_NAME = { booked: 'Booked', cutting: 'Cutting', stitching: 'Stitching', 
 
 /* ---------- Zaban: English default, Roman Urdu ---------- */
 const UR = {
+  'Measurement order': 'Naap ki tarteeb', 'Move lines up or down. Each shop can keep its own order.': 'Lines ko oopar ya neeche karein. Har dukaan apni tarteeb rakh sakti hai.', 'Add measurement': 'Naya naap shamil karein', 'New measurement name': 'Naye naap ka naam', 'Options (Collar, Gol, Kaf...)': 'Options (Collar, Gol, Kaf waghera)', 'Next to each line': 'Har line ke saath', 'All at the bottom': 'Sab se neeche', 'Default order': 'Pehle wali tarteeb', 'Already there': 'Ye pehle se mojood hai', 'Seena': 'Seena', 'Style': 'Design', 'Add': 'Shamil karein',
   'Delete customer': 'Customer delete karein', 'Delete this customer?': 'Kya ye customer delete karna hai?', 'orders will stay in the record.': 'order record mein rahenge.', 'Deleted': 'Delete ho gaya',
   'Wrist': 'Kalai', 'Sherwani': 'Sherwani', 'Round': 'Gol', 'Straight': 'Seedha', 'Plain': 'Saadi', 'Patti': 'Patti', 'Front pocket': 'Pocket front', 'Pocket': 'Jeb', 'Yes': 'Haan', 'No': 'Nahi',
   'Daman': 'Daman', 'Paincha': 'Bottom', 'Kameez': 'Kameez', 'Shalwar': 'Shalwar', 'Shalwar Kameez': 'Shalwar Kameez', 'Pant / Trouser': 'Pant / Trouser', 'Waistcoat': 'Waistcoat', 'Coat': 'Coat',
@@ -128,7 +141,7 @@ const UR = {
 let LANG = lsJ(LS + 'lang', 'en'); if (LANG !== 'ur' && LANG !== 'pk') LANG = 'en'; // 'ur' = Roman Urdu (shuru se yehi likha jata hai), 'pk' = اردو
 const LG = () => LANG === 'pk' ? 'ur' : LANG === 'ur' ? 'ro' : 'en', LX = (en, ro) => QshSay(LG(), en, ro); // ../urdu.js
 /* Irum (23 Dec): jo zaban chuni ho, har cheez usi mein. English mein Roman lafz nahi, Roman mein English jumle nahi. */
-const EN = { 'Daman': 'Hem', 'Paincha': 'Bottom', 'Hip (Asan)': 'Seat', 'Workers (Karigar)': 'Workers', 'Karigar': 'Worker' };
+const EN = { 'Seena': 'Chest (Seena)', 'Daman': 'Hem', 'Paincha': 'Bottom', 'Hip (Asan)': 'Seat', 'Workers (Karigar)': 'Workers', 'Karigar': 'Worker' };
 const T = s => LANG === 'en' ? (EN[s] ?? s) : s in UR ? LX(s, UR[s]) : s;
 function applyStatic() {
   document.querySelectorAll('[data-t]').forEach(el => { if (el._o === undefined) el._o = el.textContent.trim(); el.textContent = T(el._o); });
@@ -291,6 +304,35 @@ const stTag = s => `<span class="st ${s}">${esc(T(ST_NAME[s] || s))}</span>`;
 function toast(t) { const el = $('toast'); el.textContent = T(t); el.style.display = 'block'; clearTimeout(el._t); el._t = setTimeout(() => el.style.display = 'none', 2600); }
 function opts(arr, sel) { return arr.map(([v, l]) => `<option value="${esc(v)}"${String(v) === String(sel ?? '') ? ' selected' : ''}>${esc(l)}</option>`).join(''); }
 function openSheet(title, html) { $('shTitle').textContent = T(title); $('shBody').innerHTML = html; $('sheet').classList.add('show'); $('sheet').querySelector('.sheetBox').scrollTop = 0; }
+/* Settings > Naap ki tarteeb: lines oopar/neeche, chhupana, naya naap, options line ke saath ya neeche */
+const MEXTRA = { kameez: ['Seena', 'Waist', 'Daman', 'Armhole', 'Hip'], shalwar: ['Hip (Asan)', 'Waist', 'Thigh'] };
+function mlaySheet(g, cfg) {
+  const st = S(); st.mlay = st.mlay || {}; cfg = cfg || JSON.parse(JSON.stringify(st.mlay[g] || {}));
+  const all = (MLINES[g] || MEAS[g][1].map(k => [k, []])).concat((cfg.add || []).map(n => [n, []]));
+  const ix = n => { const i = (cfg.order || []).indexOf(n); return i < 0 ? 999 : i; };
+  const rows = all.map((r, i) => [r, i]).sort((a, b) => ix(a[0][0]) - ix(b[0][0]) || a[1] - b[1]).map(x => x[0]);
+  cfg.order = rows.map(r => r[0]); const hid = cfg.hide || [];
+  const extra = [...new Set((MEXTRA[g] || []).concat(MEAS[g][1]))].filter(k => !all.some(r => r[0] === k));
+  openSheet('Measurement order', `${seg('mlG', Object.keys(MEAS).map(k => [k, MEAS[k][0]]), g)}
+    <div class="hint" style="margin:8px 0">${T('Move lines up or down. Each shop can keep its own order.')}</div>
+    ${rows.map((r, i) => `<div class="mlr ${hid.includes(r[0]) ? 'off' : ''}"><b>${esc(T(r[0]))}</b>${r[1].length ? `<small>${r[1].map(o => o[0] === 'c' ? T(o[2]) : o[2].map(T).join('/')).join(', ')}</small>` : ''}
+      <span><button data-mu="${i}" ${i ? '' : 'disabled'}>▲</button><button data-md="${i}" ${i < rows.length - 1 ? '' : 'disabled'}>▼</button><button data-mh="${i}">${hid.includes(r[0]) ? '🚫' : '👁'}</button>${(cfg.add || []).includes(r[0]) ? `<button data-mx="${i}">✕</button>` : ''}</span></div>`).join('')}
+    <div class="sub">${T('Add measurement')}</div>
+    ${extra.length ? `<div class="mopts" style="margin-bottom:8px">${extra.map(k => `<div class="mopt"><button type="button" data-ma="${esc(k)}">＋ ${esc(T(k))}</button></div>`).join('')}</div>` : ''}
+    <div class="two">${fld('mlN', 'New measurement name', '')}<div class="fld"><label>&nbsp;</label><button class="btn" id="mlAdd" style="width:100%">＋ ${T('Add')}</button></div></div>
+    <div class="sub">${T('Options (Collar, Gol, Kaf...)')}</div>${seg('mlB', [['0', 'Next to each line'], ['1', 'All at the bottom']], cfg.bottom ? '1' : '0')}
+    <div class="btns"><button class="btn full" id="mlSave">✔ ${T('Save')}</button></div><button class="btn ghost full" id="mlReset" style="margin-top:8px">↺ ${T('Default order')}</button>`);
+  const box = $('shBody'), again = () => mlaySheet(g, cfg);
+  wireSeg(box, b => { if (b.parentNode.dataset.seg === 'mlG') { st.mlay[g] = cfg; mlaySheet(b.dataset.v); } else { cfg.bottom = b.dataset.v === '1'; } });
+  box.querySelectorAll('[data-mu],[data-md]').forEach(b => b.onclick = () => { const i = +(b.dataset.mu ?? b.dataset.md), j = b.dataset.mu !== undefined ? i - 1 : i + 1; [cfg.order[i], cfg.order[j]] = [cfg.order[j], cfg.order[i]]; again(); });
+  box.querySelectorAll('[data-mh]').forEach(b => b.onclick = () => { const n = cfg.order[+b.dataset.mh]; cfg.hide = hid.includes(n) ? hid.filter(x => x !== n) : hid.concat(n); again(); });
+  box.querySelectorAll('[data-mx]').forEach(b => b.onclick = () => { const n = cfg.order[+b.dataset.mx]; cfg.add = cfg.add.filter(x => x !== n); cfg.order = cfg.order.filter(x => x !== n); again(); });
+  const add = n => { n = String(n || '').trim(); if (!n || all.some(r => r[0].toLowerCase() === n.toLowerCase())) return toast('Already there'); cfg.add = (cfg.add || []).concat(n); cfg.order = cfg.order.concat(n); again(); };
+  box.querySelectorAll('[data-ma]').forEach(b => b.onclick = () => add(b.dataset.ma));
+  $('mlAdd').onclick = () => add(gv('mlN'));
+  $('mlSave').onclick = () => { st.mlay[g] = cfg; putSetting(); closeSheet(); toast('Saved'); };
+  $('mlReset').onclick = () => { delete st.mlay[g]; putSetting(); mlaySheet(g); toast('Saved'); };
+}
 function closeSheet() { $('sheet').classList.remove('show'); }
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('.ovl').classList.remove('show'));
 document.querySelectorAll('.ovl').forEach(o => o.addEventListener('click', e => { if (e.target === o) o.classList.remove('show'); }));
@@ -307,7 +349,7 @@ function orderRow(o) {
 function measView(m) {
   let h = '';
   Object.keys(MEAS).forEach(g => {
-    const v = m && m[g]; if (!v) return; const f = MEAS[g][1].filter(k => v[k]), op = measOpts(g, v); if (!f.length && !v._note && !op.length) return;
+    const v = m && m[g]; if (!v) return; const f = mKeys(g).filter(k => v[k]), op = measOpts(g, v); if (!f.length && !v._note && !op.length) return;
     h += `<div class="mbox"><h4>${esc(T(MEAS[g][0]))}</h4><div class="mview">${f.map(k => `<div><small>${esc(T(k))}</small><b>${esc(v[k])}</b></div>`).join('')}</div>${op.length ? `<div class="mopv">${op.map(x => `<span>✔ ${esc(x)}</span>`).join('')}</div>` : ''}${v._note ? `<div class="hint" style="margin:8px 0 0">📝 ${esc(v._note)}</div>` : ''}</div>`;
   });
   return h || `<div class="empty">${T('Nothing here')}</div>`;
@@ -319,7 +361,8 @@ function measForm(groups, m, pre = 'm') {
     const opt = o => { const key = '_' + o[1], cur = v[key] || ''; const hid = `<input type="hidden" data-mg="${g}" data-mk="${key}" value="${esc(cur)}">`;
       return o[0] === 'c' ? `<div class="mopt">${hid}<button type="button" data-mo="c" class="${cur ? 'on' : ''}">${cur ? '☑' : '☐'} ${esc(T(o[2]))}</button></div>`
         : `<div class="mopt">${o[3] ? `<span>${esc(T(o[3]))}</span>` : ''}${hid}${o[2].map(x => `<button type="button" data-mo="r" data-v="${x}" class="${cur === x ? 'on' : ''}">${esc(T(x))}</button>`).join('')}</div>`; };
-    if (MLINES[g]) return `<div class="mbox"><h4>${esc(T(MEAS[g][0]))}</h4>${MLINES[g].map(l => `<div class="mrow"><label>${esc(T(l[0]))}</label>${l[2] ? '' : `<input data-mg="${g}" data-mk="${esc(l[0])}" inputmode="decimal" value="${esc(v[l[0]] || '')}">`}${l[1].length ? `<div class="mopts">${l[1].map(opt).join('')}</div>` : ''}</div>`).join('')}
+    const R = ML(g), bot = mBottom(g), row = (l, withBox, withOpt) => `<div class="mrow"><label>${esc(T(l[0]))}</label>${withBox && !l[2] ? `<input data-mg="${g}" data-mk="${esc(l[0])}" inputmode="decimal" value="${esc(v[l[0]] || '')}">` : ''}${withOpt && l[1].length ? `<div class="mopts">${l[1].map(opt).join('')}</div>` : ''}</div>`;
+    if (R) return `<div class="mbox"><h4>${esc(T(MEAS[g][0]))}</h4>${bot ? R.filter(l => !l[2]).map(l => row(l, 1, 0)).join('') + (R.some(l => l[1].length) ? `<div class="sub" style="margin:10px 0 2px">✂️ ${T('Style')}</div>` + R.filter(l => l[1].length).map(l => row(l, 0, 1)).join('') : '') : R.map(l => row(l, 1, 1)).join('')}
       <div class="fld" style="margin-top:6px"><input data-mg="${g}" data-mk="_note" placeholder="${esc(T('Style notes'))}" value="${esc(v._note || '')}"></div></div>`;
     return `<div class="mbox"><h4>${esc(T(MEAS[g][0]))}</h4><div class="mgrid">${MEAS[g][1].map((k, i) => box(k)).join('')}</div>
       <div class="fld" style="margin-top:6px"><input data-mg="${g}" data-mk="_note" placeholder="${esc(T('Style notes'))}" value="${esc(v._note || '')}"></div></div>`;
@@ -615,6 +658,7 @@ const PAGES = {
     return `<div class="card">${fld('sN', 'Shop name', s.name)}${fld('sP', 'Phone', s.phone, 'tel')}${fld('sA', 'Address', s.address)}${fld('sF', 'Slip footer', s.footer)}
       <div class="two">${sel('sW', 'Printer paper', [['58', '58 mm (2 inch)'], ['80', '80 mm (3 inch)'], ['104', '104 mm (4 inch)']], s.paper)}${fld('sD', 'Default delivery days', s.days, 'number')}</div>
       ${fld('sC', 'Suits per day (Eid rush limit)', s.cap || '', 'number', '0 = no limit')}
+      <button class="btn ghost full" id="sMlay" style="margin:4px 0 10px">📏 ${T('Measurement order')}</button>
       <div class="sub">${T('Workers feature')}</div>${seg('sWk', [['1', 'ON'], ['0', 'OFF']], wkOn() ? '1' : '0')}
       <div class="btns"><button class="btn full" id="sSave">✔ ${T('Save')}</button></div></div>`;
   }
@@ -793,6 +837,7 @@ const WIRE = {
   reports() { ['rF', 'rT'].forEach(i => $(i).onchange = () => { RFROM = gv('rF') || RFROM; RTO = gv('rT') || RTO; render(); }); },
   settings() {
     wireSeg($('main'));
+    $('sMlay').onclick = () => mlaySheet('kameez');
     $('sSave').onclick = () => { Object.assign(S(), { name: gv('sN'), phone: gv('sP'), address: gv('sA'), footer: gv('sF'), paper: gv('sW'), days: num(gv('sD')) || 7, cap: num(gv('sC')), workers: segVal('sWk') !== '0' }); putSetting(); toast('Saved'); render(); };
   }
 };

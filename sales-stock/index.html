@@ -50,7 +50,7 @@
   <button data-m="drawer">💰 <span data-t>Cash Drawer</span></button>
   <button data-m="sales">🧾 <span data-t>Sales History</span></button>
   <button data-m="deleted" class="own">🗑️ <span data-t>Deleted Bills</span></button>
-  <button data-m="reports" class="own">📈 <span data-t>Reports</span></button>
+  <button data-m="reports" data-perm="reports">📈 <span data-t>Reports</span></button>
   <button data-m="settings" class="own">⚙️ <span data-t>Settings</span></button>
   <button data-m="lang">🌐 <span data-t>Language</span></button>
   <button data-m="logout">🚪 <span data-t>Logout</span></button>
@@ -68,6 +68,7 @@
 <div id="printArea"></div>
 
 <div class="toast" id="toast"></div>
+<script src="../barcode-scan.js"></script><script src="../item-photo.js"></script><script src="../excel-items.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

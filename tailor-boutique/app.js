@@ -31,14 +31,26 @@ const MLINES = {
     ['Sleeve', [['r', 'wc', ['Wrist', 'Cuff']]]], ['Collar', [['c', 'pf', 'Front pocket']]]],
   shalwar: [['Length', []], ['Paincha', []], ['Pocket', [['r', 'pocket', ['Yes', 'No']]], true]]
 };
-const measOpts = (g, v) => (MLINES[g] || []).flatMap(l => l[1].map(o => [o, l[2] ? l[0] : ''])).filter(([o]) => v && v['_' + o[1]]).map(([o, lb]) => o[0] === 'c' ? T(o[2]) : (lb ? T(lb) + ': ' : '') + T(v['_' + o[1]]));
+/* Har dukaan apni naap ki tarteeb (Irum 31 Dec): Settings > Naap ki tarteeb. S().mlay[g] = { order: [naam], hide: [naam], add: [naya naam], bottom: true (options sab se neeche) } */
+const mlay = g => ((db.setting || {}).mlay || {})[g] || null;
+function ML(g) {
+  const c = mlay(g); if (!MLINES[g] && !c) return null;
+  let rows = (MLINES[g] || MEAS[g][1].map(k => [k, []])).concat((c && c.add || []).map(n => [n, []]));
+  if (c && c.order) { const ix = n => { const i = c.order.indexOf(n); return i < 0 ? 999 : i; }; rows = rows.map((r, i) => [r, i]).sort((a, b) => ix(a[0][0]) - ix(b[0][0]) || a[1] - b[1]).map(x => x[0]); }
+  return c && c.hide ? rows.filter(r => !c.hide.includes(r[0])) : rows;
+}
+const mBottom = g => !!(mlay(g) || {}).bottom;
+const mKeys = g => [...new Set((ML(g) || []).filter(l => !l[2]).map(l => l[0]).concat(MEAS[g][1]))];
+const measOpts = (g, v) => (ML(g) || []).flatMap(l => l[1].map(o => [o, l[2] ? l[0] : ''])).filter(([o]) => v && v['_' + o[1]]).map(([o, lb]) => o[0] === 'c' ? T(o[2]) : (lb ? T(lb) + ': ' : '') + T(v['_' + o[1]]));
 /* Parchi par naap usi tarteeb se, har cheez apni line mein (Irum 29 Dec): "Lambai: 10 · Collar · Gol" */
 function measLines(g, v) {
-  if (!MLINES[g]) { const t = MEAS[g][1].filter(k => v[k]).map(k => T(k) + ': ' + v[k]); return t.length ? [t.join(' · ')] : []; }
-  const out = [], used = new Set();
-  MLINES[g].forEach(l => { const ops = l[1].filter(o => v['_' + o[1]]).map(o => o[0] === 'c' ? T(o[2]) : T(v['_' + o[1]]));
+  if (!ML(g)) { const t = MEAS[g][1].filter(k => v[k]).map(k => T(k) + ': ' + v[k]); return t.length ? [t.join(' · ')] : []; }
+  const out = [], used = new Set(), bot = mBottom(g), later = [];
+  ML(g).forEach(l => { const ops = l[1].filter(o => v['_' + o[1]]).map(o => o[0] === 'c' ? T(o[2]) : T(v['_' + o[1]]));
     if (!l[2]) used.add(l[0]); if ((l[2] || !v[l[0]]) && !ops.length) return;
+    if (bot) { if (!l[2] && v[l[0]]) out.push(T(l[0]) + ': ' + v[l[0]]); if (ops.length) later.push(T(l[0]) + ': ' + ops.join(' · ')); return; }
     out.push(T(l[0]) + ':' + (l[2] ? '' : ' ' + (v[l[0]] || '-')) + (ops.length ? (l[2] ? ' ' : ' · ') + ops.join(' · ') : '')); });
+  out.push(...later);
   const rest = MEAS[g][1].filter(k => !used.has(k) && v[k]).map(k => T(k) + ': ' + v[k]); if (rest.length) out.push(rest.join(' · '));
   return out;
 }
@@ -61,6 +73,9 @@ const ST_NAME = { booked: 'Booked', cutting: 'Cutting', stitching: 'Stitching', 
 
 /* ---------- Zaban: English default, Roman Urdu ---------- */
 const UR = {
+  'write the number yourself': 'number khud likhein', 'e.g.': 'masalan', 'Write the customer number': 'Customer number likhein', 'Customer number': 'Customer number', 'Automatic': 'Khud bane', 'Write it myself': 'Main khud likhunga',
+  'Send measurements on WhatsApp': 'Naap WhatsApp par bhejein', 'Backup (Excel file)': 'Backup (Excel file)', 'Customers with measurements, orders and payments.': 'Customers naap ke saath, orders aur payments.', 'Last backup': 'Aakhri backup', 'Daily': 'Rozana', 'Weekly': 'Haftawar', 'Monthly': 'Mahana', 'Quarterly': '3 mahine', 'Yearly': 'Saalana', 'All': 'Sab', 'Backup saved': 'Backup ban gaya', 'Customer no': 'Customer number', 'Order no': 'Order number', 'Order date': 'Order ki tareekh', 'Delivery date': 'Delivery ki tareekh', 'Method': 'Tareeqa', 'Amount': 'Raqam', 'Worker': 'Karigar', 'Balance': 'Baqaya', 'Paid': 'Diye', 'Status': 'Haalat', 'Orders': 'Orders', 'Address': 'Pata', 'Name': 'Naam',
+  'Measurement order': 'Naap ki tarteeb', 'Move lines up or down. Each shop can keep its own order.': 'Lines ko oopar ya neeche karein. Har dukaan apni tarteeb rakh sakti hai.', 'Add measurement': 'Naya naap shamil karein', 'New measurement name': 'Naye naap ka naam', 'Options (Collar, Gol, Kaf...)': 'Options (Collar, Gol, Kaf waghera)', 'Next to each line': 'Har line ke saath', 'All at the bottom': 'Sab se neeche', 'Default order': 'Pehle wali tarteeb', 'Already there': 'Ye pehle se mojood hai', 'Seena': 'Seena', 'Style': 'Design', 'Add': 'Shamil karein',
   'Delete customer': 'Customer delete karein', 'Delete this customer?': 'Kya ye customer delete karna hai?', 'orders will stay in the record.': 'order record mein rahenge.', 'Deleted': 'Delete ho gaya',
   'Wrist': 'Kalai', 'Sherwani': 'Sherwani', 'Round': 'Gol', 'Straight': 'Seedha', 'Plain': 'Saadi', 'Patti': 'Patti', 'Front pocket': 'Pocket front', 'Pocket': 'Jeb', 'Yes': 'Haan', 'No': 'Nahi',
   'Daman': 'Daman', 'Paincha': 'Bottom', 'Kameez': 'Kameez', 'Shalwar': 'Shalwar', 'Shalwar Kameez': 'Shalwar Kameez', 'Pant / Trouser': 'Pant / Trouser', 'Waistcoat': 'Waistcoat', 'Coat': 'Coat',
@@ -128,7 +143,7 @@ const UR = {
 let LANG = lsJ(LS + 'lang', 'en'); if (LANG !== 'ur' && LANG !== 'pk') LANG = 'en'; // 'ur' = Roman Urdu (shuru se yehi likha jata hai), 'pk' = اردو
 const LG = () => LANG === 'pk' ? 'ur' : LANG === 'ur' ? 'ro' : 'en', LX = (en, ro) => QshSay(LG(), en, ro); // ../urdu.js
 /* Irum (23 Dec): jo zaban chuni ho, har cheez usi mein. English mein Roman lafz nahi, Roman mein English jumle nahi. */
-const EN = { 'Daman': 'Hem', 'Paincha': 'Bottom', 'Hip (Asan)': 'Seat', 'Workers (Karigar)': 'Workers', 'Karigar': 'Worker' };
+const EN = { 'Seena': 'Chest (Seena)', 'Daman': 'Hem', 'Paincha': 'Bottom', 'Hip (Asan)': 'Seat', 'Workers (Karigar)': 'Workers', 'Karigar': 'Worker' };
 const T = s => LANG === 'en' ? (EN[s] ?? s) : s in UR ? LX(s, UR[s]) : s;
 function applyStatic() {
   document.querySelectorAll('[data-t]').forEach(el => { if (el._o === undefined) el._o = el.textContent.trim(); el.textContent = T(el._o); });
@@ -146,7 +161,9 @@ function blank() {
 function loadDb() { const s = lsJ(KEY, null); db = blank(); if (s) { Object.assign(db, s); KINDS.forEach(k => db[k] = db[k] || {}); db.sync = Object.assign({ dirty: {}, pullAt: null, first: false }, db.sync || {}); db.setting = Object.assign(blank().setting, db.setting || {}); } VER++; }
 function save() { VER++; if (SEEDING) return; if (!lsS(KEY, db)) toast('Phone memory full! Data not saved'); Cloud.later(); }
 function list(kind) { return Object.values(db[kind]); }
-function put(kind, o) { if (!o.id) o.id = uid(); if (kind === 'customer' && !o.cno) o.cno = nextCno(); o.at = Date.now(); if (!o.by) o.by = HUB.user; db[kind][o.id] = o; db.sync.dirty[kind + '|' + o.id] = Date.now(); save(); return o; }
+/* Client ki farmaish (Irum 1 Jan): Settings se customer number khud na bane, malik apni marzi se likhe */
+const cnoHand = () => !!(db.setting && db.setting.cnoHand);
+function put(kind, o) { if (!o.id) o.id = uid(); if (kind === 'customer' && !o.cno && !cnoHand()) o.cno = nextCno(); o.at = Date.now(); if (!o.by) o.by = HUB.user; db[kind][o.id] = o; db.sync.dirty[kind + '|' + o.id] = Date.now(); save(); return o; }
 function del(kind, id) { const o = db[kind][id]; if (!o) return; delete db[kind][id]; db.sync.dirty[kind + '|' + id] = -Date.now(); (db.sync.gone = db.sync.gone || {})[kind + '|' + id] = o; save(); }
 function putSetting() { db.sync.dirty['setting|main'] = Date.now(); save(); }
 const isOwner = () => HUB.role === 'owner';
@@ -291,6 +308,35 @@ const stTag = s => `<span class="st ${s}">${esc(T(ST_NAME[s] || s))}</span>`;
 function toast(t) { const el = $('toast'); el.textContent = T(t); el.style.display = 'block'; clearTimeout(el._t); el._t = setTimeout(() => el.style.display = 'none', 2600); }
 function opts(arr, sel) { return arr.map(([v, l]) => `<option value="${esc(v)}"${String(v) === String(sel ?? '') ? ' selected' : ''}>${esc(l)}</option>`).join(''); }
 function openSheet(title, html) { $('shTitle').textContent = T(title); $('shBody').innerHTML = html; $('sheet').classList.add('show'); $('sheet').querySelector('.sheetBox').scrollTop = 0; }
+/* Settings > Naap ki tarteeb: lines oopar/neeche, chhupana, naya naap, options line ke saath ya neeche */
+const MEXTRA = { kameez: ['Seena', 'Waist', 'Daman', 'Armhole', 'Hip'], shalwar: ['Hip (Asan)', 'Waist', 'Thigh'] };
+function mlaySheet(g, cfg) {
+  const st = S(); st.mlay = st.mlay || {}; cfg = cfg || JSON.parse(JSON.stringify(st.mlay[g] || {}));
+  const all = (MLINES[g] || MEAS[g][1].map(k => [k, []])).concat((cfg.add || []).map(n => [n, []]));
+  const ix = n => { const i = (cfg.order || []).indexOf(n); return i < 0 ? 999 : i; };
+  const rows = all.map((r, i) => [r, i]).sort((a, b) => ix(a[0][0]) - ix(b[0][0]) || a[1] - b[1]).map(x => x[0]);
+  cfg.order = rows.map(r => r[0]); const hid = cfg.hide || [];
+  const extra = [...new Set((MEXTRA[g] || []).concat(MEAS[g][1]))].filter(k => !all.some(r => r[0] === k));
+  openSheet('Measurement order', `${seg('mlG', Object.keys(MEAS).map(k => [k, MEAS[k][0]]), g)}
+    <div class="hint" style="margin:8px 0">${T('Move lines up or down. Each shop can keep its own order.')}</div>
+    ${rows.map((r, i) => `<div class="mlr ${hid.includes(r[0]) ? 'off' : ''}"><b>${esc(T(r[0]))}</b>${r[1].length ? `<small>${r[1].map(o => o[0] === 'c' ? T(o[2]) : o[2].map(T).join('/')).join(', ')}</small>` : ''}
+      <span><button data-mu="${i}" ${i ? '' : 'disabled'}>▲</button><button data-md="${i}" ${i < rows.length - 1 ? '' : 'disabled'}>▼</button><button data-mh="${i}">${hid.includes(r[0]) ? '🚫' : '👁'}</button>${(cfg.add || []).includes(r[0]) ? `<button data-mx="${i}">✕</button>` : ''}</span></div>`).join('')}
+    <div class="sub">${T('Add measurement')}</div>
+    ${extra.length ? `<div class="mopts" style="margin-bottom:8px">${extra.map(k => `<div class="mopt"><button type="button" data-ma="${esc(k)}">＋ ${esc(T(k))}</button></div>`).join('')}</div>` : ''}
+    <div class="two">${fld('mlN', 'New measurement name', '')}<div class="fld"><label>&nbsp;</label><button class="btn" id="mlAdd" style="width:100%">＋ ${T('Add')}</button></div></div>
+    <div class="sub">${T('Options (Collar, Gol, Kaf...)')}</div>${seg('mlB', [['0', 'Next to each line'], ['1', 'All at the bottom']], cfg.bottom ? '1' : '0')}
+    <div class="btns"><button class="btn full" id="mlSave">✔ ${T('Save')}</button></div><button class="btn ghost full" id="mlReset" style="margin-top:8px">↺ ${T('Default order')}</button>`);
+  const box = $('shBody'), again = () => mlaySheet(g, cfg);
+  wireSeg(box, b => { if (b.parentNode.dataset.seg === 'mlG') { st.mlay[g] = cfg; mlaySheet(b.dataset.v); } else { cfg.bottom = b.dataset.v === '1'; } });
+  box.querySelectorAll('[data-mu],[data-md]').forEach(b => b.onclick = () => { const i = +(b.dataset.mu ?? b.dataset.md), j = b.dataset.mu !== undefined ? i - 1 : i + 1; [cfg.order[i], cfg.order[j]] = [cfg.order[j], cfg.order[i]]; again(); });
+  box.querySelectorAll('[data-mh]').forEach(b => b.onclick = () => { const n = cfg.order[+b.dataset.mh]; cfg.hide = hid.includes(n) ? hid.filter(x => x !== n) : hid.concat(n); again(); });
+  box.querySelectorAll('[data-mx]').forEach(b => b.onclick = () => { const n = cfg.order[+b.dataset.mx]; cfg.add = cfg.add.filter(x => x !== n); cfg.order = cfg.order.filter(x => x !== n); again(); });
+  const add = n => { n = String(n || '').trim(); if (!n || all.some(r => r[0].toLowerCase() === n.toLowerCase())) return toast('Already there'); cfg.add = (cfg.add || []).concat(n); cfg.order = cfg.order.concat(n); again(); };
+  box.querySelectorAll('[data-ma]').forEach(b => b.onclick = () => add(b.dataset.ma));
+  $('mlAdd').onclick = () => add(gv('mlN'));
+  $('mlSave').onclick = () => { st.mlay[g] = cfg; putSetting(); closeSheet(); toast('Saved'); };
+  $('mlReset').onclick = () => { delete st.mlay[g]; putSetting(); mlaySheet(g); toast('Saved'); };
+}
 function closeSheet() { $('sheet').classList.remove('show'); }
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('.ovl').classList.remove('show'));
 document.querySelectorAll('.ovl').forEach(o => o.addEventListener('click', e => { if (e.target === o) o.classList.remove('show'); }));
@@ -307,7 +353,7 @@ function orderRow(o) {
 function measView(m) {
   let h = '';
   Object.keys(MEAS).forEach(g => {
-    const v = m && m[g]; if (!v) return; const f = MEAS[g][1].filter(k => v[k]), op = measOpts(g, v); if (!f.length && !v._note && !op.length) return;
+    const v = m && m[g]; if (!v) return; const f = mKeys(g).filter(k => v[k]), op = measOpts(g, v); if (!f.length && !v._note && !op.length) return;
     h += `<div class="mbox"><h4>${esc(T(MEAS[g][0]))}</h4><div class="mview">${f.map(k => `<div><small>${esc(T(k))}</small><b>${esc(v[k])}</b></div>`).join('')}</div>${op.length ? `<div class="mopv">${op.map(x => `<span>✔ ${esc(x)}</span>`).join('')}</div>` : ''}${v._note ? `<div class="hint" style="margin:8px 0 0">📝 ${esc(v._note)}</div>` : ''}</div>`;
   });
   return h || `<div class="empty">${T('Nothing here')}</div>`;
@@ -319,7 +365,8 @@ function measForm(groups, m, pre = 'm') {
     const opt = o => { const key = '_' + o[1], cur = v[key] || ''; const hid = `<input type="hidden" data-mg="${g}" data-mk="${key}" value="${esc(cur)}">`;
       return o[0] === 'c' ? `<div class="mopt">${hid}<button type="button" data-mo="c" class="${cur ? 'on' : ''}">${cur ? '☑' : '☐'} ${esc(T(o[2]))}</button></div>`
         : `<div class="mopt">${o[3] ? `<span>${esc(T(o[3]))}</span>` : ''}${hid}${o[2].map(x => `<button type="button" data-mo="r" data-v="${x}" class="${cur === x ? 'on' : ''}">${esc(T(x))}</button>`).join('')}</div>`; };
-    if (MLINES[g]) return `<div class="mbox"><h4>${esc(T(MEAS[g][0]))}</h4>${MLINES[g].map(l => `<div class="mrow"><label>${esc(T(l[0]))}</label>${l[2] ? '' : `<input data-mg="${g}" data-mk="${esc(l[0])}" inputmode="decimal" value="${esc(v[l[0]] || '')}">`}${l[1].length ? `<div class="mopts">${l[1].map(opt).join('')}</div>` : ''}</div>`).join('')}
+    const R = ML(g), bot = mBottom(g), row = (l, withBox, withOpt) => `<div class="mrow"><label>${esc(T(l[0]))}</label>${withBox && !l[2] ? `<input data-mg="${g}" data-mk="${esc(l[0])}" inputmode="decimal" value="${esc(v[l[0]] || '')}">` : ''}${withOpt && l[1].length ? `<div class="mopts">${l[1].map(opt).join('')}</div>` : ''}</div>`;
+    if (R) return `<div class="mbox"><h4>${esc(T(MEAS[g][0]))}</h4>${bot ? R.filter(l => !l[2]).map(l => row(l, 1, 0)).join('') + (R.some(l => l[1].length) ? `<div class="sub" style="margin:10px 0 2px">✂️ ${T('Style')}</div>` + R.filter(l => l[1].length).map(l => row(l, 0, 1)).join('') : '') : R.map(l => row(l, 1, 1)).join('')}
       <div class="fld" style="margin-top:6px"><input data-mg="${g}" data-mk="_note" placeholder="${esc(T('Style notes'))}" value="${esc(v._note || '')}"></div></div>`;
     return `<div class="mbox"><h4>${esc(T(MEAS[g][0]))}</h4><div class="mgrid">${MEAS[g][1].map((k, i) => box(k)).join('')}</div>
       <div class="fld" style="margin-top:6px"><input data-mg="${g}" data-mk="_note" placeholder="${esc(T('Style notes'))}" value="${esc(v._note || '')}"></div></div>`;
@@ -504,7 +551,7 @@ const PAGES = {
         ${open(o) ? `<div class="flow">${['booked', 'cutting', 'stitching', 'ready'].map((st, i) => `<button data-pst="${p.g}:${st}" class="${st === (p.st || 'booked') ? 'on' : i < STATUS.indexOf(p.st || 'booked') ? 'done' : ''}">${esc(T(ST_NAME[st]))}</button>`).join('')}</div>` : ''}</div>`; }).join('')}</div>`
       : `<div class="card"><div class="row"><div class="l"><small>${T('Worker')}</small><b>${w ? esc(w.name) : T('Not assigned')}</b></div><div class="r"><small>${T('Wage')}</small><b>${money(o.wage)}</b></div></div></div>`) : ''}
     ${photoCard(o)}
-    <div class="card"><h2>${T('Measurements')}</h2>${measView(o.meas)}</div>
+    <div class="card"><h2>${T('Measurements')}</h2>${measView(o.meas)}${Object.keys(o.meas || {}).length ? `<div class="btns"><button class="btn wa full" id="oMwa">💬 ${T('Send measurements on WhatsApp')}</button></div>` : ''}</div>
     ${histCard(o)}
     <div class="btns">
       ${open(o) && bal > 0 ? `<button class="btn" id="bPay">💵 ${T('Receive payment')}</button>` : ''}
@@ -528,7 +575,7 @@ const PAGES = {
     const itemOpts = Object.keys(ITEMS).map(k => [k, ITEMS[k][1] + ' ' + T(ITEMS[k][0])]);
     const wk = list('worker').filter(w => !w.off).sort((a, b) => String(a.name).localeCompare(b.name));
     return `<div class="card"><h2>👤 ${T('Customer')}</h2>
-      ${(() => { const oc = d.custId && db.customer[d.custId]; if (d.cno === undefined || d.cno === '') d.cno = oc ? String(oc.cno || '') : String(nextCno()); return `<div class="fld"><label for="fCode">${T('Customer no')} <span class="mu">(${oc ? T('old customer') : T('new, auto')} · ${T('you can change it')})</span></label><input id="fCode" value="${esc(d.cno)}" style="font-weight:800;color:var(--m1)"></div>`; })()}
+      ${(() => { const oc = d.custId && db.customer[d.custId]; if (d.cno === undefined || d.cno === '') d.cno = oc ? String(oc.cno || '') : cnoHand() ? '' : String(nextCno()); return `<div class="fld"><label for="fCode">${T('Customer no')} <span class="mu">(${oc ? T('old customer') : cnoHand() ? T('write the number yourself') : T('new, auto')}${cnoHand() ? '' : ' · ' + T('you can change it')})</span></label><input id="fCode" value="${esc(d.cno)}" placeholder="${cnoHand() ? T('e.g.') + ' ' + nextCno() : ''}" style="font-weight:800;color:var(--m1)"></div>`; })()}
       ${fld('fName', 'Customer name', d.name, 'text', T('Name, phone or customer no'))}${fld('fPhone', 'Customer phone', d.phone, 'tel', '03xx-xxxxxxx')}<div id="custHit"></div></div>
     <div class="card"><h2>🧵 ${T('Item')}</h2>${d.items.map((i, n) => `<div class="bline" data-it="${i.id}">
         <div class="hd"><b>${n + 1}.</b>${d.items.length > 1 ? `<button class="btn sm red" data-rm="${i.id}">✕</button>` : ''}</div>
@@ -565,7 +612,7 @@ const PAGES = {
     return `<div class="card"><h2><span>👤 ${esc(c.name)} <span class="pill">#${esc(c.cno || '')}</span></span><button class="btn sm ghost" id="cEdit">✏️ ${T('Edit')}</button></h2>
       <div class="row"><div class="l"><small>${T('Phone')}</small><b>${esc(c.phone || '-')}</b>${c.address ? `<small>${esc(c.address)}</small>` : ''}</div><div class="r"><small>${T('Customer total due')}</small><b class="${bal > 0 ? 'rd' : 'g'}">${money(bal)}</b></div></div>
       <div class="btns"><button class="btn" id="cNew">＋ ${T('New Order')}</button>${c.phone ? `<button class="btn wa" id="cWa">WhatsApp</button>` : ''}</div></div>
-    <div class="card"><h2><span>📏 ${T('Measurements')}</span><button class="btn sm ghost" id="cMeas">✏️ ${T('Edit')}</button></h2>${measView(c.meas)}</div>
+    <div class="card"><h2><span>📏 ${T('Measurements')}</span><button class="btn sm ghost" id="cMeas">✏️ ${T('Edit')}</button></h2>${measView(c.meas)}${Object.keys(c.meas || {}).length ? `<div class="btns"><button class="btn wa full" id="cMwa">💬 ${T('Send measurements on WhatsApp')}</button></div>` : ''}</div>
     <div class="h2">${T('Orders history')} <span class="pill">${os.length}</span></div><div class="card">${os.length ? os.map(orderRow).join('') : `<div class="empty">${T('No orders yet')}</div>`}</div>`;
   },
   dues() {
@@ -615,6 +662,10 @@ const PAGES = {
     return `<div class="card">${fld('sN', 'Shop name', s.name)}${fld('sP', 'Phone', s.phone, 'tel')}${fld('sA', 'Address', s.address)}${fld('sF', 'Slip footer', s.footer)}
       <div class="two">${sel('sW', 'Printer paper', [['58', '58 mm (2 inch)'], ['80', '80 mm (3 inch)'], ['104', '104 mm (4 inch)']], s.paper)}${fld('sD', 'Default delivery days', s.days, 'number')}</div>
       ${fld('sC', 'Suits per day (Eid rush limit)', s.cap || '', 'number', '0 = no limit')}
+      <button class="btn ghost full" id="sMlay" style="margin:4px 0 10px">📏 ${T('Measurement order')}</button>
+      <div class="sub">💾 ${T('Backup (Excel file)')}</div><div class="hint" style="margin:0 0 6px">${T('Customers with measurements, orders and payments.')}${s.lastBackup ? ' ' + T('Last backup') + ': ' + niceDay(dayKey(new Date(s.lastBackup))) : ''}</div>
+      <div class="bkp">${[['day', 'Daily'], ['week', 'Weekly'], ['month', 'Monthly'], ['quarter', 'Quarterly'], ['year', 'Yearly'], ['all', 'All']].map(([k, l]) => `<button class="btn sm ghost" data-bk="${k}">${T(l)}</button>`).join('')}</div>
+      <div class="sub">${T('Customer number')}</div>${seg('sCn', [['0', 'Automatic'], ['1', 'Write it myself']], s.cnoHand ? '1' : '0')}
       <div class="sub">${T('Workers feature')}</div>${seg('sWk', [['1', 'ON'], ['0', 'OFF']], wkOn() ? '1' : '0')}
       <div class="btns"><button class="btn full" id="sSave">✔ ${T('Save')}</button></div></div>`;
   }
@@ -649,6 +700,7 @@ const WIRE = {
     $('cEdit').onclick = () => custSheet(c);
     $('cNew').onclick = () => { DRAFT = null; PAGE = 'x'; go('newOrder', 'c:' + c.id); };
     if ($('cWa')) $('cWa').onclick = () => window.open('https://wa.me/' + waNum(c.phone), '_blank');
+    if ($('cMwa')) $('cMwa').onclick = () => QshWa(c.phone, measText(c), LG());
     $('cMeas').onclick = () => {
       openSheet('Measurements', `<div id="mw">${measForm(Object.keys(MEAS), c.meas)}</div><div class="btns"><button class="btn full" id="mSave">✔ ${T('Save')}</button></div>`);
       $('mSave').onclick = () => { c.meas = readMeas($('mw'), {}); put('customer', c); closeSheet(); toast('Saved'); render(); };
@@ -666,6 +718,7 @@ const WIRE = {
     if ($('bDel')) $('bDel').onclick = () => deliverSheet(o);
     $('bSlip').onclick = () => showSlip(o);
     if ($('bReady')) $('bReady').onclick = () => window.open('https://wa.me/' + waNum(o.phone) + '?text=' + encodeURIComponent(readyText(o)), '_blank');
+    if ($('oMwa')) $('oMwa').onclick = () => QshWa(o.phone, measText({ name: o.name, cno: custNo(o), meas: o.meas }), LG());
     if ($('bTrack')) $('bTrack').onclick = () => {
       const url = trackUrl(o);
       openSheet('Track link', `<div class="hint" style="margin:0 0 10px">${T('Customer can see order status on this link')}</div><div class="fld"><input id="tkU" readonly value="${esc(url)}"></div>
@@ -725,6 +778,7 @@ const WIRE = {
       if (!d.items.length) return toast('Add at least one item');
       const taken = d.cno && list('customer').find(x => String(x.cno) === String(d.cno) && x.id !== d.custId && !(custByPhone(d.phone) && custByPhone(d.phone).id === x.id));
       if (taken) return toast(T('This customer no is already given to') + ' ' + taken.name);
+      if (cnoHand() && !d.cno && (d.name || d.phone) && !(d.custId && db.customer[d.custId]) && !custByPhone(d.phone)) { if ($('fCode')) $('fCode').focus(); return toast('Write the customer number'); }
       // customer: phone se dhoondo ya banao. Purane customer ki detail badli ho to poochho: update karein ya purani rehne dein (Irum 23 Dec)
       let c = (d.custId && db.customer[d.custId]) || custByPhone(d.phone);
       if (c && db.customer[c.id] && !d._custAsked) {
@@ -793,12 +847,14 @@ const WIRE = {
   reports() { ['rF', 'rT'].forEach(i => $(i).onchange = () => { RFROM = gv('rF') || RFROM; RTO = gv('rT') || RTO; render(); }); },
   settings() {
     wireSeg($('main'));
-    $('sSave').onclick = () => { Object.assign(S(), { name: gv('sN'), phone: gv('sP'), address: gv('sA'), footer: gv('sF'), paper: gv('sW'), days: num(gv('sD')) || 7, cap: num(gv('sC')), workers: segVal('sWk') !== '0' }); putSetting(); toast('Saved'); render(); };
+    $('sMlay').onclick = () => mlaySheet('kameez');
+    document.querySelectorAll('[data-bk]').forEach(b => b.onclick = () => makeBackup(b.dataset.bk));
+    $('sSave').onclick = () => { Object.assign(S(), { name: gv('sN'), phone: gv('sP'), address: gv('sA'), footer: gv('sF'), paper: gv('sW'), days: num(gv('sD')) || 7, cap: num(gv('sC')), workers: segVal('sWk') !== '0', cnoHand: segVal('sCn') === '1' }); putSetting(); toast('Saved'); render(); };
   }
 };
 function custSheet(c) {
   const n = !c; c = c || { name: '', phone: '', address: '', meas: {} };
-  openSheet(n ? 'New customer' : 'Edit', `${fld('cK', 'Customer no', c.cno || nextCno())}${fld('cN', 'Name', c.name)}${fld('cP', 'Phone', c.phone, 'tel')}${fld('cA', 'Address', c.address)}<div class="btns"><button class="btn full" id="cGo">✔ ${T('Save')}</button></div>${!n && isOwner() ? `<button class="btn red full" id="cDel" style="margin-top:10px">🗑 ${T('Delete customer')}</button>` : ''}`);
+  openSheet(n ? 'New customer' : 'Edit', `${fld('cK', 'Customer no', c.cno || (cnoHand() ? '' : nextCno()))}${fld('cN', 'Name', c.name)}${fld('cP', 'Phone', c.phone, 'tel')}${fld('cA', 'Address', c.address)}<div class="btns"><button class="btn full" id="cGo">✔ ${T('Save')}</button></div>${!n && isOwner() ? `<button class="btn red full" id="cDel" style="margin-top:10px">🗑 ${T('Delete customer')}</button>` : ''}`);
   if ($('cDel')) $('cDel').onclick = () => {
     const k = custOrders(c.id).length;
     if (!confirm(T('Delete this customer?') + '\n\n#' + (c.cno || '') + ' ' + c.name + (k ? '\n' + k + ' ' + T('orders will stay in the record.') : ''))) return;
@@ -808,7 +864,7 @@ function custSheet(c) {
   $('cGo').onclick = () => {
     const name = gv('cN'); if (!name) return toast('Fill required fields');
     const dup = custByPhone(gv('cP')); if (dup && dup.id !== c.id) { closeSheet(); toast('Old customer found'); return go('customer', dup.id); }
-    const k = gv('cK'), tk = k && list('customer').find(x => String(x.cno) === k && x.id !== c.id); if (tk) return toast(T('This customer no is already given to') + ' ' + tk.name);
+    const k = gv('cK'); if (cnoHand() && !k && !c.cno) return toast('Write the customer number'); const tk = k && list('customer').find(x => String(x.cno) === k && x.id !== c.id); if (tk) return toast(T('This customer no is already given to') + ' ' + tk.name);
     Object.assign(c, { name, phone: gv('cP'), address: gv('cA') }); if (k) c.cno = /^\d+$/.test(k) ? num(k) : k; const s = put('customer', c);
     custOrders(s.id).forEach(o => { if (o.name !== s.name || o.phone !== s.phone) { o.name = s.name; o.phone = s.phone; put('order', o); } });
     closeSheet(); toast('Saved'); go('customer', s.id);
@@ -854,6 +910,41 @@ function slipHtmlEn(o) {
   <tr><td>Paid</td><td class="n">${money(paid)}</td></tr><tr class="big"><td>BALANCE</td><td class="n">${money(bal)}</td></tr></table>
   ${meas ? `<hr><div>${meas}</div>` : ''}<hr>
   <div class="c">${esc(st.footer || '')}<br><small>Qureshi Software Hub · 0315-1088246</small></div></div>`;
+}
+/* Ek customer ka naap WhatsApp par (Irum 31 Dec) */
+function measText(c) {
+  const st = S(), gs = Object.keys(c.meas || {}).filter(g => MEAS[g]);
+  return `*${st.name || 'Tailor & Boutique'}*\n${T('Measurements')}: ${c.name || ''}${c.cno ? ' (#' + c.cno + ')' : ''}\n` +
+    gs.map(g => { const v = c.meas[g], ls = measLines(g, v); return ls.length || v._note ? `\n*${T(MEAS[g][0])}*\n` + ls.join('\n') + (v._note ? '\n📝 ' + v._note : '') : ''; }).join('') + `\n\n${st.phone ? '📞 ' + st.phone : ''}`;
+}
+/* Backup (Irum 31 Dec): roz, hafta, mahina, 3 mahine, saal ya sab. Excel file: Customers (sab, naap ke saath), Orders aur Payments us muddat ke */
+function backupRange(k) {
+  const t = dayKey(), d = new Date();
+  if (k === 'day') return [t, t];
+  if (k === 'week') return [addDays(t, -6), t];
+  if (k === 'month') return [t.slice(0, 8) + '01', t];
+  if (k === 'quarter') { const m = Math.floor(d.getMonth() / 3) * 3; return [dayKey(new Date(d.getFullYear(), m, 1)), t]; }
+  if (k === 'year') return [d.getFullYear() + '-01-01', t];
+  return ['0000-00-00', '9999-12-31'];
+}
+function makeBackup(k) {
+  const [a, b] = backupRange(k), inR = x => x >= a && x <= b, X = v => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const cell = v => typeof v === 'number' ? `<Cell><Data ss:Type="Number">${v}</Data></Cell>` : `<Cell><Data ss:Type="String">${X(v)}</Data></Cell>`;
+  const sheet = (name, head, rows) => `<Worksheet ss:Name="${X(name)}"><Table><Row ss:StyleID="h">${head.map(h => cell(T(h))).join('')}</Row>${rows.map(r => `<Row>${r.map(cell).join('')}</Row>`).join('')}</Table></Worksheet>`;
+  const os = orders().filter(o => inR(o.date)).sort((x, y) => num(x.no) - num(y.no)), wk = id => (db.worker[id] || {}).name || '';
+  const cs = list('customer').sort((x, y) => num(x.cno) - num(y.cno)).map(c => [num(c.cno) || String(c.cno || ''), c.name || '', c.phone || '', c.address || '', custOrders(c.id).length, custBal(c.id),
+    Object.keys(c.meas || {}).filter(g => MEAS[g]).map(g => T(MEAS[g][0]) + ': ' + measLines(g, c.meas[g]).join(', ')).join(' | ')]);
+  const orw = os.map(o => [num(o.no), o.date, o.due, o.name || '', custNo(o), o.phone || '', itemTxt(o), T(ST_NAME[o.status] || o.status), num(o.total), paidOf(o.id), balOf(o),
+    o.split ? partsOf(o).map(p => T(partName(p.g)) + ': ' + wk(p.workerId)).join(', ') : wk(o.workerId)]);
+  const pay = list('payment').filter(p => inR(p.date)).sort((x, y) => String(x.date).localeCompare(y.date)).map(p => { const o = db.order[p.orderId] || {}; return [p.date, num(o.no) || '', o.name || '', T(p.method || ''), num(p.amount)]; });
+  const xml = `<?xml version="1.0"?><?mso-application progid="Excel.Sheet"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"><Styles><Style ss:ID="h"><Font ss:Bold="1"/></Style></Styles>` +
+    sheet('Customers', ['Customer no', 'Name', 'Phone', 'Address', 'Orders', 'Balance', 'Measurements'], cs) +
+    sheet('Orders', ['Order no', 'Order date', 'Delivery date', 'Customer', 'Customer no', 'Phone', 'Item', 'Status', 'Total', 'Paid', 'Balance', 'Worker'], orw) +
+    sheet('Payments', ['Date', 'Order no', 'Customer', 'Method', 'Amount'], pay) + `</Workbook>`;
+  const f = 'tailor-backup-' + k + '-' + dayKey() + '.xls', bl = new Blob([xml], { type: 'application/vnd.ms-excel' }), el = document.createElement('a');
+  el.href = URL.createObjectURL(bl); el.download = f; document.body.appendChild(el); el.click(); el.remove(); setTimeout(() => URL.revokeObjectURL(el.href), 9000);
+  S().lastBackup = Date.now(); putSetting();
+  toast(T('Backup saved') + ': ' + cs.length + ' ' + T('Customers') + ', ' + orw.length + ' ' + T('Orders'));
 }
 function slipText(o) { return QshBill(LG(), slipTextEn(o)); }
 function slipTextEn(o) {

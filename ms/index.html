@@ -1027,7 +1027,7 @@ function scanPick(raw,imeiOnly){const v=String(raw||'').trim();
 async function zxDet(imeiOnly){ // ZXing (html5-qrcode): jab phone ka apna BarcodeDetector na ho ya na padhe
   if(!window.Html5Qrcode)await new Promise((ok,no)=>{const t=document.createElement('script');t.src='https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js';t.onload=ok;t.onerror=no;document.head.appendChild(t)});
   if(!$('sr_h')){const d=document.createElement('div');d.id='sr_h';d.style.display='none';document.body.appendChild(d)}
-  const F=Html5QrcodeSupportedFormats,zx=new Html5Qrcode('sr_h',{formatsToSupport:imeiOnly==='any'?[F.CODE_128,F.CODE_39,F.CODE_93,F.ITF,F.EAN_13,F.EAN_8,F.UPC_A,F.UPC_E]:imeiOnly?[F.CODE_128,F.CODE_39,F.CODE_93,F.ITF]:[F.EAN_13,F.EAN_8,F.UPC_A,F.UPC_E],verbose:false});
+  const F=Html5QrcodeSupportedFormats,zx=new Html5Qrcode('sr_h',{formatsToSupport:imeiOnly==='any'?[F.CODE_128,F.CODE_39,F.CODE_93,F.ITF,F.CODABAR,F.QR_CODE,F.DATA_MATRIX,F.PDF_417,F.EAN_13,F.EAN_8,F.UPC_A,F.UPC_E]:imeiOnly?[F.CODE_128,F.CODE_39,F.CODE_93,F.ITF,F.CODABAR,F.QR_CODE,F.DATA_MATRIX,F.PDF_417]:[F.EAN_13,F.EAN_8,F.UPC_A,F.UPC_E],verbose:false});
   return{zx,detect:cv=>new Promise(ok=>cv.toBlob(async bl=>{try{ok([{rawValue:await zx.scanFile(new File([bl],'f.png',{type:'image/png'}),false)}])}catch(e){ok([])}},'image/png'))}}
 // "Photo se scan": phone ke apne camera se tasveer, phir us mein se barcode (Irum 29 Dec)
 async function scanPhoto(inp,imeiOnly){const f=inp.files&&inp.files[0];inp.value='';if(!f)return;const st=$('scanst');if(st)st.textContent='Tasveer parh raha hoon...';
@@ -1050,7 +1050,7 @@ async function scan(cb,imeiOnly){
     if(v===last)hits++;else{last=v;hits=1}if(hits<2){const s=$('scanst');if(s)s.textContent='Parh raha hoon: '+v+' ...';return false}
     stopScan();if(navigator.vibrate)navigator.vibrate(80);cb(v);return true};
   try{
-    const F1=['code_128','code_39','code_93','itf'],F2=['ean_13','ean_8','upc_a','upc_e'];let fmts=imeiOnly==='any'?F1.concat(F2):imeiOnly?F1:F2;
+    const F1=['code_128','code_39','code_93','itf','codabar','qr_code','data_matrix','pdf417'],F2=['ean_13','ean_8','upc_a','upc_e'];let fmts=imeiOnly==='any'?F1.concat(F2):imeiOnly?F1:F2;
     let det=null;
     if('BarcodeDetector' in window){try{const sup=await BarcodeDetector.getSupportedFormats();const f=fmts.filter(x=>sup.includes(x));if(f.length)det=new BarcodeDetector({formats:f})}catch(e){}}
     const nat=!!det;if(!det)det=await zxDet(imeiOnly);

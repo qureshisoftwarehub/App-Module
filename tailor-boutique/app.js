@@ -73,6 +73,7 @@ const ST_NAME = { booked: 'Booked', cutting: 'Cutting', stitching: 'Stitching', 
 
 /* ---------- Zaban: English default, Roman Urdu ---------- */
 const UR = {
+  'write the number yourself': 'number khud likhein', 'e.g.': 'masalan', 'Write the customer number': 'Customer number likhein', 'Customer number': 'Customer number', 'Automatic': 'Khud bane', 'Write it myself': 'Main khud likhunga',
   'Send measurements on WhatsApp': 'Naap WhatsApp par bhejein', 'Backup (Excel file)': 'Backup (Excel file)', 'Customers with measurements, orders and payments.': 'Customers naap ke saath, orders aur payments.', 'Last backup': 'Aakhri backup', 'Daily': 'Rozana', 'Weekly': 'Haftawar', 'Monthly': 'Mahana', 'Quarterly': '3 mahine', 'Yearly': 'Saalana', 'All': 'Sab', 'Backup saved': 'Backup ban gaya', 'Customer no': 'Customer number', 'Order no': 'Order number', 'Order date': 'Order ki tareekh', 'Delivery date': 'Delivery ki tareekh', 'Method': 'Tareeqa', 'Amount': 'Raqam', 'Worker': 'Karigar', 'Balance': 'Baqaya', 'Paid': 'Diye', 'Status': 'Haalat', 'Orders': 'Orders', 'Address': 'Pata', 'Name': 'Naam',
   'Measurement order': 'Naap ki tarteeb', 'Move lines up or down. Each shop can keep its own order.': 'Lines ko oopar ya neeche karein. Har dukaan apni tarteeb rakh sakti hai.', 'Add measurement': 'Naya naap shamil karein', 'New measurement name': 'Naye naap ka naam', 'Options (Collar, Gol, Kaf...)': 'Options (Collar, Gol, Kaf waghera)', 'Next to each line': 'Har line ke saath', 'All at the bottom': 'Sab se neeche', 'Default order': 'Pehle wali tarteeb', 'Already there': 'Ye pehle se mojood hai', 'Seena': 'Seena', 'Style': 'Design', 'Add': 'Shamil karein',
   'Delete customer': 'Customer delete karein', 'Delete this customer?': 'Kya ye customer delete karna hai?', 'orders will stay in the record.': 'order record mein rahenge.', 'Deleted': 'Delete ho gaya',
@@ -160,7 +161,9 @@ function blank() {
 function loadDb() { const s = lsJ(KEY, null); db = blank(); if (s) { Object.assign(db, s); KINDS.forEach(k => db[k] = db[k] || {}); db.sync = Object.assign({ dirty: {}, pullAt: null, first: false }, db.sync || {}); db.setting = Object.assign(blank().setting, db.setting || {}); } VER++; }
 function save() { VER++; if (SEEDING) return; if (!lsS(KEY, db)) toast('Phone memory full! Data not saved'); Cloud.later(); }
 function list(kind) { return Object.values(db[kind]); }
-function put(kind, o) { if (!o.id) o.id = uid(); if (kind === 'customer' && !o.cno) o.cno = nextCno(); o.at = Date.now(); if (!o.by) o.by = HUB.user; db[kind][o.id] = o; db.sync.dirty[kind + '|' + o.id] = Date.now(); save(); return o; }
+/* Client ki farmaish (Irum 1 Jan): Settings se customer number khud na bane, malik apni marzi se likhe */
+const cnoHand = () => !!(db.setting && db.setting.cnoHand);
+function put(kind, o) { if (!o.id) o.id = uid(); if (kind === 'customer' && !o.cno && !cnoHand()) o.cno = nextCno(); o.at = Date.now(); if (!o.by) o.by = HUB.user; db[kind][o.id] = o; db.sync.dirty[kind + '|' + o.id] = Date.now(); save(); return o; }
 function del(kind, id) { const o = db[kind][id]; if (!o) return; delete db[kind][id]; db.sync.dirty[kind + '|' + id] = -Date.now(); (db.sync.gone = db.sync.gone || {})[kind + '|' + id] = o; save(); }
 function putSetting() { db.sync.dirty['setting|main'] = Date.now(); save(); }
 const isOwner = () => HUB.role === 'owner';
@@ -572,7 +575,7 @@ const PAGES = {
     const itemOpts = Object.keys(ITEMS).map(k => [k, ITEMS[k][1] + ' ' + T(ITEMS[k][0])]);
     const wk = list('worker').filter(w => !w.off).sort((a, b) => String(a.name).localeCompare(b.name));
     return `<div class="card"><h2>👤 ${T('Customer')}</h2>
-      ${(() => { const oc = d.custId && db.customer[d.custId]; if (d.cno === undefined || d.cno === '') d.cno = oc ? String(oc.cno || '') : String(nextCno()); return `<div class="fld"><label for="fCode">${T('Customer no')} <span class="mu">(${oc ? T('old customer') : T('new, auto')} · ${T('you can change it')})</span></label><input id="fCode" value="${esc(d.cno)}" style="font-weight:800;color:var(--m1)"></div>`; })()}
+      ${(() => { const oc = d.custId && db.customer[d.custId]; if (d.cno === undefined || d.cno === '') d.cno = oc ? String(oc.cno || '') : cnoHand() ? '' : String(nextCno()); return `<div class="fld"><label for="fCode">${T('Customer no')} <span class="mu">(${oc ? T('old customer') : cnoHand() ? T('write the number yourself') : T('new, auto')}${cnoHand() ? '' : ' · ' + T('you can change it')})</span></label><input id="fCode" value="${esc(d.cno)}" placeholder="${cnoHand() ? T('e.g.') + ' ' + nextCno() : ''}" style="font-weight:800;color:var(--m1)"></div>`; })()}
       ${fld('fName', 'Customer name', d.name, 'text', T('Name, phone or customer no'))}${fld('fPhone', 'Customer phone', d.phone, 'tel', '03xx-xxxxxxx')}<div id="custHit"></div></div>
     <div class="card"><h2>🧵 ${T('Item')}</h2>${d.items.map((i, n) => `<div class="bline" data-it="${i.id}">
         <div class="hd"><b>${n + 1}.</b>${d.items.length > 1 ? `<button class="btn sm red" data-rm="${i.id}">✕</button>` : ''}</div>
@@ -662,6 +665,7 @@ const PAGES = {
       <button class="btn ghost full" id="sMlay" style="margin:4px 0 10px">📏 ${T('Measurement order')}</button>
       <div class="sub">💾 ${T('Backup (Excel file)')}</div><div class="hint" style="margin:0 0 6px">${T('Customers with measurements, orders and payments.')}${s.lastBackup ? ' ' + T('Last backup') + ': ' + niceDay(dayKey(new Date(s.lastBackup))) : ''}</div>
       <div class="bkp">${[['day', 'Daily'], ['week', 'Weekly'], ['month', 'Monthly'], ['quarter', 'Quarterly'], ['year', 'Yearly'], ['all', 'All']].map(([k, l]) => `<button class="btn sm ghost" data-bk="${k}">${T(l)}</button>`).join('')}</div>
+      <div class="sub">${T('Customer number')}</div>${seg('sCn', [['0', 'Automatic'], ['1', 'Write it myself']], s.cnoHand ? '1' : '0')}
       <div class="sub">${T('Workers feature')}</div>${seg('sWk', [['1', 'ON'], ['0', 'OFF']], wkOn() ? '1' : '0')}
       <div class="btns"><button class="btn full" id="sSave">✔ ${T('Save')}</button></div></div>`;
   }
@@ -774,6 +778,7 @@ const WIRE = {
       if (!d.items.length) return toast('Add at least one item');
       const taken = d.cno && list('customer').find(x => String(x.cno) === String(d.cno) && x.id !== d.custId && !(custByPhone(d.phone) && custByPhone(d.phone).id === x.id));
       if (taken) return toast(T('This customer no is already given to') + ' ' + taken.name);
+      if (cnoHand() && !d.cno && (d.name || d.phone) && !(d.custId && db.customer[d.custId]) && !custByPhone(d.phone)) { if ($('fCode')) $('fCode').focus(); return toast('Write the customer number'); }
       // customer: phone se dhoondo ya banao. Purane customer ki detail badli ho to poochho: update karein ya purani rehne dein (Irum 23 Dec)
       let c = (d.custId && db.customer[d.custId]) || custByPhone(d.phone);
       if (c && db.customer[c.id] && !d._custAsked) {
@@ -844,12 +849,12 @@ const WIRE = {
     wireSeg($('main'));
     $('sMlay').onclick = () => mlaySheet('kameez');
     document.querySelectorAll('[data-bk]').forEach(b => b.onclick = () => makeBackup(b.dataset.bk));
-    $('sSave').onclick = () => { Object.assign(S(), { name: gv('sN'), phone: gv('sP'), address: gv('sA'), footer: gv('sF'), paper: gv('sW'), days: num(gv('sD')) || 7, cap: num(gv('sC')), workers: segVal('sWk') !== '0' }); putSetting(); toast('Saved'); render(); };
+    $('sSave').onclick = () => { Object.assign(S(), { name: gv('sN'), phone: gv('sP'), address: gv('sA'), footer: gv('sF'), paper: gv('sW'), days: num(gv('sD')) || 7, cap: num(gv('sC')), workers: segVal('sWk') !== '0', cnoHand: segVal('sCn') === '1' }); putSetting(); toast('Saved'); render(); };
   }
 };
 function custSheet(c) {
   const n = !c; c = c || { name: '', phone: '', address: '', meas: {} };
-  openSheet(n ? 'New customer' : 'Edit', `${fld('cK', 'Customer no', c.cno || nextCno())}${fld('cN', 'Name', c.name)}${fld('cP', 'Phone', c.phone, 'tel')}${fld('cA', 'Address', c.address)}<div class="btns"><button class="btn full" id="cGo">✔ ${T('Save')}</button></div>${!n && isOwner() ? `<button class="btn red full" id="cDel" style="margin-top:10px">🗑 ${T('Delete customer')}</button>` : ''}`);
+  openSheet(n ? 'New customer' : 'Edit', `${fld('cK', 'Customer no', c.cno || (cnoHand() ? '' : nextCno()))}${fld('cN', 'Name', c.name)}${fld('cP', 'Phone', c.phone, 'tel')}${fld('cA', 'Address', c.address)}<div class="btns"><button class="btn full" id="cGo">✔ ${T('Save')}</button></div>${!n && isOwner() ? `<button class="btn red full" id="cDel" style="margin-top:10px">🗑 ${T('Delete customer')}</button>` : ''}`);
   if ($('cDel')) $('cDel').onclick = () => {
     const k = custOrders(c.id).length;
     if (!confirm(T('Delete this customer?') + '\n\n#' + (c.cno || '') + ' ' + c.name + (k ? '\n' + k + ' ' + T('orders will stay in the record.') : ''))) return;
@@ -859,7 +864,7 @@ function custSheet(c) {
   $('cGo').onclick = () => {
     const name = gv('cN'); if (!name) return toast('Fill required fields');
     const dup = custByPhone(gv('cP')); if (dup && dup.id !== c.id) { closeSheet(); toast('Old customer found'); return go('customer', dup.id); }
-    const k = gv('cK'), tk = k && list('customer').find(x => String(x.cno) === k && x.id !== c.id); if (tk) return toast(T('This customer no is already given to') + ' ' + tk.name);
+    const k = gv('cK'); if (cnoHand() && !k && !c.cno) return toast('Write the customer number'); const tk = k && list('customer').find(x => String(x.cno) === k && x.id !== c.id); if (tk) return toast(T('This customer no is already given to') + ' ' + tk.name);
     Object.assign(c, { name, phone: gv('cP'), address: gv('cA') }); if (k) c.cno = /^\d+$/.test(k) ? num(k) : k; const s = put('customer', c);
     custOrders(s.id).forEach(o => { if (o.name !== s.name || o.phone !== s.phone) { o.name = s.name; o.phone = s.phone; put('order', o); } });
     closeSheet(); toast('Saved'); go('customer', s.id);

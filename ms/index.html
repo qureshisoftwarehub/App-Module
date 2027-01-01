@@ -77,7 +77,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 4px;b
 #receipt{border:1px dashed #94a3b8;padding:8px;border-radius:8px;background:#fff;text-align:center}#receipt img{display:block;width:100%;max-width:384px;margin:0 auto;image-rendering:auto}
 .login{max-width:380px;margin:60px auto}
 .scanrow{display:flex;gap:6px;align-items:center}.scanrow input,.scanrow select{flex:1}.scanrow .btn{margin:0;flex:0 0 auto}
-#scanbox video,#scanbox>div#sr{width:100%;border-radius:10px;background:#000}.scanframe{position:absolute;left:5%;right:5%;top:30%;bottom:30%;border:3px solid #22c55e;border-radius:10px;box-shadow:0 0 0 9999px #0007;pointer-events:none}
+#scanbox video,#scanbox>div#sr{width:100%;border-radius:10px;background:#000}.scanframe{position:absolute;left:5%;right:5%;top:41%;bottom:41%;border:3px solid #22c55e;border-radius:10px;box-shadow:0 0 0 9999px #0007;pointer-events:none}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:10px 16px;border-radius:20px;display:none;z-index:30}
 @media print{body *{visibility:hidden}#receipt,#receipt *{visibility:visible}#receipt{position:absolute;left:0;top:0;border:0;width:72mm;padding:0}#receipt img{max-width:none;width:100%}}
 
@@ -1022,7 +1022,7 @@ function luhnOk(d){let s=0;for(let i=0;i<d.length;i++){let n=+d[d.length-1-i];if
 function gtinOk(d){if(!/^\d{8}$|^\d{12,14}$/.test(d))return false;let s=0;const L=d.length;for(let i=0;i<L-1;i++){const n=+d[L-2-i];s+=n*(i%2?1:3)}return (10-s%10)%10===+d[L-1]}
 function scanPick(raw,imeiOnly){const v=String(raw||'').trim();
   if(imeiOnly==='any')return scanPick(raw,true)||scanPick(raw,false);
-  if(imeiOnly){const m=v.match(/\d{15,17}/g)||[];for(const x of m){const c=x.slice(0,15);if(luhnOk(c))return c}return null} // sirf asli IMEI (Luhn sahi); koi aur 15 hindse nahi (Irum 30 Dec)
+  if(imeiOnly){const m=v.match(/\d+/g)||[];for(const x of m)if(x.length===15&&luhnOk(x))return x;for(const x of m)if(x.length===16&&luhnOk(x.slice(0,15)))return x.slice(0,15);return null} // sirf asli IMEI (Luhn sahi); koi aur 15 hindse nahi (Irum 30 Dec)
   const d=v.replace(/\s/g,'');if(/^\d+$/.test(d)&&gtinOk(d))return d.length===12?'0'+d:d;return null}
 async function zxDet(imeiOnly){ // ZXing (html5-qrcode): jab phone ka apna BarcodeDetector na ho ya na padhe
   if(!window.Html5Qrcode)await new Promise((ok,no)=>{const t=document.createElement('script');t.src='https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js';t.onload=ok;t.onerror=no;document.head.appendChild(t)});
@@ -1038,7 +1038,7 @@ async function scanPhoto(inp,imeiOnly){const f=inp.files&&inp.files[0];inp.value
   if(!v){if(st)st.textContent='Tasveer mein barcode nahi mila. Barcode bara aur saaf aaye, dobara photo lein.';return}
   const cb=window._scanCb;stopScan();if(navigator.vibrate)navigator.vibrate(80);if(cb)cb(v)}
 async function scan(cb,imeiOnly){
-  $('sheet').innerHTML=`<h2>${imeiOnly==='any'?'Barcode scan (IMEI ya EAN)':imeiOnly?'IMEI scan':'Barcode (EAN) scan'}</h2><p class="muted">${imeiOnly==='any'?'Mobile ka IMEI ya dabbe ka EAN barcode':imeiOnly?'IMEI wala barcode':'Dabbe ka EAN barcode'} hare dabbe ke andar seedha rakhein. Phone 10-15 cm door rakhein.</p>
+  $('sheet').innerHTML=`<h2>${imeiOnly==='any'?'Barcode scan (IMEI ya EAN)':imeiOnly?'IMEI scan':'Barcode (EAN) scan'}</h2><p class="muted">${imeiOnly==='any'?'Mobile ka IMEI ya dabbe ka EAN barcode':imeiOnly?'IMEI wala barcode':'Dabbe ka EAN barcode'} hari patti ke andar seedha rakhein, sirf ek barcode patti mein ho. Phone 10-15 cm door rakhein.</p>
   <div id="scanbox" style="position:relative;overflow:hidden;border-radius:10px;background:#000"><video id="sv" playsinline muted style="display:block;width:100%"></video><div class="scanframe"></div></div>
   <p class="muted" id="scanst" style="text-align:center;margin:8px 0">Camera khul raha hai...</p>
   <div class="row" id="scantools" style="display:none"><button class="btn sec" id="sc_torch" style="display:none" onclick="scanTorch()">🔦 Light</button><button class="btn sec" id="sc_zoom" style="display:none" onclick="scanZoom()">🔍 Zoom</button></div>
@@ -1064,9 +1064,11 @@ async function scan(cb,imeiOnly){
     $('scanst').textContent='Barcode ko hare dabbe mein layein';
     const cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true});
     // Phone ka apna scanner 3 second mein kuch na padhe (kai Tecno/Infinix mein chupchaap fail) to saath ZXing bhi chalao
-    const t0=Date.now();let got=false,zx2=null,zxLoading=false,n=0;
-    const loop=async()=>{if(!scanStream)return;try{const W=v.videoWidth,H=v.videoHeight;if(W&&H){const cw=Math.round(W*.9),ch=Math.round(H*.4),x=Math.round((W-cw)/2),y=Math.round((H-ch)/2);cv.width=cw;cv.height=ch;cx.drawImage(v,x,y,cw,ch,0,0,cw,ch);
-      const r=await det.detect(cv);if(r.length)got=true;for(const b of r){if(done(b.rawValue))return}
+    const t0=Date.now();let got=false,zx2=null,zxLoading=false,n=0,k=0;
+    const loop=async()=>{if(!scanStream)return;try{const W=v.videoWidth,H=v.videoHeight;if(W&&H){const cw=Math.round(W*.9),ch=Math.round(H*.18),x=Math.round((W-cw)/2),y=Math.round((H-ch)/2);cv.width=cw;cv.height=ch;cx.drawImage(v,x,y,cw,ch,0,0,cw,ch);
+      // patli patti: dabbe par IMEI1/IMEI2/SN paas paas hote hain, sirf beech wala barcode lo (Irum 1 Jan)
+      const r=(await det.detect(cv)).sort((a,b)=>{const d=o=>o&&o.boundingBox?Math.abs(o.boundingBox.y+o.boundingBox.height/2-ch/2):0;return d(a)-d(b)});if(r.length)got=true;for(const b of r){if(done(b.rawValue))return}
+      if(imeiOnly&&!r.length&&(k++%3===0)){const q=Math.round(Math.min(W,H)*.7),cq=document.createElement('canvas');cq.width=q;cq.height=q;cq.getContext('2d').drawImage(v,Math.round((W-q)/2),Math.round((H-q)/2),q,q,0,0,q,q);let rq=await det.detect(cq);if(!rq.length&&zx2)rq=await zx2.detect(cq);for(const b of rq){if(done(b.rawValue))return}} // QR chokor hai, patli patti mein poora nahi aata
       if(nat&&!got&&Date.now()-t0>3000&&!zx2&&!zxLoading){zxLoading=true;zxDet(imeiOnly).then(z=>zx2=z).catch(()=>{})}
       if(zx2&&(n++%2===0)){const r2=await zx2.detect(cv);for(const b of r2){if(done(b.rawValue))return}}}}catch(e){}scanTimer=setTimeout(loop,60)};loop();
   }catch(e){const n=(e&&e.name)||'',why=n==='NotAllowedError'||n==='SecurityError'?'Camera ki ijazat band hai (Chrome ya site).':n==='NotReadableError'||n==='TrackStartError'||n==='AbortError'?'Camera kisi aur app ya tab mein chal raha hai. Doosri apps band karein ya phone restart karein.':n==='NotFoundError'||n==='OverconstrainedError'?'Phone mein camera nahi mila.':n==='NoMediaDevices'?'Ye browser camera nahi deta. Link Chrome mein kholein (WhatsApp/Facebook ke andar nahi).':'';
@@ -1853,6 +1855,7 @@ const RDICT_EX={"Mobiles (bought with this money)":"Mobile (is paise se liye)","
 "New username":"Naya username","e.g. INV01-0005 or SHOP-0001":"Jaise: INV01-0005 ya SHOP-0001","e.g. 9/10, screen scratch, no box":"Jaise: 9/10, screen par line, dabba nahi","Bank account":"Bank account","Accounts":"Accounts"};
 const RDICT_RE=[[/^(\d+) · (\d+) accounts$/,'$1 · $2 account'],[/^(\d+) people$/,'$1 log'],[/^(\d+) months %$/,'$1 mahine %'],[/\(Owner\)$/,'(Malik)'],[/^e\.g\. /,'Jaise: '],[/^Written in (.*) udhaar khata$/,'$1 ke udhaar khate mein likh diya'],[/ · pay by /,' · wapsi '],[/^pay by /,'wapsi ']];
 DICT.push([/(^|[^A-Za-z])📸 Photo se scan(?![A-Za-z])/g,"📸 Scan from photo"]);
+DICT.push([/(^|[^A-Za-z])Mobile ka IMEI ya dabbe ka EAN barcode hari patti/g,"Keep the mobile's IMEI or the box EAN barcode straight in the green strip"],[/(^|[^A-Za-z])IMEI wala barcode hari patti/g,"Keep the IMEI barcode straight in the green strip"],[/(^|[^A-Za-z])Dabbe ka EAN barcode hari patti/g,"Keep the box EAN barcode straight in the green strip"],[/(^|[^A-Za-z]) ke andar seedha rakhein, sirf ek barcode patti mein ho\. Phone 10-15 cm door rakhein\./g,", only one barcode in the strip. Hold the phone 10-15 cm away."]);
 DICT.push([/(^|[^A-Za-z])⏳ Label parh raha hoon\.\.\. \(pehli dafa 20-30 second\)/g,"⏳ Reading label... (first time 20-30 seconds)"],[/(^|[^A-Za-z])Label par model nahi mila\. Seedhi aur saaf photo lein, ya haath se likhein\./g,"No model found on the label. Take a straight, clear photo, or type it."],[/(^|[^A-Za-z])✔ Label se mila: /g,"✔ Found on label: "],[/(^|[^A-Za-z]) — check kar lein/g," — please check"],[/(^|[^A-Za-z])Label nahi parh saka\. Internet check karein, ya haath se likhein\./g,"Could not read the label. Check internet, or type it."]);
 DICT.push([/(^|[^A-Za-z])Ye barcode nahi chalega: /g,"This barcode is not usable: "]);
 DICT.unshift(["Camera ki ijazat band hai \\(Chrome ya site\\)\\.","Camera permission is blocked (Chrome or site)."],["Camera kisi aur app ya tab mein chal raha hai\\. Doosri apps band karein ya phone restart karein\\.","Camera is busy in another app or tab. Close other apps or restart the phone."],["Phone mein camera nahi mila\\.","No camera found on the phone."],["Ye browser camera nahi deta\\. Link Chrome mein kholein \\(WhatsApp/Facebook ke andar nahi\\)\\.","This browser does not give camera. Open the link in Chrome (not inside WhatsApp/Facebook)."]);

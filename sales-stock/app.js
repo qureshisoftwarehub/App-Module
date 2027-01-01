@@ -39,10 +39,46 @@ const TYPES = {
   stationery: ['📚', 'Stationery / Books', ['wholesale'], ['Books', 'Copies', 'Pens', 'Office', 'Other']],
   other: ['🏪', 'Other shop', [], ['General', 'Other']]
 };
-const FEATS = [['size', 'Size & Colour'], ['expiry', 'Expiry date'], ['serial', 'Serial / IMEI / Warranty'], ['weight', 'Sale by weight (kg / gram)'], ['wholesale', 'Wholesale rate'], ['branch', 'Branches'], ['udhaar', 'Customer Udhaar'], ['expenses', 'Expenses'], ['loyalty', 'Loyalty points']];
+const FEATS = [['size', 'Size & Colour'], ['expiry', 'Expiry date'], ['serial', 'Serial / IMEI / Warranty'], ['weight', 'Sale by weight (kg / gram)'], ['wholesale', 'Wholesale rate'], ['branch', 'Branches'], ['udhaar', 'Customer Udhaar'], ['expenses', 'Expenses'], ['loyalty', 'Loyalty points'], ['store', 'Online store']];
 
 /* ---------- Zaban: English default, Roman Urdu ---------- */
 const UR = {
+  "Online store": "Online store",
+  "Online orders": "Online order",
+  "Online store is on": "Online store chalu",
+  "Link name (small English letters)": "Link ka naam (chhote English harf)",
+  "Message for customers": "Customers ke liye paigham",
+  "Free delivery in the city": "Shehr mein muft delivery",
+  "This link name is taken. Write another one.": "Ye link naam kisi aur ka hai. Doosra likhein.",
+  "Use 3 or more small English letters, numbers or -": "3 ya zyada chhote English harf, hindse ya - likhein",
+  "Your store link": "Aap ke store ka link",
+  "Open store": "Store kholein",
+  "Share link": "Link bhejein",
+  "Copy link": "Link copy karein",
+  "Link copied": "Link copy ho gaya",
+  "Customers see item names, photos and retail rates. They never see cost, stock count or accounts.": "Customers ko cheezon ke naam, photo aur rate nazar aate hain. Laagat, stock ki ginti ya khata kabhi nahi.",
+  "To hide an item from the store, open the item and Edit.": "Kisi cheez ko store se chhupana ho to item khol kar Edit karein.",
+  "Items in store": "Store mein cheezein",
+  "Show in online store": "Online store mein dikhayein",
+  "Old orders": "Purane order",
+  "No online order yet": "Abhi koi online order nahi",
+  "Make the bill": "Bill banayein",
+  "Say no": "Mana karein",
+  "Order": "Order",
+  "Bill made": "Bill ban gaya",
+  "Refused": "Mana kiya",
+  "new online orders": "naye online order",
+  "We got your order and are getting it ready.": "Aap ka order mil gaya, hum tayyar kar rahe hain.",
+  "Order from our shop online": "Hamari dukan se online order karein",
+  "Set up online store": "Online store lagayein",
+  "This order is refused. Continue?": "Ye order mana ho jayega. Theek hai?",
+  "In the demo the store opens only on this phone.": "Demo mein store sirf is phone par khulta hai.",
+  "The store could not be saved. Check your internet.": "Store save nahi hua. Internet dekhein.",
+  "Some items of this order are not in your list now": "Is order ki kuch cheezein ab aap ki list mein nahi",
+  "Internet is needed for this page": "Is safhe ke liye internet chahiye",
+  "Loading...": "Load ho raha hai...",
+  "WhatsApp number": "WhatsApp number",
+  "Off": "Band",
   'Dashboard': 'Dashboard', 'Items': 'Items', 'New Sale': 'Naya Bill', 'Stock': 'Stock', 'Sales': 'Sales', 'Items & Stock': 'Items aur Stock', 'Stock Alerts': 'Stock Alerts',
   'Purchases': 'Khareed (Maal aaya)', 'Suppliers': 'Suppliers', 'Customers & Udhaar': 'Customers aur Udhaar', 'Expenses': 'Kharche', 'Cash Drawer': 'Galla (Cash)',
   'Sales History': 'Sales History', 'Deleted Bills': 'Mitaye gaye Bill', 'Reports': 'Reports', 'Settings': 'Settings', 'Language': 'Zaban', 'Logout': 'Logout',
@@ -160,7 +196,7 @@ const Cloud = (() => {
         if (error) { let bad = 0; for (const r of part) { const { error: e2 } = await sb.from(TBL).upsert([r], { onConflict: 'business_id,kind,id' }); if (e2) { bad++; console.log('push', r.kind, e2.message); } } if (bad === part.length) throw error; }
       }
       Object.keys(snap).forEach(k => { if (S.dirty[k] === snap[k]) { delete S.dirty[k]; if (S.gone) delete S.gone[k]; } });
-      const ch = await pull(); S.first = true; lsS(KEY, db); if (ch && !document.querySelector('.ovl.show')) render();
+      const ch = await pull(); S.first = true; lsS(KEY, db); if (ch && !document.querySelector('.ovl.show')) render(); if (typeof Online !== 'undefined') Online.later();
     } catch (e) { console.log('sync', e); }
     finally { busy = false; note(); }
   }
@@ -290,6 +326,7 @@ function render() {
 function cartTotals() { const sub = CART.reduce((a, l) => a + num(l.qty) * num(l.rate), 0); return { sub: r2(sub), n: CART.length }; }
 function obar() {
   const show = PAGE === 'sale' && CART.length;
+  if (!CART.length && ORD) { ORD = null; lsS(LS + 'ord1_' + HUB.bid, null); }
   $('obar').style.display = show ? 'flex' : 'none'; document.body.classList.toggle('ordering', !!show);
   if (!show) return; const c = cartTotals();
   $('obInfo').textContent = c.n + ' ' + T('Items'); $('obTotal').textContent = money(c.sub);
@@ -317,7 +354,7 @@ const PAGES = {
     const wk = dayKey(new Date(Date.now() - 7 * 864e5)), top = {};
     list('sale').filter(s => okSale(s) && s.date >= wk).forEach(s => s.lines.forEach(l => { top[l.itemId] = (top[l.itemId] || 0) + num(l.qty) * num(l.rate); }));
     const topA = Object.entries(top).filter(([id]) => db.item[id]).sort((a, b) => b[1] - a[1]).slice(0, 6);
-    return `<div id="syncNote" class="sync" style="display:none"></div>${brSelect(true)}
+    return `<div id="syncNote" class="sync" style="display:none"></div>${ordersNote()}${brSelect(true)}
     <div class="hcard"><span>${T("Today's Sale")}</span><b>${money(tot)}</b>${can('profit') ? `<span class="pr">${T('Profit')}: ${money(prof)}</span>` : ''}<small>${niceDay(d)} · ${ss.length} ${T('Bills')}</small></div>
     <div class="btns" style="margin:0 0 12px"><button class="btn full" data-go="sale">＋ ${T('New Sale')}</button>${isOwner() ? `<button class="btn ghost" data-go="purchase">🚚 ${T('New purchase')}</button>` : ''}</div>
     <div class="tiles">
@@ -697,6 +734,7 @@ function itemForm(it) {
     ${F('wholesale') ? fld('fW', 'Wholesale price', it.wprice, 'number') : ''}
     <div class="two">${fld('fMin', 'Low stock alert', it.min ?? 5, 'number')}${fld('fBar', 'Barcode', it.barcode)}</div>
     ${F('expiry') ? fld('fExp', 'Expiry date', it.exp, 'date') : ''}
+    ${F('store') ? `<label class="sw"><span>🛍️ ${T('Show in online store')}</span><input type="checkbox" id="fWeb" ${it.web === 'no' ? '' : 'checked'}></label>` : ''}
     ${F('serial') ? `<label class="sw"><span>${T('Track serial / IMEI')}</span><input type="checkbox" id="fSer" ${it.serial ? 'checked' : ''}></label>${fld('fWty', 'Warranty (months)', it.wty || '', 'number')}` : ''}
     ${F('size') ? fld('fVar', 'Sizes / colours', (it.variants || []).map(v => v.n).join(', '), 'text', 'S, M, L, XL  /  Red 38, Red 40') : ''}
     <div class="fld"><label>${T('Photo')}</label><div class="phbox"><div class="ic" id="fPhV">${itemEmoji(it)}</div><label class="btn sm ghost">📷 ${T('Choose photo')}<input type="file" id="fPh" accept="image/*" style="display:none"></label>${it.photo ? `<button type="button" class="btn sm red" id="fPhX">✕</button>` : ''}</div></div>
@@ -709,6 +747,7 @@ function itemForm(it) {
     const name = gv('fName'), price = num(gv('fPrice')); if (!name || !price) return toast('Fill required fields');
     const o = Object.assign({}, isNew ? {} : it, { name, cat: gv('fCat'), unit: gv('fUnit') || 'pcs', price, cost: num(gv('fCost')), min: num(gv('fMin')), barcode: gv('fBar'), photo });
     if ($('fW')) o.wprice = num(gv('fW')); if ($('fExp')) o.exp = gv('fExp');
+    if ($('fWeb')) o.web = $('fWeb').checked ? '' : 'no';
     if ($('fSer')) { o.serial = $('fSer').checked; o.wty = num(gv('fWty')); }
     if ($('fVar')) { const old = it.variants || []; o.variants = gv('fVar').split(',').map(x => x.trim()).filter(Boolean).map(n => { const f = old.find(v => v.n.toLowerCase() === n.toLowerCase()); return f ? Object.assign({}, f, { n }) : { v: uid().slice(-6), n }; }); }
     put('item', o);
@@ -916,7 +955,7 @@ function checkout() {
   const miss = CART.find(l => l.serial !== undefined && !l.serial); if (miss) return toast(T('Serial / IMEI') + '? ' + miss.name);
   const sub = cartTotals().sub;
   openSheet('Pay', `<div class="tot"><div class="gt"><span>${T('Subtotal')}</span><span>${money(sub)}</span></div></div>
-    <div class="two">${fld('cPh', 'Customer phone', '', 'tel')}${fld('cName', 'Customer name', '')}</div>
+    ${ORD ? `<p class="hint">🛍️ ${T('Online orders')} #${esc(ORD.no)}${ORD.note ? ' · ' + esc(ORD.note) : ''}</p>` : ''}<div class="two">${fld('cPh', 'Customer phone', ORD ? ORD.phone : '', 'tel')}${fld('cName', 'Customer name', ORD ? ORD.name : '', 'text')}</div>
     ${can('disc') ? `<div class="sub">${T('Discount')}</div><div class="two"><div>${seg('cDT', [['rs', 'Rs'], ['%', '%']], 'rs')}</div>${fld('cDV', 'Discount', '', 'number')}</div>` : ''}
     ${F('loyalty') ? `<div id="cPtsW" style="display:none"><p class="hint" id="cPtsI"></p>${fld('cPts', 'Use points', '', 'number')}</div>` : ''}
     <div class="sub">${T('Payment method')}</div>${seg('cPay', pays().map(p => [p, p]), 'Cash')}
@@ -948,6 +987,7 @@ function checkout() {
       return o;
     });
     const s = put('sale', { no: nextNo('sale'), date: d, created: Date.now(), lines, sub, discType: segVal('cDT'), discVal: num(gv('cDV')), discAmt: disc, total: tot, pay: { method, recv: method === 'Udhaar' ? 0 : num(gv('cRecv')), paid: method === 'Udhaar' ? Math.min(tot, num(gv('cPaid'))) : tot }, custId, name, phone, w: CARTW && F('wholesale'), br, status: 'paid', ...(F('loyalty') && custId ? { pts: { earn: Math.floor(tot / 100 * lpRate()), use }, ptsAmt: pAmt } : {}) });
+    if (ORD) { s.ord = ORD.id; s.note = T('Online orders') + ' #' + ORD.no + (ORD.note ? ' · ' + ORD.note : ''); put('sale', s); Online.set(ORD.id, 'done'); ORD = null; lsS(LS + 'ord1_' + HUB.bid, null); }
     CART = []; saveCart(); closeSheet();
     toast(short ? 'Stock is short, bill saved anyway' : 'Bill saved');
     showBill(s, true); setTimeout(() => printNow(billHtml(s)), 300);
@@ -1020,10 +1060,80 @@ addEventListener('popstate', () => {
 });
 
 /* ---------- Demo: Al-Noor Super Store (farzi data, sirf phone par) ---------- */
+/* ---------- Online store (saanjha online-store/, SQL 040, module_code 'sk') ---------- */
+let ORD = null;
+const storeOn = () => F('store') && S().store !== 'no';
+const Online = (() => {
+  let st = null, tm = null, ord = [], shop, got = false;
+  const key = () => LS + 'ord_' + HUB.bid;
+  const need = () => st || (st = QshStore({ sb, bid: HUB.bid, code: CODE }));
+  const goods = () => { const out = []; items().filter(it => num(it.price) > 0 && it.web !== 'no').forEach(it => { const b = { r: num(it.price), c: it.cat || '', u: it.unit && it.unit !== 'pcs' ? it.unit : '', ph: it.photo || null }; const vs = vars(it); if (vs.length) vs.forEach(v => out.push(Object.assign({ id: it.id + '|' + v.v, n: it.name + ' (' + v.n + ')', s: qtyOf(it.id, v.v) > 0 ? 1 : 0, g: it.name, v: v.n }, b))); else out.push(Object.assign({ id: it.id, n: it.name, s: qtyOf(it.id) > 0 ? 1 : 0 }, b)); }); return out; };
+  function demo() { const t = new Date(), D = h => new Date(t - h * 36e5).toISOString(), g = goods().filter(x => x.s), i = (n, q) => g[n] ? [{ id: g[n].id, n: g[n].n, q, r: g[n].r }] : [], mk = (id, no, status, name, phone, its, h, address) => ({ id, no, status, created_at: D(h), data: { name, phone, address, note: '', items: its, total: its.reduce((a, x) => a + x.q * x.r, 0) } }); return [mk('d1', 12, 'new', 'Kamran Ali', '03100000021', [...i(0, 2), ...i(3, 1)], 1, 'Model Town, Faisalabad'), mk('d2', 11, 'new', 'Sana Bibi', '03100000008', i(5, 3), 5, 'Gulberg'), mk('d3', 10, 'done', 'Ahmed Raza', '03100000000', i(2, 1), 30, '')]; }
+  const billed = () => new Set(list('sale').filter(o => o.ord && o.status !== 'void').map(o => o.ord));
+  async function run() {
+    if (DEMO) { if (!got) { got = true; ord = lsJ(key(), null) || demo(); } return; }
+    if (!sb || !storeOn() || !navigator.onLine || !db.sync.first || Object.keys(db.sync.dirty).length) return;
+    try { const o = await need().orders(), b = billed(); for (const x of o) if (x.status === 'new' && b.has(x.id)) { await need().setOrder(x.id, 'done'); x.status = 'done'; } const ch = JSON.stringify(o) !== JSON.stringify(ord); ord = o; lsS(key(), o); if (ch && (PAGE === 'orders' || PAGE === 'home') && !document.querySelector('.ovl.show')) render(); if (isOwner()) await need().publish(goods()); } catch (e) { console.log('store', e); }
+  }
+  return {
+    later() { clearTimeout(tm); if (storeOn()) tm = setTimeout(run, 2500); }, run, goods, need,
+    orders() { if (!got) { got = true; ord = lsJ(key(), null) || (DEMO ? demo() : []); } const b = billed(); return ord.map(o => o.status === 'new' && b.has(o.id) ? Object.assign({}, o, { status: 'done' }) : o); },
+    async set(id, s) { this.orders(); const o = ord.find(x => x.id === id); if (!o) return; const was = o.status; o.status = s; lsS(key(), ord); if (!DEMO) try { await need().setOrder(id, s); } catch (e) { o.status = was; lsS(key(), ord); if (s === 'no') { toast('Internet is needed for this page'); render(); } } },
+    shop: () => shop, async loadShop() { if (DEMO) shop = S().demoStore || null; else try { shop = await need().shop(); } catch (e) { shop = { err: 1 }; } if (PAGE === 'store') render(); }, clear() { shop = undefined; }
+  };
+})();
+const ordersNote = () => { if (!storeOn()) return ''; const n = Online.orders().filter(o => o.status === 'new').length; return n ? `<div class="row click" data-go="orders" style="margin-bottom:12px"><div class="l"><b>🛍️ ${n} ${T('new online orders')}</b></div><div class="r"><b>›</b></div></div>` : ''; };
+const ordOf = id => Online.orders().find(o => o.id === id);
+const ordWhen = o => { const d = new Date(o.created_at); return niceDay(dayKey(d)) + ' · ' + d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }); };
+const ordLines = o => o.data.items.map(i => `<div class="lrow" style="box-shadow:none;padding:2px 0"><span>${esc(i.n)} × ${esc(i.q)}</span><span>${money(i.q * i.r)}</span></div>`).join('');
+Object.assign(TITLES, { orders: 'Online orders', store: 'Online store' });
+OWN_PAGES.push('store');
+Object.assign(PAGES, {
+  orders() {
+    const a = Online.orders(), nw = a.filter(o => o.status === 'new'), old = a.filter(o => o.status !== 'new');
+    return `${nw.length ? nw.map(o => `<div class="card"><h2>${T('Order')} #${esc(o.no)}</h2><p class="hint" style="margin:0 0 6px"><b>${esc(o.data.name)}</b> · ${esc(o.data.phone)}${o.data.address ? '<br>' + esc(o.data.address) : ''}${o.data.note ? '<br>' + esc(o.data.note) : ''}<br>${ordWhen(o)}</p>${ordLines(o)}<div class="lrow" style="box-shadow:none;padding:6px 0 0"><b>${T('Total')}</b><b>${money(o.data.total)}</b></div><div class="btns"><button class="btn" data-act="ordBill" data-id="${esc(o.id)}">🧾 ${T('Make the bill')}</button><button class="btn ghost" data-act="ordWa" data-id="${esc(o.id)}">💬 WhatsApp</button><button class="btn sm ghost" data-act="ordNo" data-id="${esc(o.id)}">${T('Say no')}</button></div></div>`).join('') : `<div class="card"><p class="hint" style="text-align:center;margin:18px 0">${T('No online order yet')}</p></div>`}
+    ${old.length ? `<div class="card"><h2>${T('Old orders')}</h2>${old.slice(0, 60).map(o => `<div class="row"><div class="l"><b>#${esc(o.no)} · ${esc(o.data.name)}</b><small>${esc(o.data.items.map(i => i.n + ' × ' + i.q).join(', ')).slice(0, 80)}</small><small>${ordWhen(o)}</small></div><div class="r"><b>${money(o.data.total)}</b><span class="tag ${o.status === 'done' ? 'grn' : 'red'}">${T(o.status === 'done' ? 'Bill made' : 'Refused')}</span></div></div>`).join('')}</div>` : ''}
+    ${isOwner() ? `<div class="btns"><button class="btn ghost full" data-go="store">🛍️ ${T('Online store')} ›</button></div>` : ''}`;
+  },
+  store() {
+    const x = Online.shop(); if (x === undefined) { setTimeout(() => Online.loadShop(), 0); return `<div class="card"><p class="hint">${T('Loading...')}</p></div>`; }
+    if (x && x.err) { Online.clear(); return `<div class="card"><p class="hint">${T('Internet is needed for this page')}</p></div>`; }
+    const on = x && x.is_on && storeOn(), link = x ? QshStore.link(x.slug) : '';
+    return `${x ? `<div class="card"><h2>${T('Your store link')} <span class="tag ${on ? 'grn' : 'red'}">${T(on ? 'Online store is on' : 'Off')}</span></h2><p dir="ltr" style="word-break:break-all;font-weight:700">${esc(link)}</p><p class="hint">${T('Items in store')}: ${Online.goods().length}</p><div class="btns"><button class="btn" data-act="stOpen">🛍️ ${T('Open store')}</button><button class="btn ghost" data-act="stShare">💬 ${T('Share link')}</button><button class="btn ghost" data-act="stCopy">📋 ${T('Copy link')}</button></div>${DEMO ? `<p class="hint">${T('In the demo the store opens only on this phone.')}</p>` : ''}</div>` : ''}
+    <div class="card"><p class="hint" style="margin:0 0 12px">${T('Customers see item names, photos and retail rates. They never see cost, stock count or accounts.')}</p><p class="hint">${T('To hide an item from the store, open the item and Edit.')}</p><div class="btns"><button class="btn full" data-act="stSet">${x ? '✏️ ' + T('Edit') : '🛍️ ' + T('Set up online store')}</button></div></div>`;
+  }
+});
+function storeForm() {
+  const x = Online.shop() || null, s = S(), d = (x && x.data) || {};
+  openSheet('Online store', `${sel('oOn', 'Online store is on', [['yes', T('Yes')], ['no', T('No')]], !x || (x.is_on && storeOn()) ? 'yes' : 'no')}${fld('oSlug', 'Link name (small English letters)', x ? x.slug : QshStore.slug(s.name))}${fld('oName', 'Shop name', d.name || s.name)}${fld('oPh', 'WhatsApp number', d.phone || s.phone, 'tel')}${fld('oAddr', 'Address', d.address ?? s.address)}${fld('oNote', 'Message for customers', d.note || '', 'text', T('Free delivery in the city'))}<div class="btns"><button class="btn full" id="oGo">✅ ${T('Save')}</button></div>`);
+  $('oSlug').setAttribute('autocapitalize', 'none');
+  $('oGo').onclick = () => {
+    const v = { on: gv('oOn'), slug: gv('oSlug').trim().toLowerCase(), name: gv('oName').trim(), phone: gv('oPh').trim(), address: gv('oAddr').trim(), note: gv('oNote').trim() };
+    if (!/^[a-z0-9][a-z0-9-]{1,38}[a-z0-9]$/.test(v.slug)) return toast('Use 3 or more small English letters, numbers or -');
+    if (!v.name || !v.phone) return toast('Shop name') ;
+    const b = $('oGo'), row = { slug: v.slug, is_on: v.on === 'yes', data: { name: v.name, phone: v.phone, address: v.address, note: v.note } }, ok = () => { S().store = v.on; if (DEMO) S().demoStore = row; putSetting(); closeSheet(); toast('Saved'); Online.clear(); render(); Online.later(); };
+    if (DEMO) return ok(); b.disabled = true; Online.need().saveShop(row).then(ok).catch(e => { b.disabled = false; toast(e.message === 'taken' ? 'This link name is taken. Write another one.' : 'The store could not be saved. Check your internet.'); });
+  };
+}
+function ordBill(id) {
+  const o = ordOf(id); if (!o) return; let miss = 0; CART = [];
+  o.data.items.forEach(i => { const [iid, vid] = String(i.id).split('|'), it = db.item[iid]; if (!it) { miss++; return; } CART.push({ id: uid(), itemId: iid, vid: vid || '', vn: vid ? vName(it, vid) : '', name: it.name, qty: num(i.q), rate: num(i.r), unit: it.unit || 'pcs', ...(F('serial') && it.serial ? { serial: '', wty: num(it.wty) } : {}) }); });
+  if (miss) toast('Some items of this order are not in your list now');
+  CARTW = false; saveCart(); ORD = { id: o.id, no: o.no, name: o.data.name, phone: o.data.phone, note: [o.data.address, o.data.note].filter(Boolean).join(' · ') }; lsS(LS + 'ord1_' + HUB.bid, ORD); go('sale');
+}
+function demoStore() { try { localStorage.setItem('qsh_store_demo', JSON.stringify({ shop: Online.shop().data, items: Online.goods() })); } catch (e) { } window.open('../online-store/?s=demo'); }
+Object.assign(ACT, {
+  ordBill, ordNo(id) { if (confirm(T('This order is refused. Continue?'))) { Online.set(id, 'no'); render(); } },
+  ordWa(id) { const o = ordOf(id); if (!o) return; window.open('https://wa.me/' + QshWaNum(o.data.phone) + '?text=' + encodeURIComponent(`${T('Order')} #${o.no}\n` + o.data.items.map(i => i.n + ' × ' + i.q).join('\n') + `\n${T('Total')}: *${money(o.data.total)}*\n\n` + T('We got your order and are getting it ready.'))); },
+  stSet: storeForm, stOpen() { DEMO ? demoStore() : window.open(QshStore.link(Online.shop().slug)); },
+  stShare() { const u = QshStore.link(Online.shop().slug); window.open('https://wa.me/?text=' + encodeURIComponent(`*${S().name}*\n${T('Order from our shop online')}:\n${u}`)); },
+  stCopy() { const u = QshStore.link(Online.shop().slug); navigator.clipboard.writeText(u).then(() => toast('Link copied')).catch(() => prompt('', u)); }
+});
+
 function seedDemo() {
   SEEDING = true; let r = 11; const rnd = n => { r = (r * 9301 + 49297) % 233280; return Math.floor(r / 233280 * n); };
   db = blank(); Object.assign(db.setting, { name: 'Al-Noor Super Store', phone: '0300-1234567', address: 'Main Bazar, Faisalabad', footer: 'Thank you! Come again.', expDays: 30, shopType: 'grocery',
-    feat: { size: true, expiry: true, serial: true, weight: true, wholesale: true, branch: true, udhaar: true, expenses: true, loyalty: true }, branches: [{ id: 'main', name: 'Main Bazar' }, { id: 'b2', name: 'Gulberg Branch' }] });
+    feat: { size: true, expiry: true, serial: true, weight: true, wholesale: true, branch: true, udhaar: true, expenses: true, loyalty: true, store: true }, demoStore: { slug: 'al-noor-super-store', is_on: true, data: { name: 'Al-Noor Super Store', phone: '0300-1234567', address: 'Main Bazar, Faisalabad', note: 'Free delivery in the city' } }, branches: [{ id: 'main', name: 'Main Bazar' }, { id: 'b2', name: 'Gulberg Branch' }] });
   const sup = [['s1', 'Punjab Grocery Wholesale', 'Grocery'], ['s2', 'Star Cosmetics Traders', 'Cosmetics'], ['s3', 'Lahore Garments House', 'Clothes & Shoes'], ['s4', 'Hall Road Electronics', 'Electronics']];
   sup.forEach(([id, name, company]) => put('supplier', { id, name, company, phone: '03' + (10 + rnd(40)) + '-' + (1000000 + rnd(8999999)), address: 'Lahore' }));
   // [naam, category, unit, sale, khareed, wholesale, min, supplier, expiry (din), variants, serial warranty]
@@ -1141,9 +1251,9 @@ async function hubBoot() {
   HIDE = m.features || {};
   DEMO = !!ctx.business.demo;
   KEY = LS + 'data_' + (DEMO ? 'demo_' : '') + HUB.bid;
-  if (DEMO) { await import('../module-admin.js').then(m=>m.demoNewDay('sk',ctx,[LS+'cart_'+HUB.bid,LS+'cartw_'+HUB.bid,LS+'pur_'+HUB.bid,LS+'br_'+HUB.bid])).catch(()=>false); demoOpen(ctx.business.name); document.body.insertAdjacentHTML('afterbegin', '<div class="demoBar" data-t>DEMO: sample data, saved only on this phone</div>'); demoButton(ctx.business.name); }
+  if (DEMO) { await import('../module-admin.js').then(m=>m.demoNewDay('sk',ctx,[LS+'cart_'+HUB.bid,LS+'cartw_'+HUB.bid,LS+'pur_'+HUB.bid,LS+'br_'+HUB.bid,LS+'ord_'+HUB.bid,LS+'ord1_'+HUB.bid])).catch(()=>false); demoOpen(ctx.business.name); document.body.insertAdjacentHTML('afterbegin', '<div class="demoBar" data-t>DEMO: sample data, saved only on this phone</div>'); demoButton(ctx.business.name); }
   else { loadDb(); if (!db.setting.name && ctx.business.name) db.setting.name = ctx.business.name; }
-  CART = lsJ(LS + 'cart_' + HUB.bid, []) || []; CARTW = !!lsJ(LS + 'cartw_' + HUB.bid, false);
+  CART = lsJ(LS + 'cart_' + HUB.bid, []) || []; CARTW = !!lsJ(LS + 'cartw_' + HUB.bid, false); ORD = lsJ(LS + 'ord1_' + HUB.bid, null);
   BR = lsJ(LS + 'br_' + HUB.bid, 'main') || 'main'; if (BR !== 'all' && !branches().some(b => b.id === BR)) BR = branches()[0].id;
   $('dUser').textContent = ctx.business.name || '';
   if (!isOwner()) document.querySelectorAll('.drawer .own').forEach(b => b.style.display = 'none');

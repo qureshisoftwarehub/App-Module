@@ -1,0 +1,25 @@
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f4f6f2;color:#1b2a1f;font-size:15px;padding-bottom:96px}
+button,input,textarea{font-family:inherit}[hidden]{display:none!important}
+header{background:#14532D;color:#fff;padding:calc(16px + env(safe-area-inset-top)) 16px 16px}
+.top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;max-width:1000px;margin:0 auto}.top>div{min-width:0}
+h1{font-size:22px;margin:0;overflow-wrap:anywhere}header p{margin:4px 0 0;font-size:13.5px;opacity:.9}#note{max-width:1000px;margin:10px auto 0;font-weight:600;color:#FDE68A;opacity:1}#note:empty{display:none}
+#lang{flex:none;border:0;border-radius:9px;background:#fff;color:#14532D;font-weight:700;padding:7px 11px;font-size:13px}
+main{max-width:1000px;margin:0 auto;padding:12px}
+.q{width:100%;padding:13px 14px;border:1px solid #cfd8cd;border-radius:12px;font-size:16px;background:#fff;margin-bottom:10px}
+.cats{display:flex;gap:7px;overflow-x:auto;padding-bottom:10px;scrollbar-width:none}.cats button{flex:none;border:1px solid #cfd8cd;background:#fff;border-radius:20px;padding:8px 14px;font-size:14px;color:inherit}.cats .on{background:#14532D;color:#fff;border-color:#14532D}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:10px}
+.it{background:#fff;border-radius:14px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 1px 3px rgba(20,60,30,.1)}
+.im{aspect-ratio:1/.82;background:#e9efe6;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:800;color:#9db3a1}.im img{width:100%;height:100%;object-fit:cover}
+.in{padding:10px;display:flex;flex-direction:column;gap:6px;flex:1}.in b{font-size:14.5px;line-height:1.3;overflow-wrap:anywhere}.pr{font-weight:800;color:#14532D;font-size:16px;margin-top:auto}
+.add{border:0;border-radius:10px;background:#15803d;color:#fff;font-weight:700;font-size:14.5px;padding:10px;width:100%;min-height:42px}.add:disabled{background:#e5e7e4;color:#6b7280}
+.st{display:flex;align-items:center;justify-content:space-between;background:#e8f5ec;border-radius:10px}.st button{width:42px;height:42px;border:0;border-radius:10px;background:#15803d;color:#fff;font-size:20px;font-weight:800}.st b{font-size:16px}
+select{width:100%;padding:8px;border:1px solid #cfd8cd;border-radius:9px;font-size:14px;background:#fff;color:inherit}
+#cart{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));max-width:620px;margin:0 auto;border:0;border-radius:14px;background:#14532D;color:#fff;font-size:16.5px;font-weight:800;padding:16px 18px;display:flex;justify-content:space-between;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+#sheet{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center;z-index:9}.box{background:#fff;width:100%;max-width:560px;max-height:93vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom))}
+.hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.hd b{font-size:19px}.hd button{border:0;background:#eef2ec;border-radius:50%;width:38px;height:38px;font-size:16px}
+.ln{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #edf0ec}.ln>div:first-child{flex:1;min-width:0}.ln small{display:block;color:#5b6b5f}.ln .st{width:128px;flex:none}
+.tt{display:flex;justify-content:space-between;font-size:19px;font-weight:800;padding:12px 0}
+label{display:block;font-size:13.5px;font-weight:700;margin-bottom:10px}label input,label textarea{display:block;width:100%;padding:12px;border:1px solid #cfd8cd;border-radius:10px;font-size:16px;margin-top:4px;font-weight:400}
+.go{width:100%;border:0;border-radius:12px;background:#15803d;color:#fff;font-size:17px;font-weight:800;padding:15px;margin-top:4px}.go.wa{background:#128c4a}.go.soft{background:#eef2ec;color:#1b2a1f}.go:disabled{opacity:.6}
+.err{background:#fdecea;color:#b3261e;padding:10px 12px;border-radius:10px;font-weight:600}.msg{text-align:center;padding:50px 14px;color:#5b6b5f;font-size:16px}.ok{text-align:center;padding:10px 0}.ok i{font-style:normal;font-size:54px}

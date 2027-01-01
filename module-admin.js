@@ -27,7 +27,7 @@ const FEATURES = {
   ww: [['photos', 'Design photos (storage use)']],
   ws: [['bottle', 'Bottle supply'], ['plant', 'RO plant & counter sale'], ['tank', 'Suzuki supply', 'optin'], ['staff', 'Staff (delivery boy, driver, rider)']],
   gc: [['fleet', 'Vehicles & drivers', 'optin'], ['fill', 'Gas filling by kg'], ['deposit', 'Security deposit'], ['wages', 'Daily wages (driver, labour)']],
-  es: [['repair', 'Repairing'], ['make', 'Making goods'], ['wholesale', 'Wholesale rate']],
+  es: [['repair', 'Repairing'], ['make', 'Making goods'], ['wholesale', 'Wholesale rate'], ['cash', 'Daily cash count'], ['branch', 'More than one shop'], ['points', 'Customer points'], ['store', 'Online store']],
   mr: [['sale', 'Accessories sale']],
   gm: [['ladiesgym', 'Ladies gym only (no men option)', 'optin'], ['trainer', 'Trainers & trainer fee'], ['shop', 'Gym shop (water, protein)'], ['measure', 'Weight & body size'], ['freeze', 'Stop membership for some days'], ['locker', 'Locker number'], ['ladies', 'Ladies time (mixed gym)'], ['photo', 'Member photo']],
   mk: [['make', 'Making dahi, lassi, ghee'], ['fat', 'Milk fat & LR']],

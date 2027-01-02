@@ -45,8 +45,11 @@ function brForm(id) {
 
 /* ---------- Photo ---------- */
 const photoOf = p => { let f = db.photo[p.id]; if (!f && p.grp) { const s = list('item').find(x => x.grp === p.grp && db.photo[x.id]); f = s && db.photo[s.id]; } return f ? f.p : ''; };
-const pic = p => { const s = photoOf(p); return s ? `<img class="ph" src="${esc(s)}" alt="" loading="lazy">` : ''; };
-const bigPic = p => { const s = photoOf(p); return s ? `<img class="phB" src="${esc(s)}" alt="">` : ''; };
+const pic = p => { const s = photoOf(p); return s ? `<img class="ph" src="${esc(s)}" alt="" loading="lazy">` : symOf(p.name, 'sm'); };
+const bigPic = p => { const s = photoOf(p); return s ? `<img class="phB" src="${esc(s)}" alt="">` : symOf(p.name, 'bg'); };
+/* Photo na ho to naam se symbol (item-symbols.js). Form mein naam likhte hi nazar aata hai */
+const symOf = (n, c) => `<span class="cr ${c}" style="background:${QshSymbol.color(n) || colOf(n)}">${QshSymbol.svg(n)}</span>`;
+const symLive = () => { const f = $('f_name'), b = document.createElement('div'); if (!f) return; b.className = 'symL'; f.before(b); b.append(f); const d = () => { const o = b.querySelector('.cr'); if (o) o.remove(); f.insertAdjacentHTML('beforebegin', symOf(f.value, 'sm')); }; f.addEventListener('input', d); d(); };
 function photoForm(id) {
   const p = I(id), s = photoOf(p); openSheet(T('Photo') + ' · ' + p.name, `${s ? `<img class="phB" src="${esc(s)}" alt="">` : ''}<label class="btn full" style="text-align:center;display:block">📷 ${T('Take or choose a photo')}<input type="file" id="phF" accept="image/*" hidden></label>${db.photo[id] ? `<div class="btns"><button class="btn red" id="phD">${T('Remove photo')}</button></div>` : ''}`);
   $('phF').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { const d = await QshPhoto.small(f); put('photo', { id, p: d }); closeSheet(); toast('Saved'); render(); } catch (x) { toast('This picture did not open'); } };
@@ -61,7 +64,7 @@ document.addEventListener('toggle', e => { if (e.target.classList && e.target.cl
 const quickPut = (name, type, v = {}) => { const n = put('item', { name: name.trim(), type, unit: 'pcs', rate: v.rate || '', wrate: '', wty: '', openQty: v.openQty || '', low: '', cat: '', code: '', active: 'yes', recipe: [] }); if (num(v.openRate)) setCost(n.id, { openRate: num(v.openRate) }); return n; };
 function quickItem(type, then, name) {
   const part = type === 'part'; openForm(T('New item'), [{ k: 'name', l: 'Name', req: true }, { row: [{ k: 'rate', l: 'Sale rate', type: 'number', req: !part }, { k: 'openQty', l: 'How many in stock', type: 'number' }] }, { k: 'openRate', l: 'Buying rate (if known)', type: 'number' }], { name: name || '' }, v => { const n = quickPut(v.name, type, v); setTimeout(() => then(n), 0); });
-  if (!name) $('f_name').focus();
+  symLive(); if (!name) $('f_name').focus();
 }
 function manyForm() {
   const ty = Object.entries(ITYPES).filter(([k]) => k !== 'old' && (k !== 'made' || makeOn())), t0 = ty.some(([k]) => k === STAB) ? STAB : 'bought', nw = t => ({ name: '', type: t, rate: '', openQty: '', openRate: '' }), arr = [1, 2, 3, 4].map(() => nw(t0));
@@ -93,10 +96,10 @@ const catChips = a => { if (CAT && !a.includes(CAT)) CAT = ''; return a.length ?
 function groups(a) { if (QRY.trim()) return a.map(p => [p]); const m = new Map(); a.forEach(p => { const k = p.grp || p.id; if (m.has(k)) m.get(k).push(p); else m.set(k, [p]); }); return [...m.values()]; }
 const rng = g => { const r = g.map(p => num(p.rate)), a = Math.min(...r), b = Math.max(...r); return a === b ? money(a) : money(a) + ' - ' + money(b); };
 const groupRows = a => groups(a).map(g => g.length < 2 ? itemRow(g[0]) : `<div class="pw">${pic(g[0])}${row(`data-x="grp:${g[0].grp}"`, (OPENG[g[0].grp] ? '▾ ' : '▸ ') + esc(g[0].base), [rng(g) + ' · ' + g.length + ' ' + T('kinds')], `<b class="${g.some(lowP) ? 'rd' : 'g'}">${fmtQ(sum(g, p => stkV(p.id)))} ${unitOf(g[0])}</b>`)}</div>${OPENG[g[0].grp] ? `<div class="sub">${g.map(itemRow).join('')}</div>` : ''}`).join('');
-/* Cheezein gol dabbon mein (Irum, 2 Jan, client ke Zobaze jaisa): photo, warna rang wala gola naam ke pehle harf ke saath; bill mein ho to us par "x 2" */
+/* Cheezein gol dabbon mein (Irum, 2 Jan, client ke Zobaze jaisa): photo, warna naam se symbol (item-symbols.js); bill mein ho to us par "x 2" */
 const COLS = ['#e2574c', '#2f80c2', '#1f9d61', '#c27a12', '#8256c8', '#138d90', '#c2477f', '#5b6b8c'], colOf = n => COLS[[...String(n)].reduce((a, c) => (a * 31 + c.codePointAt(0)) % 9973, 7) % COLS.length];
 const cntOf = f => r3(sum(SL.items.filter(i => f(I(i.itemId))), i => num(i.qty)));
-const tile = (p, n, rate, q, attr, cnt, less) => { const f = photoOf(p); return `<div class="tl ${cnt ? 'on' : ''}"><button ${attr}><span class="cr"${f ? '' : ` style="background:${colOf(n)}"`}>${f ? `<img src="${esc(f)}" alt="" loading="lazy">` : esc([...String(n).trim()].slice(0, 2).join(''))}${cnt ? `<em>x ${fmtQ(cnt)}</em>` : ''}</span><b>${esc(n)}</b><strong>${rate}</strong>${q}</button>${less ? `<button class="ls" data-less="${less}" aria-label="${T('One less')}">−</button>` : ''}</div>`; };
+const tile = (p, n, rate, q, attr, cnt, less) => { const f = photoOf(p); return `<div class="tl ${cnt ? 'on' : ''}"><button ${attr}><span class="cr"${f ? '' : ` style="background:${QshSymbol.color(p.name) || colOf(p.base || p.name)}"`}>${f ? `<img src="${esc(f)}" alt="" loading="lazy">` : QshSymbol.svg(p.name)}${cnt ? `<em>x ${fmtQ(cnt)}</em>` : ''}</span><b>${esc(n)}</b><strong>${rate}</strong>${q}</button>${less ? `<button class="ls" data-less="${less}" aria-label="${T('One less')}">−</button>` : ''}</div>`; };
 const qtyS = (q, low) => `<small class="${low || q < 0 ? 'rd' : ''}">${T('In stock')}: ${fmtQ(q)}</small>`, rateS = r => num(r) ? money(r) : '';
 const stockTiles = a => groups(a).map(g => g.length < 2 ? tile(g[0], g[0].name, rateS(g[0].rate), qtyS(stkV(g[0].id), lowP(g[0])), `data-x="item:${g[0].id}"`) : tile(g[0], g[0].base, rng(g), qtyS(sum(g, p => stkV(p.id)), g.some(lowP)), `data-x="grpS:${g[0].grp}"`));
 let LISTV = !!lsJ(LS + 'listv', 0);
@@ -367,10 +370,9 @@ function demoStore() { try { localStorage.setItem('qsh_store_demo', JSON.stringi
 /* ---------- Demo ka namoona in features ke liye ---------- */
 function seedMore(add, D) {
   Object.assign(db.setting, { points: 'yes', ptFrom: D(60), store: 'yes', demoStore: { slug: 'bright-electric', is_on: true, data: { name: 'Bright Electric Works', phone: '0300 0000000', address: 'Railway Road, Gujranwala', note: '' } } });
-  const em = { m1: '🔌', m2: '♨️', m3: '🧃', b1: '💡', b2: '🔋', b3: '🫖', b4: '🧃' }, cat = { m1: 'Chargers', m2: 'Home', m3: 'Kitchen', b1: 'Lights', b2: 'Cables', b3: 'Kitchen', b4: 'Kitchen', p4: 'Cables' };
+  const cat = { m1: 'Chargers', m2: 'Home', m3: 'Kitchen', b1: 'Lights', b2: 'Cables', b3: 'Kitchen', b4: 'Kitchen', p4: 'Cables' };
   Object.entries(cat).forEach(([id, c], n) => { Object.assign(db.item[id], { cat: c, code: '89640001' + String(23450 + n) }); });
-  [['v1', '1 meter', 250, 130, 30], ['v2', '2 meter', 350, 190, 18], ['v3', '3 meter', 450, 250, 2]].forEach(([id, vn, rate, cost, q], n) => { add('item', { id, grp: 'gv', base: 'Charging cable', vn, name: 'Charging cable · ' + vn, type: 'bought', unit: 'pcs', cat: 'Cables', code: '2000010' + n, rate, wrate: '', wty: '', openQty: q, low: 5, active: 'yes', recipe: [] }); add('cost', { id, openRate: cost }); }); em.v1 = '🔌';
-  try { Object.entries(em).forEach(([id, e], n) => { const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = c.height = 200; x.fillStyle = ['#FDF3D7', '#E4EEFC', '#DCF7E6', '#FDE4E1'][n % 4]; x.fillRect(0, 0, 200, 200); x.font = '110px system-ui, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(e, 100, 108); add('photo', { id, p: c.toDataURL('image/jpeg', .75) }); }); } catch (e) { }
+  [['v1', '1 meter', 250, 130, 30], ['v2', '2 meter', 350, 190, 18], ['v3', '3 meter', 450, 250, 2]].forEach(([id, vn, rate, cost, q], n) => { add('item', { id, grp: 'gv', base: 'Charging cable', vn, name: 'Charging cable · ' + vn, type: 'bought', unit: 'pcs', cat: 'Cables', code: '2000010' + n, rate, wrate: '', wty: '', openQty: q, low: 5, active: 'yes', recipe: [] }); add('cost', { id, openRate: cost }); });
   VER++; for (let i = 6, op = 60000; i > 0; i--) { const c = cashDay(D(i), ''), ex = op + c.inn - c.out, n = Math.max(0, Math.round(ex) - (i === 4 ? 50 : 0)), took = Math.max(0, Math.floor((n - 20000) / 1000) * 1000); add('close', { id: clId(D(i), ''), date: D(i), br: '', open: Math.round(op), counted: n, took, note: '' }); op = n - took; VER++; }
 }
 

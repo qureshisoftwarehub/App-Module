@@ -583,7 +583,7 @@ function itemForm(p, pre) {
       if (codeTaken(v.code, p && p.id)) return false; if (p && p.grp) { const nb = v.name; v.base = nb; v.name = nb + ' · ' + v.vn; list('item').forEach(x => { if (x.grp === p.grp && x.id !== p.id && x.base !== nb) put('item', Object.assign({}, x, { base: nb, name: nb + ' · ' + x.vn })); }); }
       const n = put('item', Object.assign({ active: 'yes', recipe: [] }, p || {}, v)); setCost(n.id, { openRate: r }); if (!p) { PAGE = 'stock'; if (STAB && STAB !== v.type || v.type === 'old') STAB = v.type; }
     }, p ? () => { if (!dropItem(p.id)) return false; PAGE = 'stock'; } : null);
-  wireCode();
+  wireCode(); if (!p || !photoOf(p)) symLive();
 }
 function countForm(id) {
   const p = I(id), br = vb() === '*' ? curBr() : vb(), have = stockOf(id, br);

@@ -1,5 +1,5 @@
 // Network pehle, internet na ho (ya bohat slow ho) to phone wali copy. Kaam karne ka tareeqa: NOTES.md #11
-const C = 'qsh-v69';
+const C = 'qsh-v70';
 const FILES = ['./', 'style.css', 'app.js', 'client-app.js', 'demo-clear.js', 'urdu.js', 'urdu-demo.js', 'module-admin.js', 'supabase.min.js', 'config.json', 'icon.svg', 'login-picture.jpg', 'gas-cylinder/cylinder.svg', 'fonts/noto-nastaliq-urdu.woff2', 'fonts/poppins-latin-600-normal.woff2', 'fonts/poppins-latin-700-normal.woff2', 'fonts/poppins-latin-800-normal.woff2', 'manifest.json'];
 const SLOW = 6000; // itni der jawab na aaye aur phone mein copy ho to copy kholo
 // Bahar ki files jo badalti nahi (fonts, excel, scanner): pehle phone wali copy
@@ -9,7 +9,7 @@ const ours = u => u.origin === location.origin;
 const fixed = u => CDN.includes(u.hostname) || isLogo(u);
 // Apni files: ?app=, ?shop=, ?<waqt> se file nahi badalti, is liye ek hi copy
 const keyOf = u => ours(u) ? u.origin + u.pathname.replace(/\/index\.html$/, '/') : u.href;
-const isCode = u => /(\/|\.html|\.js|\.json)$/.test(u.pathname);
+const isCode = u => /(\/|\.html|\.js|\.json|\.css)$/.test(u.pathname);
 
 const copyOf = async k => (await caches.open(C)).match(k);
 const keep = async (k, r) => { try { await (await caches.open(C)).put(k, r); } catch (e) { /* phone mein jagah nahi */ } };

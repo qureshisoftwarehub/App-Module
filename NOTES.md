@@ -386,6 +386,7 @@ index.html, style.css, app.js, config.json, sw.js, manifest.json, supabase.min.j
 29 Dec 2026: Zubaan badalne par bache English lafz (Tailor aur saari apps), apna calendar, naya version aane par khuli app khud taaza. Platform v1.58.
 29 Dec 2026: Qaza Namaz: paidaish ki tareekh teen khanon mein (Din, Mahina, Saal). Kuch phones ka apna calendar (`<input type=date>`) 1993 ko 1193 bana deta hai. Platform v1.56.
 29 Dec 2026: Qaza Namaz: ek namaz ki ginti 40,000 se zyada nahi (server 100,000 se bari ginti radd karta hai aur us ke peeche line ki saari entries ruk jati thin); phansi hui ghalat entry app khulte hi khud nikalti hai aur shuru ka hisaab dobara poochti hai (`dropBadQueue`). Platform v1.55.
+2 Jan 2027 (v1.65): sw.js ab .css bhi hamesha taaza laata hai (pehle naya code purane design ke saath aa jata tha, browser ki 10 minute wali copy).
 2 Jan 2027: Electric Shop & Repairing: apni marzi se cheez likhna, delete saamne. v1.62.
 1 Jan 2027: Electric Shop & Repairing mein Zobaze wale features, saanjhi files, online store (SQL 039, 040). Platform v1.60.
 28 Dec 2026: Teen zubaanein (urdu.js) aur Logout ☰ ke aakhir mein, saari 24 apps. Platform v1.54.

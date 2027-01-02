@@ -321,15 +321,14 @@ const saleRow = o => row(`data-x="sale:${o.id}"`, esc(PAGE === 'customer' ? list
   o.status === 'cancelled' ? `<span class="tag t-cancelled">${T('Cancelled')}</span>` : (ix().sr[o.id] ? `<span class="tag t-booked">${T('Returned')}</span> ` : '') + (owes(o) ? `<span class="tag t-late">${T('Credit')}</span>` : ''));
 const payRow = p => row(`data-x="pay:${p.id}"`, PAGE === 'customer' || PAGE === 'sale' || PAGE === 'repair' ? niceDay(p.date) : esc(cname(p)), [T(num(p.amount) < 0 ? 'Returned to customer' : 'Received') + ' · ' + T(p.method || 'Cash') + (PAGE === 'customer' ? p.saleId ? ' · ' + T('Sale') + ' #' + (S(p.saleId).no || '') : p.repairId ? ' · ' + T('Repair') + ' #' + (R(p.repairId).no || '') : '' : ''), esc(p.note || '')], `<b class="${num(p.amount) < 0 ? 'rd' : 'g'}">${money(p.amount)}</b>`);
 const custRow = c => { const b = custBal(c.id); return row(`data-x="cust:${c.id}"`, esc(c.name), [esc([c.type === 'wholesale' ? T('Wholesale') : '', c.phone].filter(Boolean).join(' · '))], b ? `<b class="${b > 0 ? 'rd' : 'g'}">${money(Math.abs(b))}</b>` : '', b ? `<small>${T(b > 0 ? 'Balance' : 'Advance')}</small>` : ''); };
-const itemRow = p => `<div class="pw">${pic(p)}` + row(`data-x="item:${p.id}"`, esc(p.name), [p.type === 'old' ? '' : money(p.rate) + (wholeOn() && num(p.wrate) ? ' · ' + T('Wholesale') + ' ' + money(p.wrate) : '')], `<b class="${lowP(p) || stkV(p.id) < 0 ? 'rd' : 'g'}">${fmtQ(stkV(p.id))} ${unitOf(p)}</b>`, lowP(p) ? `<span class="tag t-late">${T('Low')}</span>` : '') + '</div>';
+const itemRow = p => `<div class="pw">${pic(p)}` + row(`data-x="item:${p.id}"`, esc(p.name), [p.type === 'old' ? '' : !num(p.rate) ? p.type === 'part' ? '' : `<span class="rd">${T('Rate is missing')}</span>` : money(p.rate) + (wholeOn() && num(p.wrate) ? ' · ' + T('Wholesale') + ' ' + money(p.wrate) : '')], `<b class="${lowP(p) || stkV(p.id) < 0 ? 'rd' : 'g'}">${fmtQ(stkV(p.id))} ${unitOf(p)}</b>`, lowP(p) ? `<span class="tag t-late">${T('Low')}</span>` : '') + '</div>';
 const makeRow = o => row(`data-x="make:${o.id}"`, esc(lineTxt({ itemId: o.itemId, qty: o.qty })), [niceDay(o.date) + (o.workerId ? ' · ' + esc(W(o.workerId).name || '') : ''), esc(o.note || '')], isOwner() && num(o.qty) ? `<b>${money((cx().make[o.id] || 0) / num(o.qty))}</b>` : '', isOwner() ? `<small>${T('cost of one')}</small>` : '');
 const inRow = o => row(`data-x="in:${o.id}"`, esc(SP(o.suppId).name || T('Market')), [esc(listTxt(o.items)), niceDay(o.date) + (o.note ? ' · ' + esc(o.note) : '')], isOwner() ? noRate(o) ? `<b class="rd">${T('No rate')}</b>` : `<b>${money(inTotal(o))}</b>` : '');
 const expRow = e => row(`data-x="exp:${e.id}"`, esc(T(e.type)), [niceDay(e.date), esc(e.note || '')], `<b>${money(e.amount)}</b>`);
 const card = (h, body, b = '') => `<div class="card"><h2><span>${h}</span>${b}</h2>${body}</div>`;
 const saleHit = o => hit([o.no, o.total, cname(o), C(o.custId).phone, listTxt(o.items), o.items.map(i => i.sn || '').join(' '), o.note]);
 const repHit = r => hit([r.no, cname(r), C(r.custId).phone, r.thing, r.brand, r.sn, r.fault]);
-const STARTER = [['Charger', 'made'], ['Juicer', 'made'], ['Iron', 'made'], ['Transformer', 'part'], ['PCB board', 'part'], ['Cable', 'part'], ['Motor', 'part'], ['Heating element', 'part'], ['Body', 'part']];
-const startCard = () => card('🔌 ' + T('Start here'), isOwner() ? `<p>${T('First write the things you sell and the parts you use. Then you can make bills and repair jobs.')}</p><button class="btn full" data-x="starter">＋ ${T('Add my first items')}</button><div class="btns">${btn('newItem', '＋ ' + T('Add item'), 'ghost')}</div>` : empty('Ask the owner to add items'));
+const startCard = () => card('🔌 ' + T('Start here'), isOwner() ? `<p>${T('First write the things you sell and the parts you use. Then you can make bills and repair jobs.')}</p><p class="hint">${T('Write any name you like. You can change or delete it any time.')}</p><button class="btn full" data-x="newItem">＋ ${T('Add item')}</button><div class="btns">${btn('many', '📋 ' + T('Add many items'), 'ghost')}${btn('excelIn', '📄 ' + T('Add from Excel'), 'ghost')}</div>` : empty('Ask the owner to add items'));
 
 /* Repairing ka khulasa (client ke purane software jaisa): baqi kaam, is mahine de diye, mili raqam, baqaya */
 function repStats(all) {
@@ -341,7 +340,7 @@ function quick() {
   if (repOn() && may('repair')) q.push(['newRepair', '🛠️', 'New Repair']); if (may('sale')) q.push(['go:sell', '🧾', 'New Sale']); if (makeOn() && may('make')) q.push(['newMake', '⚙️', 'Make goods']); if (may('stockin')) q.push(['newIn', '📦', 'Stock In']);
   return q;
 }
-function addSheet() { openSheet(T('What do you want to write?'), quick().map(([x, i, l]) => `<button class="lopt" data-x="${x}">${i} ${T(l)}</button>`).join('') + `<button class="lopt" data-x="payAny">💵 ${T('Receive payment')}</button>`); }
+function addSheet() { openSheet(T('What do you want to write?'), quick().map(([x, i, l]) => `<button class="lopt" data-x="${x}">${i} ${T(l)}</button>`).join('') + (isOwner() ? `<button class="lopt" data-x="newItem">🏷️ ${T('New item')}</button>` : '') + `<button class="lopt" data-x="payAny">💵 ${T('Receive payment')}</button>`); }
 
 const PAGES = {
   home() {
@@ -396,10 +395,10 @@ const PAGES = {
   stock() {
     if (!items(null, 1).length) return startCard();
     const own = isOwner(), cats = catsOf(STAB), a = items(p => p.type === STAB && (!CAT || p.cat === CAT) && hit([p.name, p.code, p.cat])), off = items(p => !live(p) && p.type === STAB, 1), val = own ? sum(items(), p => Math.max(0, stkV(p.id)) * (cx().avg[p.id] || 0)) : 0;
-    return `<div class="btns tb0">${btn('newIn', '📦 ' + T('Stock In'))}${makeOn() ? btn('newMake', '⚙️ ' + T('Make goods'), 'ghost') : ''}${own ? btn('newItem', '＋ ' + T('Add item'), 'ghost') : ''}${btn('scanItem', '📷 ' + T('Scan'), 'ghost')}${own ? btn('excelIn', '📄 ' + T('Add from Excel'), 'ghost') : ''}${own && brOn() ? btn('move', '🔁 ' + T('Move stock'), 'ghost') : ''}${items(lowP).length ? btn('orderList', '📝 ' + T('Order list'), 'ghost') : ''}</div>${brBar(1)}
+    return `${own ? `<button class="btn full tb0" data-x="newItem">＋ ${T('Add item')}</button>` : ''}<div class="btns tb0">${own ? btn('many', '📋 ' + T('Add many items'), 'ghost') : ''}${btn('newIn', '📦 ' + T('Stock In'), 'ghost')}${makeOn() ? btn('newMake', '⚙️ ' + T('Make goods'), 'ghost') : ''}${btn('scanItem', '📷 ' + T('Scan'), 'ghost')}${own ? btn('excelIn', '📄 ' + T('Add from Excel'), 'ghost') : ''}${own && brOn() ? btn('move', '🔁 ' + T('Move stock'), 'ghost') : ''}${items(lowP).length ? btn('orderList', '📝 ' + T('Order list'), 'ghost') : ''}${own ? btn('delMany', '🗑️ ' + T('Delete items'), 'red') : ''}</div>${brBar(1)}
     ${own ? `<div class="stats">${stat(2, 'Stock value', money(val))}${stat(4, 'Low items', items(lowP).length)}</div>` : ''}
     <div class="chips">${Object.entries(ITYPES).filter(([k]) => k !== 'made' || makeOn() || items(p => p.type === 'made').length).map(([k, l]) => `<button data-tab="${k}" class="${STAB === k ? 'on' : ''}">${T(l)}</button>`).join('')}</div>${catChips(cats)}${searchBox('Name or barcode')}
-    <div class="card">${groupRows(a.slice(0, 300)) || empty()}${STAB === 'old' ? `<p class="hint">${T('Old or broken pieces you bought. Repair them with parts from Make goods, then sell them.')}</p>` : ''}</div>${off.length ? card(T('Not in use now'), off.map(itemRow).join('')) : ''}`;
+    <div class="card">${groupRows(a.slice(0, 300)) || empty()}${STAB === 'old' ? `<p class="hint">${T('Old or broken pieces you bought. Repair them with parts from Make goods, then sell them.')}</p>` : ''}</div>${off.length ? `<button class="lnk" data-x="offT">${OFFT ? '▾' : '▸'} ${T('Hidden items')} (${off.length})</button>${OFFT ? card('', off.map(itemRow).join('')) : ''}` : ''}`;
   },
   item(id) {
     const p = db.item[id]; if (!p) { PAGE = 'stock'; return PAGES.stock(); }
@@ -413,7 +412,7 @@ const PAGES = {
     ev.sort(byDate); const av = own ? cx().avg[id] || 0 : 0, n = canMakeN(p), mk = makeOn() && p.type !== 'part' && p.type !== 'old', pc = own && mk && (p.recipe || []).length ? pieceCost(p) : null;
     return `<div class="card"><h2><span>${esc(p.name)}</span>${own ? btn('iedit', T('Edit'), 'sm ghost') : ''}</h2>${bigPic(p)}${tot('In stock', fmtQ(stockOf(id)) + ' ' + u, lowP(p) || stockOf(id) < 0 ? 'rd' : 'g', 1)}${brOn() ? brAll().map(b => tot('', `${esc(b.n)}: ${fmtQ(stockOf(id, b.id))}`)).join('') : ''}
       ${kv([['Type', T(ITYPES[p.type])], ['Category', p.cat], ['Barcode', p.code], p.type !== 'old' && ['Sale rate', money(p.rate)], wholeOn() && num(p.wrate) && ['Wholesale rate', money(p.wrate)], num(p.wty) && ['Warranty', p.wty + ' ' + T('months')], own && av && ['Average cost', money(av)], own && av && p.type !== 'old' && ['Profit on one', money(num(p.rate) - av), num(p.rate) < av ? 'rd' : 'g'], num(p.low) && ['Warn when less than', fmtQ(p.low) + ' ' + u]])}
-      <div class="btns">${mk ? btn('newMake:' + id, '⚙️ ' + T('Make goods')) : btn('newIn:' + id, '📦 ' + T('Stock In'))}${own ? btn('icount', '⚖️ ' + T('Correct the count'), 'ghost') : ''}${own ? btn('iphoto', '🖼️ ' + T('Photo'), 'ghost') + btn('ivar', '＋ ' + T('Size / colour'), 'ghost') : ''}${btn('ilabel', '🏷️ ' + T('Barcode label'), 'ghost')}</div></div>${sibs(p)}
+      <div class="btns">${mk ? btn('newMake:' + id, '⚙️ ' + T('Make goods')) : btn('newIn:' + id, '📦 ' + T('Stock In'))}${own ? btn('icount', '⚖️ ' + T('Correct the count'), 'ghost') : ''}${own ? btn('iphoto', '🖼️ ' + T('Photo'), 'ghost') + btn('ivar', '＋ ' + T('Size / colour'), 'ghost') : ''}${btn('ilabel', '🏷️ ' + T('Barcode label'), 'ghost')}${own ? btn('idel', '🗑️ ' + T('Delete'), 'red') : ''}</div></div>${sibs(p)}
     ${mk ? card('⚙️ ' + T('Parts in one piece'), `${(p.recipe || []).map(i => row(`data-x="item:${i.itemId}"`, esc(I(i.itemId).name || '-'), [fmtQ(i.qty) + ' ' + unitOf(I(i.itemId))], own ? `<b>${money(num(i.qty) * (cx().avg[i.itemId] || 0))}</b>` : '')).join('') || empty('Write the parts once, then making is one step')}${pc ? tot('Labour of one piece', money(pc.lab)) + tot('One piece costs', money(pc.all), '', 1) : ''}${n !== null ? `<p class="hint">${T('From the parts in stock you can make')}: <b>${n}</b></p>` : ''}`, own ? btn('irecipe', T('Edit'), 'sm ghost') : '') : ''}
     ${card(T('History') + ' <small class="mu">· ' + T('90 days') + '</small>', ev.slice(0, 80).map(e => row(e.x ? `data-x="${e.x}"` : '', T(e.t), [niceDay(e.date), esc(e.s || '')], `<b class="${e.q < 0 ? 'rd' : 'g'}">${e.q > 0 ? '+' : ''}${fmtQ(e.q)}</b>`)).join('') || empty())}`;
   },
@@ -494,7 +493,7 @@ PAGES.sell = () => {
   const ed = !!SL.id, a = items(p => p.type !== 'old' && (!SL.tab || p.type === SL.tab) && (!CAT || p.cat === CAT) && hit([p.name, p.code, p.cat])), cats = catsOf(SL.tab);
   return `${brOn() && isOwner() && !ed ? brBar(0) : ''}<div class="card">${wholeOn() ? `<div class="seg big2"><button data-wh="" class="P ${SL.whole ? '' : 'on'}">${T('Retail')}</button><button data-wh="1" class="P ${SL.whole ? 'on' : ''}">${T('Wholesale')}</button></div>` : ''}<div class="scn">${searchBox('Name or barcode')}<button type="button" class="btn" data-x="scanSell" aria-label="${T('Scan')}">📷</button></div>
     <div class="chips">${[['', 'All'], ...Object.entries(ITYPES).filter(([k]) => k !== 'old' && items(p => p.type === k).length)].map(([k, l]) => `<button data-stab="${k}" class="${SL.tab === k ? 'on' : ''}">${T(l)}</button>`).join('')}</div>${catChips(cats)}
-    <div class="pg">${groupTiles(a).slice(0, 30).join('')}</div>${a.length ? groupTiles(a).length > 30 ? `<p class="hint">${T('Search to find more items')}</p>` : '' : empty()}</div>
+    <div class="pg">${isOwner() ? `<button data-x="sellNew" class="nw"><i>＋</i><b>${QRY.trim() && !a.length ? esc(QRY.trim()) : T('New item')}</b><small>${T('Write it yourself')}</small></button>` : ''}${groupTiles(a).slice(0, 30).join('')}</div>${a.length ? groupTiles(a).length > 30 ? `<p class="hint">${T('Search to find more items')}</p>` : '' : empty()}</div>
   ${SL.items.length ? `<div class="card"><h2>${T('Items')}</h2>${SL.items.map((i, n) => `<div class="item"><div class="ih"><b>${esc(I(i.itemId).name || '-')}</b><button class="x" data-irem="${n}" aria-label="${T('Delete')}">✕</button></div>
     <div class="three"><div class="fld"><label for="q${n}">${T('Quantity')}</label><input id="q${n}" data-i="${n}" data-k="qty" type="number" inputmode="decimal" min="0" step="any" value="${esc(i.qty)}"></div><div class="fld"><label for="r${n}">${T('Rate')}</label><input id="r${n}" data-i="${n}" data-k="rate" type="number" inputmode="decimal" min="0" step="any" value="${esc(i.rate)}"${may('rate') ? '' : ' readonly'}></div><div class="fld"><label for="w${n}">${T('Warranty (months)')}</label><input id="w${n}" data-i="${n}" data-k="wty" type="number" inputmode="numeric" min="0" value="${esc(i.wty ?? '')}"></div></div>
     ${num(i.wty) || i.sn ? `<div class="fld"><input data-i="${n}" data-k="sn" value="${esc(i.sn || '')}" placeholder="${T('Serial no. (if any)')}" aria-label="${T('Serial no.')}"></div>` : ''}<div class="amt" id="amt${n}"></div></div>`).join('')}</div>` : `<p class="hint" style="text-align:center;margin-bottom:12px">${T('Press what the customer is buying')}</p>`}
@@ -575,12 +574,6 @@ function paymentForm(custId, ref, p) {
       put('payment', Object.assign({ saleId: (ref && ref.saleId) || '', repairId: (ref && ref.repairId) || '' }, p || {}, { custId: cid, amount: amt, method: v.method, date: v.date, note: v.note }));
     }, p && isOwner() ? () => del('payment', p.id) : null);
 }
-function starterForm() {
-  openForm(T('Add my first items'), [{ html: `<p class="hint">${T('Write the sale rate. Leave empty what you do not have. Names can be changed later.')}</p>` }, ...STARTER.map(([n, t], i) => ({ k: 's' + i, l: n, sfx: ' · ' + T(ITYPES[t]), type: 'number' }))], {}, v => {
-    const a = STARTER.map((x, i) => [x, num(v['s' + i])]).filter(x => x[1] > 0); if (!a.length) { toast('Rate is missing'); return false; }
-    a.forEach(([[name, type], rate]) => put('item', { name: T(name), type, unit: 'pcs', rate, wrate: '', wty: '', openQty: 0, low: '', active: 'yes', recipe: [] })); PAGE = 'stock'; STAB = a[0][0][1];
-  });
-}
 function itemForm(p, pre) {
   const k = p ? K(p.id) : {};
   openForm(T(p ? 'Edit' : 'Add item'), [{ k: 'name', l: 'Name', req: true, ph: 'Fast charger 20W' }, ...(p && p.grp ? [{ k: 'vn', l: 'Size / colour', req: true }] : []), { row: [{ k: 'type', l: 'Type', type: 'select', opts: mOpts(ITYPES) }, { k: 'unit', l: 'Unit', type: 'select', opts: mOpts(UNITS) }] }, { row: [{ k: 'rate', l: 'Sale rate', type: 'number' }, ...(wholeOn() ? [{ k: 'wrate', l: 'Wholesale rate', type: 'number' }] : [])] }, { row: [{ k: 'code', l: 'Barcode (if any)' }, { k: 'cat', l: 'Category', ph: T('Chargers') }] }, { html: codeBtns() }, { row: [{ k: 'openQty', l: p ? 'Stock at start' : 'Stock in hand', type: 'number' }, { k: 'openRate', l: 'Buying rate (if known)', type: 'number' }] }, { row: [{ k: 'wty', l: 'Warranty (months)', type: 'number' }, { k: 'low', l: 'Warn when less than', type: 'number' }] }, ...(storeOn() ? [{ k: 'web', l: 'Show in online store', type: 'select', opts: [['', T('Yes')], ['no', T('No')]] }] : []), ...(p ? [onOff('In use')] : [])],
@@ -588,7 +581,7 @@ function itemForm(p, pre) {
       const r = v.openRate; delete v.openRate; if (!(num(v.rate) > 0) && (v.type === 'made' || v.type === 'bought')) { $('f_rate').focus(); toast('Rate is missing'); return false; }
       if (codeTaken(v.code, p && p.id)) return false; if (p && p.grp) { const nb = v.name; v.base = nb; v.name = nb + ' · ' + v.vn; list('item').forEach(x => { if (x.grp === p.grp && x.id !== p.id && x.base !== nb) put('item', Object.assign({}, x, { base: nb, name: nb + ' · ' + x.vn })); }); }
       const n = put('item', Object.assign({ active: 'yes', recipe: [] }, p || {}, v)); setCost(n.id, { openRate: r }); if (!p) { PAGE = 'stock'; STAB = v.type; }
-    }, p ? () => { const h = (kd, f) => list(kd).some(o => (o[f] || []).some(i => i.itemId === p.id)); if (h('sale', 'items') || h('ret', 'items') || h('repair', 'parts') || h('stockin', 'items') || h('make', 'used') || h('item', 'recipe') || ['make', 'adjust'].some(x => list(x).some(o => o.itemId === p.id))) return noDel(); del('item', p.id); delCost(p.id); if (db.photo[p.id]) del('photo', p.id); PAGE = 'stock'; } : null);
+    }, p ? () => { if (!dropItem(p.id)) return false; PAGE = 'stock'; } : null);
   wireCode();
 }
 function countForm(id) {
@@ -598,51 +591,53 @@ function countForm(id) {
 /* Kai cheezon ki list (parts / aamad) ka chhota editor: arr = [{itemId, qty, rate?}] */
 function linesEd(box, arr, f, o = {}) {
   const draw = () => {
-    box.innerHTML = arr.map((i, n) => `<div class="ln ${o.rate ? 'r3' : ''}"><select data-n="${n}" data-k="itemId" aria-label="${T('Item')}">${opts(itemOpts(f).concat(i.itemId && !items(f).some(p => p.id === i.itemId) ? [[i.itemId, I(i.itemId).name || '-']] : []), i.itemId, T('Select'))}</select><input data-n="${n}" data-k="qty" type="number" inputmode="decimal" min="0" step="any" value="${esc(i.qty)}" placeholder="${T('Qty')}" aria-label="${T('Quantity')}">${o.rate ? `<input data-n="${n}" data-k="rate" type="number" inputmode="decimal" min="0" step="any" value="${esc(i.rate ?? '')}" placeholder="${T('Rate')}" aria-label="${T('Rate')}">` : ''}<button type="button" class="x" data-del="${n}" aria-label="${T('Delete')}">✕</button></div>`).join('') + `<button type="button" class="lnk" data-more>＋ ${T('Add one more')}</button> &nbsp; <button type="button" class="lnk" data-scl>📷 ${T('Scan')}</button>`;
+    box.innerHTML = arr.map((i, n) => `<div class="ln ${o.rate ? 'r3' : ''} ${i.itemId === '+' ? 'nl' : ''}"><select data-n="${n}" data-k="itemId" aria-label="${T('Item')}">${opts((o.type && isOwner() ? [['+', '＋ ' + T('New item (write the name)')]] : []).concat(itemOpts(f), i.itemId && i.itemId !== '+' && !items(f).some(p => p.id === i.itemId) ? [[i.itemId, I(i.itemId).name || '-']] : []), i.itemId, T('Select'))}</select>${i.itemId === '+' ? `<input class="nm" data-n="${n}" data-k="nm" value="${esc(i.nm || '')}" placeholder="${T('Name of the new item')}" aria-label="${T('Name of the new item')}">` : ''}<input data-n="${n}" data-k="qty" type="number" inputmode="decimal" min="0" step="any" value="${esc(i.qty)}" placeholder="${T('Qty')}" aria-label="${T('Quantity')}">${o.rate ? `<input data-n="${n}" data-k="rate" type="number" inputmode="decimal" min="0" step="any" value="${esc(i.rate ?? '')}" placeholder="${T('Rate')}" aria-label="${T('Rate')}">` : ''}<button type="button" class="x" data-del="${n}" aria-label="${T('Delete')}">✕</button></div>`).join('') + `<button type="button" class="lnk" data-more>＋ ${T('Add one more')}</button> &nbsp; <button type="button" class="lnk" data-scl>📷 ${T('Scan')}</button>`;
     LNS = code => { const p = byCode(code); if (!p) return null; const h = arr.find(i => i.itemId === p.id); if (h) h.qty = r3(num(h.qty) + 1); else { const e = arr.find(i => !i.itemId), n = { itemId: p.id, qty: 1 }; if (o.rate) n.rate = r2(cx().avg[p.id]) || ''; if (e) Object.assign(e, n); else arr.push(n); } draw(); return p; }; box.querySelector('[data-scl]').onclick = () => QshScan.open({ lang: LG(), many: true, on: c => { const p = LNS(c); return p ? '✓ ' + p.name : T('Not in your stock list') + ': ' + c; } });
-    box.querySelectorAll('[data-k]').forEach(el => el[el.tagName === 'SELECT' ? 'onchange' : 'oninput'] = () => { const i = arr[+el.dataset.n]; i[el.dataset.k] = el.value; if (el.dataset.k === 'itemId') { if (o.rate) i.rate = Math.round((cx().avg[i.itemId] || 0) * 100) / 100 || ''; draw(); } else if (o.on) o.on(); });
+    box.querySelectorAll('[data-k]').forEach(el => el[el.tagName === 'SELECT' ? 'onchange' : 'oninput'] = () => { const i = arr[+el.dataset.n]; i[el.dataset.k] = el.value; if (el.dataset.k === 'itemId') { if (o.rate) i.rate = Math.round((cx().avg[i.itemId] || 0) * 100) / 100 || ''; draw(); if (i.itemId === '+') box.querySelector(`.nm[data-n="${el.dataset.n}"]`).focus(); } else if (o.on) o.on(); });
     box.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { arr.splice(+b.dataset.del, 1); draw(); }); box.querySelector('[data-more]').onclick = () => { arr.push({ itemId: '', qty: '' }); draw(); };
     if (o.on) o.on();
   };
   draw(); return draw;
 }
-function cleanLines(arr) { // ek cheez do dafa ho to jama; adhoori line par rok
+function cleanLines(arr, type) { // ek cheez do dafa ho to jama; adhoori line par rok
   const a = arr.filter(i => i.itemId || num(i.qty)); if (a.some(i => !i.itemId || !(num(i.qty) > 0))) { toast('Choose the item and write the quantity'); return null; }
+  if (a.some(i => i.itemId === '+' && !(i.nm || '').trim())) { toast('Write the name of the new item'); return null; }
+  a.forEach(i => { if (i.itemId === '+') { i.itemId = quickPut(i.nm, type).id; delete i.nm; } }); // apni likhi hui nayi cheez
   const m = new Map(); a.forEach(i => { const h = m.get(i.itemId); if (h) h.qty = r3(h.qty + num(i.qty)); else m.set(i.itemId, Object.assign({}, i, { qty: r3(i.qty) })); }); return [...m.values()];
 }
 const hidden = box => ({ html: `<div class="fld"><label>${T(box[1])}</label><div id="${box[0]}"></div></div>` });
 function recipeForm(id) {
   const p = I(id), arr = JSON.parse(JSON.stringify(p.recipe || [])); if (!arr.length) arr.push({ itemId: '', qty: 1 });
   openForm(T('Parts in one piece') + ' · ' + p.name, [hidden(['lines', 'Parts for 1 piece']), { k: 'lab', l: 'Labour of one piece', type: 'number' }], { lab: asOf(K(id).lab, dayKey()) || '' }, v => {
-    const a = cleanLines(arr); if (!a) return false; put('item', Object.assign({}, p, { recipe: a.map(i => ({ itemId: i.itemId, qty: i.qty })) })); setCost(id, { lab: dated(K(id).lab, v.lab) });
+    const a = cleanLines(arr, 'part'); if (!a) return false; put('item', Object.assign({}, p, { recipe: a.map(i => ({ itemId: i.itemId, qty: i.qty })) })); setCost(id, { lab: dated(K(id).lab, v.lab) });
   });
-  linesEd($('lines'), arr, x => x.type !== 'old' && x.id !== id);
+  linesEd($('lines'), arr, x => x.type !== 'old' && x.id !== id, { type: 'part' });
 }
 function makeForm(itemId, m) {
-  const own = isOwner(), can = items(p => p.type === 'made' || p.type === 'bought'); if (!can.length) return toast('First add the item that you make in Stock');
+  const own = isOwner(), can = items(p => p.type === 'made' || p.type === 'bought'); if (!can.length) return own ? quickItem('made', p => makeForm(p.id)) : toast('First add the item that you make in Stock');
   const arr = m ? JSON.parse(JSON.stringify(m.used || [])) : [], k = m ? K('mk_' + m.id) : {}; let touched = !!m, draw;
   const fill = () => { if (touched) return; const p = I($('f_itemId').value), q = num($('f_qty').value) || 1; arr.length = 0; (p.recipe || []).forEach(i => arr.push({ itemId: i.itemId, qty: r3(num(i.qty) * q) })); if (!arr.length) arr.push({ itemId: '', qty: '' }); draw(); };
-  openForm(T(m ? 'Edit' : 'Make goods'), [{ row: [{ k: 'itemId', l: 'What was made?', type: 'select', opts: can.map(p => [p.id, p.name]), blank: 'Select', req: true, onchange: fill }, { k: 'qty', l: 'How many?', type: 'number', req: true, onchange: fill }] }, hidden(['lines', 'Parts used (all pieces together)']), { html: `<div id="mkSum" class="hint" style="margin-bottom:10px"></div>` }, { row: [{ k: 'workerId', l: 'Who made it?', type: 'select', opts: workerOpts(m && m.workerId), blank: 'No worker' }, { k: 'date', l: 'Date', type: 'date', req: true }] }, ...(own ? [{ row: [{ k: 'labour', l: 'Labour (empty = as set)', type: 'number', onchange: () => note() }, { k: 'extra', l: 'Other cost', type: 'number', onchange: () => note() }] }] : []), { k: 'note', l: 'Note' }],
+  openForm(T(m ? 'Edit' : 'Make goods'), [{ row: [{ k: 'itemId', l: 'What was made?', type: 'select', opts: can.map(p => [p.id, p.name]), blank: 'Select', req: true, onchange: fill }, { k: 'qty', l: 'How many?', type: 'number', req: true, onchange: fill }] }, ...(own && !m ? [{ html: `<button type="button" class="lnk" data-x="makeNew" style="margin:-4px 0 10px">＋ ${T('New item (write the name)')}</button>` }] : []), hidden(['lines', 'Parts used (all pieces together)']), { html: `<div id="mkSum" class="hint" style="margin-bottom:10px"></div>` }, { row: [{ k: 'workerId', l: 'Who made it?', type: 'select', opts: workerOpts(m && m.workerId), blank: 'No worker' }, { k: 'date', l: 'Date', type: 'date', req: true }] }, ...(own ? [{ row: [{ k: 'labour', l: 'Labour (empty = as set)', type: 'number', onchange: () => note() }, { k: 'extra', l: 'Other cost', type: 'number', onchange: () => note() }] }] : []), { k: 'note', l: 'Note' }],
     m ? Object.assign({}, m, { labour: k.labour, extra: k.extra }) : { itemId: itemId || '', qty: 1, date: dayKey() }, v => {
-      const u = cleanLines(arr); if (!u) return false; if (u.some(i => i.itemId === v.itemId)) { toast('The same item cannot be its own part'); return false; }
+      const u = cleanLines(arr, 'part'); if (!u) return false; if (u.some(i => i.itemId === v.itemId)) { toast('The same item cannot be its own part'); return false; }
       if (!u.length && !confirm(T('No parts written. Save anyway?'))) return false; if (!enough(u, m ? m.used : [], m ? brOf(m) : undefined)) return false;
       const c = { labour: v.labour, extra: v.extra }; delete v.labour; delete v.extra; const o = put('make', Object.assign({}, m || {}, v, { used: u })); if (own) setCost('mk_' + o.id, c);
     }, m && own ? () => { del('make', m.id); delCost('mk_' + m.id); } : null);
   const note = () => { if (!$('mkSum') || !own) return; const q = num($('f_qty').value), it = $('f_itemId').value, lab = $('f_labour').value !== '' ? num($('f_labour').value) : $('f_workerId').value ? asOf(K(it).lab, $('f_date').value || dayKey()) * q : 0, all = sum(arr, i => num(i.qty) * (cx().avg[i.itemId] || 0)) + lab + num($('f_extra').value); $('mkSum').innerHTML = q > 0 && all ? `${T('One piece costs')}: <b>${money(all / q)}</b>` : ''; };
-  draw = linesEd($('lines'), arr, p => p.id !== $('f_itemId').value, { on: note }); $('f_workerId').onchange = note; $('lines').addEventListener('input', () => { touched = true; }); fill();
+  draw = linesEd($('lines'), arr, p => p.id !== $('f_itemId').value, { on: note, type: 'part' }); $('f_workerId').onchange = note; $('lines').addEventListener('input', () => { touched = true; }); fill();
 }
 function stockinForm(arg, o) {
   const own = isOwner(), supp = String(arg || '').startsWith('~') ? arg.slice(1) : '', rt = o ? K('in_' + o.id).rates || {} : {}, arr = o ? o.items.map(i => ({ itemId: i.itemId, qty: i.qty, rate: rt[i.itemId] ?? '' })) : [{ itemId: supp ? '' : arg || '', qty: '', rate: supp || !arg || !own ? '' : r2(cx().avg[arg]) || '' }];
-  if (!items().length) return toast('First add your items in Stock');
+  if (!items().length && !own) return toast('First add your items in Stock');
   openForm(T(o ? 'Edit' : 'Stock In'), [hidden(['lines', own ? 'What came? (quantity and buying rate)' : 'What came?']), { html: '<div id="inSum"></div>' }, { row: [{ k: 'suppId', l: 'Supplier', type: 'select', opts: list('supplier').sort(byName).map(s => [s.id, s.name]), blank: 'Market', onchange: () => sm() }, { k: 'date', l: 'Date', type: 'date', req: true }] }, ...(own && !o ? [{ html: `<div id="inPay">${fieldHtml({ k: 'paid', l: 'Paid now', type: 'number' }, {})}</div>` }] : []), { k: 'note', l: 'Note' }],
     o || { date: dayKey(), suppId: supp }, v => {
-      const a = cleanLines(arr); if (!a) return false; if (!a.length) { toast('Choose the item and write the quantity'); return false; }
+      const a = cleanLines(arr, 'bought'); if (!a) return false; if (!a.length) { toast('Choose the item and write the quantity'); return false; }
       const paid = own && !o && v.suppId ? num($('f_paid').value) : 0; if (paid < 0 || a.some(i => num(i.rate) < 0)) { toast('Amount cannot be negative'); return false; }
       const n = put('stockin', Object.assign({}, o || {}, v, { items: a.map(i => ({ itemId: i.itemId, qty: i.qty })) }));
       if (own) { const r = {}; a.forEach(i => { if (num(i.rate)) r[i.itemId] = num(i.rate); }); put('cost', { id: 'in_' + n.id, rates: r }); } if (paid) put('spay', { suppId: v.suppId, amount: paid, method: 'Cash', date: v.date, note: '' });
     }, o && own ? () => { del('stockin', o.id); delCost('in_' + o.id); } : null);
   const sm = () => { if (own) $('inSum').innerHTML = tot('Total', money(sum(arr, i => num(i.qty) * num(i.rate)))); if ($('inPay')) $('inPay').style.display = $('f_suppId').value ? '' : 'none'; };
-  linesEd($('lines'), arr, null, { rate: own, on: sm });
+  linesEd($('lines'), arr, null, { rate: own, on: sm, type: 'bought' });
 }
 function customerForm(c) {
   openForm(T(c ? 'Edit' : 'Add customer'), [{ k: 'name', l: 'Name', req: true }, { row: [{ k: 'phone', l: 'WhatsApp number', type: 'tel', ph: '03XX XXXXXXX' }, ...(wholeOn() ? [{ k: 'type', l: 'Type', type: 'select', opts: mOpts(CTYPES) }] : [])] }, { k: 'address', l: 'Address' }, { k: 'open', l: 'Old balance', type: 'number' }, { k: 'note', l: 'Note' }], c || { type: 'retail' }, v => {
@@ -810,7 +805,7 @@ $('billWa').onclick = () => wa(DOC.c.phone, docText(DOC));
 /* ---------- Clicks: data-x="kaam:cheez" ---------- */
 const ACT = {
   go, repair: a => go('repair', a), sale: a => go('sale', a), item: a => go('item', a), cust: a => go('customer', a), supp: a => go('supplier', a), worker: a => go('worker', a), sellto: a => go('sell', a),
-  newRepair: a => may('repair') ? repairForm(null, a ? { custId: a } : null) : noMay(), newMake: a => may('make') ? makeForm(a) : noMay(), newIn: a => may('stockin') ? stockinForm(a) : noMay(), newCust: () => customerForm(null), payAny: () => paymentForm('', null), starter: starterForm,
+  newRepair: a => may('repair') ? repairForm(null, a ? { custId: a } : null) : noMay(), newMake: a => may('make') ? makeForm(a) : noMay(), newIn: a => may('stockin') ? stockinForm(a) : noMay(), newCust: () => customerForm(null), payAny: () => paymentForm('', null), 
   make: a => may('make') ? makeForm('', db.make[a]) : noMay(), in: a => may('stockin') ? stockinForm('', db.stockin[a]) : noMay(), pay: a => { const p = db.payment[a]; if (p.retId) return toast('Change this from the returned items'); paymentForm(p.custId, { saleId: p.saleId, repairId: p.repairId }, p); },
   // repairing
   redit: () => may('repair') ? repairForm(R(ARG)) : noMay(), rst: a => { if (!may('repair')) return noMay(); setRep(R(ARG), Object.assign({ status: a }, a === 'ready' ? { readyDate: dayKey() } : {})); toast('Saved'); render(); },

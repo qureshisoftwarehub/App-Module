@@ -31,7 +31,7 @@ const FEATURES = {
   mr: [['sale', 'Accessories sale']],
   gm: [['ladiesgym', 'Ladies gym only (no men option)', 'optin'], ['trainer', 'Trainers & trainer fee'], ['shop', 'Gym shop (water, protein)'], ['measure', 'Weight & body size'], ['freeze', 'Stop membership for some days'], ['locker', 'Locker number'], ['ladies', 'Ladies time (mixed gym)'], ['photo', 'Member photo']],
   mk: [['make', 'Making dahi, lassi, ghee'], ['fat', 'Milk fat & LR']],
-  sk: [['size', 'Size & Colour'], ['expiry', 'Expiry date'], ['serial', 'Serial / IMEI / Warranty'], ['weight', 'Sale by weight (kg / gram)'], ['wholesale', 'Wholesale rate'], ['branch', 'Branches'], ['udhaar', 'Customer Udhaar'], ['expenses', 'Expenses']],
+  sk: [['size', 'Size & Colour'], ['expiry', 'Expiry date'], ['serial', 'Serial / IMEI / Warranty'], ['weight', 'Sale by weight (kg / gram)'], ['wholesale', 'Wholesale rate'], ['branch', 'Branches'], ['udhaar', 'Customer Udhaar'], ['expenses', 'Expenses'], ['loyalty', 'Loyalty points'], ['store', 'Online store']],
 };
 
 const CSS = `

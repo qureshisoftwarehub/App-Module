@@ -40,17 +40,20 @@
   <div class="dhead"><b id="dName">Electric Shop &amp; Repairing</b><small id="dUser"></small></div>
   <button data-m="home">📊 <span data-t>Dashboard</span></button>
   <button data-m="repairs" data-need="repair">🛠️ <span data-t>Repairing</span></button>
-  <button data-m="sell">➕ <span data-t>New Sale</span></button>
+  <button data-m="sell" data-need="sale">➕ <span data-t>New Sale</span></button>
+  <button data-m="orders" data-need="store">🛍️ <span data-t>Online orders</span></button>
   <button data-m="sales">🧾 <span data-t>Sales</span></button>
   <button data-m="makes" data-need="make">⚙️ <span data-t>Making</span></button>
   <button data-m="stock">📦 <span data-t>Stock</span></button>
   <button data-m="stockins">🚚 <span data-t>Stock In</span></button>
   <button data-m="customers">👥 <span data-t>Customers</span></button>
   <button data-m="dues">💰 <span data-t>Money Due</span></button>
+  <button data-m="cash" data-need="cash">💵 <span data-t>Cash count</span></button>
   <button data-m="suppliers" class="own">🏭 <span data-t>Suppliers</span></button>
   <button data-m="workers" class="own">👷 <span data-t>Workers</span></button>
   <button data-m="expenses" class="own">💸 <span data-t>Expenses</span></button>
   <button data-m="reports" class="own">📈 <span data-t>Profit Report</span></button>
+  <button data-m="replist" class="own">📊 <span data-t>All reports</span></button>
   <button data-m="settings" class="own">🔧 <span data-t>Settings</span></button>
   <button data-m="lang">🌐 <span data-t>Language</span></button>
   <button data-m="logout">🚪 <span data-t>Logout</span></button>
@@ -68,6 +71,7 @@
 </div>
 
 <div class="toast" id="toast"></div>
-<script src="app.js"></script>
+<script src="../barcode-scan.js"></script><script src="../item-photo.js"></script><script src="../excel-items.js"></script><script src="../online-store/store.js"></script>
+<script src="app.js"></script><script src="features.js"></script>
 </body>
 </html>

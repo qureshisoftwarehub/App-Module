@@ -4,7 +4,7 @@
    Offline-first: data phone par (IndexedDB), internet par sync. Demo (business.demo): namoona data sirf phone par. */
 'use strict';
 const CODE = 'es', TBL = 'electric_shop_repairing_records', LS = 'qsh_electric_shop_repairing_';
-const KINDS = ['customer', 'item', 'cost', 'sale', 'ret', 'payment', 'repair', 'supplier', 'stockin', 'make', 'adjust', 'worker', 'spay', 'wearn', 'wpay', 'expense'];
+const KINDS = ['customer', 'item', 'cost', 'sale', 'ret', 'payment', 'repair', 'supplier', 'stockin', 'make', 'adjust', 'worker', 'spay', 'wearn', 'wpay', 'expense', 'close', 'photo'];
 const $ = id => document.getElementById(id);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const num = v => { const n = Number(v); return isFinite(n) ? n : 0; };
@@ -77,8 +77,8 @@ const tOpts = a => a.map(x => [x, T(x)]), mOpts = o => Object.entries(o).map(([k
 /* ---------- Data ---------- */
 let sb = null, DEMO = false, SEEDING = false, HIDE = {}, HUB = { bid: '', uid: '', role: 'owner', user: '' }, KEY = '', VER = 0;
 let db = blank();
-function defSetting() { return { name: '', phone: '', address: '', billNote: '', slipNote: '', paper: 'A4', days: 3, repWarr: 7, repair: 'yes', make: 'yes', whole: 'yes' }; }
-function blank() { const d = { setting: defSetting(), sync: { dirty: {}, pullAt: null, first: false } }; KINDS.forEach(k => d[k] = {}); return d; }
+function defSetting() { return { name: '', phone: '', address: '', billNote: '', slipNote: '', paper: 'A4', days: 3, repWarr: 7, repair: 'yes', make: 'yes', whole: 'yes', cash: 'yes', branch: 'no', brMain: '', branches: [], points: 'no', ptEvery: 100, ptWorth: 1, ptFrom: '', store: 'no' }; }
+function blank() { const d = { setting: defSetting(), staff: {}, sync: { dirty: {}, pullAt: null, first: false } }; KINDS.forEach(k => d[k] = {}); return d; }
 /* Roz ki bohat entries hoti hain, is liye localStorage (5 MB) ki jagah IndexedDB; wo na chale to localStorage. */
 const Store = (() => {
   let conn = null, busy = false, again = false;
@@ -95,17 +95,27 @@ const Store = (() => {
 async function loadDb() { const s = await Store.read(KEY); db = blank(); if (s) { Object.assign(db, s); KINDS.forEach(k => db[k] = db[k] || {}); db.sync = Object.assign({ dirty: {}, pullAt: null, first: false }, db.sync || {}); db.setting = Object.assign(defSetting(), db.setting || {}); } VER++; }
 function save() { VER++; if (SEEDING) return; Store.write(); Cloud.later(); }
 const list = kind => Object.values(db[kind]);
-function put(kind, o) { if (!o.id) o.id = uid(); o.at = Date.now(); if (!o.by) o.by = HUB.user; db[kind][o.id] = o; db.sync.dirty[kind + '|' + o.id] = Date.now(); save(); return o; }
+function put(kind, o) { if (!o.id) { o.id = uid(); if (o.br === undefined && BRK.includes(kind) && brOn()) o.br = curBr(); } o.at = Date.now(); if (!o.by) o.by = HUB.user; db[kind][o.id] = o; db.sync.dirty[kind + '|' + o.id] = Date.now(); save(); return o; }
 function del(kind, id) { const o = db[kind][id]; if (!o) return; delete db[kind][id]; db.sync.dirty[kind + '|' + id] = -Date.now(); (db.sync.gone = db.sync.gone || {})[kind + '|' + id] = o; save(); }
 function putSetting() { db.sync.dirty['setting|main'] = Date.now(); save(); }
 const isOwner = () => HUB.role === 'owner';
-const repOn = () => !HIDE.hide_repair && db.setting.repair !== 'no', makeOn = () => !HIDE.hide_make && db.setting.make !== 'no', wholeOn = () => !HIDE.hide_wholesale && db.setting.whole !== 'no'; // Super Admin + malik
+const repOn = () => !HIDE.hide_repair && db.setting.repair !== 'no', makeOn = () => !HIDE.hide_make && db.setting.make !== 'no', cashOn = () => !HIDE.hide_cash && db.setting.cash !== 'no', storeOn = () => !HIDE.hide_store && db.setting.store === 'yes', ptsOn = () => !HIDE.hide_points && db.setting.points === 'yes', wholeOn = () => !HIDE.hide_wholesale && db.setting.whole !== 'no'; // Super Admin + malik
 const C = id => db.customer[id] || {}, I = id => db.item[id] || {}, S = id => db.sale[id] || {}, R = id => db.repair[id] || {}, SP = id => db.supplier[id] || {}, W = id => db.worker[id] || {}, K = id => db.cost[id] || {};
+
+/* Staff ki ijazat: setting row 'staff' { map: { user_id: { br, no: ['sale', ...] } } }. sale / repair / stockin / make / close server par bhi rukte hain (SQL 039) */
+const may = k => isOwner() || !((db.staff[HUB.uid] || {}).no || []).includes(k);
+/* Dukanein (branches): purani entries aur pehli dukan ki br '' hai. VB = jo dukan dekh rahe hain ('*' = sab), curBr = jis mein likh rahe hain */
+const BRK = ['sale', 'ret', 'payment', 'repair', 'stockin', 'make', 'adjust', 'spay', 'wpay', 'expense'];
+let VB = '*';
+const brAll = () => [{ id: '', n: db.setting.brMain || T('Main shop') }, ...(db.setting.branches || [])], brOn = () => !HIDE.hide_branch && db.setting.branch === 'yes' && (db.setting.branches || []).length > 0;
+const brName = id => (brAll().find(b => b.id === (id || '')) || { n: '-' }).n, brOf = o => o.br || '';
+const curBr = () => { const b = isOwner() ? lsJ(LS + 'br_' + HUB.bid, '') : (db.staff[HUB.uid] || {}).br || ''; return brAll().some(x => x.id === b) ? b : ''; };
+const vb = () => !brOn() ? '*' : isOwner() ? VB : curBr(), inBr = o => vb() === '*' || brOf(o) === vb();
 
 /* ---------- Hisaab ----------
    Stock = shuru + aaya (stockin) + bana (make) + theek halat mein wapas (ret) - bika (sale) - banane mein laga (make.used) - repairing mein laga (repair.parts) + ginti theek (adjust).
    Rate / laagat sirf malik ke phone par (kind cost). Staff ke phone par stock sahi rehta hai, rate aata hi nahi. */
-const byName = (a, b) => String(a.name).localeCompare(b.name), byNo = (a, b) => num(b.no) - num(a.no), byDate = (a, b) => String(b.date).localeCompare(a.date) || num(b.at) - num(a.at);
+const byName = (a, b) => String(a.name).localeCompare(b.name, 'en', { numeric: true }), byNo = (a, b) => num(b.no) - num(a.no), byDate = (a, b) => String(b.date).localeCompare(a.date) || num(b.at) - num(a.at);
 const live = p => p.active !== 'no';
 const items = (f, all) => list('item').filter(p => (all || live(p)) && (!f || f(p))).sort((a, b) => Object.keys(ITYPES).indexOf(a.type) - Object.keys(ITYPES).indexOf(b.type) || byName(a, b));
 const unitOf = p => T(UNITS[p.unit] || 'pcs');
@@ -122,22 +132,22 @@ const plusMonths = (s, n) => { const m = addMonth(s, n), last = new Date(+m.slic
 let IX = null, CX = null;
 function ix() {
   if (IX && IX.v === VER) return IX;
-  const x = { v: VER, stk: {}, sp: {}, rp: {}, cp: {}, cs: {}, sr: {}, rq: {} }, add = (o, k, v) => { if (k) o[k] = (o[k] || 0) + num(v); };
-  list('item').forEach(p => add(x.stk, p.id, p.openQty));
-  list('stockin').forEach(o => (o.items || []).forEach(i => add(x.stk, i.itemId, i.qty)));
-  list('make').forEach(o => { add(x.stk, o.itemId, o.qty); (o.used || []).forEach(i => add(x.stk, i.itemId, -i.qty)); });
-  list('adjust').forEach(o => add(x.stk, o.itemId, o.qty));
-  list('sale').forEach(o => { if (!done(o)) return; o.items.forEach(i => add(x.stk, i.itemId, -i.qty)); add(x.cs, o.custId, o.total); });
-  list('ret').forEach(o => { o.items.forEach(i => { if (o.good !== 'no') add(x.stk, i.itemId, i.qty); add(x.rq, o.saleId + '|' + i.n, i.qty); }); add(x.cs, o.custId, -o.amount); add(x.sr, o.saleId, o.amount); });
-  list('repair').forEach(r => { (r.parts || []).forEach(i => add(x.stk, i.itemId, -i.qty)); if (closed(r)) add(x.cs, r.custId, repTotal(r)); });
+  const x = { v: VER, stk: {}, bs: {}, sp: {}, rp: {}, cp: {}, cs: {}, sr: {}, rq: {} }, add = (o, k, v) => { if (k) o[k] = (o[k] || 0) + num(v); }, st = (o, id, q) => { add(x.stk, id, q); if (id) add(x.bs, brOf(o) + '|' + id, q); };
+  list('item').forEach(p => st({}, p.id, p.openQty));
+  list('stockin').forEach(o => (o.items || []).forEach(i => st(o, i.itemId, i.qty)));
+  list('make').forEach(o => { st(o, o.itemId, o.qty); (o.used || []).forEach(i => st(o, i.itemId, -i.qty)); });
+  list('adjust').forEach(o => st(o, o.itemId, o.qty));
+  list('sale').forEach(o => { if (!done(o)) return; o.items.forEach(i => st(o, i.itemId, -i.qty)); add(x.cs, o.custId, o.total); });
+  list('ret').forEach(o => { o.items.forEach(i => { if (o.good !== 'no') st(o, i.itemId, i.qty); add(x.rq, o.saleId + '|' + i.n, i.qty); }); add(x.cs, o.custId, -o.amount); add(x.sr, o.saleId, o.amount); });
+  list('repair').forEach(r => { (r.parts || []).forEach(i => st(r, i.itemId, -i.qty)); if (closed(r)) add(x.cs, r.custId, repTotal(r)); });
   list('payment').forEach(p => { add(x.sp, p.saleId, p.amount); add(x.rp, p.repairId, p.amount); add(x.cp, p.custId, p.amount); });
   return IX = x;
 }
 const r3 = n => Math.round(num(n) * 1000) / 1000;
-const stockOf = id => r3(ix().stk[id]);
+const stockOf = (id, br) => r3(br === undefined || !brOn() ? ix().stk[id] : ix().bs[br + '|' + id]), stkV = id => vb() === '*' ? stockOf(id) : stockOf(id, vb());
 const custBal = id => num(C(id).open) + (ix().cs[id] || 0) - (ix().cp[id] || 0); // + lena hai, - advance
 const netOf = o => num(o.total) - (ix().sr[o.id] || 0), paidOf = o => ix().sp[o.id] || 0, repPaid = r => ix().rp[r.id] || 0;
-const lowP = p => num(p.low) > 0 && stockOf(p.id) <= num(p.low);
+const lowP = p => num(p.low) > 0 && stkV(p.id) <= num(p.low);
 const labOf = o => { if (!o.workerId) return 0; const k = K('mk_' + o.id); return k.labour !== undefined && k.labour !== '' ? num(k.labour) : Math.round(asOf(K(o.itemId).lab, o.date) * num(o.qty)); };
 const shareOf = r => { if (r.status !== 'given' || !r.workerId || r.warr === 'yes') return K('rp_' + r.id).pay ? num(K('rp_' + r.id).pay) : 0; const k = K('rp_' + r.id); return k.pay !== undefined && k.pay !== '' ? num(k.pay) : Math.round(num(r.labour) * asOf(K('w_' + r.workerId).share, r.doneDate || r.date) / 100); };
 /* Laagat (sirf malik): har entry tareekh ke hisaab se, chalta ausat rate. Ek din mein: aamad, banana, bikri, phir wapsi. */
@@ -187,7 +197,7 @@ const Cloud = (() => {
         if (!S.pullAt || r.updated_at > S.pullAt) S.pullAt = r.updated_at;
         const k = r.kind + '|' + r.id;
         if (S.dirty[k]) return; // phone ki tabdeeli pehle jayegi
-        if (r.kind === 'setting') { if (r.id === 'main') { const n = Object.assign(defSetting(), r.data || {}); if (JSON.stringify(n) !== JSON.stringify(db.setting)) { db.setting = n; ch++; } } return; }
+        if (r.kind === 'setting') { if (r.id === 'main') { const n = Object.assign(defSetting(), r.data || {}); if (JSON.stringify(n) !== JSON.stringify(db.setting)) { db.setting = n; ch++; } } else if (r.id === 'staff') { const m = (r.data && r.data.map) || {}; if (JSON.stringify(m) !== JSON.stringify(db.staff)) { db.staff = m; ch++; } } return; }
         if (!db[r.kind]) return;
         if (r.deleted) { if (db[r.kind][r.id]) { delete db[r.kind][r.id]; ch++; } return; }
         const o = Object.assign({}, r.data, { id: r.id });
@@ -205,7 +215,7 @@ const Cloud = (() => {
       const snap = Object.assign({}, S.dirty), rows = [], bad = {};
       Object.keys(snap).forEach(k => {
         const i = k.indexOf('|'), kind = k.slice(0, i), id = k.slice(i + 1);
-        if (kind === 'setting') { if (isOwner()) rows.push({ business_id: HUB.bid, kind, id, data: db.setting, deleted: false }); return; }
+        if (kind === 'setting') { if (isOwner()) rows.push({ business_id: HUB.bid, kind, id, data: id === 'staff' ? { map: db.staff } : db.setting, deleted: false }); return; }
         const o = db[kind] && db[kind][id];
         if (snap[k] > 0 && o) { const d = Object.assign({}, o); delete d.id; rows.push({ business_id: HUB.bid, kind, id, data: d, deleted: false }); }
         else if (snap[k] < 0) { const d = Object.assign({}, (S.gone || {})[k] || {}); delete d.id; rows.push({ business_id: HUB.bid, kind, id, data: d, deleted: true }); }
@@ -217,9 +227,9 @@ const Cloud = (() => {
         if (error) { let n = 0; for (const r of part) { const { error: e2 } = await up([r]); if (e2) { n++; bad[r.kind + '|' + r.id] = 1; console.log('push', r.kind, e2.message); } } if (n === part.length) throw error; }
       }
       Object.keys(snap).forEach(k => { if (!bad[k] && S.dirty[k] === snap[k]) { delete S.dirty[k]; if (S.gone) delete S.gone[k]; } });
-      const ch = await pull(); S.first = true; VER++; Store.write(); if (ch && !document.querySelector('.ovl.show') && PAGE !== 'sell') render();
+      const ch = await pull(); S.first = true; VER++; Store.write(); if (ch && !document.querySelector('.ovl.show,.qshScan,.qshExcel') && PAGE !== 'sell') render();
     } catch (e) { console.log('sync', e); }
-    finally { busy = false; note(); }
+    finally { busy = false; note(); } Online.later();
   }
   function note() {
     const el = $('syncNote'); if (!el) return; if (!ready || DEMO) { el.style.display = 'none'; return; }
@@ -262,22 +272,23 @@ function fieldHtml(x, val) {
       : `<input id="f_${x.k}" type="${x.type || 'text'}" ${x.type === 'number' ? 'inputmode="decimal" step="any" min="0"' : ''} value="${esc(v)}" placeholder="${esc(x.ph || '')}">`;
   return `<div class="fld"><label for="f_${x.k}">${esc(lbl)}</label>${inp}</div>`;
 }
-function openSheet(title, html) { $('shTitle').textContent = title; $('shBody').innerHTML = html; $('sheet').classList.add('show'); }
+function openSheet(title, html) { LNS = null; $('shTitle').textContent = title; $('shBody').innerHTML = html; $('sheet').classList.add('show'); }
 function closeSheet() { $('sheet').classList.remove('show'); }
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('.ovl').classList.remove('show'));
 $('langPop').addEventListener('click', e => { if (e.target === $('langPop')) $('langPop').classList.remove('show'); });
 
 /* ---------- Pages ---------- */
 let PAGE = 'home', ARG = null, FILTER = '', QRY = '', MON = dayKey().slice(0, 7), STAB = 'made', SL = newSale();
-const TITLES = { home: 'Dashboard', repairs: 'Repairing', repair: 'Repair', sell: 'New Sale', sales: 'Sales', sale: 'Sale', stock: 'Stock', item: 'Stock', makes: 'Making', stockins: 'Stock In', customers: 'Customers', customer: 'Customer', dues: 'Money Due', suppliers: 'Suppliers', supplier: 'Supplier', workers: 'Workers', worker: 'Worker', expenses: 'Expenses', reports: 'Profit Report', settings: 'Settings' };
-const PARENT = { repair: 'repairs', sale: 'sales', item: 'stock', customer: 'customers', dues: 'customers', supplier: 'suppliers', worker: 'workers' };
-const OWNER_PAGES = ['suppliers', 'supplier', 'workers', 'worker', 'expenses', 'reports', 'settings'];
+const TITLES = { home: 'Dashboard', repairs: 'Repairing', repair: 'Repair', sell: 'New Sale', sales: 'Sales', sale: 'Sale', stock: 'Stock', item: 'Stock', makes: 'Making', stockins: 'Stock In', customers: 'Customers', customer: 'Customer', dues: 'Money Due', suppliers: 'Suppliers', supplier: 'Supplier', workers: 'Workers', worker: 'Worker', expenses: 'Expenses', reports: 'Profit Report', settings: 'Settings', cash: 'Cash count', replist: 'Reports', rep: 'Reports', staff: 'Staff', branches: 'Shops', orders: 'Online orders', store: 'Online store' };
+const PARENT = { repair: 'repairs', sale: 'sales', item: 'stock', customer: 'customers', dues: 'customers', supplier: 'suppliers', worker: 'workers', replist: 'reports', rep: 'replist', staff: 'settings', branches: 'settings', store: 'settings' };
+const OWNER_PAGES = ['suppliers', 'supplier', 'workers', 'worker', 'expenses', 'reports', 'settings', 'replist', 'rep', 'staff', 'branches', 'store'];
 const FIRST = { repairs: 'open', customers: 'all' };
 const leaveForm = () => true;
 function go(p, arg) {
   if (p === 'add') return addSheet();
   if (OWNER_PAGES.includes(p) && !isOwner()) p = 'home';
-  if (p === 'repairs' && !repOn()) p = 'home'; if (p === 'makes' && !makeOn()) p = 'home';
+  if (p === 'sell' && !may('sale')) { toast('The owner has not allowed this'); p = PAGE === 'sell' ? 'home' : PAGE; if (p === 'home') arg = null; else return; }
+  if (p === 'cash' && !(cashOn() && may('close')) || p === 'orders' && !(storeOn() && may('sale'))) p = 'home'; if (p === 'repairs' && !repOn()) p = 'home'; if (p === 'makes' && !makeOn()) p = 'home';
   if (p === 'sell') { if (!items(i => i.type !== 'old').length) { toast('First add your items in Stock'); p = 'stock'; } else if (arg) SL = Object.assign(newSale(), { custId: arg, name: C(arg).name || '', whole: wholeOn() && C(arg).type === 'wholesale' }); else if (PAGE !== 'sell' && SL.id) SL = newSale(); }
   if (p !== PAGE) { QRY = ''; FILTER = FIRST[p] || ''; if (['reports', 'expenses', 'worker'].includes(p)) MON = dayKey().slice(0, 7); }
   PAGE = p; ARG = arg ?? null; render(); scrollTo(0, 0); return true;
@@ -286,10 +297,10 @@ function render() {
   if (!KEY) return;
   const main = PARENT[PAGE] || PAGE;
   document.querySelectorAll('.bnav button').forEach(b => b.classList.toggle('act', b.dataset.p === main));
-  document.querySelectorAll('[data-need]').forEach(b => { b.style.display = (b.dataset.need === 'repair' ? repOn() : makeOn()) ? '' : 'none'; });
+  document.querySelectorAll('[data-need]').forEach(b => { b.style.display = { repair: repOn, make: makeOn, sale: () => may('sale'), cash: () => cashOn() && may('close'), store: () => storeOn() && may('sale') }[b.dataset.need]() ? '' : 'none'; });
   $('bizName').textContent = $('dName').textContent = shop();
   const html = PAGES[PAGE](ARG);
-  $('pgTitle').textContent = PAGE === 'sell' && SL.id ? T('Edit sale') : PAGE === 'sale' && S(ARG).no ? T('Sale') + ' #' + S(ARG).no : PAGE === 'repair' && R(ARG).no ? T('Repair') + ' #' + R(ARG).no : T(TITLES[PAGE]);
+  $('pgTitle').textContent = PAGE === 'sell' && SL.id ? T('Edit sale') : PAGE === 'sale' && S(ARG).no ? T('Sale') + ' #' + S(ARG).no : PAGE === 'rep' && REPS[ARG] ? T(REPS[ARG].t) : PAGE === 'repair' && R(ARG).no ? T('Repair') + ' #' + R(ARG).no : T(TITLES[PAGE]);
   $('main').innerHTML = html; applyStatic(); Cloud.note();
   const s = $('qry'); if (s) s.oninput = () => { QRY = s.value; const c = s.selectionStart; render(); const n = $('qry'); n.focus(); n.setSelectionRange(c, c); };
   if (PAGE === 'sell') wireSell();
@@ -310,12 +321,12 @@ const saleRow = o => row(`data-x="sale:${o.id}"`, esc(PAGE === 'customer' ? list
   o.status === 'cancelled' ? `<span class="tag t-cancelled">${T('Cancelled')}</span>` : (ix().sr[o.id] ? `<span class="tag t-booked">${T('Returned')}</span> ` : '') + (owes(o) ? `<span class="tag t-late">${T('Credit')}</span>` : ''));
 const payRow = p => row(`data-x="pay:${p.id}"`, PAGE === 'customer' || PAGE === 'sale' || PAGE === 'repair' ? niceDay(p.date) : esc(cname(p)), [T(num(p.amount) < 0 ? 'Returned to customer' : 'Received') + ' · ' + T(p.method || 'Cash') + (PAGE === 'customer' ? p.saleId ? ' · ' + T('Sale') + ' #' + (S(p.saleId).no || '') : p.repairId ? ' · ' + T('Repair') + ' #' + (R(p.repairId).no || '') : '' : ''), esc(p.note || '')], `<b class="${num(p.amount) < 0 ? 'rd' : 'g'}">${money(p.amount)}</b>`);
 const custRow = c => { const b = custBal(c.id); return row(`data-x="cust:${c.id}"`, esc(c.name), [esc([c.type === 'wholesale' ? T('Wholesale') : '', c.phone].filter(Boolean).join(' · '))], b ? `<b class="${b > 0 ? 'rd' : 'g'}">${money(Math.abs(b))}</b>` : '', b ? `<small>${T(b > 0 ? 'Balance' : 'Advance')}</small>` : ''); };
-const itemRow = p => row(`data-x="item:${p.id}"`, esc(p.name), [p.type === 'old' ? '' : money(p.rate) + (wholeOn() && num(p.wrate) ? ' · ' + T('Wholesale') + ' ' + money(p.wrate) : '')], `<b class="${lowP(p) || stockOf(p.id) < 0 ? 'rd' : 'g'}">${fmtQ(stockOf(p.id))} ${unitOf(p)}</b>`, lowP(p) ? `<span class="tag t-late">${T('Low')}</span>` : '');
+const itemRow = p => `<div class="pw">${pic(p)}` + row(`data-x="item:${p.id}"`, esc(p.name), [p.type === 'old' ? '' : money(p.rate) + (wholeOn() && num(p.wrate) ? ' · ' + T('Wholesale') + ' ' + money(p.wrate) : '')], `<b class="${lowP(p) || stkV(p.id) < 0 ? 'rd' : 'g'}">${fmtQ(stkV(p.id))} ${unitOf(p)}</b>`, lowP(p) ? `<span class="tag t-late">${T('Low')}</span>` : '') + '</div>';
 const makeRow = o => row(`data-x="make:${o.id}"`, esc(lineTxt({ itemId: o.itemId, qty: o.qty })), [niceDay(o.date) + (o.workerId ? ' · ' + esc(W(o.workerId).name || '') : ''), esc(o.note || '')], isOwner() && num(o.qty) ? `<b>${money((cx().make[o.id] || 0) / num(o.qty))}</b>` : '', isOwner() ? `<small>${T('cost of one')}</small>` : '');
 const inRow = o => row(`data-x="in:${o.id}"`, esc(SP(o.suppId).name || T('Market')), [esc(listTxt(o.items)), niceDay(o.date) + (o.note ? ' · ' + esc(o.note) : '')], isOwner() ? noRate(o) ? `<b class="rd">${T('No rate')}</b>` : `<b>${money(inTotal(o))}</b>` : '');
 const expRow = e => row(`data-x="exp:${e.id}"`, esc(T(e.type)), [niceDay(e.date), esc(e.note || '')], `<b>${money(e.amount)}</b>`);
 const card = (h, body, b = '') => `<div class="card"><h2><span>${h}</span>${b}</h2>${body}</div>`;
-const saleHit = o => hit([o.no, cname(o), C(o.custId).phone, listTxt(o.items), o.items.map(i => i.sn || '').join(' '), o.note]);
+const saleHit = o => hit([o.no, o.total, cname(o), C(o.custId).phone, listTxt(o.items), o.items.map(i => i.sn || '').join(' '), o.note]);
 const repHit = r => hit([r.no, cname(r), C(r.custId).phone, r.thing, r.brand, r.sn, r.fault]);
 const STARTER = [['Charger', 'made'], ['Juicer', 'made'], ['Iron', 'made'], ['Transformer', 'part'], ['PCB board', 'part'], ['Cable', 'part'], ['Motor', 'part'], ['Heating element', 'part'], ['Body', 'part']];
 const startCard = () => card('🔌 ' + T('Start here'), isOwner() ? `<p>${T('First write the things you sell and the parts you use. Then you can make bills and repair jobs.')}</p><button class="btn full" data-x="starter">＋ ${T('Add my first items')}</button><div class="btns">${btn('newItem', '＋ ' + T('Add item'), 'ghost')}</div>` : empty('Ask the owner to add items'));
@@ -327,17 +338,17 @@ function repStats(all) {
 }
 function quick() {
   const q = [];
-  if (repOn()) q.push(['newRepair', '🛠️', 'New Repair']); q.push(['go:sell', '🧾', 'New Sale']); if (makeOn()) q.push(['newMake', '⚙️', 'Make goods']); q.push(['newIn', '📦', 'Stock In']);
+  if (repOn() && may('repair')) q.push(['newRepair', '🛠️', 'New Repair']); if (may('sale')) q.push(['go:sell', '🧾', 'New Sale']); if (makeOn() && may('make')) q.push(['newMake', '⚙️', 'Make goods']); if (may('stockin')) q.push(['newIn', '📦', 'Stock In']);
   return q;
 }
 function addSheet() { openSheet(T('What do you want to write?'), quick().map(([x, i, l]) => `<button class="lopt" data-x="${x}">${i} ${T(l)}</button>`).join('') + `<button class="lopt" data-x="payAny">💵 ${T('Receive payment')}</button>`); }
 
 const PAGES = {
   home() {
-    const t = dayKey(), note = '<div id="syncNote" class="sync" style="display:none"></div>', rs = repOn() ? list('repair') : [], open = rs.filter(inShop), ready = open.filter(r => r.status === 'ready'), late = open.filter(isLate).sort((a, b) => a.due.localeCompare(b.due));
+    const t = dayKey(), note = '<div id="syncNote" class="sync" style="display:none"></div>', rs = repOn() ? list('repair').filter(inBr) : [], open = rs.filter(inShop), ready = open.filter(r => r.status === 'ready'), late = open.filter(isLate).sort((a, b) => a.due.localeCompare(b.due));
     if (!items(null, 1).length && !rs.length) return note + startCard() + (repOn() ? card('🛠️ ' + T('Only repairing?'), `<button class="btn full ghost" data-x="newRepair">＋ ${T('New Repair')}</button>`) : '');
-    const sale = list('sale').filter(o => done(o) && o.date === t), got = sum(list('payment').filter(p => p.date === t), p => p.amount), due = sum(list('customer').map(c => custBal(c.id)).filter(b => b > 0), b => b), low = items(lowP), wait = ready.filter(r => r.readyDate && r.readyDate <= addDays(t, -15)), nr = isOwner() ? list('stockin').filter(noRate) : [];
-    return `${note}<div class="stats">${repOn() ? stat(1, 'In repair', open.length - ready.length, 'repairs') + stat(3, 'Ready to give', ready.length, 'ready') : ''}${stat(2, 'Sale today', money(sum(sale, o => o.total)), 'sales')}${stat(4, 'Received today', money(got))}</div>
+    const sale = list('sale').filter(o => done(o) && o.date === t && inBr(o)), got = sum(list('payment').filter(p => p.date === t && inBr(p)), p => p.amount), due = sum(list('customer').map(c => custBal(c.id)).filter(b => b > 0), b => b), low = items(lowP), wait = ready.filter(r => r.readyDate && r.readyDate <= addDays(t, -15)), nr = isOwner() ? list('stockin').filter(noRate) : [];
+    return `${note}${brBar(1)}${ordersNote()}<div class="stats">${repOn() ? stat(1, 'In repair', open.length - ready.length, 'repairs') + stat(3, 'Ready to give', ready.length, 'ready') : ''}${stat(2, 'Sale today', money(sum(sale, o => o.total)), 'sales')}${stat(4, 'Received today', money(got))}</div>
     <div class="quick">${quick().map(([x, i, l]) => `<button data-x="${x}"><i>${i}</i>${T(l)}</button>`).join('')}</div>
     ${due > 0 ? `<div class="card">${row('data-go="dues"', '💰 ' + T('Money Due'), [T('To take from customers')], `<b class="rd">${money(due)}</b>`)}</div>` : ''}
     ${nr.length ? card('⚠️ ' + T('Write the buying rate'), nr.slice(0, 5).map(inRow).join('')) : ''}
@@ -347,9 +358,9 @@ const PAGES = {
     ${low.length ? card('📉 ' + T('Stock is low'), low.slice(0, 8).map(itemRow).join('')) : ''}`;
   },
   repairs() {
-    const all = list('repair'), n = s => all.filter(r => r.status === s).length, open = all.filter(inShop), f = FILTER || 'open';
+    const all = list('repair').filter(inBr), n = s => all.filter(r => r.status === s).length, open = all.filter(inShop), f = FILTER || 'open';
     const rs = all.filter(r => (QRY.trim() ? true : f === 'open' ? inShop(r) : f === 'closed' ? closed(r) : r.status === f) && repHit(r)).sort((a, b) => f === 'closed' ? String(b.doneDate).localeCompare(a.doneDate) || byNo(a, b) : byNo(a, b));
-    return `<button class="btn full tb0" data-x="newRepair">＋ ${T('New Repair')}</button>${QRY ? '' : repStats(all)}${searchBox('Token, name, phone or serial')}${chips([['open', 'All in shop', open.length], ['got', 'Taken in', n('got')], ['work', 'In repair', n('work')], ['wait', 'Waiting', n('wait')], ['ready', 'Ready', n('ready')], ['closed', 'Finished']])}<div class="card">${rs.slice(0, 150).map(repRow).join('') || empty()}${seeAll(rs.length, 150)}</div>`;
+    return `${brBar(1)}<button class="btn full tb0" data-x="newRepair">＋ ${T('New Repair')}</button>${QRY ? '' : repStats(all)}${searchBox('Token, name, phone or serial')}${chips([['open', 'All in shop', open.length], ['got', 'Taken in', n('got')], ['work', 'In repair', n('work')], ['wait', 'Waiting', n('wait')], ['ready', 'Ready', n('ready')], ['closed', 'Finished']])}<div class="card">${rs.slice(0, 150).map(repRow).join('') || empty()}${seeAll(rs.length, 150)}</div>`;
   },
   repair(id) {
     const r = db.repair[id]; if (!r) { PAGE = 'repairs'; FILTER = 'open'; return PAGES.repairs(); }
@@ -366,8 +377,8 @@ const PAGES = {
     <div class="btns">${!cl ? btn('rback', '↩ ' + T('Return without repair'), 'ghost') : r.status === 'given' ? btn('ragain', '🔁 ' + T('Came back again'), 'ghost') : ''}${cl && own ? btn('ropen', T('Open this job again'), 'ghost') : ''}${own ? btn('rdel', T('Delete'), 'red') : ''}</div>`;
   },
   sales() {
-    const os = list('sale').filter(o => (!FILTER || (FILTER === 'credit' ? owes(o) : o.status === 'cancelled')) && saleHit(o)).sort((a, b) => byDate(a, b)), t = os.filter(o => done(o) && o.date === dayKey());
-    return `<div class="btns tb0"><button class="btn" data-x="go:sell">＋ ${T('New Sale')}</button></div>${searchBox('Bill no., name, item or serial')}${chips([['', 'All'], ['credit', 'Credit'], ['cancelled', 'Cancelled']])}${t.length && !FILTER ? `<div class="stats">${stat(1, 'Bills today', t.length)}${stat(2, 'Sale today', money(sum(t, o => o.total)))}</div>` : ''}<div class="card">${os.slice(0, 150).map(saleRow).join('') || empty()}${seeAll(os.length, 150)}</div>`;
+    const os = list('sale').filter(o => (!FILTER || (FILTER === 'credit' ? owes(o) : o.status === 'cancelled')) && inBr(o) && saleHit(o) && sfHit(o)).sort((a, b) => byDate(a, b)), t = os.filter(o => done(o) && o.date === dayKey());
+    return `<div class="btns tb0"><button class="btn" data-x="go:sell">＋ ${T('New Sale')}</button>${btn('sfilter', '🔎 ' + T('Date or amount'), 'ghost')}</div>${brBar(1)}${searchBox('Bill no., name, item or serial')}${sfNote(os)}${chips([['', 'All'], ['credit', 'Credit'], ['cancelled', 'Cancelled']])}${t.length && !FILTER && !sfOn() ? `<div class="stats">${stat(1, 'Bills today', t.length)}${stat(2, 'Sale today', money(sum(t, o => o.total)))}</div>` : ''}<div class="card">${os.slice(0, 150).map(saleRow).join('') || empty()}${seeAll(os.length, 150)}</div>`;
   },
   sale(id) {
     const o = db.sale[id]; if (!o) { PAGE = 'sales'; FILTER = ''; return PAGES.sales(); }
@@ -384,35 +395,35 @@ const PAGES = {
   },
   stock() {
     if (!items(null, 1).length) return startCard();
-    const own = isOwner(), a = items(p => p.type === STAB && hit([p.name, p.code])), off = items(p => !live(p) && p.type === STAB, 1), val = own ? sum(items(), p => Math.max(0, stockOf(p.id)) * (cx().avg[p.id] || 0)) : 0;
-    return `<div class="btns tb0">${btn('newIn', '📦 ' + T('Stock In'))}${makeOn() ? btn('newMake', '⚙️ ' + T('Make goods'), 'ghost') : ''}${own ? btn('newItem', '＋ ' + T('Add item'), 'ghost') : ''}</div>
+    const own = isOwner(), cats = catsOf(STAB), a = items(p => p.type === STAB && (!CAT || p.cat === CAT) && hit([p.name, p.code, p.cat])), off = items(p => !live(p) && p.type === STAB, 1), val = own ? sum(items(), p => Math.max(0, stkV(p.id)) * (cx().avg[p.id] || 0)) : 0;
+    return `<div class="btns tb0">${btn('newIn', '📦 ' + T('Stock In'))}${makeOn() ? btn('newMake', '⚙️ ' + T('Make goods'), 'ghost') : ''}${own ? btn('newItem', '＋ ' + T('Add item'), 'ghost') : ''}${btn('scanItem', '📷 ' + T('Scan'), 'ghost')}${own ? btn('excelIn', '📄 ' + T('Add from Excel'), 'ghost') : ''}${own && brOn() ? btn('move', '🔁 ' + T('Move stock'), 'ghost') : ''}${items(lowP).length ? btn('orderList', '📝 ' + T('Order list'), 'ghost') : ''}</div>${brBar(1)}
     ${own ? `<div class="stats">${stat(2, 'Stock value', money(val))}${stat(4, 'Low items', items(lowP).length)}</div>` : ''}
-    <div class="chips">${Object.entries(ITYPES).filter(([k]) => k !== 'made' || makeOn() || items(p => p.type === 'made').length).map(([k, l]) => `<button data-tab="${k}" class="${STAB === k ? 'on' : ''}">${T(l)}</button>`).join('')}</div>${searchBox()}
-    <div class="card">${a.slice(0, 300).map(itemRow).join('') || empty()}${STAB === 'old' ? `<p class="hint">${T('Old or broken pieces you bought. Repair them with parts from Make goods, then sell them.')}</p>` : ''}</div>${off.length ? card(T('Not in use now'), off.map(itemRow).join('')) : ''}`;
+    <div class="chips">${Object.entries(ITYPES).filter(([k]) => k !== 'made' || makeOn() || items(p => p.type === 'made').length).map(([k, l]) => `<button data-tab="${k}" class="${STAB === k ? 'on' : ''}">${T(l)}</button>`).join('')}</div>${catChips(cats)}${searchBox('Name or barcode')}
+    <div class="card">${groupRows(a.slice(0, 300)) || empty()}${STAB === 'old' ? `<p class="hint">${T('Old or broken pieces you bought. Repair them with parts from Make goods, then sell them.')}</p>` : ''}</div>${off.length ? card(T('Not in use now'), off.map(itemRow).join('')) : ''}`;
   },
   item(id) {
     const p = db.item[id]; if (!p) { PAGE = 'stock'; return PAGES.stock(); }
-    const own = isOwner(), u = unitOf(p), ev = [], from = addDays(dayKey(), -90), add = (o, t, q, x, s) => { if (o.date >= from && q) ev.push({ date: o.date, at: o.at, t, q, x, s }); }, inn = a => sum((a || []).filter(i => i.itemId === id), i => i.qty);
+    const own = isOwner(), u = unitOf(p), ev = [], from = addDays(dayKey(), -90), add = (o, t, q, x, s) => { if (o.date >= from && q && inBr(o)) ev.push({ date: o.date, at: o.at, t, q, x, s }); }, inn = a => sum((a || []).filter(i => i.itemId === id), i => i.qty);
     list('stockin').forEach(o => add(o, 'Came', inn(o.items), 'in:' + o.id, SP(o.suppId).name));
     list('make').forEach(o => { if (o.itemId === id) add(o, 'Made', num(o.qty), 'make:' + o.id, W(o.workerId).name); add(o, 'Used in making', -inn(o.used), 'make:' + o.id, I(o.itemId).name); });
     list('sale').forEach(o => { if (done(o)) add(o, 'Sold', -inn(o.items), 'sale:' + o.id, cname(o) + ' #' + o.no); });
     list('ret').forEach(o => { if (o.good !== 'no') add(o, 'Returned', inn(o.items), 'sale:' + o.saleId, ''); });
-    list('repair').forEach(r => (r.parts || []).forEach(i => { if (i.itemId === id) add({ date: i.date || r.date, at: r.at }, 'Used in repair', -num(i.qty), 'repair:' + r.id, rname(r) + ' #' + r.no); }));
-    list('adjust').forEach(o => { if (o.itemId === id) add(o, 'Count corrected', num(o.qty), own ? 'adj:' + o.id : '', o.note); });
+    list('repair').forEach(r => (r.parts || []).forEach(i => { if (i.itemId === id) add({ date: i.date || r.date, at: r.at, br: r.br }, 'Used in repair', -num(i.qty), 'repair:' + r.id, rname(r) + ' #' + r.no); }));
+    list('adjust').forEach(o => { if (o.itemId === id) add(o, o.tr ? 'Moved' : 'Count corrected', num(o.qty), own ? 'adj:' + o.id : '', o.note); });
     ev.sort(byDate); const av = own ? cx().avg[id] || 0 : 0, n = canMakeN(p), mk = makeOn() && p.type !== 'part' && p.type !== 'old', pc = own && mk && (p.recipe || []).length ? pieceCost(p) : null;
-    return `<div class="card"><h2><span>${esc(p.name)}</span>${own ? btn('iedit', T('Edit'), 'sm ghost') : ''}</h2>${tot('In stock', fmtQ(stockOf(id)) + ' ' + u, lowP(p) || stockOf(id) < 0 ? 'rd' : 'g', 1)}
-      ${kv([['Type', T(ITYPES[p.type])], p.type !== 'old' && ['Sale rate', money(p.rate)], wholeOn() && num(p.wrate) && ['Wholesale rate', money(p.wrate)], num(p.wty) && ['Warranty', p.wty + ' ' + T('months')], own && av && ['Average cost', money(av)], own && av && p.type !== 'old' && ['Profit on one', money(num(p.rate) - av), num(p.rate) < av ? 'rd' : 'g'], num(p.low) && ['Warn when less than', fmtQ(p.low) + ' ' + u]])}
-      <div class="btns">${mk ? btn('newMake:' + id, '⚙️ ' + T('Make goods')) : btn('newIn:' + id, '📦 ' + T('Stock In'))}${own ? btn('icount', '⚖️ ' + T('Correct the count'), 'ghost') : ''}</div></div>
+    return `<div class="card"><h2><span>${esc(p.name)}</span>${own ? btn('iedit', T('Edit'), 'sm ghost') : ''}</h2>${bigPic(p)}${tot('In stock', fmtQ(stockOf(id)) + ' ' + u, lowP(p) || stockOf(id) < 0 ? 'rd' : 'g', 1)}${brOn() ? brAll().map(b => tot('', `${esc(b.n)}: ${fmtQ(stockOf(id, b.id))}`)).join('') : ''}
+      ${kv([['Type', T(ITYPES[p.type])], ['Category', p.cat], ['Barcode', p.code], p.type !== 'old' && ['Sale rate', money(p.rate)], wholeOn() && num(p.wrate) && ['Wholesale rate', money(p.wrate)], num(p.wty) && ['Warranty', p.wty + ' ' + T('months')], own && av && ['Average cost', money(av)], own && av && p.type !== 'old' && ['Profit on one', money(num(p.rate) - av), num(p.rate) < av ? 'rd' : 'g'], num(p.low) && ['Warn when less than', fmtQ(p.low) + ' ' + u]])}
+      <div class="btns">${mk ? btn('newMake:' + id, '⚙️ ' + T('Make goods')) : btn('newIn:' + id, '📦 ' + T('Stock In'))}${own ? btn('icount', '⚖️ ' + T('Correct the count'), 'ghost') : ''}${own ? btn('iphoto', '🖼️ ' + T('Photo'), 'ghost') + btn('ivar', '＋ ' + T('Size / colour'), 'ghost') : ''}${btn('ilabel', '🏷️ ' + T('Barcode label'), 'ghost')}</div></div>${sibs(p)}
     ${mk ? card('⚙️ ' + T('Parts in one piece'), `${(p.recipe || []).map(i => row(`data-x="item:${i.itemId}"`, esc(I(i.itemId).name || '-'), [fmtQ(i.qty) + ' ' + unitOf(I(i.itemId))], own ? `<b>${money(num(i.qty) * (cx().avg[i.itemId] || 0))}</b>` : '')).join('') || empty('Write the parts once, then making is one step')}${pc ? tot('Labour of one piece', money(pc.lab)) + tot('One piece costs', money(pc.all), '', 1) : ''}${n !== null ? `<p class="hint">${T('From the parts in stock you can make')}: <b>${n}</b></p>` : ''}`, own ? btn('irecipe', T('Edit'), 'sm ghost') : '') : ''}
     ${card(T('History') + ' <small class="mu">· ' + T('90 days') + '</small>', ev.slice(0, 80).map(e => row(e.x ? `data-x="${e.x}"` : '', T(e.t), [niceDay(e.date), esc(e.s || '')], `<b class="${e.q < 0 ? 'rd' : 'g'}">${e.q > 0 ? '+' : ''}${fmtQ(e.q)}</b>`)).join('') || empty())}`;
   },
   makes() {
-    const ms = list('make').filter(o => hit([I(o.itemId).name, W(o.workerId).name, o.note])).sort(byDate), can = items(p => (p.recipe || []).length);
-    return `<button class="btn full tb0" data-x="newMake">＋ ${T('Make goods')}</button>${can.length ? card(T('Can be made now'), can.map(p => row(`data-x="item:${p.id}"`, esc(p.name), [T('In stock') + ': ' + fmtQ(stockOf(p.id)), isOwner() ? T('One piece costs') + ' ' + money(pieceCost(p).all) : ''], `<b class="${canMakeN(p) ? 'g' : 'rd'}">${canMakeN(p)}</b>`)).join('')) : ''}${searchBox()}${card(T('Made'), ms.slice(0, 100).map(makeRow).join('') + seeAll(ms.length, 100) || empty())}`;
+    const ms = list('make').filter(o => inBr(o) && hit([I(o.itemId).name, W(o.workerId).name, o.note])).sort(byDate), can = items(p => (p.recipe || []).length);
+    return `${may('make') ? `<button class="btn full tb0" data-x="newMake">＋ ${T('Make goods')}</button>` : ''}${brBar(1)}${can.length ? card(T('Can be made now'), can.map(p => row(`data-x="item:${p.id}"`, esc(p.name), [T('In stock') + ': ' + fmtQ(stockOf(p.id)), isOwner() ? T('One piece costs') + ' ' + money(pieceCost(p).all) : ''], `<b class="${canMakeN(p) ? 'g' : 'rd'}">${canMakeN(p)}</b>`)).join('')) : ''}${searchBox()}${card(T('Made'), ms.slice(0, 100).map(makeRow).join('') + seeAll(ms.length, 100) || empty())}`;
   },
   stockins() {
-    const a = list('stockin').filter(o => hit([SP(o.suppId).name, listTxt(o.items), o.note])).sort(byDate);
-    return `<button class="btn full tb0" data-x="newIn">＋ ${T('Stock In')}</button>${searchBox()}<div class="card">${a.slice(0, 150).map(inRow).join('') || empty()}${seeAll(a.length, 150)}</div>`;
+    const a = list('stockin').filter(o => inBr(o) && hit([SP(o.suppId).name, listTxt(o.items), o.note])).sort(byDate);
+    return `${may('stockin') ? `<button class="btn full tb0" data-x="newIn">＋ ${T('Stock In')}</button>` : ''}${brBar(1)}${searchBox()}<div class="card">${a.slice(0, 150).map(inRow).join('') || empty()}${seeAll(a.length, 150)}</div>`;
   },
   customers() {
     const cs = list('customer').filter(c => (FILTER !== 'wholesale' && FILTER !== 'retail' || (c.type || 'retail') === FILTER) && hit([c.name, c.phone, c.address])).sort(byName);
@@ -425,7 +436,7 @@ const PAGES = {
   customer(id) {
     const c = db.customer[id]; if (!c) { PAGE = 'customers'; return PAGES.customers(); }
     const b = custBal(id), f = k => list(k).filter(o => o.custId === id), rs = f('repair').sort(byNo), os = f('sale').sort(byDate), ps = f('payment').sort(byDate);
-    return `<div class="card"><h2><span>${esc(c.name)}</span>${btn('cedit', T('Edit'), 'sm ghost')}</h2>${tot(b < 0 ? 'Advance' : 'Balance', money(Math.abs(b)), b > 0 ? 'rd' : 'g', 1)}${kv([['Phone', c.phone], ['Address', c.address], wholeOn() && ['Type', T(CTYPES[c.type] || 'Retail')], num(c.open) && ['Old balance', money(c.open)], ['Note', c.note]])}
+    return `<div class="card"><h2><span>${esc(c.name)}</span>${btn('cedit', T('Edit'), 'sm ghost')}</h2>${tot(b < 0 ? 'Advance' : 'Balance', money(Math.abs(b)), b > 0 ? 'rd' : 'g', 1)}${kv([['Phone', c.phone], ['Address', c.address], wholeOn() && ['Type', T(CTYPES[c.type] || 'Retail')], num(c.open) && ['Old balance', money(c.open)], ptsOn() && ['Points', fmt(ptsOf(id))], ['Note', c.note]])}
       <div class="btns">${btn('cpay', '＋ ' + T('Receive payment'), 'green')}${btn('sellto:' + id, '🧾 ' + T('New Sale'))}${repOn() ? btn('newRepair:' + id, '🛠️ ' + T('New Repair'), 'ghost') : ''}${btn('cstat', '📄 ' + T('Account paper'), 'ghost')}${b > 0 ? btn('cwa', '💬 ' + T('Send balance'), 'wa') : ''}</div></div>
     ${rs.length ? card('🛠️ ' + T('Repairing'), rs.slice(0, 40).map(repRow).join('')) : ''}${os.length ? card('🧾 ' + T('Sales'), os.slice(0, 40).map(saleRow).join('') + seeAll(os.length, 40)) : ''}${card('💵 ' + T('Payments'), ps.slice(0, 40).map(payRow).join('') || empty())}`;
   },
@@ -453,16 +464,16 @@ const PAGES = {
     ${er.length ? card(T('Salary or wage'), er.map(o => row(`data-x="wearnE:${o.id}"`, T(EARN[o.type] || 'Salary'), [niceDay(o.date), esc(o.note || '')], `<b class="${num(o.amount) < 0 ? 'rd' : ''}">${money(o.amount)}</b>`)).join('')) : ''}${card('💵 ' + T('Payments'), ps.map(p => row(`data-x="wpayE:${p.id}"`, niceDay(p.date), [T(p.method || 'Cash'), esc(p.note || '')], `<b>${money(p.amount)}</b>`)).join('') || empty())}`;
   },
   expenses() {
-    const a = list('expense').filter(e => monthOf(e.date) === MON).sort(byDate);
-    return `${monthNav()}<div class="stats">${stat(4, 'Total', money(sum(a, e => e.amount)))}</div><button class="btn full tb0" data-x="newExp">＋ ${T('Add expense')}</button><div class="card">${a.map(expRow).join('') || empty()}</div>`;
+    const a = list('expense').filter(e => monthOf(e.date) === MON && inBr(e)).sort(byDate);
+    return `${monthNav()}${brBar(1)}<div class="stats">${stat(4, 'Total', money(sum(a, e => e.amount)))}</div><button class="btn full tb0" data-x="newExp">＋ ${T('Add expense')}</button><div class="card">${a.map(expRow).join('') || empty()}</div>`;
   },
   reports() {
-    const m = d => monthOf(d) === MON, x = cx(), sl = list('sale').filter(o => done(o) && m(o.date)), rt = list('ret').filter(o => m(o.date)), rp = list('repair').filter(r => closed(r) && m(r.doneDate)), rc = rp.map(repCost), mk = list('make').filter(o => m(o.date)), f = k => sum(list(k).filter(o => m(o.date)), o => o.amount);
-    const sales = sum(sl, o => o.total), back = sum(rt, o => o.amount), gc = sum(sl, o => x.sale[o.id]) - sum(rt, o => x.ret[o.id]), gp = sales - back - gc, rr = sum(rp, repTotal), rcost = sum(rc, k => k.all), rpf = rr - rcost, adj = sum(list('adjust').filter(o => m(o.date)), o => x.adj[o.id]), ex = f('expense'), we = f('wearn'), net = gp + rpf + adj - ex - we;
+    const m = d => monthOf(d) === MON, x = cx(), sl = list('sale').filter(o => done(o) && m(o.date) && inBr(o)), rt = list('ret').filter(o => m(o.date) && inBr(o)), rp = list('repair').filter(r => closed(r) && m(r.doneDate) && inBr(r)), rc = rp.map(repCost), mk = list('make').filter(o => m(o.date) && inBr(o)), f = k => sum(list(k).filter(o => m(o.date) && inBr(o)), o => o.amount);
+    const sales = sum(sl, o => o.total), back = sum(rt, o => o.amount), gc = sum(sl, o => x.sale[o.id]) - sum(rt, o => x.ret[o.id]), gp = sales - back - gc, rr = sum(rp, repTotal), rcost = sum(rc, k => k.all), rpf = rr - rcost, adj = sum(list('adjust').filter(o => m(o.date) && !o.tr && inBr(o)), o => x.adj[o.id]), ex = f('expense'), we = f('wearn'), net = gp + rpf + adj - ex - we;
     const by = {}; sl.forEach(o => { const sub = sum(o.items, amtOf); o.items.forEach((i, n) => { const k = by[i.itemId] = by[i.itemId] || { q: 0, p: 0 }; k.q += num(i.qty); k.p += amtOf(i) - (sub ? amtOf(i) / sub * num(o.disc) : 0) - (x.line[o.id + '|' + n] || 0); }); });
     const md = {}; mk.forEach(o => { const k = md[o.itemId] = md[o.itemId] || { q: 0, c: 0 }; k.q += num(o.qty); k.c += x.make[o.id] || 0; }); const th = {}; rp.forEach((r, n) => { const k = th[r.thing] = th[r.thing] || { q: 0, p: 0 }; k.q++; k.p += repTotal(r) - rc[n].all; });
-    const buy = sum(list('stockin').filter(o => m(o.date) && !o.suppId), inTotal) + f('spay'), pay = f('payment'), wp = f('wpay'), top = (o, n) => Object.entries(o).sort((a, b) => b[1].p - a[1].p).slice(0, n), pr = v => `<b class="${v < 0 ? 'rd' : 'g'}">${money(v)}</b>`;
-    return `${monthNav()}<div class="card">${tot(net < 0 ? 'Loss' : 'Net profit', money(Math.abs(net)), net < 0 ? 'rd' : 'g', 1)}</div>
+    const buy = sum(list('stockin').filter(o => m(o.date) && !o.suppId && inBr(o)), inTotal) + f('spay'), pay = f('payment'), wp = f('wpay'), top = (o, n) => Object.entries(o).sort((a, b) => b[1].p - a[1].p).slice(0, n), pr = v => `<b class="${v < 0 ? 'rd' : 'g'}">${money(v)}</b>`;
+    return `<button class="btn full tb0" data-x="go:replist">📊 ${T('All reports')}</button>${monthNav()}${brBar(1)}<div class="card">${tot(net < 0 ? 'Loss' : 'Net profit', money(Math.abs(net)), net < 0 ? 'rd' : 'g', 1)}</div>
     ${card('🧾 ' + T('Goods sold'), `${tot('Sales', money(sales))}${back ? tot('Returned items', neg(back)) : ''}${tot('Cost of goods', neg(gc))}${tot('Profit', money(gp), gp < 0 ? 'rd' : 'g', 1)}`)}
     ${rp.length ? card('🛠️ ' + T('Repairing') + ` (${rp.length})`, `${tot('Repair bills', money(rr))}${tot('Cost of parts', neg(sum(rc, k => k.p)))}${sum(rc, k => k.x) ? tot('Other cost', neg(sum(rc, k => k.x))) : ''}${tot('Worker share', neg(sum(rc, k => k.s)))}${tot('Profit', money(rpf), rpf < 0 ? 'rd' : 'g', 1)}`) : ''}
     ${card(T('Shop costs'), `${tot('Expenses', neg(ex))}${tot('Salary or wage', neg(we))}${adj ? tot('Stock count difference', money(adj)) : ''}`)}
@@ -472,61 +483,64 @@ const PAGES = {
   },
   settings() {
     const s = db.setting, yn = [['yes', T('Yes')], ['no', T('No')]];
-    return `<div class="card"><form id="setFrm" novalidate>${[{ k: 'name', l: 'Shop name' }, { k: 'phone', l: 'Phone', type: 'tel' }, { k: 'address', l: 'Address' }, { k: 'paper', l: 'Bill paper', type: 'select', opts: [['A4', 'A4'], ['80', '80 mm']] }, { k: 'billNote', l: 'Note at the end of bill', type: 'textarea' }, ...(repOn() ? [{ k: 'slipNote', l: 'Note on token slip', type: 'textarea' }, { k: 'days', l: 'Repair is ready in (days)', type: 'number' }, { k: 'repWarr', l: 'Repair warranty (days)', type: 'number' }] : []), ...(HIDE.hide_repair ? [] : [{ k: 'repair', l: 'We do repairing', type: 'select', opts: yn }]), ...(HIDE.hide_make ? [] : [{ k: 'make', l: 'We make goods', type: 'select', opts: yn }]), ...(HIDE.hide_wholesale ? [] : [{ k: 'whole', l: 'We sell wholesale', type: 'select', opts: yn }])].map(x => fieldHtml(x, s)).join('')}<button class="btn full" type="submit">${T('Save')}</button></form></div>`;
+    return `<div class="card"><form id="setFrm" novalidate>${[{ k: 'name', l: 'Shop name' }, { k: 'phone', l: 'Phone', type: 'tel' }, { k: 'address', l: 'Address' }, { k: 'paper', l: 'Bill paper', type: 'select', opts: [['A4', 'A4'], ['80', '80 mm']] }, { k: 'billNote', l: 'Note at the end of bill', type: 'textarea' }, ...(repOn() ? [{ k: 'slipNote', l: 'Note on token slip', type: 'textarea' }, { k: 'days', l: 'Repair is ready in (days)', type: 'number' }, { k: 'repWarr', l: 'Repair warranty (days)', type: 'number' }] : []), ...(HIDE.hide_repair ? [] : [{ k: 'repair', l: 'We do repairing', type: 'select', opts: yn }]), ...(HIDE.hide_make ? [] : [{ k: 'make', l: 'We make goods', type: 'select', opts: yn }]), ...(HIDE.hide_wholesale ? [] : [{ k: 'whole', l: 'We sell wholesale', type: 'select', opts: yn }]), ...moreSet(yn)].map(x => fieldHtml(x, s)).join('')}<button class="btn full" type="submit">${T('Save')}</button></form></div>${setLinks()}`;
   }
 };
 
 /* ---------- Bikri ka bill ---------- */
-function newSale() { return { id: '', items: [], whole: false, tab: '', custId: '', name: '', phone: '', disc: '', pay: 'cash', method: 'Cash', paid: '', date: dayKey(), note: '' }; }
+function newSale() { return { id: '', items: [], whole: false, tab: '', custId: '', name: '', phone: '', disc: '', pts: '', pay: 'cash', method: 'Cash', paid: '', date: dayKey(), note: '' }; }
 const rateFor = (p, whole) => whole && num(p.wrate) ? num(p.wrate) : num(p.rate);
 PAGES.sell = () => {
-  const ed = !!SL.id, a = items(p => p.type !== 'old' && (!SL.tab || p.type === SL.tab) && hit([p.name, p.code]));
-  return `<div class="card">${wholeOn() ? `<div class="seg big2"><button data-wh="" class="P ${SL.whole ? '' : 'on'}">${T('Retail')}</button><button data-wh="1" class="P ${SL.whole ? 'on' : ''}">${T('Wholesale')}</button></div>` : ''}${searchBox()}
-    <div class="chips">${[['', 'All'], ...Object.entries(ITYPES).filter(([k]) => k !== 'old' && items(p => p.type === k).length)].map(([k, l]) => `<button data-stab="${k}" class="${SL.tab === k ? 'on' : ''}">${T(l)}</button>`).join('')}</div>
-    <div class="pg">${a.slice(0, 30).map(p => `<button data-pick="${p.id}" class="${SL.items.some(i => i.itemId === p.id) ? 'on' : ''}"><b>${esc(p.name)}</b><small>${money(rateFor(p, SL.whole))} · ${fmtQ(stockOf(p.id))}</small></button>`).join('')}</div>${a.length ? a.length > 30 ? `<p class="hint">${T('Search to find more items')}</p>` : '' : empty()}</div>
+  const ed = !!SL.id, a = items(p => p.type !== 'old' && (!SL.tab || p.type === SL.tab) && (!CAT || p.cat === CAT) && hit([p.name, p.code, p.cat])), cats = catsOf(SL.tab);
+  return `${brOn() && isOwner() && !ed ? brBar(0) : ''}<div class="card">${wholeOn() ? `<div class="seg big2"><button data-wh="" class="P ${SL.whole ? '' : 'on'}">${T('Retail')}</button><button data-wh="1" class="P ${SL.whole ? 'on' : ''}">${T('Wholesale')}</button></div>` : ''}<div class="scn">${searchBox('Name or barcode')}<button type="button" class="btn" data-x="scanSell" aria-label="${T('Scan')}">📷</button></div>
+    <div class="chips">${[['', 'All'], ...Object.entries(ITYPES).filter(([k]) => k !== 'old' && items(p => p.type === k).length)].map(([k, l]) => `<button data-stab="${k}" class="${SL.tab === k ? 'on' : ''}">${T(l)}</button>`).join('')}</div>${catChips(cats)}
+    <div class="pg">${groupTiles(a).slice(0, 30).join('')}</div>${a.length ? groupTiles(a).length > 30 ? `<p class="hint">${T('Search to find more items')}</p>` : '' : empty()}</div>
   ${SL.items.length ? `<div class="card"><h2>${T('Items')}</h2>${SL.items.map((i, n) => `<div class="item"><div class="ih"><b>${esc(I(i.itemId).name || '-')}</b><button class="x" data-irem="${n}" aria-label="${T('Delete')}">✕</button></div>
-    <div class="three"><div class="fld"><label for="q${n}">${T('Quantity')}</label><input id="q${n}" data-i="${n}" data-k="qty" type="number" inputmode="decimal" min="0" step="any" value="${esc(i.qty)}"></div><div class="fld"><label for="r${n}">${T('Rate')}</label><input id="r${n}" data-i="${n}" data-k="rate" type="number" inputmode="decimal" min="0" step="any" value="${esc(i.rate)}"></div><div class="fld"><label for="w${n}">${T('Warranty (months)')}</label><input id="w${n}" data-i="${n}" data-k="wty" type="number" inputmode="numeric" min="0" value="${esc(i.wty ?? '')}"></div></div>
+    <div class="three"><div class="fld"><label for="q${n}">${T('Quantity')}</label><input id="q${n}" data-i="${n}" data-k="qty" type="number" inputmode="decimal" min="0" step="any" value="${esc(i.qty)}"></div><div class="fld"><label for="r${n}">${T('Rate')}</label><input id="r${n}" data-i="${n}" data-k="rate" type="number" inputmode="decimal" min="0" step="any" value="${esc(i.rate)}"${may('rate') ? '' : ' readonly'}></div><div class="fld"><label for="w${n}">${T('Warranty (months)')}</label><input id="w${n}" data-i="${n}" data-k="wty" type="number" inputmode="numeric" min="0" value="${esc(i.wty ?? '')}"></div></div>
     ${num(i.wty) || i.sn ? `<div class="fld"><input data-i="${n}" data-k="sn" value="${esc(i.sn || '')}" placeholder="${T('Serial no. (if any)')}" aria-label="${T('Serial no.')}"></div>` : ''}<div class="amt" id="amt${n}"></div></div>`).join('')}</div>` : `<p class="hint" style="text-align:center;margin-bottom:12px">${T('Press what the customer is buying')}</p>`}
   <div class="card">${tot('Total', '<span id="slTot"></span>', '', 1)}
     <div class="fld"><label for="fName">${T(SL.pay === 'cash' ? 'Customer (not needed for cash)' : 'Customer name')}</label><input id="fName" autocomplete="off" value="${esc(SL.name)}"></div><div class="sug" id="sug"></div>
     ${SL.name && !SL.custId || SL.pay === 'credit' && !SL.custId ? `<div class="fld"><label for="slPhone">${T('WhatsApp number')}</label><input id="slPhone" type="tel" value="${esc(SL.phone)}" placeholder="03XX XXXXXXX"></div>` : ''}
-    ${ed ? `<p class="hint">${T('Change payments from the bill page.')}</p>` : `<div class="seg big2"><button data-pm="cash" class="P ${SL.pay === 'cash' ? 'on' : ''}">${T('Paid now')}</button><button data-pm="credit" class="P ${SL.pay === 'credit' ? 'on' : ''}">${T('Credit')}</button></div>`}
-    <div class="two"><div class="fld"><label for="slDate">${T('Date')}</label><input id="slDate" type="date" value="${SL.date}"></div><div class="fld"><label for="slDisc">${T('Discount')}</label><input id="slDisc" type="number" inputmode="decimal" min="0" value="${esc(SL.disc)}"></div></div>
+    ${ed ? `<p class="hint">${T('Change payments from the bill page.')}</p>` : `<div class="seg big2"><button data-pm="cash" class="P ${SL.pay === 'cash' ? 'on' : ''}">${T('Paid now')}</button>${may('credit') ? `<button data-pm="credit" class="P ${SL.pay === 'credit' ? 'on' : ''}">${T('Credit')}</button>` : ''}</div>`}
+    <div class="two"><div class="fld"><label for="slDate">${T('Date')}</label><input id="slDate" type="date" value="${SL.date}"></div><div class="fld"><label for="slDisc">${T('Discount')}</label><input id="slDisc" type="number" inputmode="decimal" min="0" value="${esc(SL.disc)}"${may('disc') ? '' : ' readonly'}></div></div>${ptsBox()}
     ${ed ? '' : `<div class="two">${SL.pay === 'cash' ? '' : `<div class="fld"><label for="slPaid">${T('Some amount received')}</label><input id="slPaid" type="number" inputmode="decimal" min="0" value="${esc(SL.paid)}"></div>`}<div class="fld"><label for="slMethod">${T('Method')}</label><select id="slMethod">${opts(tOpts(METHODS), SL.method)}</select></div></div>`}
     <div class="fld"><label for="slNote">${T('Note')}</label><input id="slNote" value="${esc(SL.note)}"></div><button class="btn full" id="slSave">✓ ${T('Save bill')}</button></div>`;
 };
 function wireSell() {
   const box = $('main'), all = (q, f) => box.querySelectorAll(q).forEach(f), keep = () => { const y = scrollY; render(); scrollTo(0, y); };
-  const draw = () => { SL.items.forEach((i, n) => { $('amt' + n).textContent = money(amtOf(i)); }); $('slTot').textContent = money(sum(SL.items, amtOf) - num(SL.disc)); };
+  const draw = () => { SL.items.forEach((i, n) => { $('amt' + n).textContent = money(amtOf(i)); }); $('slTot').textContent = money(sum(SL.items, amtOf) - num(SL.disc) - ptsRs()); };
   const reprice = w => { SL.whole = w; SL.items.forEach(i => { i.rate = rateFor(I(i.itemId), w); }); };
-  all('[data-wh]', b => b.onclick = () => { reprice(!!b.dataset.wh); keep(); }); all('[data-stab]', b => b.onclick = () => { SL.tab = b.dataset.stab; keep(); });
-  all('[data-pick]', b => b.onclick = () => { const p = I(b.dataset.pick), had = SL.items.find(i => i.itemId === p.id); if (had) had.qty = num(had.qty) + 1; else SL.items.push({ itemId: p.id, qty: 1, rate: rateFor(p, SL.whole), wty: num(p.wty) || '', sn: '' }); keep(); });
+  all('[data-wh]', b => b.onclick = () => { reprice(!!b.dataset.wh); keep(); }); all('[data-stab]', b => b.onclick = () => { SL.tab = b.dataset.stab; CAT = ''; keep(); });
+  all('[data-pick]', b => b.onclick = () => { pickItem(b.dataset.pick); keep(); });
   all('[data-irem]', b => b.onclick = () => { SL.items.splice(+b.dataset.irem, 1); keep(); });
   all('[data-i]', el => { el.oninput = () => { SL.items[+el.dataset.i][el.dataset.k] = el.value; draw(); }; });
   all('[data-pm]', b => b.onclick = () => { SL.pay = b.dataset.pm; keep(); });
   $('fName').oninput = () => { SL.name = $('fName').value; SL.custId = ''; suggest(SL.name, SL.name, c => { SL.custId = c.id; SL.name = c.name; if (!SL.id && wholeOn() && c.type === 'wholesale' && !SL.whole) reprice(true); keep(); }); };
   $('fName').onchange = () => { if (SL.name && !SL.custId && !$('slPhone')) setTimeout(() => { if (PAGE === 'sell' && !SL.custId && !(document.activeElement && document.activeElement.tagName === 'INPUT')) keep(); }, 250); };
-  [['slPhone', 'phone'], ['slDisc', 'disc'], ['slPaid', 'paid'], ['slNote', 'note'], ['slDate', 'date'], ['slMethod', 'method']].forEach(([e, k]) => { const el = $(e); if (el) el[el.tagName === 'SELECT' ? 'onchange' : 'oninput'] = () => { SL[k] = el.value; draw(); }; });
+  [['slPhone', 'phone'], ['slDisc', 'disc'], ['slPts', 'pts'], ['slPaid', 'paid'], ['slNote', 'note'], ['slDate', 'date'], ['slMethod', 'method']].forEach(([e, k]) => { const el = $(e); if (el) el[el.tagName === 'SELECT' ? 'onchange' : 'oninput'] = () => { SL[k] = el.value; draw(); }; });
   $('slSave').onclick = saveSale; draw();
 }
+function pickItem(id) { const p = I(id), had = SL.items.find(i => i.itemId === p.id); if (had) had.qty = num(had.qty) + 1; else SL.items.push({ itemId: p.id, qty: 1, rate: rateFor(p, SL.whole), wty: num(p.wty) || '', sn: '' }); }
 /* Stock se zyada ho to poochho. need = [{itemId, qty}], had = pehle se nikla hua (edit par) */
-function enough(need, had) {
+function enough(need, had, br) {
+  if (br === undefined) br = curBr(); const stk = id => stockOf(id, br);
   const nd = {}; need.forEach(i => { if (i.itemId) nd[i.itemId] = (nd[i.itemId] || 0) + num(i.qty); }); (had || []).forEach(i => { if (i.itemId in nd) nd[i.itemId] -= num(i.qty); });
-  const sh = Object.keys(nd).filter(p => nd[p] > 0 && nd[p] > stockOf(p) + 0.0001);
-  return !sh.length || confirm(T('This is more than the stock. Save anyway?') + '\n' + sh.map(p => I(p).name + ': ' + fmtQ(stockOf(p)) + ' ' + unitOf(I(p))).join('\n'));
+  const sh = Object.keys(nd).filter(p => nd[p] > 0 && nd[p] > stk(p) + 0.0001);
+  return !sh.length || confirm(T('This is more than the stock. Save anyway?') + '\n' + sh.map(p => I(p).name + ': ' + fmtQ(stk(p)) + ' ' + unitOf(I(p))).join('\n'));
 }
 function saveSale() {
-  const had = SL.id ? db.sale[SL.id] : null, its = SL.items.filter(i => num(i.qty) > 0).map(i => ({ itemId: i.itemId, qty: num(i.qty), rate: num(i.rate), wty: num(i.wty) || '', sn: String(i.sn || '').trim() })), name = SL.name.trim(), disc = num(SL.disc), tt = sum(its, amtOf) - disc;
+  const had = SL.id ? db.sale[SL.id] : null, its = SL.items.filter(i => num(i.qty) > 0).map(i => ({ itemId: i.itemId, qty: num(i.qty), rate: num(i.rate), wty: num(i.wty) || '', sn: String(i.sn || '').trim() })), name = SL.name.trim(), pRs = ptsRs(), disc = num(SL.disc) + pRs, tt = sum(its, amtOf) - disc;
   if (!its.length) return toast('Press what the customer is buying'); if (its.some(i => i.rate <= 0)) return toast('Rate is missing');
   if (disc < 0 || num(SL.paid) < 0) return toast('Amount cannot be negative'); if (tt < 0) return toast('Discount is more than the total');
   if (!name && (had ? tt > paidOf(had) : SL.pay !== 'cash')) { $('fName').focus(); return toast('Write the customer name'); }
   const paid = had ? 0 : SL.pay === 'cash' ? tt : num(SL.paid); if (paid > tt && !confirm(T('Received amount is more than the bill. Save anyway?'))) return;
-  if (!enough(its, had && done(had) ? had.items : [])) return;
+  if (ptsBad()) return; if (!enough(its, had && done(had) ? had.items : [], had ? brOf(had) : undefined)) return;
+  if (!may('credit') && SL.pay !== 'cash') return toast('The owner has not allowed this');
   const cid = SL.custId || (name ? custFor(name, SL.phone, SL.whole ? 'wholesale' : 'retail') : ''); if (cid === null) return;
-  const o = put('sale', Object.assign({}, had || { no: nextNo('sale') }, { status: 'done', custId: cid, whole: SL.whole ? 1 : 0, date: SL.date || dayKey(), items: its, disc, total: tt, note: SL.note.trim() }));
+  const o = put('sale', Object.assign({}, had || { no: nextNo('sale') }, { status: 'done', custId: cid, whole: SL.whole ? 1 : 0, date: SL.date || dayKey(), items: its, disc, total: tt, note: SL.note.trim() }, pRs || (had && had.pts) ? { pts: num(SL.pts), ptsRs: pRs } : {}, SL.ord ? { ord: SL.ord } : {}));
   if (had) list('payment').filter(p => p.saleId === o.id && (p.custId || '') !== cid).forEach(p => put('payment', Object.assign(p, { custId: cid })));
   if (paid) put('payment', { custId: cid, saleId: o.id, amount: paid, method: SL.method, date: o.date, note: '' });
-  SL = newSale(); toast('Saved'); PAGE = 'sale'; go('sale', o.id);
+  if (SL.ord) orderDone(SL.ord); SL = newSale(); toast('Saved'); PAGE = 'sale'; go('sale', o.id);
 }
 const normPh = p => String(p || '').replace(/\D/g, '').replace(/^0092|^92/, '0');
 function suggest(nm, ph, pick) {
@@ -567,22 +581,25 @@ function starterForm() {
     a.forEach(([[name, type], rate]) => put('item', { name: T(name), type, unit: 'pcs', rate, wrate: '', wty: '', openQty: 0, low: '', active: 'yes', recipe: [] })); PAGE = 'stock'; STAB = a[0][0][1];
   });
 }
-function itemForm(p) {
+function itemForm(p, pre) {
   const k = p ? K(p.id) : {};
-  openForm(T(p ? 'Edit' : 'Add item'), [{ k: 'name', l: 'Name', req: true, ph: 'Fast charger 20W' }, { row: [{ k: 'type', l: 'Type', type: 'select', opts: mOpts(ITYPES) }, { k: 'unit', l: 'Unit', type: 'select', opts: mOpts(UNITS) }] }, { row: [{ k: 'rate', l: 'Sale rate', type: 'number' }, wholeOn() ? { k: 'wrate', l: 'Wholesale rate', type: 'number' } : { k: 'code', l: 'Code (if any)' }] }, { row: [{ k: 'openQty', l: p ? 'Stock at start' : 'Stock in hand', type: 'number' }, { k: 'openRate', l: 'Buying rate (if known)', type: 'number' }] }, { row: [{ k: 'wty', l: 'Warranty (months)', type: 'number' }, { k: 'low', l: 'Warn when less than', type: 'number' }] }, ...(p ? [onOff('In use')] : [])],
-    p ? Object.assign({}, p, { openRate: k.openRate }) : { type: STAB, unit: 'pcs' }, v => {
+  openForm(T(p ? 'Edit' : 'Add item'), [{ k: 'name', l: 'Name', req: true, ph: 'Fast charger 20W' }, ...(p && p.grp ? [{ k: 'vn', l: 'Size / colour', req: true }] : []), { row: [{ k: 'type', l: 'Type', type: 'select', opts: mOpts(ITYPES) }, { k: 'unit', l: 'Unit', type: 'select', opts: mOpts(UNITS) }] }, { row: [{ k: 'rate', l: 'Sale rate', type: 'number' }, ...(wholeOn() ? [{ k: 'wrate', l: 'Wholesale rate', type: 'number' }] : [])] }, { row: [{ k: 'code', l: 'Barcode (if any)' }, { k: 'cat', l: 'Category', ph: T('Chargers') }] }, { html: codeBtns() }, { row: [{ k: 'openQty', l: p ? 'Stock at start' : 'Stock in hand', type: 'number' }, { k: 'openRate', l: 'Buying rate (if known)', type: 'number' }] }, { row: [{ k: 'wty', l: 'Warranty (months)', type: 'number' }, { k: 'low', l: 'Warn when less than', type: 'number' }] }, ...(storeOn() ? [{ k: 'web', l: 'Show in online store', type: 'select', opts: [['', T('Yes')], ['no', T('No')]] }] : []), ...(p ? [onOff('In use')] : [])],
+    p ? Object.assign({}, p, { openRate: k.openRate }, p.grp ? { name: p.base } : {}) : Object.assign({ type: STAB, unit: 'pcs', cat: CAT }, pre || {}), v => {
       const r = v.openRate; delete v.openRate; if (!(num(v.rate) > 0) && (v.type === 'made' || v.type === 'bought')) { $('f_rate').focus(); toast('Rate is missing'); return false; }
+      if (codeTaken(v.code, p && p.id)) return false; if (p && p.grp) { const nb = v.name; v.base = nb; v.name = nb + ' · ' + v.vn; list('item').forEach(x => { if (x.grp === p.grp && x.id !== p.id && x.base !== nb) put('item', Object.assign({}, x, { base: nb, name: nb + ' · ' + x.vn })); }); }
       const n = put('item', Object.assign({ active: 'yes', recipe: [] }, p || {}, v)); setCost(n.id, { openRate: r }); if (!p) { PAGE = 'stock'; STAB = v.type; }
-    }, p ? () => { const h = (kd, f) => list(kd).some(o => (o[f] || []).some(i => i.itemId === p.id)); if (h('sale', 'items') || h('ret', 'items') || h('repair', 'parts') || h('stockin', 'items') || h('make', 'used') || h('item', 'recipe') || ['make', 'adjust'].some(x => list(x).some(o => o.itemId === p.id))) return noDel(); del('item', p.id); delCost(p.id); PAGE = 'stock'; } : null);
+    }, p ? () => { const h = (kd, f) => list(kd).some(o => (o[f] || []).some(i => i.itemId === p.id)); if (h('sale', 'items') || h('ret', 'items') || h('repair', 'parts') || h('stockin', 'items') || h('make', 'used') || h('item', 'recipe') || ['make', 'adjust'].some(x => list(x).some(o => o.itemId === p.id))) return noDel(); del('item', p.id); delCost(p.id); if (db.photo[p.id]) del('photo', p.id); PAGE = 'stock'; } : null);
+  wireCode();
 }
 function countForm(id) {
-  const p = I(id), have = stockOf(id);
-  openForm(T('Correct the count') + ' · ' + p.name, [{ html: tot('In stock', fmtQ(have) + ' ' + unitOf(p)) }, { row: [{ k: 'now', l: 'How many are there really?', type: 'number', req: true, zero: true }, { k: 'date', l: 'Date', type: 'date', req: true }] }, { k: 'note', l: 'Reason', ph: '' }], { date: dayKey() }, v => { const d = r3(v.now - have); if (d) put('adjust', { itemId: id, qty: d, date: v.date, note: v.note }); });
+  const p = I(id), br = vb() === '*' ? curBr() : vb(), have = stockOf(id, br);
+  openForm(T('Correct the count') + ' · ' + p.name + (brOn() ? ' · ' + brName(br) : ''), [{ html: tot('In stock', fmtQ(have) + ' ' + unitOf(p)) }, { row: [{ k: 'now', l: 'How many are there really?', type: 'number', req: true, zero: true }, { k: 'date', l: 'Date', type: 'date', req: true }] }, { k: 'note', l: 'Reason', ph: '' }], { date: dayKey() }, v => { const d = r3(v.now - have); if (d) put('adjust', { itemId: id, qty: d, date: v.date, note: v.note, br }); });
 }
 /* Kai cheezon ki list (parts / aamad) ka chhota editor: arr = [{itemId, qty, rate?}] */
 function linesEd(box, arr, f, o = {}) {
   const draw = () => {
-    box.innerHTML = arr.map((i, n) => `<div class="ln ${o.rate ? 'r3' : ''}"><select data-n="${n}" data-k="itemId" aria-label="${T('Item')}">${opts(itemOpts(f).concat(i.itemId && !items(f).some(p => p.id === i.itemId) ? [[i.itemId, I(i.itemId).name || '-']] : []), i.itemId, T('Select'))}</select><input data-n="${n}" data-k="qty" type="number" inputmode="decimal" min="0" step="any" value="${esc(i.qty)}" placeholder="${T('Qty')}" aria-label="${T('Quantity')}">${o.rate ? `<input data-n="${n}" data-k="rate" type="number" inputmode="decimal" min="0" step="any" value="${esc(i.rate ?? '')}" placeholder="${T('Rate')}" aria-label="${T('Rate')}">` : ''}<button type="button" class="x" data-del="${n}" aria-label="${T('Delete')}">✕</button></div>`).join('') + `<button type="button" class="lnk" data-more>＋ ${T('Add one more')}</button>`;
+    box.innerHTML = arr.map((i, n) => `<div class="ln ${o.rate ? 'r3' : ''}"><select data-n="${n}" data-k="itemId" aria-label="${T('Item')}">${opts(itemOpts(f).concat(i.itemId && !items(f).some(p => p.id === i.itemId) ? [[i.itemId, I(i.itemId).name || '-']] : []), i.itemId, T('Select'))}</select><input data-n="${n}" data-k="qty" type="number" inputmode="decimal" min="0" step="any" value="${esc(i.qty)}" placeholder="${T('Qty')}" aria-label="${T('Quantity')}">${o.rate ? `<input data-n="${n}" data-k="rate" type="number" inputmode="decimal" min="0" step="any" value="${esc(i.rate ?? '')}" placeholder="${T('Rate')}" aria-label="${T('Rate')}">` : ''}<button type="button" class="x" data-del="${n}" aria-label="${T('Delete')}">✕</button></div>`).join('') + `<button type="button" class="lnk" data-more>＋ ${T('Add one more')}</button> &nbsp; <button type="button" class="lnk" data-scl>📷 ${T('Scan')}</button>`;
+    LNS = code => { const p = byCode(code); if (!p) return null; const h = arr.find(i => i.itemId === p.id); if (h) h.qty = r3(num(h.qty) + 1); else { const e = arr.find(i => !i.itemId), n = { itemId: p.id, qty: 1 }; if (o.rate) n.rate = r2(cx().avg[p.id]) || ''; if (e) Object.assign(e, n); else arr.push(n); } draw(); return p; }; box.querySelector('[data-scl]').onclick = () => QshScan.open({ lang: LG(), many: true, on: c => { const p = LNS(c); return p ? '✓ ' + p.name : T('Not in your stock list') + ': ' + c; } });
     box.querySelectorAll('[data-k]').forEach(el => el[el.tagName === 'SELECT' ? 'onchange' : 'oninput'] = () => { const i = arr[+el.dataset.n]; i[el.dataset.k] = el.value; if (el.dataset.k === 'itemId') { if (o.rate) i.rate = Math.round((cx().avg[i.itemId] || 0) * 100) / 100 || ''; draw(); } else if (o.on) o.on(); });
     box.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { arr.splice(+b.dataset.del, 1); draw(); }); box.querySelector('[data-more]').onclick = () => { arr.push({ itemId: '', qty: '' }); draw(); };
     if (o.on) o.on();
@@ -608,7 +625,7 @@ function makeForm(itemId, m) {
   openForm(T(m ? 'Edit' : 'Make goods'), [{ row: [{ k: 'itemId', l: 'What was made?', type: 'select', opts: can.map(p => [p.id, p.name]), blank: 'Select', req: true, onchange: fill }, { k: 'qty', l: 'How many?', type: 'number', req: true, onchange: fill }] }, hidden(['lines', 'Parts used (all pieces together)']), { html: `<div id="mkSum" class="hint" style="margin-bottom:10px"></div>` }, { row: [{ k: 'workerId', l: 'Who made it?', type: 'select', opts: workerOpts(m && m.workerId), blank: 'No worker' }, { k: 'date', l: 'Date', type: 'date', req: true }] }, ...(own ? [{ row: [{ k: 'labour', l: 'Labour (empty = as set)', type: 'number', onchange: () => note() }, { k: 'extra', l: 'Other cost', type: 'number', onchange: () => note() }] }] : []), { k: 'note', l: 'Note' }],
     m ? Object.assign({}, m, { labour: k.labour, extra: k.extra }) : { itemId: itemId || '', qty: 1, date: dayKey() }, v => {
       const u = cleanLines(arr); if (!u) return false; if (u.some(i => i.itemId === v.itemId)) { toast('The same item cannot be its own part'); return false; }
-      if (!u.length && !confirm(T('No parts written. Save anyway?'))) return false; if (!enough(u, m ? m.used : [])) return false;
+      if (!u.length && !confirm(T('No parts written. Save anyway?'))) return false; if (!enough(u, m ? m.used : [], m ? brOf(m) : undefined)) return false;
       const c = { labour: v.labour, extra: v.extra }; delete v.labour; delete v.extra; const o = put('make', Object.assign({}, m || {}, v, { used: u })); if (own) setCost('mk_' + o.id, c);
     }, m && own ? () => { del('make', m.id); delCost('mk_' + m.id); } : null);
   const note = () => { if (!$('mkSum') || !own) return; const q = num($('f_qty').value), it = $('f_itemId').value, lab = $('f_labour').value !== '' ? num($('f_labour').value) : $('f_workerId').value ? asOf(K(it).lab, $('f_date').value || dayKey()) * q : 0, all = sum(arr, i => num(i.qty) * (cx().avg[i.itemId] || 0)) + lab + num($('f_extra').value); $('mkSum').innerHTML = q > 0 && all ? `${T('One piece costs')}: <b>${money(all / q)}</b>` : ''; };
@@ -648,7 +665,7 @@ function earnForm(id, o) {
     if (!o && v.type === 'salary' && list('wearn').some(x => x.workerId === id && x.type === 'salary' && monthOf(x.date) === monthOf(v.date)) && !confirm(T('Salary of this month is already written. Write again?'))) return false; if (v.type === 'cut') v.amount = -v.amount; put('wearn', Object.assign({}, o || {}, v, { workerId: id }));
   }, o ? () => del('wearn', o.id) : null);
 }
-function expenseForm(e) { openForm(T(e ? 'Edit' : 'Add expense'), [{ row: [{ k: 'type', l: 'Type', type: 'select', opts: tOpts(EXP) }, { k: 'amount', l: 'Amount', type: 'number', req: true }] }, { k: 'date', l: 'Date', type: 'date', req: true }, { k: 'note', l: 'Note' }], e || { date: dayKey() }, v => { put('expense', Object.assign({}, e || {}, v)); }, e ? () => del('expense', e.id) : null); }
+function expenseForm(e) { openForm(T(e ? 'Edit' : 'Add expense'), [{ k: 'type', l: 'Type', type: 'select', opts: tOpts(EXP) }, payF('Amount', true), { k: 'date', l: 'Date', type: 'date', req: true }, { k: 'note', l: 'Note' }], e || { date: dayKey() }, v => { put('expense', Object.assign({}, e || {}, v)); }, e ? () => del('expense', e.id) : null); }
 
 /* ---------- Repairing ---------- */
 function repairForm(r, pre) {
@@ -669,12 +686,12 @@ const setRep = (r, v) => put('repair', Object.assign({}, r, v));
 function partForm(r, n) {
   const i = n === 'new' ? null : r.parts[+n];
   openForm(T(i ? 'Edit' : 'Add part'), [{ k: 'itemId', l: 'Part', type: 'select', opts: itemOpts(p => p.type === 'part' || p.type === 'bought' || (i && p.id === i.itemId)), blank: 'Not from stock', onchange: id => { $('f_rate').value = id ? num(I(id).rate) || '' : ''; $('f_name').closest('.fld').style.display = id ? 'none' : ''; } }, { k: 'name', l: 'Part name' }, { row: [{ k: 'qty', l: 'Quantity', type: 'number', req: true }, { k: 'rate', l: 'Rate for customer', type: 'number' }] }], i || { qty: 1 }, v => {
-    if (!v.itemId && !v.name) { toast('Choose a part or write its name'); return false; } if (v.itemId) { v.name = ''; if (!enough([v], i ? [i] : [])) return false; }
+    if (!v.itemId && !v.name) { toast('Choose a part or write its name'); return false; } if (v.itemId) { v.name = ''; if (!enough([v], i ? [i] : [], brOf(r))) return false; }
     const parts = r.parts.slice(), l = { itemId: v.itemId, name: v.name, qty: num(v.qty), rate: num(v.rate), date: i ? i.date : dayKey() }; if (i) parts[+n] = l; else parts.push(l); setRep(r, { parts });
   }, i ? () => { setRep(r, { parts: r.parts.filter((x, k) => k !== +n) }); } : null);
   if (i && i.itemId) $('f_name').closest('.fld').style.display = 'none';
 }
-const labForm = r => openForm(T('Repair charges'), [{ row: [{ k: 'labour', l: r.status === 'back' ? 'Checking fee' : 'Repair charges', type: 'number' }, { k: 'disc', l: 'Discount', type: 'number' }] }], r, v => { if (partsAmt(r) + num(v.labour) - num(v.disc) < 0) { toast('Discount is more than the total'); return false; } setRep(r, v); });
+const labForm = r => openForm(T('Repair charges'), [{ row: [{ k: 'labour', l: r.status === 'back' ? 'Checking fee' : 'Repair charges', type: 'number' }, ...(may('disc') ? [{ k: 'disc', l: 'Discount', type: 'number' }] : [])] }], r, v => { if (partsAmt(r) + num(v.labour) - num(may('disc') ? v.disc : r.disc) < 0) { toast('Discount is more than the total'); return false; } setRep(r, v); });
 function giveForm(r) {
   const t = repTotal(r), left = t - repPaid(r); if (!t && r.warr !== 'yes' && !confirm(T('No charges are written on this job. Give it anyway?'))) return;
   openForm(T('Give to customer') + ' · ' + T('Left to pay') + ' ' + money(Math.max(0, left)), [...(left > 0 ? [payF('Received now')] : []), { row: [{ k: 'date', l: 'Date', type: 'date', req: true }, { k: 'wdays', l: 'Repair warranty (days)', type: 'number' }] }], { date: dayKey(), amount: left > 0 ? left : '', wdays: db.setting.repWarr }, v => {
@@ -706,7 +723,7 @@ const docHead = () => ['#', T('Item'), T('Quantity'), T('Rate'), T('Amount')];
 const balSums = (sums, id) => { const b = id ? custBal(id) : 0; if (b) sums.push([T(b < 0 ? 'Advance' : 'Full account balance'), money(Math.abs(b)), 1]); return sums; };
 function billDoc(o) {
   const paid = paidOf(o), sums = [], rt = ix().sr[o.id] || 0, x = i => [i.sn ? T('Serial no.') + ': ' + i.sn : '', num(i.wty) ? T('Warranty till') + ' ' + niceDay(plusMonths(o.date, num(i.wty))) : ''].filter(Boolean);
-  if (num(o.disc)) sums.push([T('Discount'), '-' + money(o.disc)]); sums.push([T('Total'), money(o.total), 1]); if (rt) sums.push([T('Returned items'), '-' + money(rt)]); sums.push([T('Received'), money(paid)]); balSums(sums, o.custId);
+  if (num(o.disc) - num(o.ptsRs)) sums.push([T('Discount'), '-' + money(num(o.disc) - num(o.ptsRs))]); if (num(o.ptsRs)) sums.push([T('Points used') + ' (' + fmt(o.pts) + ')', '-' + money(o.ptsRs)]); sums.push([T('Total'), money(o.total), 1]); if (rt) sums.push([T('Returned items'), '-' + money(rt)]); sums.push([T('Received'), money(paid)]); balSums(sums, o.custId); if (ptsOn() && o.custId) sums.push([T('Points'), fmt(ptsOf(o.custId))]);
   return { file: 'bill-' + o.no, title: T('BILL'), no: '#' + o.no, date: niceDay(o.date), c: o.custId ? C(o.custId) : { name: T('Cash customer') }, head: docHead(), rows: o.items.map((i, n) => [n + 1, `<b>${esc(I(i.itemId).name || '-')}</b>${x(i).map(s => '<br><small>' + esc(s) + '</small>').join('')}`, fmtQ(i.qty) + ' ' + unitOf(I(i.itemId)), fmt(i.rate), amtOf(i).toLocaleString('en-PK')]), lines: o.items.map((i, n) => ({ t: (n + 1) + '. ' + (I(i.itemId).name || '-'), s: [fmtQ(i.qty) + ' ' + unitOf(I(i.itemId)) + ' × ' + fmt(i.rate), ...x(i)], a: money(amtOf(i)) })), sums, note: db.setting.billNote };
 }
 /* Token: cheez jama karwate waqt customer ko */
@@ -739,7 +756,7 @@ function periodSheet(title, show) {
 }
 const small = () => db.setting.paper === '80';
 function showDoc(d) {
-  const s = db.setting, nc = d.num || 2; DOC = d; $('billPage').className = 'billPage' + (small() ? ' p80' : '');
+  const s = db.setting, nc = d.num || 2; DOC = d; labMode(false); $('billPage').className = 'billPage' + (small() ? ' p80' : '');
   $('billPage').innerHTML = small() ? `<div class="rc"><h2>${esc(shop())}</h2>${s.address ? `<p>${esc(s.address)}</p>` : ''}${s.phone ? `<p>${esc(s.phone)}</p>` : ''}<h3>${d.title} ${esc(d.no)}</h3><p>${d.date}</p></div><p><b>${esc(d.c.name || '-')}</b>${d.c.phone ? '<br>' + esc(d.c.phone) : ''}${d.c.address ? '<br>' + esc(d.c.address) : ''}</p>${d.lines.map(l => `<div class="rl"><div><b>${esc(l.t)}</b>${l.s.map(x => `<br>${esc(x)}`).join('')}</div><b>${l.a}</b></div>`).join('')}<div class="rs">${d.sums.map(([l, v, g]) => `<div class="rl ${g ? 'gt' : ''}"><span>${l}</span><b>${esc(v)}</b></div>`).join('')}</div>${d.note ? `<p class="rn">${esc(d.note)}</p>` : ''}`
     : `<div class="bHead"><div><h2>${esc(shop())}</h2>${s.address ? `<p>${esc(s.address)}</p>` : ''}${s.phone ? `<p>📞 ${esc(s.phone)}</p>` : ''}</div><div class="bTitle"><h3>${d.title}</h3><p><b>${esc(d.no)}</b></p><p>${T('Date')}: ${d.date}</p></div></div>
     <div class="bTo"><div><small>${d.who || T('Customer')}</small><b>${esc(d.c.name || '-')}</b>${d.c.phone ? `<br>${esc(d.c.phone)}` : ''}${d.c.address ? `<br>${esc(d.c.address)}` : ''}</div></div>
@@ -748,9 +765,9 @@ function showDoc(d) {
     ${d.note ? `<div class="bNote" style="white-space:pre-line">${esc(d.note)}</div>` : ''}<div class="bFoot"><div>${d.who || T('Customer')}</div><div>${esc(shop())}</div></div>`;
   $('billWrap').classList.add('show'); $('billWrap').scrollTop = 0; fitBill(); armBack();
 }
-function fitBill() { const z = Math.min(1, (innerWidth - 12) / (small() ? 303 : 794)); $('billPage').style.zoom = z < 1 ? z : ''; }
+function fitBill() { const z = Math.min(1, (innerWidth - 12) / (DOC && DOC.lab ? DOC.lab.px : small() ? 303 : 794)); $('billPage').style.zoom = z < 1 ? z : ''; }
 addEventListener('resize', () => { if ($('billWrap').classList.contains('show')) fitBill(); });
-addEventListener('beforeprint', () => { $('billPage').style.zoom = ''; $('pgSize').textContent = `@media print{@page{size:${small() ? '80mm ' + Math.max(80, Math.ceil($('billPage').scrollHeight * 25.4 / 96) + 4) + 'mm' : 'A4'};margin:0}}`; }); addEventListener('afterprint', fitBill);
+addEventListener('beforeprint', () => { $('billPage').style.zoom = ''; $('pgSize').textContent = DOC && DOC.lab ? labPage(DOC) : `@media print{@page{size:${small() ? '80mm ' + Math.max(80, Math.ceil($('billPage').scrollHeight * 25.4 / 96) + 4) + 'mm' : 'A4'};margin:0}}`; }); addEventListener('afterprint', fitBill);
 function wrap(x, t, w) { const out = []; let c = ''; String(t).split(/\s+/).forEach(p => { const q = c ? c + ' ' + p : p; if (c && x.measureText(q).width > w) { out.push(c); c = p; } else c = q; }); if (c) out.push(c); return out; }
 /* Tasveer: phone par seedhi parhi jaye, is liye chaurai 900 aur bare harf */
 function docCanvas(d) {
@@ -793,23 +810,23 @@ $('billWa').onclick = () => wa(DOC.c.phone, docText(DOC));
 /* ---------- Clicks: data-x="kaam:cheez" ---------- */
 const ACT = {
   go, repair: a => go('repair', a), sale: a => go('sale', a), item: a => go('item', a), cust: a => go('customer', a), supp: a => go('supplier', a), worker: a => go('worker', a), sellto: a => go('sell', a),
-  newRepair: a => repairForm(null, a ? { custId: a } : null), newMake: a => makeForm(a), newIn: a => stockinForm(a), newCust: () => customerForm(null), payAny: () => paymentForm('', null), starter: starterForm,
-  make: a => makeForm('', db.make[a]), in: a => stockinForm('', db.stockin[a]), pay: a => { const p = db.payment[a]; if (p.retId) return toast('Change this from the returned items'); paymentForm(p.custId, { saleId: p.saleId, repairId: p.repairId }, p); },
+  newRepair: a => may('repair') ? repairForm(null, a ? { custId: a } : null) : noMay(), newMake: a => may('make') ? makeForm(a) : noMay(), newIn: a => may('stockin') ? stockinForm(a) : noMay(), newCust: () => customerForm(null), payAny: () => paymentForm('', null), starter: starterForm,
+  make: a => may('make') ? makeForm('', db.make[a]) : noMay(), in: a => may('stockin') ? stockinForm('', db.stockin[a]) : noMay(), pay: a => { const p = db.payment[a]; if (p.retId) return toast('Change this from the returned items'); paymentForm(p.custId, { saleId: p.saleId, repairId: p.repairId }, p); },
   // repairing
-  redit: () => repairForm(R(ARG)), rst: a => { setRep(R(ARG), Object.assign({ status: a }, a === 'ready' ? { readyDate: dayKey() } : {})); toast('Saved'); render(); },
-  rwait: () => openForm(T('Waiting'), [{ k: 'waitNote', l: 'Waiting for', req: true, ph: T('Part or customer answer') }], R(ARG), v => { setRep(R(ARG), Object.assign({ status: 'wait' }, v)); }),
-  rgive: () => giveForm(R(ARG)), rback: () => backForm(R(ARG)), rpart: a => partForm(R(ARG), a), rlab: () => labForm(R(ARG)), rslip: () => showDoc(slipDoc(R(ARG))), rbill: () => showDoc(repDoc(R(ARG))),
-  rpay: () => { const r = R(ARG); paymentForm(r.custId, { repairId: r.id, left: Math.max(0, repTotal(r) - repPaid(r)) || '' }); },
+  redit: () => may('repair') ? repairForm(R(ARG)) : noMay(), rst: a => { if (!may('repair')) return noMay(); setRep(R(ARG), Object.assign({ status: a }, a === 'ready' ? { readyDate: dayKey() } : {})); toast('Saved'); render(); },
+  rwait: () => !may('repair') ? noMay() : openForm(T('Waiting'), [{ k: 'waitNote', l: 'Waiting for', req: true, ph: T('Part or customer answer') }], R(ARG), v => { setRep(R(ARG), Object.assign({ status: 'wait' }, v)); }),
+  rgive: () => may('repair') ? giveForm(R(ARG)) : noMay(), rback: () => may('repair') ? backForm(R(ARG)) : noMay(), rpart: a => may('repair') ? partForm(R(ARG), a) : noMay(), rlab: () => may('repair') ? labForm(R(ARG)) : noMay(), rslip: () => showDoc(slipDoc(R(ARG))), rbill: () => showDoc(repDoc(R(ARG))),
+  rpay: () => { if (!may('repair')) return noMay(); const r = R(ARG); paymentForm(r.custId, { repairId: r.id, left: Math.max(0, repTotal(r) - repPaid(r)) || '' }); },
   rwa: a => { const r = R(ARG), c = C(r.custId), l = repTotal(r) - repPaid(r); wa(c.phone, hello(c.name) + `${T('Token')} #${r.no}: ${rname(r)}\n` + (a === 'ready' ? T('Your item is repaired and ready. Please come and take it.') + (l > 0 ? `\n${T('Left to pay')}: *${money(l)}*` : '') : `${r.fault ? T('Problem') + ': ' + r.fault + '\n' : ''}${T('Repair will cost about')} *${money(r.est)}*.\n${T('Should we start the work?')}`)); },
   ragain: () => { const r = R(ARG), ok = num(r.wdays) && addDays(r.doneDate, num(r.wdays)) >= dayKey(); repairForm(null, { custId: r.custId, thing: r.thing, brand: r.brand, sn: r.sn, oldId: r.id, warr: ok ? 'yes' : 'no' }); },
   swarr: n => { const o = S(ARG), i = o.items[+n]; if (!o.custId) toast('Write the customer name'); repairForm(null, { custId: o.custId, thing: I(i.itemId).name, sn: i.sn, saleId: o.id, warr: plusMonths(o.date, num(i.wty)) >= dayKey() ? 'yes' : 'no' }); },
 };
 const OWN = { // sirf malik
   spay1: () => { const o = S(ARG); paymentForm(o.custId, { saleId: o.id, left: Math.max(0, netOf(o) - paidOf(o)) || '' }); },
-  newItem: () => itemForm(null), iedit: () => itemForm(I(ARG)), icount: () => countForm(ARG), irecipe: () => recipeForm(ARG), adj: a => { if (confirm(T('Are you sure? This will be deleted.'))) { del('adjust', a); toast('Deleted'); render(); } },
+  newItem: () => itemForm(null), iedit: () => itemForm(I(ARG)), icount: () => countForm(ARG), irecipe: () => recipeForm(ARG), adj: a => { if (confirm(T('Are you sure? This will be deleted.'))) { const t = (db.adjust[a] || {}).tr; if (t) list('adjust').filter(x => x.tr === t && x.id !== a).forEach(x => del('adjust', x.id)); del('adjust', a); toast('Deleted'); render(); } },
   rcost: () => costForm(R(ARG)), ropen: () => { setRep(R(ARG), { status: 'ready', doneDate: '' }); toast('Saved'); render(); },
   rdel: () => { const r = R(ARG); if (list('payment').some(p => p.repairId === r.id)) return toast('First delete its payments'); if (!confirm(T('Are you sure? This will be deleted.'))) return; del('repair', r.id); delCost('rp_' + r.id); toast('Deleted'); go('repairs'); },
-  sedit: () => { const o = S(ARG); SL = Object.assign(newSale(), { id: o.id, items: JSON.parse(JSON.stringify(o.items)), whole: !!o.whole, custId: o.custId, name: o.custId ? C(o.custId).name : '', disc: o.disc || '', date: o.date, note: o.note || '', pay: 'credit' }); PAGE = 'sell'; QRY = ''; render(); scrollTo(0, 0); },
+  sedit: () => { const o = S(ARG); SL = Object.assign(newSale(), { id: o.id, items: JSON.parse(JSON.stringify(o.items)), whole: !!o.whole, custId: o.custId, name: o.custId ? C(o.custId).name : '', disc: num(o.disc) - num(o.ptsRs) || '', pts: o.pts || '', date: o.date, note: o.note || '', pay: 'credit' }); PAGE = 'sell'; QRY = ''; render(); scrollTo(0, 0); },
   sret: () => retForm(S(ARG)), ret: a => { const o = db.ret[a]; if (!confirm(T('Delete this return? The items will count as sold again.'))) return; list('payment').filter(p => p.retId === a).forEach(p => del('payment', p.id)); del('ret', o.id); toast('Deleted'); render(); },
   scancel: () => { const o = S(ARG); openForm(T('Cancel bill') + ' #' + o.no, [{ k: 'reason', l: 'Reason', req: true }, { html: `<p class="hint">${T('Its payments will also be removed. Stock will go back.')}</p>` }], {}, v => { list('payment').filter(p => p.saleId === o.id).forEach(p => del('payment', p.id)); list('ret').filter(p => p.saleId === o.id).forEach(p => del('ret', p.id)); put('sale', Object.assign({}, o, { status: 'cancelled', reason: v.reason })); }); },
   newSupp: () => supplierForm(null), fedit: () => supplierForm(SP(ARG)), fpay: () => outForm(T('Pay supplier') + ' · ' + SP(ARG).name, 'spay', { suppId: ARG }), spayE: a => outForm(T('Edit'), 'spay', {}, db.spay[a]),
@@ -820,17 +837,19 @@ const OWN = { // sirf malik
 ACT.spay1 = OWN.spay1; delete OWN.spay1; // baqaya wasool staff bhi kar sakta hai
 Object.assign(ACT, { sbill: () => showDoc(billDoc(S(ARG))), cedit: () => customerForm(C(ARG)), cpay: () => paymentForm(ARG, null), cstat: () => { const id = ARG; periodSheet(T('Account paper'), (a, b) => showDoc(custDoc(id, a, b))); }, cwa: () => wa(C(ARG).phone, hello(C(ARG).name) + T('Your balance is') + ': *' + money(custBal(ARG)) + '*\n' + T('Thank you')) });
 document.addEventListener('click', e => {
-  const el = e.target.closest('[data-x],[data-go],[data-filter],[data-mon],[data-tab]'); if (!el || !(el.closest('#main') || el.closest('#shBody'))) return;
+  const el = e.target.closest('[data-x],[data-go],[data-filter],[data-mon],[data-tab],[data-cat],[data-br]'); if (!el || !(el.closest('#main') || el.closest('#shBody'))) return;
   const d = el.dataset;
   if (d.x) { const i = d.x.indexOf(':'), f = i < 0 ? d.x : d.x.slice(0, i), a = i < 0 ? '' : d.x.slice(i + 1); if (el.closest('#shBody')) closeSheet(); if (f in ACT) return ACT[f](a); if (f in OWN && isOwner()) return OWN[f](a); return; }
   if (d.go) { if (d.go === 'ready') { go('repairs'); FILTER = 'ready'; return render(); } return go(d.go); }
   if (d.filter !== undefined) { FILTER = d.filter; return render(); }
-  if (d.tab) { STAB = d.tab; return render(); }
+  if (d.tab) { STAB = d.tab; CAT = ''; return render(); }
+  if (d.cat !== undefined) { CAT = d.cat; return keepY(); }
+  if (d.br !== undefined) return setBr(d.br);
   if (d.mon) { MON = addMonth(MON, +d.mon); return render(); }
 });
 $('main').addEventListener('submit', e => {
   e.preventDefault(); if (e.target.id !== 'setFrm') return;
-  const v = {}; Object.keys(defSetting()).forEach(k => { const el = $('f_' + k); if (el) v[k] = el.type === 'number' ? Math.max(0, num(el.value)) : el.value.trim(); }); Object.assign(db.setting, v); putSetting(); toast('Saved'); render();
+  const v = {}; Object.keys(defSetting()).forEach(k => { const el = $('f_' + k); if (el && el.form === e.target) v[k] = el.type === 'number' ? Math.max(0, num(el.value)) : el.value.trim(); }); if (v.points === 'yes' && db.setting.points !== 'yes') v.ptFrom = dayKey(); Object.assign(db.setting, v); putSetting(); toast('Saved'); render();
 });
 document.querySelectorAll('.bnav button').forEach(b => b.onclick = () => go(b.dataset.p));
 function menu(open) { $('drawer').classList.toggle('show', open); $('dimmer').classList.toggle('show', open); }
@@ -844,6 +863,7 @@ document.querySelectorAll('.lopt').forEach(b => b.onclick = () => { LANG = b.dat
 function armBack() { try { if (!(history.state && history.state.qshBack)) history.pushState({ qshBack: 1 }, ''); } catch (e) { } }
 addEventListener('popstate', () => {
   armBack();
+  if (QshScan.close() || QshExcel.close()) return;
   for (const id of ['langPop', 'sheet', 'billWrap']) if ($(id).classList.contains('show')) return $(id).classList.remove('show');
   if ($('drawer').classList.contains('show')) return menu(false);
   if (PAGE === 'sell' && SL.id) return go('sale', SL.id);
@@ -884,7 +904,7 @@ function seedDemo() {
   [['Shop rent', 25000, 25], ['Electricity', 9800, 14], ['Transport', 1200, 9], ['Packing', 2500, 7], ['Food & tea', 900, 2], ['Tools and machines', 3200, 18]].forEach(([type, amount, i]) => add('expense', { type, amount, date: D(i), note: '' }));
   add('wearn', { workerId: 'w3', type: 'salary', amount: 28000, date: D(15), note: '' }); [['w3', 20000, 14], ['w1', 9000, 20], ['w1', 6000, 6], ['w2', 3500, 13], ['w2', 1000, 3]].forEach(([workerId, amount, i]) => add('wpay', { workerId, amount, method: 'Cash', date: D(i), note: '' }));
   add('adjust', { itemId: 'b1', qty: -3, date: D(8), note: L('Broken', 'Toot gaye') });
-  db.sync.dirty = {}; SEEDING = false; VER++; Store.write();
+  seedMore(add, D); db.sync.dirty = {}; SEEDING = false; VER++; Store.write();
 }
 
 /* ---------- Platform login ---------- */
@@ -938,4 +958,4 @@ async function hubBoot() {
 }
 // Alag link (?app=) par demo ka bhi asli logout, warna hub app ko dobara khol deta hai (Irum 27 Dec)
 async function hubLogout() { if (!leaveForm()) return; menu(false); if (!DEMO || sessionStorage.getItem('qsh_only')) { try { await Promise.race([Cloud.sync(), new Promise(r => setTimeout(r, 6000))]); } catch (e) { } try { await sb.auth.signOut({ scope: 'local' }); } catch (e) { } } location.replace('../'); }
-if (!window.ES_TEST) hubBoot();
+// hubBoot() features.js ke aakhir mein

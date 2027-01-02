@@ -86,6 +86,10 @@ jw Jewellers · ms Mobile Shop & Installment ("Mobile Shop Module") · kh My Acc
    - Website (softwarehub) mein Android par Download seedha APK hai (saari 24 apps; 19 ka message 30 Dec ko diya) (#14 Android APK), usay is se na badlein.
    - Ginti (30 Dec, Irum): is safhe par install poora ho (`appinstalled`) to `site_download_hit(p_app)` se table `site_downloads` mein +1; website ke neeche sab apps ka ek total. qn/rf ki id `qaza`/`rijal`, baqi ka code. **Naya module: table mein us ke code ki row daalein** (`insert into site_downloads(app) values ('xx')`), warna nahi ginta. iPhone install ki khabar nahi deta, is liye nahi ginta.
 
+17. **Saanjhi files (1 Jan 2027, Zobaze wale features)**: `barcode-scan.js` (QshScan: camera, USB scanner, Code 128 label), `item-photo.js` (QshPhoto.small), `excel-items.js` (QshExcel: Excel se cheezein, Excel banana). Istemal har file ke upar likha hai. Excel / scanner ki library baghair net ke liye client-app.js LATER mein.
+
+18. **Online store (1 Jan 2027, SQL 040)**: gahak ka safha `online-store/?s=<slug>` (login nahi, 3 RPC: online_store_page / photos / order), app ka hissa `online-store/store.js` (QshStore: shop, saveShop, publish, orders, setOrder). Tables `online_store_*` mein `module_code`, is liye har app laga sakti hai. App sync ke baad sirf badli hui cheezein bhejti hai. Gahak ko laagat, stock ki ginti, khata nahi jata; rate server lagata hai. Ek number se ghante mein 4 order. `?s=demo` = isi phone ka demo.
+
 ## Modules jo ban chuke
 ### ms: Mobile Shop & Installment ("Mobile Shop Module")
 - Page: `ms/index.html` (purani qureshisoftwarehub/mobile-shops app.html se port, logic wahi). `hub_modules.app_url = 'ms/'`.
@@ -298,6 +302,11 @@ jw Jewellers · ms Mobile Shop & Installment ("Mobile Shop Module") · kh My Acc
 - Karigar: fi piece mazdoori (make), repair ki mazdoori mein % hissa, tankhwah / dihari (`wearn`).
 - Staff (RLS): customer, sale, payment, repair, stockin (baghair rate), make likhta hai; ret, adjust, item sirf dekhta hai; cost, spay, wearn, wpay, expense server se aate hi nahi.
 - ON/OFF: setting.repair / make / whole (malik), Super Admin hide_repair / hide_make / hide_wholesale.
+- **Zobaze wale features (1 Jan 2027, Irum, v1.60, SQL 039 + 040)**: `features.js` (app.js ke baad load; `hubBoot()` ab wahin). Barcode (`item.code`), category (`item.cat`), photo (kind `photo`, id = item id), size / rang (`item.grp` + `base` + `vn`: har size apna alag item), Excel, bill ki talash (SF), 28 reports (`REPS`), backup, mangwane ki list.
+  - Cash hisaab: kind `close`, id `<tareekh>_<dukan|main>`, {open, counted, took}; "hona chahiye" hamesha taaza ginta hai (`cashDay`), save nahi hota.
+  - Dukanein: har entry par `br` ('' = pehli dukan aur saari purani entries). `VB` = jo dekh rahe hain, `curBr()` = jis mein likh rahe hain, `inBr(o)` har list par. Maal bhejna = do `adjust` ek hi `tr` ke saath (munafe mein nahi ginte). Laagat saari dukanon ki ek.
+  - Staff ki ijazat: setting row `staff` { map: { user_id: { br, no: [] } } }, `may(k)`. sale / repair / stockin / make / close server bhi rokta hai; disc / rate / credit sirf app.
+  - Points: sale.pts + sale.ptsRs (riayat `disc` ke andar). Super Admin: hide_cash, hide_branch, hide_points, hide_store.
 - Phone ka data IndexedDB `qsh_electric_shop_repairing`. Demo: "Bright Electric Works". Test flag `window.ES_TEST` (phir `startApp(ctx, uid, features)`).
 
 ### gm: Gym & Fitness Club (folder `gym-fitness-club/`, table `gym_fitness_club_records`)
@@ -373,6 +382,7 @@ index.html, style.css, app.js, config.json, sw.js, manifest.json, supabase.min.j
 29 Dec 2026: Zubaan badalne par bache English lafz (Tailor aur saari apps), apna calendar, naya version aane par khuli app khud taaza. Platform v1.58.
 29 Dec 2026: Qaza Namaz: paidaish ki tareekh teen khanon mein (Din, Mahina, Saal). Kuch phones ka apna calendar (`<input type=date>`) 1993 ko 1193 bana deta hai. Platform v1.56.
 29 Dec 2026: Qaza Namaz: ek namaz ki ginti 40,000 se zyada nahi (server 100,000 se bari ginti radd karta hai aur us ke peeche line ki saari entries ruk jati thin); phansi hui ghalat entry app khulte hi khud nikalti hai aur shuru ka hisaab dobara poochti hai (`dropBadQueue`). Platform v1.55.
+1 Jan 2027: Electric Shop & Repairing mein Zobaze wale features, saanjhi files, online store (SQL 039, 040). Platform v1.60.
 28 Dec 2026: Teen zubaanein (urdu.js) aur Logout ☰ ke aakhir mein, saari 24 apps. Platform v1.54.
 25 Dec 2026: Electric Shop & Repairing v1 (electric-shop-repairing/). Platform v1.47.
 22 Dec 2026: Clinic Management System v1 (clinic-management-system/) + Pharmacy se jor. Platform v1.30.

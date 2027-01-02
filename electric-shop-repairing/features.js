@@ -67,7 +67,7 @@ function quickItem(type, then, name) {
   symLive(); if (!name) $('f_name').focus();
 }
 function manyForm() {
-  const ty = Object.entries(ITYPES).filter(([k]) => k !== 'old' && (k !== 'made' || makeOn())), t0 = ty.some(([k]) => k === STAB) ? STAB : 'bought', nw = t => ({ name: '', type: t, rate: '', openQty: '', openRate: '' }), arr = [1, 2, 3, 4].map(() => nw(t0));
+  const ty = Object.entries(typesOn()).filter(([k]) => k !== 'old'), t0 = ty.some(([k]) => k === STAB) ? STAB : 'bought', nw = t => ({ name: '', type: t, rate: '', openQty: '', openRate: '' }), arr = [1, 2, 3, 4].map(() => nw(t0));
   openForm(T('Add many items'), [{ html: `<p class="hint" style="margin-bottom:10px">${T('Leave empty what you do not know. It can be written later.')}</p><div id="mny"></div>` }], {}, () => {
     const a = arr.filter(x => x.name.trim() || x.rate !== '' || x.openQty !== '' || x.openRate !== ''); if (!a.length || a.some(x => !x.name.trim())) { toast('Write the name of every item'); return false; }
     if (a.some(x => [x.rate, x.openQty, x.openRate].some(y => num(y) < 0))) { toast('Amount cannot be negative'); return false; }
@@ -303,7 +303,7 @@ const REPS = {
   made: { g: 'Repair and making', t: 'Goods made', on: makeOn, c: [L_('Item'), N_('Quantity'), X_('Cost of one'), M_('Cost')], f: (a, b) => { const t = tally(); kIn('make', a, b).forEach(o => { const v = t.g(o.itemId, 2); v[0] += num(o.qty); v[1] += cx().make[o.id] || 0; }); return t.rows((k, v) => [I(k).name || '-', v[0], v[0] ? v[1] / v[0] : 0, v[1]]).sort(desc(1)); } }
 };
 let RP = null;
-PAGES.replist = () => { const g = {}; Object.entries(REPS).forEach(([k, r]) => { if (!r.on || r.on()) (g[r.g] = g[r.g] || []).push([k, r.t]); }); return `<button class="btn full tb0 ghost" data-x="go:reports">📈 ${T('Profit Report')}</button>` + Object.entries(g).map(([h, a]) => card(T(h), a.map(([k, t]) => row(`data-x="rep:${k}"`, T(t), [], '›')).join(''))).join(''); };
+PAGES.replist = () => { const g = {}; Object.entries(REPS).forEach(([k, r]) => { if (!r.on || r.on()) (g[r.g] = g[r.g] || []).push([k, r.t]); }); return `<button class="btn full tb0 ghost" data-x="go:reports">📈 ${T('Profit Report')}</button>` + Object.entries(g).map(([h, a]) => card(T(h === 'Repair and making' && !repOn() ? 'Making' : h), a.map(([k, t]) => row(`data-x="rep:${k}"`, T(t), [], '›')).join(''))).join(''); };
 const repPer = k => { const r = REPS[k], t = dayKey(); return RP && RP.k === k ? RP : RP = { k, a: r.y ? addMonth(t.slice(0, 7), -11) + '-01' : addDays(t, -(r.d || 29)), b: t }; };
 const cell = (c, v) => typeof v !== 'number' ? v : c.m ? money(v) : fmtQ(v), cellS = (c, v) => typeof v !== 'number' ? v : c.m ? Math.round(v).toLocaleString('en-PK') : fmtQ(v); // screen par 'Rs' ke baghair, taake chhote phone par poora aaye
 function repData(k) { const r = REPS[k], p = repPer(k), rows = r.f(p.a, p.b); return { r, p, rows, per: r.now ? niceDay(dayKey()) : perTxt(p.a, p.b), tot: rows.length > 1 ? r.c.map((c, i) => i === 0 ? T('Total') : (c.m || c.n) && !c.x ? sum(rows, x => x[i]) : '') : null }; }

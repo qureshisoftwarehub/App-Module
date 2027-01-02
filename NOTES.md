@@ -309,6 +309,7 @@ jw Jewellers · ms Mobile Shop & Installment ("Mobile Shop Module") · kh My Acc
   - Dukanein: har entry par `br` ('' = pehli dukan aur saari purani entries). `VB` = jo dekh rahe hain, `curBr()` = jis mein likh rahe hain, `inBr(o)` har list par. Maal bhejna = do `adjust` ek hi `tr` ke saath (munafe mein nahi ginte). Laagat saari dukanon ki ek.
   - Staff ki ijazat: setting row `staff` { map: { user_id: { br, no: [] } } }, `may(k)`. sale / repair / stockin / make / close server bhi rokta hai; disc / rate / credit sirf app.
   - Points: sale.pts + sale.ptsRs (riayat `disc` ke andar). Super Admin: hide_cash, hide_branch, hide_points, hide_store.
+- **Gol dabbe (2 Jan, Irum, client ke Zobaze jaisa)**: `tile` (photo ya rang wala gola), New Sale par "x 2", "−" aur neeche "Go to bill"; Stock mein `stockTiles`, `LISTV` se purani list. Aam cheezon ki tayyar photo: Irum ne filhal mana kiya.
 - **Nayi cheez aur delete (2 Jan, Irum)**: tayyar naamon wali "Add my first items" list HATA di, khaali account par bhi aam dashboard aata hai ("Start here" card nahi) (Irum: client apni marzi ka naam likhe). `manyForm` (ek saath kai), `quickItem` (bill ke beech, "Nayi cheez"), `linesEd` mein `+` (aamad / parts). `dropItem`: bill ya entry mein ho to `active: no` (chhupi hui), warna poori mit jati hai. `delManyForm`: nishaan laga kar kai ek saath.
 - Phone ka data IndexedDB `qsh_electric_shop_repairing`. Demo: "Bright Electric Works". Test flag `window.ES_TEST` (phir `startApp(ctx, uid, features)`).
 

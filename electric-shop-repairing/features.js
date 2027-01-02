@@ -2,7 +2,7 @@
    Barcode (camera, USB scanner, label), photo, category, size / rang, Excel, bill ki talash, cash hisaab, staff ki ijazat, dukanein (branches), points, reports, online store, backup. */
 'use strict';
 Object.assign(UR, {
-  'Write any name you like. You can change or delete it any time.': 'Apni marzi ka koi bhi naam likhein. Baad mein badal ya mita bhi sakte hain.', 'Add many items': 'Ek saath kai cheezein', 'Delete items': 'Cheezein mitayein', 'New item': 'Nayi cheez', 'Hidden items': 'Chhupi hui cheezein', 'Write it yourself': 'Khud likhein', 'Name of the new item': 'Nayi cheez ka naam', 'New item (write the name)': 'Nayi cheez (naam khud likhein)', 'Write the name of the new item': 'Nayi cheez ka naam likhein', 'How many in stock': 'Kitni maujood hain',
+  'Write any name you like. You can change or delete it any time.': 'Apni marzi ka koi bhi naam likhein. Baad mein badal ya mita bhi sakte hain.', 'Add many items': 'Ek saath kai cheezein', 'Delete items': 'Cheezein mitayein', 'New item': 'Nayi cheez', 'More work': 'Aur kaam', 'Go to bill': 'Bill par jayein', 'Add more': 'Aur cheez', 'One less': 'Ek kam', 'Show as boxes': 'Dabbon mein dikhayein', 'Show as a list': 'List mein dikhayein', 'Hidden items': 'Chhupi hui cheezein', 'Write it yourself': 'Khud likhein', 'Name of the new item': 'Nayi cheez ka naam', 'New item (write the name)': 'Nayi cheez (naam khud likhein)', 'Write the name of the new item': 'Nayi cheez ka naam likhein', 'How many in stock': 'Kitni maujood hain',
   'Buying rate': 'Khareed ka rate', 'Leave empty what you do not know. It can be written later.': 'Jo pata na ho khaali chhor dein. Baad mein bhi likh sakte hain.', 'Write the sale rate of': 'Is ka bechne ka rate likhein', 'Write the name of every item': 'Har cheez ka naam likhein', 'items added': 'cheezein add ho gayin', 'Choose all': 'Sab chunein', 'Choose the items to delete': 'Jo cheezein mitani hain un par nishaan lagayein', 'Delete chosen': 'Chuni hui mitayein', 'items will be deleted. Are you sure?': 'cheezein mit jayengi. Pakka?', 'items deleted': 'cheezein mit gayin',
   'This item is in old bills or entries. It will be hidden from your lists, old bills stay correct.': 'Ye cheez purane bill ya entry mein hai. Ye list se hat jayegi, purane bill theek rahenge.',
   'Scan': 'Scan karein', 'Barcode': 'Barcode', 'Barcode (if any)': 'Barcode (agar ho)', 'Category': 'Shoba', 'Chargers': 'Chargers', 'Name or barcode': 'Naam ya barcode', 'Make a barcode': 'Barcode banayein', 'Scan barcode': 'Barcode scan karein', 'Not in your stock list': 'Aap ke stock mein nahi', 'This barcode is already on': 'Ye barcode pehle se is par hai', 'Add a new item with this barcode?': 'Is barcode se nayi cheez add karein?',
@@ -55,7 +55,8 @@ function photoForm(id) {
 
 /* ---------- Category, size / rang ---------- */
 let CAT = '', OPENG = {}, LNS = null;
-let OFFT = false;
+let OFFT = false, MOREB = false;
+document.addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('more')) MOREB = e.target.open; }, true);
 /* Nayi cheez apni marzi se: naam, rate, tadaad. Bill, maal banana, aur aamad ke beech mein bhi (Irum, 2 Jan) */
 const quickPut = (name, type, v = {}) => { const n = put('item', { name: name.trim(), type, unit: 'pcs', rate: v.rate || '', wrate: '', wty: '', openQty: v.openQty || '', low: '', cat: '', code: '', active: 'yes', recipe: [] }); if (num(v.openRate)) setCost(n.id, { openRate: num(v.openRate) }); return n; };
 function quickItem(type, then, name) {
@@ -63,12 +64,12 @@ function quickItem(type, then, name) {
   if (!name) $('f_name').focus();
 }
 function manyForm() {
-  const ty = Object.entries(ITYPES).filter(([k]) => k !== 'old' && (k !== 'made' || makeOn())), t0 = ty.some(([k]) => k === STAB) && STAB !== 'made' ? STAB : 'bought', nw = t => ({ name: '', type: t, rate: '', openQty: '', openRate: '' }), arr = [1, 2, 3, 4].map(() => nw(t0));
+  const ty = Object.entries(ITYPES).filter(([k]) => k !== 'old' && (k !== 'made' || makeOn())), t0 = ty.some(([k]) => k === STAB) ? STAB : 'bought', nw = t => ({ name: '', type: t, rate: '', openQty: '', openRate: '' }), arr = [1, 2, 3, 4].map(() => nw(t0));
   openForm(T('Add many items'), [{ html: `<p class="hint" style="margin-bottom:10px">${T('Leave empty what you do not know. It can be written later.')}</p><div id="mny"></div>` }], {}, () => {
     const a = arr.filter(x => x.name.trim() || x.rate !== '' || x.openQty !== '' || x.openRate !== ''); if (!a.length || a.some(x => !x.name.trim())) { toast('Write the name of every item'); return false; }
     if (a.some(x => [x.rate, x.openQty, x.openRate].some(y => num(y) < 0))) { toast('Amount cannot be negative'); return false; }
     const m = a.find(x => x.type !== 'part' && !(num(x.rate) > 0)); if (m) { alert(T('Write the sale rate of') + ': ' + m.name); return false; }
-    a.forEach(x => quickPut(x.name, x.type, { rate: num(x.rate) || '', openQty: num(x.openQty) || '', openRate: x.openRate })); PAGE = 'stock'; STAB = a[0].type; QRY = CAT = ''; setTimeout(() => toast(a.length + ' ' + T('items added')), 0);
+    a.forEach(x => quickPut(x.name, x.type, { rate: num(x.rate) || '', openQty: num(x.openQty) || '', openRate: x.openRate })); PAGE = 'stock'; STAB = ''; QRY = CAT = ''; setTimeout(() => toast(a.length + ' ' + T('items added')), 0);
   });
   const draw = () => {
     $('mny').innerHTML = arr.map((x, n) => `<div class="mn"><b>${n + 1}</b><input data-n="${n}" data-k="name" value="${esc(x.name)}" placeholder="${T('Name')}" aria-label="${T('Name')}"><select data-n="${n}" data-k="type" aria-label="${T('Type')}">${opts(ty.map(([k, l]) => [k, T(l)]), x.type)}</select>${[['rate', 'Sale rate'], ['openQty', 'Quantity'], ['openRate', 'Buying rate']].map(([k, l]) => `<label>${T(l)}<input data-n="${n}" data-k="${k}" type="number" inputmode="decimal" min="0" step="any" value="${esc(x[k])}"></label>`).join('')}</div>`).join('') + `<button type="button" class="lnk" id="mnyM">＋ ${T('Add one more')}</button>`;
@@ -92,8 +93,15 @@ const catChips = a => { if (CAT && !a.includes(CAT)) CAT = ''; return a.length ?
 function groups(a) { if (QRY.trim()) return a.map(p => [p]); const m = new Map(); a.forEach(p => { const k = p.grp || p.id; if (m.has(k)) m.get(k).push(p); else m.set(k, [p]); }); return [...m.values()]; }
 const rng = g => { const r = g.map(p => num(p.rate)), a = Math.min(...r), b = Math.max(...r); return a === b ? money(a) : money(a) + ' - ' + money(b); };
 const groupRows = a => groups(a).map(g => g.length < 2 ? itemRow(g[0]) : `<div class="pw">${pic(g[0])}${row(`data-x="grp:${g[0].grp}"`, (OPENG[g[0].grp] ? '▾ ' : '▸ ') + esc(g[0].base), [rng(g) + ' · ' + g.length + ' ' + T('kinds')], `<b class="${g.some(lowP) ? 'rd' : 'g'}">${fmtQ(sum(g, p => stkV(p.id)))} ${unitOf(g[0])}</b>`)}</div>${OPENG[g[0].grp] ? `<div class="sub">${g.map(itemRow).join('')}</div>` : ''}`).join('');
-const tile = (p, n, s, attr, on) => `<button ${attr} class="${on ? 'on' : ''}">${pic(p)}<b>${esc(n)}</b><small>${s}</small></button>`;
-const groupTiles = a => groups(a).map(g => g.length < 2 ? tile(g[0], g[0].name, money(rateFor(g[0], SL.whole)) + ' · ' + fmtQ(stockOf(g[0].id, curBr())), `data-pick="${g[0].id}"`, SL.items.some(i => i.itemId === g[0].id)) : tile(g[0], g[0].base, g.length + ' ' + T('kinds') + ' · ' + fmtQ(sum(g, p => stockOf(p.id, curBr()))), `data-x="pickG:${g[0].grp}"`, SL.items.some(i => I(i.itemId).grp === g[0].grp)));
+/* Cheezein gol dabbon mein (Irum, 2 Jan, client ke Zobaze jaisa): photo, warna rang wala gola naam ke pehle harf ke saath; bill mein ho to us par "x 2" */
+const COLS = ['#e2574c', '#2f80c2', '#1f9d61', '#c27a12', '#8256c8', '#138d90', '#c2477f', '#5b6b8c'], colOf = n => COLS[[...String(n)].reduce((a, c) => (a * 31 + c.codePointAt(0)) % 9973, 7) % COLS.length];
+const cntOf = f => r3(sum(SL.items.filter(i => f(I(i.itemId))), i => num(i.qty)));
+const tile = (p, n, rate, q, attr, cnt, less) => { const f = photoOf(p); return `<div class="tl ${cnt ? 'on' : ''}"><button ${attr}><span class="cr"${f ? '' : ` style="background:${colOf(n)}"`}>${f ? `<img src="${esc(f)}" alt="" loading="lazy">` : esc([...String(n).trim()].slice(0, 2).join(''))}${cnt ? `<em>x ${fmtQ(cnt)}</em>` : ''}</span><b>${esc(n)}</b><strong>${rate}</strong>${q}</button>${less ? `<button class="ls" data-less="${less}" aria-label="${T('One less')}">−</button>` : ''}</div>`; };
+const qtyS = (q, low) => `<small class="${low || q < 0 ? 'rd' : ''}">${T('In stock')}: ${fmtQ(q)}</small>`, rateS = r => num(r) ? money(r) : '';
+const stockTiles = a => groups(a).map(g => g.length < 2 ? tile(g[0], g[0].name, rateS(g[0].rate), qtyS(stkV(g[0].id), lowP(g[0])), `data-x="item:${g[0].id}"`) : tile(g[0], g[0].base, rng(g), qtyS(sum(g, p => stkV(p.id)), g.some(lowP)), `data-x="grpS:${g[0].grp}"`));
+let LISTV = !!lsJ(LS + 'listv', 0);
+const sellTile = (p, n, attr) => { const c = cntOf(x => x.id === p.id); return tile(p, n, rateS(rateFor(p, SL.whole)), qtyS(stockOf(p.id, curBr())), attr, c, c && attr.startsWith('data-pick') ? p.id : ''); };
+const groupTiles = a => groups(a).map(g => g.length < 2 ? sellTile(g[0], g[0].name, `data-pick="${g[0].id}"`) : tile(g[0], g[0].base, rng(g), `<small>${g.length} ${T('kinds')}</small>`, `data-x="pickG:${g[0].grp}"`, cntOf(x => x.grp === g[0].grp)));
 const sibs = p => { const g = p.grp ? items(x => x.grp === p.grp && x.id !== p.id, 1) : []; return g.length ? card(T('Sizes and colours'), g.map(itemRow).join('')) : ''; };
 function varForm(id) {
   const p = I(id);
@@ -138,7 +146,7 @@ const labPage = d => `@media print{@page{size:${d.k === 'a4' ? 'A4' : d.lab.w + 
 
 /* ---------- Excel ---------- */
 function excelIn() {
-  const ty = s => { s = String(s).toLowerCase(); return /part|purza/.test(s) ? 'part' : /made|bana|our/.test(s) ? 'made' : /old|puran/.test(s) ? 'old' : s ? 'bought' : STAB === 'old' ? 'bought' : STAB; }, un = s => { s = String(s).toLowerCase(); return Object.keys(UNITS).find(u => s.includes(u)) || (/^m(tr)?$|gaz/.test(s) ? 'meter' : 'pcs'); };
+  const ty = s => { s = String(s).toLowerCase(); return /part|purza/.test(s) ? 'part' : /made|bana|our/.test(s) ? 'made' : /old|puran/.test(s) ? 'old' : s ? 'bought' : !STAB || STAB === 'old' ? 'bought' : STAB; }, un = s => { s = String(s).toLowerCase(); return Object.keys(UNITS).find(u => s.includes(u)) || (/^m(tr)?$|gaz/.test(s) ? 'meter' : 'pcs'); };
   QshExcel.open({ lang: LG(), name: 'items', fields: [
     { k: 'name', en: 'Name', ro: 'Naam', req: true, names: ['item', 'item name', 'product', 'product name', 'description', 'title'], ex: ['LED bulb 12W', 'Copper cable'] }, { k: 'code', en: 'Barcode', ro: 'Barcode', names: ['code', 'sku', 'item code', 'upc', 'ean'], ex: ['8964000123456', ''] }, { k: 'cat', en: 'Category', ro: 'Category', names: ['group', 'department', 'brand'], ex: ['Lights', 'Cables'] }, { k: 'type', en: 'Type', ro: 'Qism', names: ['kind'], ex: ['Ready goods', 'Part'] },
     { k: 'rate', en: 'Sale rate', ro: 'Bechne ka rate', num: 1, names: ['price', 'selling price', 'sale price', 'retail', 'retail price', 'mrp', 'rate'], ex: [280, 60] }, { k: 'wrate', en: 'Wholesale rate', ro: 'Wholesale rate', num: 1, names: ['wholesale', 'wholesale price', 'dealer'], ex: [230, ''] }, { k: 'buy', en: 'Buying rate', ro: 'Khareed ka rate', num: 1, names: ['cost', 'cost price', 'purchase', 'purchase price', 'buying price'], ex: [170, 32] },
@@ -368,9 +376,11 @@ function seedMore(add, D) {
 
 /* ---------- Clicks ---------- */
 Object.assign(ACT, {
+  viewT: () => { LISTV = !LISTV; lsS(LS + 'listv', LISTV ? 1 : 0); keepY(); }, goBill: () => $('billTop').scrollIntoView({ behavior: 'smooth' }), moreIt: () => scrollTo({ top: 0, behavior: 'smooth' }),
+  grpS: g => openSheet(items(p => p.grp === g)[0].base, `<div class="pg">${items(p => p.grp === g).map(p => tile(p, p.vn, rateS(p.rate), qtyS(stkV(p.id), lowP(p)), `data-x="grpI:${p.id}"`)).join('')}</div>`), grpI: id => { closeSheet(); go('item', id); },
   scanSell: () => QshScan.open({ lang: LG(), many: true, on: c => { const p = addSell(c); if (p) { keepY(); return '✓ ' + p.name + ' × ' + fmtQ((SL.items.find(i => i.itemId === p.id) || {}).qty) + ' · ' + $('slTot').textContent; } return T('Not in your stock list') + ': ' + c; } }),
   scanItem: () => QshScan.open({ lang: LG(), on: c => { const p = byCode(c); if (p) go('item', p.id); else unknown(c); } }), ilabel: () => labelForm(ARG),
-  grp: g => { OPENG[g] = !OPENG[g]; keepY(); }, pickG: g => openSheet(T('Choose size or colour'), `<div class="pg">${items(p => p.grp === g).map(p => tile(p, p.vn, money(rateFor(p, SL.whole)) + ' · ' + fmtQ(stockOf(p.id, curBr())), `data-x="pickV:${p.id}"`, SL.items.some(i => i.itemId === p.id))).join('')}</div>`), pickV: id => { pickItem(id); keepY(); },
+  grp: g => { OPENG[g] = !OPENG[g]; keepY(); }, pickG: g => openSheet(T('Choose size or colour'), `<div class="pg">${items(p => p.grp === g).map(p => sellTile(p, p.vn, `data-x="pickV:${p.id}"`)).join('')}</div>`), pickV: id => { pickItem(id); keepY(); },
   sfilter: sfForm, sfClear: () => { SF = {}; render(); }, cday: n => { CD = addDays(CD || dayKey(), +n); if (CD > dayKey()) CD = dayKey(); render(); }, cgo: d => { CD = d; render(); scrollTo(0, 0); }, cclose: () => may('close') ? closeForm() : noMay(), orderList: orderForm,
   ordBill: id => may('sale') ? ordBill(id) : noMay(), ordNo: id => { if (may('sale') && confirm(T('This order is refused. Continue?'))) { Online.set(id, 'no'); render(); } }, ordWa: id => { const o = ordOf(id); wa(o.data.phone, hello(o.data.name) + `${T('Order')} #${o.no}\n` + o.data.items.map(i => i.n + ' × ' + i.q).join('\n') + `\n${T('Total')}: *${money(o.data.total)}*\n\n` + T('We got your order and are getting it ready.')); }
 });

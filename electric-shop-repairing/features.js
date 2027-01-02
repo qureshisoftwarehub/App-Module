@@ -2,6 +2,9 @@
    Barcode (camera, USB scanner, label), photo, category, size / rang, Excel, bill ki talash, cash hisaab, staff ki ijazat, dukanein (branches), points, reports, online store, backup. */
 'use strict';
 Object.assign(UR, {
+  'Write any name you like. You can change or delete it any time.': 'Apni marzi ka koi bhi naam likhein. Baad mein badal ya mita bhi sakte hain.', 'Add many items': 'Ek saath kai cheezein', 'Delete items': 'Cheezein mitayein', 'New item': 'Nayi cheez', 'Hidden items': 'Chhupi hui cheezein', 'Write it yourself': 'Khud likhein', 'Name of the new item': 'Nayi cheez ka naam', 'New item (write the name)': 'Nayi cheez (naam khud likhein)', 'Write the name of the new item': 'Nayi cheez ka naam likhein', 'How many in stock': 'Kitni maujood hain',
+  'Buying rate': 'Khareed ka rate', 'Leave empty what you do not know. It can be written later.': 'Jo pata na ho khaali chhor dein. Baad mein bhi likh sakte hain.', 'Write the sale rate of': 'Is ka bechne ka rate likhein', 'Write the name of every item': 'Har cheez ka naam likhein', 'items added': 'cheezein add ho gayin', 'Choose all': 'Sab chunein', 'Choose the items to delete': 'Jo cheezein mitani hain un par nishaan lagayein', 'Delete chosen': 'Chuni hui mitayein', 'items will be deleted. Are you sure?': 'cheezein mit jayengi. Pakka?', 'items deleted': 'cheezein mit gayin',
+  'This item is in old bills or entries. It will be hidden from your lists, old bills stay correct.': 'Ye cheez purane bill ya entry mein hai. Ye list se hat jayegi, purane bill theek rahenge.',
   'Scan': 'Scan karein', 'Barcode': 'Barcode', 'Barcode (if any)': 'Barcode (agar ho)', 'Category': 'Shoba', 'Chargers': 'Chargers', 'Name or barcode': 'Naam ya barcode', 'Make a barcode': 'Barcode banayein', 'Scan barcode': 'Barcode scan karein', 'Not in your stock list': 'Aap ke stock mein nahi', 'This barcode is already on': 'Ye barcode pehle se is par hai', 'Add a new item with this barcode?': 'Is barcode se nayi cheez add karein?',
   'Photo': 'Photo', 'Take or choose a photo': 'Photo lein ya chunein', 'Remove photo': 'Photo hatayein', 'This picture did not open': 'Ye tasveer nahi khuli',
   'Size / colour': 'Size / rang', 'Sizes and colours': 'Size aur rang', 'This one is': 'Ye wali kaun si hai', 'New sizes or colours (put a comma between them)': 'Naye size ya rang (beech mein comma lagayein)', 'Each one gets its own stock, barcode and rate.': 'Har ek ka stock, barcode aur rate alag hoga.', 'kinds': 'qismein', 'Choose size or colour': 'Size ya rang chunein',
@@ -52,6 +55,37 @@ function photoForm(id) {
 
 /* ---------- Category, size / rang ---------- */
 let CAT = '', OPENG = {}, LNS = null;
+let OFFT = false;
+/* Nayi cheez apni marzi se: naam, rate, tadaad. Bill, maal banana, aur aamad ke beech mein bhi (Irum, 2 Jan) */
+const quickPut = (name, type, v = {}) => { const n = put('item', { name: name.trim(), type, unit: 'pcs', rate: v.rate || '', wrate: '', wty: '', openQty: v.openQty || '', low: '', cat: '', code: '', active: 'yes', recipe: [] }); if (num(v.openRate)) setCost(n.id, { openRate: num(v.openRate) }); return n; };
+function quickItem(type, then, name) {
+  const part = type === 'part'; openForm(T('New item'), [{ k: 'name', l: 'Name', req: true }, { row: [{ k: 'rate', l: 'Sale rate', type: 'number', req: !part }, { k: 'openQty', l: 'How many in stock', type: 'number' }] }, { k: 'openRate', l: 'Buying rate (if known)', type: 'number' }], { name: name || '' }, v => { const n = quickPut(v.name, type, v); setTimeout(() => then(n), 0); });
+  if (!name) $('f_name').focus();
+}
+function manyForm() {
+  const ty = Object.entries(ITYPES).filter(([k]) => k !== 'old' && (k !== 'made' || makeOn())), t0 = ty.some(([k]) => k === STAB) && STAB !== 'made' ? STAB : 'bought', nw = t => ({ name: '', type: t, rate: '', openQty: '', openRate: '' }), arr = [1, 2, 3, 4].map(() => nw(t0));
+  openForm(T('Add many items'), [{ html: `<p class="hint" style="margin-bottom:10px">${T('Leave empty what you do not know. It can be written later.')}</p><div id="mny"></div>` }], {}, () => {
+    const a = arr.filter(x => x.name.trim() || x.rate !== '' || x.openQty !== '' || x.openRate !== ''); if (!a.length || a.some(x => !x.name.trim())) { toast('Write the name of every item'); return false; }
+    if (a.some(x => [x.rate, x.openQty, x.openRate].some(y => num(y) < 0))) { toast('Amount cannot be negative'); return false; }
+    const m = a.find(x => x.type !== 'part' && !(num(x.rate) > 0)); if (m) { alert(T('Write the sale rate of') + ': ' + m.name); return false; }
+    a.forEach(x => quickPut(x.name, x.type, { rate: num(x.rate) || '', openQty: num(x.openQty) || '', openRate: x.openRate })); PAGE = 'stock'; STAB = a[0].type; QRY = CAT = ''; setTimeout(() => toast(a.length + ' ' + T('items added')), 0);
+  });
+  const draw = () => {
+    $('mny').innerHTML = arr.map((x, n) => `<div class="mn"><b>${n + 1}</b><input data-n="${n}" data-k="name" value="${esc(x.name)}" placeholder="${T('Name')}" aria-label="${T('Name')}"><select data-n="${n}" data-k="type" aria-label="${T('Type')}">${opts(ty.map(([k, l]) => [k, T(l)]), x.type)}</select>${[['rate', 'Sale rate'], ['openQty', 'Quantity'], ['openRate', 'Buying rate']].map(([k, l]) => `<label>${T(l)}<input data-n="${n}" data-k="${k}" type="number" inputmode="decimal" min="0" step="any" value="${esc(x[k])}"></label>`).join('')}</div>`).join('') + `<button type="button" class="lnk" id="mnyM">＋ ${T('Add one more')}</button>`;
+    $('mny').querySelectorAll('[data-k]').forEach(el => el[el.tagName === 'SELECT' ? 'onchange' : 'oninput'] = () => { arr[+el.dataset.n][el.dataset.k] = el.value; }); $('mnyM').onclick = () => { arr.push(nw(arr.at(-1).type)); draw(); $('mny').querySelector(`[data-n="${arr.length - 1}"]`).focus(); };
+  }; draw();
+}
+/* Mitana: bill / entry mein ho to sirf chhupti hai (active: no), warna poori mit jati hai */
+const usedItem = id => { const h = (kd, f) => list(kd).some(o => (o[f] || []).some(i => i.itemId === id)); return h('sale', 'items') || h('ret', 'items') || h('repair', 'parts') || h('stockin', 'items') || h('make', 'used') || h('item', 'recipe') || ['make', 'adjust'].some(x => list(x).some(o => o.itemId === id)); };
+const wipeItem = id => { if (usedItem(id)) { put('item', Object.assign({}, I(id), { active: 'no' })); return; } del('item', id); delCost(id); if (db.photo[id]) del('photo', id); };
+function dropItem(id) { if (usedItem(id) && !confirm(T('This item is in old bills or entries. It will be hidden from your lists, old bills stay correct.'))) return false; wipeItem(id); return true; }
+function delManyForm() {
+  const ch = new Set(); openSheet(T('Delete items'), `<p class="hint">${T('Choose the items to delete')}</p><input class="search" id="dmQ" placeholder="${T('Search')}..." aria-label="${T('Search')}"><label class="ck"><input type="checkbox" id="dmA"> <b>${T('Choose all')}</b></label><div id="dmL"></div><div class="btns dmB"><button class="btn red" id="dmGo" disabled></button></div>`);
+  const shown = () => items(p => p.name.toLowerCase().includes($('dmQ').value.trim().toLowerCase())), lab = () => { $('dmGo').textContent = `🗑️ ${T('Delete chosen')} (${ch.size})`; $('dmGo').disabled = !ch.size; const a = shown(); $('dmA').checked = a.length > 0 && a.every(p => ch.has(p.id)); };
+  const draw = () => { $('dmL').innerHTML = shown().map(p => `<label class="ck"><input type="checkbox" value="${p.id}" ${ch.has(p.id) ? 'checked' : ''}> <span>${esc(p.name)} <small class="mu">${T(ITYPES[p.type])} · ${fmtQ(stockOf(p.id))} ${unitOf(p)}</small></span></label>`).join('') || empty(); $('dmL').querySelectorAll('input').forEach(c => c.onchange = () => { c.checked ? ch.add(c.value) : ch.delete(c.value); lab(); }); lab(); };
+  $('dmQ').oninput = draw; $('dmA').onchange = () => { const on = $('dmA').checked; shown().forEach(p => on ? ch.add(p.id) : ch.delete(p.id)); draw(); };
+  $('dmGo').onclick = () => { if (!confirm(ch.size + ' ' + T('items will be deleted. Are you sure?') + ([...ch].some(usedItem) ? '\n' + T('This item is in old bills or entries. It will be hidden from your lists, old bills stay correct.') : ''))) return; const n = ch.size, ids = [...ch].sort((a, b) => (I(b).recipe || []).length - (I(a).recipe || []).length); ids.forEach(wipeItem); closeSheet(); go('stock'); toast(n + ' ' + T('items deleted')); }; draw();
+}
 const catsOf = t => [...new Set(items(p => p.type !== 'old' && (!t || p.type === t) && p.cat).map(p => p.cat))].sort();
 const catChips = a => { if (CAT && !a.includes(CAT)) CAT = ''; return a.length ? `<div class="chips cats">${['', ...a].map(c => `<button data-cat="${esc(c)}" class="${CAT === c ? 'on' : ''}">${c ? esc(c) : T('All')}</button>`).join('')}</div>` : ''; };
 /* Ek cheez ke kai size ek line mein; talash ho to sab alag */
@@ -341,6 +375,8 @@ Object.assign(ACT, {
   ordBill: id => may('sale') ? ordBill(id) : noMay(), ordNo: id => { if (may('sale') && confirm(T('This order is refused. Continue?'))) { Online.set(id, 'no'); render(); } }, ordWa: id => { const o = ordOf(id); wa(o.data.phone, hello(o.data.name) + `${T('Order')} #${o.no}\n` + o.data.items.map(i => i.n + ' × ' + i.q).join('\n') + `\n${T('Total')}: *${money(o.data.total)}*\n\n` + T('We got your order and are getting it ready.')); }
 });
 Object.assign(OWN, {
+  offT: () => { OFFT = !OFFT; keepY(); }, many: manyForm, delMany: delManyForm, idel: () => { const u = usedItem(ARG); if (!u && !confirm(T('Are you sure? This will be deleted.'))) return; if (!dropItem(ARG)) return; toast('Deleted'); go('stock'); },
+  sellNew: () => quickItem('bought', p => { QRY = ''; pickItem(p.id); keepY(); }, QRY.trim()), makeNew: () => quickItem('made', p => makeForm(p.id)),
   excelIn, backup, move: () => moveForm(''), iphoto: () => photoForm(ARG), ivar: () => varForm(ARG), brAdd: () => brForm(null), brEdit: id => brForm(id),
   stEdit: staffForm, stNew: staffNew, stPw: id => openForm(T('New password'), [{ k: 'pw', l: 'Password (6 or more)', req: true }], {}, v => { hubFn({ action: 'reset_password', user_id: id, password: v.pw }).then(() => { closeSheet(); toast('Saved'); }).catch(e => alert(e.message)); return false; }),
   stOn: id => { const m = STAFF.mem.find(x => x.user_id === id); hubFn({ action: 'set_active', user_id: id, active: !m.is_active }).then(() => { toast('Saved'); loadStaff(); }).catch(e => alert(e.message)); },

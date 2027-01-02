@@ -110,7 +110,7 @@ table.bt .n{text-align:end;white-space:nowrap}
   .billPage{box-shadow:none;margin:0;width:210mm;min-height:auto}
 }
 @media (min-width:700px){.stats{grid-template-columns:repeat(4,1fr)}}
-.s1{background:linear-gradient(135deg,#3f97dc,#174a7c)}.s2{background:linear-gradient(135deg,#2f80c2,#174a7c)}.s3{background:linear-gradient(135deg,#0b7a45,#075231)}.s4{background:linear-gradient(135deg,#2f80c2,#1b5a94)}
+.s1,.s2,.s3,.s4{background:linear-gradient(135deg,#2f80c2,#1b5a94)}
 .hero{border-bottom:3px solid #8cc4f0}
 .btn.ghost{color:#1b5a94}
 .brand>div{min-width:0}.brand h1{max-width:54vw}.brand small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:54vw}
@@ -131,7 +131,7 @@ button.stat{cursor:pointer}
 .billBar{flex-wrap:wrap}.billBar button.wa{margin-inline-start:0;background:#128c4a}.billBar button{flex:1 1 40%}
 .btn.wa{background:#128c4a}
 @media (min-width:700px){.billBar button{flex:0 1 auto}}
-.s2{background:linear-gradient(135deg,#33475b,#1d2b3a)}
+
 .quick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
 .quick button{border:0;border-radius:14px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.08);padding:10px 4px;font-size:12px;font-weight:700;color:var(--tx);cursor:pointer;line-height:1.25}.quick i{display:block;font-style:normal;font-size:24px;margin-bottom:4px}
 .cnt{display:grid;grid-template-columns:repeat(auto-fit,minmax(48px,1fr));gap:6px;text-align:center;margin-bottom:8px}.cnt div{background:#f1f6fb;border-radius:10px;padding:8px 2px}.cnt b{display:block;font-size:19px}.cnt small{font-size:11px;color:var(--mu)}

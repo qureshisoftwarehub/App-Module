@@ -289,7 +289,7 @@ function go(p, arg) {
   if (OWNER_PAGES.includes(p) && !isOwner()) p = 'home';
   if (p === 'sell' && !may('sale')) { toast('The owner has not allowed this'); p = PAGE === 'sell' ? 'home' : PAGE; if (p === 'home') arg = null; else return; }
   if (p === 'cash' && !(cashOn() && may('close')) || p === 'orders' && !(storeOn() && may('sale'))) p = 'home'; if (p === 'repairs' && !repOn()) p = 'home'; if (p === 'makes' && !makeOn()) p = 'home';
-  if (p === 'sell') { if (!items(i => i.type !== 'old').length) { toast('First add your items in Stock'); p = 'stock'; } else if (arg) SL = Object.assign(newSale(), { custId: arg, name: C(arg).name || '', whole: wholeOn() && C(arg).type === 'wholesale' }); else if (PAGE !== 'sell' && SL.id) SL = newSale(); }
+  if (p === 'sell') { if (!isOwner() && !items(i => i.type !== 'old').length) { toast('First add your items in Stock'); p = 'stock'; } else if (arg) SL = Object.assign(newSale(), { custId: arg, name: C(arg).name || '', whole: wholeOn() && C(arg).type === 'wholesale' }); else if (PAGE !== 'sell' && SL.id) SL = newSale(); }
   if (p !== PAGE) { QRY = ''; FILTER = FIRST[p] || ''; if (['reports', 'expenses', 'worker'].includes(p)) MON = dayKey().slice(0, 7); }
   PAGE = p; ARG = arg ?? null; render(); scrollTo(0, 0); return true;
 }
@@ -328,7 +328,6 @@ const expRow = e => row(`data-x="exp:${e.id}"`, esc(T(e.type)), [niceDay(e.date)
 const card = (h, body, b = '') => `<div class="card"><h2><span>${h}</span>${b}</h2>${body}</div>`;
 const saleHit = o => hit([o.no, o.total, cname(o), C(o.custId).phone, listTxt(o.items), o.items.map(i => i.sn || '').join(' '), o.note]);
 const repHit = r => hit([r.no, cname(r), C(r.custId).phone, r.thing, r.brand, r.sn, r.fault]);
-const startCard = () => card('🔌 ' + T('Start here'), isOwner() ? `<p>${T('First write the things you sell and the parts you use. Then you can make bills and repair jobs.')}</p><p class="hint">${T('Write any name you like. You can change or delete it any time.')}</p><button class="btn full" data-x="newItem">＋ ${T('Add item')}</button><div class="btns">${btn('many', '📋 ' + T('Add many items'), 'ghost')}${btn('excelIn', '📄 ' + T('Add from Excel'), 'ghost')}</div>` : empty('Ask the owner to add items'));
 
 /* Repairing ka khulasa (client ke purane software jaisa): baqi kaam, is mahine de diye, mili raqam, baqaya */
 function repStats(all) {
@@ -336,19 +335,18 @@ function repStats(all) {
   return `<div class="stats">${stat(2, 'Jobs left', all.filter(r => inShop(r) && r.status !== 'ready').length)}${stat(3, 'Handed over', money(sum(gv, repTotal)) + `<small>${M}</small>`)}${stat(1, 'Repair money received', money(got) + `<small>${M}</small>`)}${stat(4, 'Repair balance due', money(due))}</div>`;
 }
 function quick() {
-  const q = [];
+  const q = []; if (isOwner()) q.push(['newItem', '🏷️', 'New item']);
   if (repOn() && may('repair')) q.push(['newRepair', '🛠️', 'New Repair']); if (may('sale')) q.push(['go:sell', '🧾', 'New Sale']); if (makeOn() && may('make')) q.push(['newMake', '⚙️', 'Make goods']); if (may('stockin')) q.push(['newIn', '📦', 'Stock In']);
   return q;
 }
-function addSheet() { openSheet(T('What do you want to write?'), quick().map(([x, i, l]) => `<button class="lopt" data-x="${x}">${i} ${T(l)}</button>`).join('') + (isOwner() ? `<button class="lopt" data-x="newItem">🏷️ ${T('New item')}</button>` : '') + `<button class="lopt" data-x="payAny">💵 ${T('Receive payment')}</button>`); }
+function addSheet() { openSheet(T('What do you want to write?'), quick().map(([x, i, l]) => `<button class="lopt" data-x="${x}">${i} ${T(l)}</button>`).join('') + `<button class="lopt" data-x="payAny">💵 ${T('Receive payment')}</button>`); }
 
 const PAGES = {
   home() {
     const t = dayKey(), note = '<div id="syncNote" class="sync" style="display:none"></div>', rs = repOn() ? list('repair').filter(inBr) : [], open = rs.filter(inShop), ready = open.filter(r => r.status === 'ready'), late = open.filter(isLate).sort((a, b) => a.due.localeCompare(b.due));
-    if (!items(null, 1).length && !rs.length) return note + startCard() + (repOn() ? card('🛠️ ' + T('Only repairing?'), `<button class="btn full ghost" data-x="newRepair">＋ ${T('New Repair')}</button>`) : '');
     const sale = list('sale').filter(o => done(o) && o.date === t && inBr(o)), got = sum(list('payment').filter(p => p.date === t && inBr(p)), p => p.amount), due = sum(list('customer').map(c => custBal(c.id)).filter(b => b > 0), b => b), low = items(lowP), wait = ready.filter(r => r.readyDate && r.readyDate <= addDays(t, -15)), nr = isOwner() ? list('stockin').filter(noRate) : [];
     return `${note}${brBar(1)}${ordersNote()}<div class="stats">${repOn() ? stat(1, 'In repair', open.length - ready.length, 'repairs') + stat(3, 'Ready to give', ready.length, 'ready') : ''}${stat(2, 'Sale today', money(sum(sale, o => o.total)), 'sales')}${stat(4, 'Received today', money(got))}</div>
-    <div class="quick">${quick().map(([x, i, l]) => `<button data-x="${x}"><i>${i}</i>${T(l)}</button>`).join('')}</div>
+    <div class="quick">${(isOwner() ? quick().concat([['payAny', '💵', 'Receive payment']]) : quick()).map(([x, i, l]) => `<button data-x="${x}"><i>${i}</i>${T(l)}</button>`).join('')}</div>
     ${due > 0 ? `<div class="card">${row('data-go="dues"', '💰 ' + T('Money Due'), [T('To take from customers')], `<b class="rd">${money(due)}</b>`)}</div>` : ''}
     ${nr.length ? card('⚠️ ' + T('Write the buying rate'), nr.slice(0, 5).map(inRow).join('')) : ''}
     ${late.length ? card('⏰ ' + T('Late repairs'), late.slice(0, 6).map(repRow).join('')) : ''}
@@ -393,7 +391,6 @@ const PAGES = {
     ${own && !can ? `<div class="btns">${btn('sret', '↩ ' + T('Return items'), 'ghost')}${btn('scancel', T('Cancel bill'), 'red')}</div>` : ''}`;
   },
   stock() {
-    if (!items(null, 1).length) return startCard();
     const own = isOwner(), cats = catsOf(STAB), a = items(p => p.type === STAB && (!CAT || p.cat === CAT) && hit([p.name, p.code, p.cat])), off = items(p => !live(p) && p.type === STAB, 1), val = own ? sum(items(), p => Math.max(0, stkV(p.id)) * (cx().avg[p.id] || 0)) : 0;
     return `${own ? `<button class="btn full tb0" data-x="newItem">＋ ${T('Add item')}</button>` : ''}<div class="btns tb0">${own ? btn('many', '📋 ' + T('Add many items'), 'ghost') : ''}${btn('newIn', '📦 ' + T('Stock In'), 'ghost')}${makeOn() ? btn('newMake', '⚙️ ' + T('Make goods'), 'ghost') : ''}${btn('scanItem', '📷 ' + T('Scan'), 'ghost')}${own ? btn('excelIn', '📄 ' + T('Add from Excel'), 'ghost') : ''}${own && brOn() ? btn('move', '🔁 ' + T('Move stock'), 'ghost') : ''}${items(lowP).length ? btn('orderList', '📝 ' + T('Order list'), 'ghost') : ''}${own ? btn('delMany', '🗑️ ' + T('Delete items'), 'red') : ''}</div>${brBar(1)}
     ${own ? `<div class="stats">${stat(2, 'Stock value', money(val))}${stat(4, 'Low items', items(lowP).length)}</div>` : ''}

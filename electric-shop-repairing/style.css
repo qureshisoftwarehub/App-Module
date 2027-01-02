@@ -132,7 +132,7 @@ button.stat{cursor:pointer}
 .btn.wa{background:#128c4a}
 @media (min-width:700px){.billBar button{flex:0 1 auto}}
 .s2{background:linear-gradient(135deg,#33475b,#1d2b3a)}
-.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.quick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
 .quick button{border:0;border-radius:14px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.08);padding:10px 4px;font-size:12px;font-weight:700;color:var(--tx);cursor:pointer;line-height:1.25}.quick i{display:block;font-style:normal;font-size:24px;margin-bottom:4px}
 .cnt{display:grid;grid-template-columns:repeat(auto-fit,minmax(48px,1fr));gap:6px;text-align:center;margin-bottom:8px}.cnt div{background:#faf7ef;border-radius:10px;padding:8px 2px}.cnt b{display:block;font-size:19px}.cnt small{font-size:11px;color:var(--mu)}
 .gasTop{display:flex;justify-content:space-between;margin-bottom:10px}.gasTop small{display:block;color:var(--mu);font-size:12.5px}.gasTop b{font-size:22px}.gasTop div:last-child{text-align:end}

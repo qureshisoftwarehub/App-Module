@@ -771,7 +771,7 @@ function docCanvas(d) {
   const paint = dr => {
     let y = 0; const tx = (t, X, Y, al, col) => { if (!dr) return; x.textAlign = al || 'left'; x.fillStyle = col || '#1f2937'; x.fillText(t, X, Y); };
     F(42, 1); const nm = wrap(x, shop(), W0 - Q * 2 - 320), sub = [s.address, s.phone].filter(Boolean), hh = Math.max(150, 40 + nm.length * 50 + sub.length * 32 + 16);
-    if (dr) { x.fillStyle = '#1C1F26'; x.fillRect(0, 0, W0, hh); x.fillStyle = '#FFD400'; x.fillRect(0, hh, W0, 8); }
+    if (dr) { x.fillStyle = '#174a7c'; x.fillRect(0, 0, W0, hh); x.fillStyle = '#8cc4f0'; x.fillRect(0, hh, W0, 8); }
     y = 24; nm.forEach(l => { y += 48; tx(l, Q, y, 'left', '#fff'); }); F(24); sub.forEach(l => { y += 32; if (dr) { x.textAlign = 'left'; x.fillStyle = '#e5e7eb'; x.fillText(l, Q, y, W0 - Q * 2 - 200); } });
     F(28, 1); tx(d.title, W0 - Q, 68, 'right', '#FFE27A'); tx(d.no, W0 - Q, 108, 'right', '#fff');
     y = hh + 60; F(24); const dw = x.measureText(d.date).width + 20; tx(d.date, W0 - Q, y, 'right', '#4b5563'); F(32, 1); wrap(x, d.c.name || '-', W0 - Q * 2 - dw).forEach((l, i) => { if (i) y += 40; tx(l, Q, y); }); y += 36;
@@ -782,7 +782,7 @@ function docCanvas(d) {
       F(24); i.s.forEach(t => wrap(x, t, W0 - Q * 2 - 34).forEach(l => { y += 34; tx(l, Q + 34, y, 'left', '#4b5563'); })); y += d.compact ? 14 : 24;
     });
     y += 10; d.sums.forEach(([l, v, g]) => {
-      if (g) { if (dr) { x.fillStyle = '#fff8e3'; x.fillRect(Q, y, W0 - Q * 2, 60); } F(32, 1); tx(l, Q + 16, y + 42, 'left', '#1C1F26'); tx(v, W0 - Q - 16, y + 42, 'right', '#1C1F26'); y += 68; }
+      if (g) { if (dr) { x.fillStyle = '#eef6fd'; x.fillRect(Q, y, W0 - Q * 2, 60); } F(32, 1); tx(l, Q + 16, y + 42, 'left', '#174a7c'); tx(v, W0 - Q - 16, y + 42, 'right', '#174a7c'); y += 68; }
       else { F(26); const lw = x.measureText(l).width + 30; tx(l, Q + 16, y + 32); wrap(x, v, W0 - Q * 2 - 32 - lw).forEach((t, k) => { if (k) y += 36; tx(t, W0 - Q - 16, y + 32, 'right'); }); y += 46; }
     });
     if (d.note) { y += 14; F(23); String(d.note).split('\n').forEach(q => wrap(x, q, W0 - Q * 2).forEach(l => { y += 32; tx(l, Q, y, 'left', '#4b5563'); })); }

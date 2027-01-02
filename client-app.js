@@ -6,7 +6,7 @@
   // Wo files jo app baad mein maangti hai (Excel, QR, scanner, azan): pehle se phone mein
   var LATER = {
     'ms': ['ms/customer.js', 'https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js'],
-    'khata': ['khata/xlsx.full.min.js'], 'restaurant': ['restaurant/qrcode.js'], 'qaza-namaz-tracker': ['qaza-namaz-tracker/azan.mp3'],
+    'khata': ['khata/xlsx.full.min.js'], 'electric-shop-repairing': ['khata/xlsx.full.min.js', 'https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js'], 'sales-stock': ['khata/xlsx.full.min.js', 'https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js'], 'restaurant': ['restaurant/qrcode.js'], 'qaza-namaz-tracker': ['qaza-namaz-tracker/azan.mp3'],
     'water-supply': ['https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'],
     'bike-workshop': ['https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js']
   };

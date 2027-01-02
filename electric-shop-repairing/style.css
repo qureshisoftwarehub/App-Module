@@ -162,3 +162,11 @@ button.stat{cursor:pointer}
 table.bt td:first-child{white-space:nowrap}
 .ln{display:grid;grid-template-columns:1fr 76px 32px;gap:6px;margin-bottom:7px;align-items:center}.ln.r3{grid-template-columns:1fr 62px 78px 32px}.ln select,.ln input{width:100%;min-width:0;padding:10px 8px;border:1px solid #d5dbe6;border-radius:10px;font-size:14.5px;font-family:inherit;background:#fff}.sug button[data-sug]{margin-top:0}
 .stat b small{font-size:11px;font-weight:600;opacity:.85}
+/* Zobaze wale features (features.js) */
+.pw{display:flex;align-items:center;gap:10px;border-bottom:1px solid #eef0f4}.pw:last-child{border-bottom:0}.pw>.row{flex:1;min-width:0;border-bottom:0}.ph{width:44px;height:44px;border-radius:10px;object-fit:cover;flex:none;background:#f3f1ea}.phB{display:block;width:100%;max-height:260px;object-fit:contain;border-radius:14px;background:#f8f6ef;margin-bottom:10px}
+.pg .ph{display:block;width:100%;height:70px;margin:0 0 6px}.sub{padding-inline-start:16px;border-inline-start:3px solid #ecd79a;margin-bottom:6px}
+.scn{display:flex;gap:8px;align-items:flex-start}.scn .search{flex:1;min-width:0}.scn .btn{flex:none;padding:10px 14px;font-size:17px}.cdb{margin:0 0 12px}
+.chips.cats button{border-style:dashed}.chips.brs button.on{background:#1C1F26;border-color:#1C1F26}.lk{overflow-wrap:anywhere;font-weight:700;color:#7a4b00;margin:0 0 8px}.sumr td{font-weight:800;background:#fff8e3}input[readonly]{background:#f1f3f6;color:#6b7280}
+.billPage.labs{min-height:0;padding:0;box-shadow:none}.labs.a4{width:210mm;padding:8mm 7mm;display:flex;flex-wrap:wrap;gap:2mm 3mm;align-content:flex-start}.labs.l50{width:50mm}.labs.l40{width:40mm}
+.lab{box-sizing:border-box;padding:1.5mm 2mm;text-align:center;color:#000;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;break-inside:avoid}.labs.a4 .lab{border:1px dashed #bbb}.labs.l50 .lab,.labs.l40 .lab{break-after:page}.lab b{font-size:9.5px;max-height:22px;overflow:hidden}.lab svg{width:100%;height:10mm;margin:1mm 0 .5mm;fill:#000}.lab small{font-size:8.5px;letter-spacing:1px}.lab strong{font-size:11px}
+@media print{.billPage.labs{width:auto}.billPage.labs.a4{width:210mm}}
